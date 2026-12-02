@@ -117,11 +117,14 @@ async function run(f) {
   doc.documentElement.dataset.theme = theme;
   api.settings.live = scene === "camlive" || scene === "camcancel";
   const P = api.data.PLACES, map = api.map;
+  // Miles on I-15 (the road runs from MIN_M, about 5.6, to MAX_M, about 338): a point a given share of the way along
+  const AT = f => api.data.MIN_M + f * api.data.LEN_M;
+  const MID = AT(0.55);                 // about mile 188, by Barstow
   if (scene === "perf") {
     // pad the data to ~1,000 landmarks over the whole covered road (the heaviest the map should ever carry)
     const base = P.slice(), cats = ["farm", "hist", "nature", "town", "stop", "odd"];
     for (let i = 0; P.length < 1000; i++) {
-      const b = base[i % base.length], m = (i * 1.37) % api.data.MAX_M;
+      const b = base[i % base.length], m = api.data.MIN_M + (i * 1.37) % api.data.LEN_M;
       P.push({ ...b, id: "perf-" + i, m, st: api.data.stateAt(m).id, name: b.name + " " + i, cat: cats[i % 6], side: i % 3 - 1 });
     }
     P.sort((a, b) => a.m - b.m);
@@ -129,8 +132,8 @@ async function run(f) {
   const stampUpTo = m => { for (const p of P) if (p.m < m) api.S.stamps[p.id] = 1; api.bus.emit("place:stamp", { place: P[0] }); };
 
   const noPos = scene === "hint" || scene === "height";
-  if (!noPos) stampUpTo(scene === "whole" ? 480 : 520);
-  if (!noPos) api.setPosition({ zoom: 300, follow: 640, place: 516 }[scene] ?? 480, { dir: "N", speed: 64, jumped: true });
+  if (!noPos) stampUpTo(scene === "whole" ? AT(0.6) : AT(0.65));
+  if (!noPos) api.setPosition({ zoom: AT(0.38), follow: AT(0.8), place: AT(0.645) }[scene] ?? AT(0.6), { dir: "N", speed: 64, jumped: true });
   if (scene === "whole" || scene === "follow") api.setMode("demo");
   api.ui.go("map");
   await sleep(50);
@@ -148,7 +151,7 @@ async function run(f) {
       const zoomMs = frame(i => map.zoomBy(i < 30 ? 1.12 : 1 / 1.12), 60);
       map.showMile(api.data.MAX_M * 0.87, 8);
       const panMs = frame(i => { pe(w, svg, "pointerdown", 1, 200, 300); pe(w, svg, "pointermove", 1, 200 + (i % 2 ? 12 : -12), 312); pe(w, svg, "pointerup", 1, 200, 312); }, 60);
-      map.showMile(519, 30);
+      map.showMile(MID, 30);
       const deepMs = frame(i => map.zoomBy(i % 2 ? 1.05 : 1 / 1.05), 60);
       log(`frame cost with ${P.length} landmarks: zooming out-in ${zoomMs.toFixed(2)} ms, panning ${panMs.toFixed(2)} ms, zooming at 30x ${deepMs.toFixed(2)} ms (redraw is synchronous here; a phone is ~4x slower)`);
       check("a zoom frame costs under 8 ms here", zoomMs < 8, zoomMs.toFixed(2) + " ms");
@@ -158,22 +161,24 @@ async function run(f) {
   } else if (scene === "zoom") {
     map.setLayer("cams", true); map.setLayer("rest", true);
     map.nearMe();
-    const near = P.reduce((b, p) => (Math.abs(p.m - 309) < Math.abs(b.m - 309) ? p : b), P[0]);
+    const near = P.reduce((b, p) => (Math.abs(p.m - AT(0.38)) < Math.abs(b.m - AT(0.38)) ? p : b), P[0]);
     map.select("place", near);
     check("near me zooms in on you", map.view.z >= 12, "z=" + map.view.z);
-    // 2026-11-30, a real report: Near me flew to the spot saved on I-15, not to where the phone is
-    w.__VB_FAKE_GEO__ = { getCurrentPosition: ok => ok({ coords: { latitude: 33.6681, longitude: -117.3273, accuracy: 10 } }) }; // Lake Elsinore, off I-15
+    // I-5 Buddy 2026-11-30, a real report: Near me flew to the spot saved on the road, not to where the phone is
+    w.__VB_FAKE_GEO__ = { getCurrentPosition: ok => ok({ coords: { latitude: 33.8303, longitude: -116.5453, accuracy: 10 } }) }; // Palm Springs, 45 miles off I-15
     map.nearMe();
     check("near me goes to where the phone really is, off I-15", doc.querySelector(".mp-you").classList.contains("lost"), doc.querySelector(".mp-you").getAttribute("class"));
     delete w.__VB_FAKE_GEO__;
   } else if (scene === "place") {
-    const p = P.find(x => new RegExp(q.get("name") || "sacramento", "i").test(x.name)) || P[Math.floor(P.length / 2)];
+    // ?name= picks a landmark by name; by default the town nearest the middle of the road (picked by rule: the content changes)
+    const towns = P.filter(x => x.cat === "town");
+    const p = (q.get("name") && P.find(x => new RegExp(q.get("name"), "i").test(x.name))) || towns.reduce((b, x) => (Math.abs(x.m - MID) < Math.abs(b.m - MID) ? x : b), towns[0] || P[Math.floor(P.length / 2)]);
     map.showPlace(p);
     if (q.get("z")) map.showMile(p.m, +q.get("z"));
     check("showPlace selects it", map.selected && map.selected.item === p);
   } else if (scene === "cam" || scene === "camlive") {
     map.setLayer("cams", true);
-    const cam = api.data.CAMS.find(c => c.m > 515 && c.by === "Caltrans") || api.data.CAMS[0];
+    const cam = api.data.CAMS.find(c => c.m > 100 && c.by === "Caltrans") || api.data.CAMS[0];
     map.showMile(cam.m, 14);
     map.select("cam", cam);
     check("camera card shown", !!doc.querySelector(".mp-camcard"));
@@ -202,7 +207,7 @@ async function run(f) {
   } else if (scene === "follow") {
     map.setFollow(true);
     const gap = q.has("motion") ? 500 : 100; // with &motion (real time only), the marker glides between updates
-    for (let i = 1; i <= 6; i++) { api.setPosition(640 + i * 0.4, { dir: "N", speed: 64 }); await sleep(gap); }
+    for (let i = 1; i <= 6; i++) { api.setPosition(AT(0.8) + i * 0.4, { dir: "N", speed: 64 }); await sleep(gap); }
     if (q.has("motion")) await sleep(700);
     // no redraw() here: the marker must already be where the view is centered
     const v = map.view, core = doc.querySelector(".mp-you-pulse"), sr = svg.getBoundingClientRect();   // the pulse ring is centred on the marker, with or without the ride
@@ -404,9 +409,10 @@ async function gestures(api, w, doc, svg) {
   check("zoom-out button disabled at 1x", doc.querySelector('.mp-zb[aria-label="Zoom out"]').disabled);
   // tap a landmark dot: find it on screen through the selection ring, then tap near (not exactly on) it
   map.setLayer("cams", false); map.setLayer("rest", false);
-  map.showMile(519, 20);
+  const G0 = api.data.PLACES.reduce((b, x) => (Math.abs(x.m - 184) < Math.abs(b.m - 184) ? x : b), api.data.PLACES[0]).m;   // a landmark by Barstow
+  map.showMile(G0, 20);
   await settle();
-  const p = api.data.PLACES.find(x => Math.abs(x.m - 519) < 2) || api.data.PLACES[0];
+  const p = api.data.PLACES.find(x => Math.abs(x.m - G0) < 2) || api.data.PLACES[0];
   map.select("place", p); map.redraw();
   const ring = doc.querySelector(".mp-sel").getBoundingClientRect(), s2 = svg.getBoundingClientRect();
   map.clear(); map.redraw();
@@ -431,7 +437,7 @@ async function gestures(api, w, doc, svg) {
   chip.click(); map.redraw();
   check("camera glyphs hidden when off", shownCams() === 0);
   // follow: a drag turns it off
-  api.setPosition(519, { dir: "N", jumped: true });
+  api.setPosition(G0, { dir: "N", jumped: true });
   map.setFollow(true);
   await settle();
   check("Follow me zooms in on you", V().z >= 8, "z=" + V().z);
@@ -452,6 +458,7 @@ async function gestures(api, w, doc, svg) {
   check("touch-action none on the map surface only", w.getComputedStyle(svg).touchAction === "none" && w.getComputedStyle(mapEl).touchAction !== "none" && w.getComputedStyle(doc.body).touchAction !== "none");
   // stamps update the summary and the dots (on the next frame, or within 250 ms when frames are throttled)
   const sum0 = doc.querySelector(".mp-sum").textContent;
+  check("(setup) part of the road is stamped, not all of it", Object.keys(api.S.stamps).length > 10 && Object.keys(api.S.stamps).length < api.data.PLACES.length - 10, `${Object.keys(api.S.stamps).length} of ${api.data.PLACES.length}`);
   for (const x of api.data.PLACES) api.S.stamps[x.id] = 1;
   api.bus.emit("place:stamp", { place: api.data.PLACES[0] });
   await sleep(300);
@@ -602,7 +609,7 @@ async function follow2(api, w, doc, svg) {
   const off = Math.hypot(ring.left + ring.width / 2 - (sr.left + V().W / 2), ring.top + ring.height / 2 - (sr.top + V().H / 2));
   check("the next fix leaves the landmark in view", off < 3, off.toFixed(1) + " px from the middle");
   // showMile with Follow me on (a mile far from you, on the covered road)
-  map.setFollow(true); map.showMile(api.S.m > api.data.MAX_M / 2 ? 60 : api.data.MAX_M - 60, 9);
+  map.setFollow(true); map.showMile(api.S.m > (api.data.MIN_M + api.data.MAX_M) / 2 ? api.data.MIN_M + 60 : api.data.MAX_M - 60, 9);
   check("showMile turns Follow me off", map.follow === false);
   // two-finger tap with Follow me on keeps you in the middle
   map.setFollow(true);
@@ -617,16 +624,17 @@ async function follow2(api, w, doc, svg) {
   check("two-finger tap with Follow me zooms out around you", Math.abs(z0 / V().z - 2) < 0.05 && yoff < 2, `z ${z0.toFixed(1)} -> ${V().z.toFixed(1)}, you ${yoff.toFixed(1)} px from the middle`);
   map.setFollow(false);
   // the destination flag follows "dest" events right away, with no position update
-  api.S.dest = { name: "Redding", m: 677 };
+  api.S.dest = { ...api.data.DESTS[api.data.DESTS.length - 2] };   // a destination from the data, near the north end
   api.bus.emit("dest", api.S.dest);
   check("setting a destination shows the flag at once", !doc.querySelector(".mp-dest").hasAttribute("display"));
   api.S.dest = null;
   api.bus.emit("dest", null);
   check("clearing it removes the flag", doc.querySelector(".mp-dest").getAttribute("display") === "none");
-  api.S.dest = { name: "Redding", m: 677 };
+  api.S.dest = { ...api.data.DESTS[api.data.DESTS.length - 2] };   // a destination from the data, near the north end
   api.bus.emit("dest", api.S.dest);
   // double-tap on empty land zooms but keeps the card you were reading
-  const p = api.data.PLACES.find(x => /avenal|kettleman/i.test(x.name)) || api.data.PLACES[60];
+  // a landmark in open desert, with empty land beside the road to tap on (picked by rule: the longest gap to its neighbours)
+  const PL = api.data.PLACES, p = PL.slice(1, -1).filter(x => x.m > 190 && x.m < 290).reduce((b, x) => { const i = PL.indexOf(x), g = Math.min(x.m - PL[i - 1].m, PL[i + 1].m - x.m); return !b || g > b.g ? { x, g } : b; }, null).x;
   map.showPlace(p);
   map.showMile(p.m, 6);
   map.select("place", p);
@@ -650,7 +658,7 @@ async function follow2(api, w, doc, svg) {
 async function camCancel(api, w, doc) {
   const map = api.map;
   map.setLayer("cams", true);
-  const cams = api.data.CAMS.filter(c => c.m > 515 && c.by === "Caltrans").slice(0, 3);
+  const cams = api.data.CAMS.filter(c => c.m > 100 && c.by === "Caltrans").slice(0, 3);
   cams.forEach((c, i) => { c.img = "icons/icon-512.png?cam=" + i + "&t=" + Date.now(); }); // local stand-ins
   map.showMile(cams[0].m, 14);
   map.select("cam", cams[0]);
@@ -725,8 +733,9 @@ function layoutChecks(w, doc, map) {
   check("nothing pokes out sideways", over.length === 0, over.slice(0, 3).map(e => e.className).join(" | "));
 }
 
-/* At the whole-road view: every covered state named (neighbours like Oregon or Nevada are context, not named), the
-   road and all of every covered state in view, and no name on top of another or off the edge of the map. */
+/* At the whole-road view: every covered state named (neighbours like Arizona are context, not named), the road itself
+   framed with about a degree of margin (I-15 crosses only a corner of California and of Nevada: framing the whole
+   states would leave it a sliver), and no name on top of another or off the edge of the map. */
 function labelChecks(w, doc, api) {
   const shown = sel => [...doc.querySelectorAll(sel)].filter(e => !e.closest("[display='none']"));
   const states = shown(".mp-stname");
@@ -741,15 +750,19 @@ function labelChecks(w, doc, api) {
   const mapBox = box(doc.querySelector(".mp-svg"));
   const r2 = r => `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.right)},${Math.round(r.bottom)}`;
   const tints = [...doc.querySelectorAll(".mp-tint")];
-  check("the whole-road view frames every covered state", tints.length === covered.length && tints.every(t => inside(box(t), mapBox)),
+  check("every covered state is tinted, and the view does not try to fit the whole states (they run off the frame)", tints.length === covered.length && tints.every(t => !inside(box(t), mapBox)),
     tints.map(t => `${t.getAttribute("class")} ${r2(box(t))}`).join("; ") + ` in ${r2(mapBox)}`);
   const road = box(doc.querySelector(".mp-road"));
-  check("and the whole road", inside(road, mapBox) && road.height > mapBox.height * 0.55, `${r2(road)} in ${r2(mapBox)}`);
+  // margins in degrees of latitude, from the road's own height on screen
+  const lats = api.data.ROUTE.map(r => r[1]), pxDeg = road.height / (Math.max(...lats) - Math.min(...lats));
+  const marg = [road.top - mapBox.top, mapBox.bottom - road.bottom, road.left - mapBox.left, mapBox.right - road.right].map(px => px / pxDeg);
+  check("the whole-road view frames the whole road", inside(road, mapBox) && road.height > mapBox.height * 0.45 && road.width > mapBox.width * 0.35, `${r2(road)} in ${r2(mapBox)}`);
+  check("with about a degree of margin around it (0.7 to 2.3 degrees on every side)", marg.every(d => d >= 0.7 && d <= 2.3), marg.map(d => d.toFixed(2)).join(", ") + " degrees (top, bottom, left, right)");
   check("neighbour outlines are drawn as context", !!doc.querySelector(".mp-nbr") || outlined.size === covered.length);
   // the words come from the data too: the road's length (rounded, as on the Drive tab) and what lies past each end
   const E = api.data.ENDS, label = doc.querySelector(".mp-map").getAttribute("aria-label") || "", title = doc.querySelector("#view-map .view-title").textContent;
   check("the map's name for screen readers says where the road runs, from data.ENDS", label.includes(`from ${E.S.long} to ${E.N.long}`) && (covered.length !== 1 || label.includes(`in ${covered[0].name}`)), label);
-  check("the title is the road's length, rounded like the Drive tab", title === `${Math.round(api.data.MAX_M).toLocaleString("en-US")} miles of I-15`, title);
+  check("the title is the road's length (LEN_M: it starts at mile 5.6, not 0), rounded like the Drive tab", title === `${Math.round(api.data.LEN_M).toLocaleString("en-US")} miles of I-15` && Math.round(api.data.LEN_M) < Math.round(api.data.MAX_M) - 3, title);
   const cities = shown(".mp-city text").map(box);
   const sea = shown(".mp-seaname");
   if (sea.length) {
@@ -800,9 +813,9 @@ async function runFake() {
   console.warn = (...a) => { if (String(a[0]).includes("[map]")) errors.push(a.join(" ")); origWarn.apply(console, a); };
   const handlers = {};
   const bus = { on(e, fn) { (handlers[e] = handlers[e] || []).push(fn); return () => {}; }, emit(e, d) { for (const fn of handlers[e] || []) fn(d); } };
-  const route = [[0, 32.54, -117.03], [100, 33.5, -117.6], [400, 37, -121], [797, 42, -122.6]];
+  const route = [[5.6, 32.78, -117.11], [96, 33.88, -117.54], [184, 34.89, -117.01], [338, 36.17, -115.16]];
   const data = variant === "nothing" ? {} :
-    variant === "routeonly" ? { ROUTE: route, MAX_M: 797 } :
+    variant === "routeonly" ? { ROUTE: route, MAX_M: 338 } :
     { ROUTE: [], PLACES: [], CAMS: [], REST: [], DESTS: [], OUTLINE: [], STATES: [], CATS: {}, CAT_ICON: {} };
   const api = variant === "nobus" ? { data: { ROUTE: route } } : {
     S: { m: variant === "routeonly" ? 200 : null, dir: "N", mode: "off", stamps: {} }, settings: { live: false }, bus, data,
