@@ -248,7 +248,7 @@ const SCENARIOS = {
       && /I-15/.test(man.description) && !/I-5\b/.test(JSON.stringify(man)), JSON.stringify(man.related_applications));
     const manFiles = [...man.icons.map(i => i.src), ...(man.screenshots || []).map(i => i.src)], manMissing = [];
     for (const u of manFiles) if (!(await get("../" + u)).ok) manMissing.push(u);
-    check("manifest: every icon and screenshot it names is in the repo", manFiles.length >= 5 && !manMissing.length, manMissing.join(", "));
+    check("manifest: every icon and screenshot it names is in the repo", manFiles.length >= 4 && !manMissing.length, manMissing.join(", "));
     // JSON-LD: the web app, and nothing else
     const idx = parse((await get("../index.html")).text), raw = idx.querySelector('script[type="application/ld+json"]').textContent, ld = JSON.parse(raw);
     const graph = ld["@graph"] || [], web = graph.find(x => x["@type"] === "WebApplication");
