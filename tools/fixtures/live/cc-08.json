@@ -1,0 +1,548 @@
+{
+ "data": [
+  {
+   "cc": {
+    "index": "8-SBD-15-14.7-N-CP1",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Devore Jct. 215/15 thru to  Main St in Hesperia",
+     "nearbyPlace": "San Bernardino",
+     "longitude": "-117.419550",
+     "latitude": "34.232480",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-21.9-N-CP2",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Cajon Jct. SR-138 thru to  Cajon Summit",
+     "nearbyPlace": "Cajon Junction",
+     "longitude": "-117.475055",
+     "latitude": "34.312222",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-28.8-N-CP3",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Cajon Summit thru to  Main St in Hesperia",
+     "nearbyPlace": "Oak Hills",
+     "longitude": "-117.433051",
+     "latitude": "34.362292",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-33.9-S-CP4",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Main St in Hesperia thru to  Cajon Summit",
+     "nearbyPlace": "Hesperia",
+     "longitude": "-117.382732",
+     "latitude": "34.423462",
+     "elevation": "0",
+     "direction": "South",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-29.0-S-CP5",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Cajon Summit thru to  Devore Jct. 215/15",
+     "nearbyPlace": "Oak Hills",
+     "longitude": "-117.430273",
+     "latitude": "34.365340",
+     "elevation": "0",
+     "direction": "South",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-150.0-N-CP6",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Halloran Springs thru to  State Line",
+     "nearbyPlace": "Baker",
+     "longitude": "-115.887900",
+     "latitude": "35.375460",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-171.5-N-CP7",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Mountain Pass Bailey Rd thru to  State Line",
+     "nearbyPlace": "Mountain Pass",
+     "longitude": "-115.529168",
+     "latitude": "35.468155",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-182.0-S-CP8",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Yates Well Rd thru to  Mountain Pass Bailey Rd",
+     "nearbyPlace": "Nipton",
+     "longitude": "-115.418083",
+     "latitude": "35.544184",
+     "elevation": "0",
+     "direction": "South",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-171.7-S-CP9",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Mountain Pass Bailey Rd thru to  Halloran Springs",
+     "nearbyPlace": "Mountain Pass",
+     "longitude": "-115.523397",
+     "latitude": "35.467788",
+     "elevation": "0",
+     "direction": "South",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-21.9-E-CP10",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Jct. 138 connector",
+     "nearbyPlace": "Cajon Junction",
+     "longitude": "-117.475905",
+     "latitude": "34.312943",
+     "elevation": "0",
+     "direction": "East",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-2",
+     "statusDescription": "Chains are required on all vehicles except four wheel drive vehicles with snow tread tires on all four wheels."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-14.0-N-CP11",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Kenwood Ave (not in service)",
+     "nearbyPlace": "Devore",
+     "longitude": "-117.413116",
+     "latitude": "34.227753",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "false",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-2",
+     "statusDescription": "Chains are required on all vehicles except four wheel drive vehicles with snow tread tires on all four wheels."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-15-16.0-N-CP12",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Cleghorn Rd",
+     "nearbyPlace": "Devore",
+     "longitude": "-117.451572",
+     "latitude": "34.287392",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SBd",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "Chains?",
+     "statusDescription": ""
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-138-15.2-E-CP1",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Jct. Rte 15 thru to  Jct. Rte 2",
+     "nearbyPlace": "Cajon Junction",
+     "longitude": "-117.480064",
+     "latitude": "34.308172",
+     "elevation": "0",
+     "direction": "East",
+     "county": "SBd",
+     "route": "SR-138",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-2",
+     "statusDescription": "Chains are required on all vehicles except four wheel drive vehicles with snow tread tires on all four wheels."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-18-26.5-N-CP1",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Waterman Canyon thru to  Crestline cutoff",
+     "nearbyPlace": "San Bernardino",
+     "longitude": "-117.275000",
+     "latitude": "34.191000",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SBd",
+     "route": "SR-18",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-1",
+     "statusDescription": "Chains are required on all vehicles except passenger vehicles and pickups under 6,000 pounds gross weight and equipped with snow tires on at least two drive wheels."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-330-29.9-N-CP1",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Highland Ave thru to  Running Springs",
+     "nearbyPlace": "Highland",
+     "longitude": "-117.170000",
+     "latitude": "34.150000",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SBd",
+     "route": "SR-330",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-2",
+     "statusDescription": "Chains are required on all vehicles except four wheel drive vehicles with snow tread tires on all four wheels."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "8-SBD-38-10.0-E-CP1",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "Bryant St thru to  Angelus Oaks",
+     "nearbyPlace": "Mentone",
+     "longitude": "-117.060000",
+     "latitude": "34.075000",
+     "elevation": "0",
+     "direction": "East",
+     "county": "SBd",
+     "route": "SR-38",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  }
+ ]
+}

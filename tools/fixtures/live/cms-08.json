@@ -1,0 +1,1200 @@
+{
+ "data": [
+  {
+   "cms": {
+    "index": "800011",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "RIV 15 NB [000.50] SD CO LINE (32)",
+     "nearbyPlace": "RIVERSIDE CO",
+     "longitude": "-117.137989",
+     "latitude": "33.440663",
+     "elevation": "1",
+     "direction": "North",
+     "county": "Riverside",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SR-91 39 MIN",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800075",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "RIV 15 NB [020.25] 0.7 mi S/O Main (75)",
+     "nearbyPlace": "LAKE ELSINORE",
+     "longitude": "-117.312890",
+     "latitude": "33.672277",
+     "elevation": "1",
+     "direction": "North",
+     "county": "Riverside",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "HWY-74 AT GRAND ",
+      "phase1Line2": "EXPECT DELAYS",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800001",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "RIV 15 NB [039.11] 0.4 mi N/O ONTARIO AVE (1)",
+     "nearbyPlace": "RIVERSIDE CO",
+     "longitude": "-117.534341",
+     "latitude": "33.851780",
+     "elevation": "1",
+     "direction": "North",
+     "county": "Riverside",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "VIA SR-91 TO ",
+      "phase1Line2": "CA-71 10 MIN",
+      "phase1Line3": "CA-60 18 MIN"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800053",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "RIV 15 NB [047.70] 68TH STR (53)",
+     "nearbyPlace": "RIVERSIDE CO",
+     "longitude": "-117.548517",
+     "latitude": "33.961951",
+     "elevation": "1",
+     "direction": "North",
+     "county": "Riverside",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800074",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "RIV 15 SB [011.98] 1.4 mi N/O Cal Oaks (74)",
+     "nearbyPlace": "MURRIETA",
+     "longitude": "-117.224815",
+     "latitude": "33.578609",
+     "elevation": "1",
+     "direction": "South",
+     "county": "Riverside",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800076",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "RIV 15 SB [028.51] 1.8 mi N/O Lake (76)",
+     "nearbyPlace": "RIVERSIDE CO",
+     "longitude": "-117.423482",
+     "latitude": "33.735859",
+     "elevation": "1",
+     "direction": "South",
+     "county": "Riverside",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "HWY-74 AT GRAND ",
+      "phase1Line2": "EXPECT DELAYS",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800002",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "RIV 15 SB [044.67] 1.1 mi S/O 6TH (2)",
+     "nearbyPlace": "NORCO",
+     "longitude": "-117.557108",
+     "latitude": "33.920287",
+     "elevation": "1",
+     "direction": "South",
+     "county": "Riverside",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "VIA SR-91 TO ",
+      "phase1Line2": "CA-71 12 MIN",
+      "phase1Line3": "I-215 20 MIN"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800017",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 NB [005.90] 0.5 mi S/O Baseline N (17)",
+     "nearbyPlace": "RANCHO CUCAMONGA",
+     "longitude": "-117.524085",
+     "latitude": "34.112582",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "Devore15 MIN",
+      "phase1Line2": "US-39530 MIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800034",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 NB [011.54] 0.5 mi S/O Sierra (34)",
+     "nearbyPlace": "FONTANA",
+     "longitude": "-117.454842",
+     "latitude": "34.169815",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800018",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 NB [018.20] 3 mi N/O Kenwood (18)",
+     "nearbyPlace": "SAN BERNARDINO CO",
+     "longitude": "-117.449104",
+     "latitude": "34.273602",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800042",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 NB [030.40] S/O SR 395 (42)",
+     "nearbyPlace": "HESPERIA",
+     "longitude": "-117.415074",
+     "latitude": "34.382792",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "N/B 15 OUTLET CTR",
+      "phase1Line2": "2 RT LNS  CLOSED",
+      "phase1Line3": "EXPECT DELAYS"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800054",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 NB [051.45] Dale Evans Pkwy (54)",
+     "nearbyPlace": "APPLE VALLEY",
+     "longitude": "-117.227816",
+     "latitude": "34.630601",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800055",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 NB [068.52] LENWOOD (55)",
+     "nearbyPlace": "BARSTOW",
+     "longitude": "-117.087539",
+     "latitude": "34.843469",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800048",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 NB [135.80] S/O BAKER ROAD (48)",
+     "nearbyPlace": "SAN BERNARDINO CO",
+     "longitude": "-116.084741",
+     "latitude": "35.256019",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800016",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 SB [005.90] 0.5 mi S/O Baseline S (16)",
+     "nearbyPlace": "RANCHO CUCAMONGA",
+     "longitude": "-117.525373",
+     "latitude": "34.112346",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800035",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 SB [010.00] 0.2 mi N/O Summit (35)",
+     "nearbyPlace": "FONTANA",
+     "longitude": "-117.471839",
+     "latitude": "34.156755",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800019",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 SB [018.20] 3 mi N/O Kenwood (19)",
+     "nearbyPlace": "SAN BERNARDINO CO",
+     "longitude": "-117.450714",
+     "latitude": "34.275641",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800043",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 SB [030.40] S/O SR 395 (43)",
+     "nearbyPlace": "HESPERIA",
+     "longitude": "-117.415258",
+     "latitude": "34.383540",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "CHAIN CONDITIONS ",
+      "phase1Line2": "EXIST IN ",
+      "phase1Line3": "MOUNTAIN AREAS"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800021",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 SB [045.60] 0.5 mi N/O Stoddard (21)",
+     "nearbyPlace": "VICTORVILLE",
+     "longitude": "-117.279544",
+     "latitude": "34.569058",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800044",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 SB [070.80] N/O JCT 58 (44)",
+     "nearbyPlace": "BARSTOW",
+     "longitude": "-117.067500",
+     "latitude": "34.879072",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800022",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 SB [080.60] 1.1 mi S/O Yermo Rd. (22)",
+     "nearbyPlace": "BARSTOW",
+     "longitude": "-116.908817",
+     "latitude": "34.901435",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SR-138 TO CLOSE AT",
+      "phase1Line2": "CAJON JCT",
+      "phase1Line3": "11/15 7AM-7PM"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "TUNE TO 1610 AM",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800049",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 SB [139.30] N/O BAKER ROAD (49)",
+     "nearbyPlace": "SAN BERNARDINO CO",
+     "longitude": "-116.040365",
+     "latitude": "35.287850",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "False",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "OUT OF SERVICE",
+      "phase1Line2": "MUST NOT",
+      "phase1Line3": "SHOW"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800036",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 15 SB [182.00] Yates Wells Rd (36)",
+     "nearbyPlace": "SAN BERNARDINO CO",
+     "longitude": "-115.416906",
+     "latitude": "35.548358",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Bernardino",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "CHAIN CONDITIONS ",
+      "phase1Line2": "EXIST IN ",
+      "phase1Line3": "MOUNTAIN AREAS"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800101",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 215 NB [010.20] 0.3 mi N/O Palm (61)",
+     "nearbyPlace": "SAN BERNARDINO",
+     "longitude": "-117.330000",
+     "latitude": "34.180000",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Bernardino",
+     "route": "I-215",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "NOT I-15",
+      "phase1Line2": "MUST NOT",
+      "phase1Line3": "SHOW"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800102",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "RIV 91 EB [005.10] Main St (9)",
+     "nearbyPlace": "CORONA",
+     "longitude": "-117.560000",
+     "latitude": "33.883000",
+     "elevation": "1",
+     "direction": "East",
+     "county": "Riverside",
+     "route": "SR-91",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "NOT I-15",
+      "phase1Line2": "MUST NOT",
+      "phase1Line3": "SHOW"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "800103",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "8",
+     "locationName": "SBD 10 EB [009.00] Etiwanda (12)",
+     "nearbyPlace": "ONTARIO",
+     "longitude": "-117.523000",
+     "latitude": "34.066000",
+     "elevation": "1",
+     "direction": "East",
+     "county": "San Bernardino",
+     "route": "I-10",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "NOT I-15",
+      "phase1Line2": "MUST NOT",
+      "phase1Line3": "SHOW"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  }
+ ]
+}

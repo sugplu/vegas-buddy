@@ -1,0 +1,694 @@
+{
+ "data": [
+  {
+   "cms": {
+    "index": "1106530",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "030-NB 15 @ AERO DR",
+     "nearbyPlace": "CCTV061",
+     "longitude": "-117.113754",
+     "latitude": "32.810355",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106545",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "045-NB 15 NO SR52 [EXP]",
+     "nearbyPlace": "None",
+     "longitude": "-117.114958",
+     "latitude": "32.853650",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106541",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "041-NB 15 JSO MIRAMAR WY [EXP]",
+     "nearbyPlace": "CCTV038",
+     "longitude": "-117.107187",
+     "latitude": "32.875163",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106529",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "029-NB 15 JNO MIRAMAR RD [EXP]",
+     "nearbyPlace": "CCTV040",
+     "longitude": "-117.115770",
+     "latitude": "32.895972",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106508",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "007-SB 15 JNO MIRAMAR WY",
+     "nearbyPlace": "CCTV040",
+     "longitude": "-117.109988",
+     "latitude": "32.882304",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106547",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "047-NB 15 JNO MIRA MESA BLVD [EXP]",
+     "nearbyPlace": "CCTV041",
+     "longitude": "-117.115688",
+     "latitude": "32.918693",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "False",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "Blank",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106550",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "050-NB 15 JNO MERCY RD",
+     "nearbyPlace": "CCTV042",
+     "longitude": "-117.110765",
+     "latitude": "32.937376",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106535",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "035-NB 15 JNO SR56 [EXP]",
+     "nearbyPlace": "CCTV044, CCTV045",
+     "longitude": "-117.092987",
+     "latitude": "32.968093",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106538",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "038-SB 15 JNO RANCHO BERNARDO RD [EXP]",
+     "nearbyPlace": "CCTV085",
+     "longitude": "-117.076060",
+     "latitude": "33.037903",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106553",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "053-NB 15 JSO CITRACADO PKWY",
+     "nearbyPlace": "CCTV088",
+     "longitude": "-117.079058",
+     "latitude": "33.089422",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106522",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "022-SB 15 @ EL NORTE (ESCONDIDO)",
+     "nearbyPlace": "CCTV382, CCTV383",
+     "longitude": "-117.104857",
+     "latitude": "33.145698",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106557",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "057-SB 15 JNO SR76",
+     "nearbyPlace": "None",
+     "longitude": "-117.159374",
+     "latitude": "33.341941",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "SLOW DOWN",
+      "phase1Line2": "IN THE RAIN",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "MOVE OVER",
+      "phase2Line2": "FOR HWY WORKERS",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106515",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "015-NB 15 JNO SR94 INTERCHANGE",
+     "nearbyPlace": "CCTV078",
+     "longitude": "-117.115507",
+     "latitude": "32.722917",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-15",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "PAST THE END",
+      "phase1Line2": "MUST NOT",
+      "phase1Line3": "SHOW"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106001",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "001-NB 5 JNO VIA DE LA VALLE",
+     "nearbyPlace": "CCTV010",
+     "longitude": "-117.255000",
+     "latitude": "32.985000",
+     "elevation": "1",
+     "direction": "North",
+     "county": "San Diego County",
+     "route": "I-5",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "NOT I-15",
+      "phase1Line2": "MUST NOT",
+      "phase1Line3": "SHOW"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1106002",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "20:01:04"
+    },
+    "location": {
+     "district": "Not Reported",
+     "locationName": "012-SB 163 @ GENESEE AVE",
+     "nearbyPlace": "CCTV020",
+     "longitude": "-117.155000",
+     "latitude": "32.800000",
+     "elevation": "1",
+     "direction": "South",
+     "county": "San Diego County",
+     "route": "SR-163",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.5",
+     "alignment": "",
+     "milepost": "0.5"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-01",
+      "messageTime": "20:00:43"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "NOT I-15",
+      "phase1Line2": "MUST NOT",
+      "phase1Line3": "SHOW"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  }
+ ]
+}

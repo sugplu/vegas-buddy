@@ -7,19 +7,24 @@
 <title>Vegas Buddy live module test</title>
 <!--
   Drives the live module (js/live.js) inside the real app and checks it. Results: bottom bar + console "[test-live] ...".
-  ?s=      mock (default) | traffic | trafficold | optin | cadence | timers | south | north | la | fail | nopos | end | real | unit
-           speech | chains | alertupd | deadzone | partial | nowx | srcfail | toggle | retry | camvis
-           (north: the last miles before the Oregon line and past it; la: a Caltrans camera strip and side-by-side weather)
+  ?s=      mock (default) | traffic | trafficold | optin | cadence | timers | south | stateline | nevada | nevadasouth | la | fail
+           nopos | end | real | unit | speech | chains | chainsapi | trafficpass | alertupd | deadzone | partial | nowx | srcfail
+           toggle | retry | camvis
+           (stateline: the last California miles before Nevada and across the line; nevada: in Nevada heading north, where
+            there is no traffic, sign, camera or chain data, only weather; nevadasouth: leaving Las Vegas heading south;
+            la: the Inland Empire, where Los Angeles drivers join: a camera strip and side-by-side weather)
   ?theme=  dark | light       ?view= top | more | block | wx | cams | sheet-cam | sheet-alert | sheet-chain | sheet-wx
   ?w= ?h=  iframe width and height (default 430 x 932)   ?m= & ?dir= start mile and direction for s=real
   ?tap=no|on (optin) also taps "Not now" or "Turn on"   ?names=1 (unit) logs every camera name the cleaner changes
   ?next=1  (sheet-cam) taps "Farther"          ?sw=1 loads index.html itself, with its service worker
   ?speech=real  keeps the browser's own speechSynthesis (default: a fake one, so voice.js's queue really runs)
   ?dbg=1   (speech) logs every synthesizer event and every item voice.js starts, with times
-  traffic, trafficold: /api/traffic answers from tools/traffic-sample.json (rewritten to the current time); the other
-  scenarios leave it unanswered, like a phone with no route to the server.
-  Mocked scenarios answer weather.gov and Caltrans from tools/live/*.json (real feeds saved earlier; statuses edited to
-  show chain controls and a two-page sign). s=real uses the network. Long virtual budgets: s=timers 400000,
+  traffic*, stateline, nevada*: /api/traffic answers from tools/traffic-sample.json (I-15 incidents, rewritten to the
+  current time); the other scenarios leave it unanswered, like a phone with no route to the server.
+  Mocked scenarios answer weather.gov from this page and Caltrans from tools/fixtures/live/*.json: small synthetic feeds
+  in Caltrans' own shape for districts 8 and 11, with I-15 rows named the way the real feeds name them (the real
+  downloads in tools/live/ are not committed); statuses are edited here to show chain controls on Cajon Pass and a
+  two-page sign. s=real uses the network. Long virtual budgets: s=timers 400000,
   s=speech 300000, s=alertupd 900000, s=retry 1500000, s=camvis 150000.
   By default the app is loaded as srcdoc with service-worker registration stubbed: in a fresh headless profile the
   worker claims the page mid-test and main.js reloads it. ?sw=1 keeps the real behavior (the run is retried once).
@@ -159,7 +164,7 @@ async function liveMod(win, doc) {
   return (await until(() => win.__liveMod, 4000))._test;
 }
 /** Cameras between two miles show a local picture instead of the live one: headless virtual time stands still while
-    a camera server answers (2 to 5 s each near Yreka), and these scenarios test the strip, not the pictures. */
+    a camera server answers (seconds each), and these scenarios test the strip, not the pictures. */
 function localCams(api, from, to) {
   api.data.CAMS.forEach((c, i) => { if (c.m >= from && c.m <= to) c.img = `icons/icon-192.png?cam=${i}`; });
 }
@@ -171,29 +176,26 @@ async function refreshNow(api) {
   await wait(100);
 }
 
-/* ---------- samples from tools/live (real Caltrans answers saved earlier) ---------- */
+/* ---------- samples from tools/fixtures/live (synthetic feeds in Caltrans' shape, see the header) ---------- */
 const SAMPLE = {};
 async function sample(name) {
-  if (!SAMPLE[name]) { const r = await fetch("live/" + name); SAMPLE[name] = { status: r.status, buf: await r.arrayBuffer() }; }
+  if (!SAMPLE[name]) { const r = await fetch("fixtures/live/" + name); SAMPLE[name] = { status: r.status, buf: await r.arrayBuffer() }; }
   return SAMPLE[name];
 }
 const json = buf => JSON.parse(new TextDecoder().decode(buf));
 
 /* ---------- fake weather.gov ---------- */
-// Town names by corridor mile. The ones past mile 797 (Oregon and Washington) only come up in a build of the data that
-// covers those states; a California-only road ends at the Oregon line.
-const TOWNS = [[0, "San Ysidro"], [17, "San Diego"], [54, "Oceanside"], [109, "Anaheim"], [135, "Los Angeles"], [168, "Santa Clarita"], [199, "Gorman"],
-  [215, "Grapevine"], [309, "Kettleman City"], [403, "Los Banos"], [450, "Tracy"], [473, "Stockton"], [490, "Lodi"], [519, "Sacramento"],
-  [577, "Williams"], [649, "Red Bluff"], [677, "Redding"], [700, "Lakehead"], [712, "Lamoine"], [724, "Castella"], [730, "Dunsmuir"],
-  [738, "Mount Shasta"], [748, "Weed"], [776, "Yreka"], [790, "Hornbrook"], [816, "Ashland"], [827, "Medford"], [855, "Grants Pass"],
-  [880, "Wolf Creek"], [921, "Roseburg"], [991, "Eugene"], [1050, "Salem"], [1097, "Portland"], [1141, "Longview"], [1210, "Olympia"],
-  [1238, "Tacoma"], [1270, "Seattle"], [1297, "Everett"], [1358, "Bellingham"], [1381, "Blaine"]];
+// Town names by corridor mile (California exit numbers; Nevada is the state line, 295.85, plus the Nevada exit number).
+const TOWNS = [[6, "San Diego"], [18, "Poway"], [31, "Escondido"], [46, "Pala"], [58, "Temecula"], [65, "Murrieta"], [75, "Lake Elsinore"],
+  [96, "Corona"], [109, "Ontario"], [112, "Rancho Cucamonga"], [125, "Devore"], [131, "Cajon Junction"], [143, "Hesperia"], [150, "Victorville"],
+  [184, "Barstow"], [191, "Yermo"], [215, "Newberry Springs"], [246, "Baker"], [281, "Mountain Pass"], [297, "Primm"], [308, "Jean"],
+  [321, "Sloan"], [330, "Enterprise"], [338, "Las Vegas"]];
 function town(m) { let b = TOWNS[0]; for (const t of TOWNS) if (Math.abs(t[0] - m) < Math.abs(b[0] - m)) b = t; return b[1]; }
 function iso(t) { return new Date(t).toISOString(); }
 function forecastFor(api, m) {
   const ft = api.data.elevAt(m) || 0;
   const hi = Math.round(64 - ft / 1000 * 6), lo = hi - 15;
-  const wet = m > 690 && m < 830, snowy = ft > 2000;
+  const wet = m > 118 && m < 150, snowy = ft > 2000;   // a winter storm over Cajon Pass
   const p = (n, name, day, temp, short, wind, pop, detail) => ({ number: n, name, startTime: iso(NOW + (n - 1) * 12 * 3600e3 - 3600e3), endTime: iso(NOW + n * 12 * 3600e3 - 3600e3),
     isDaytime: day, temperature: temp, temperatureUnit: "F", windSpeed: wind, windDirection: "S", shortForecast: short, probabilityOfPrecipitation: { value: pop }, detailedForecast: detail });
   return { properties: { periods: [
@@ -203,26 +205,25 @@ function forecastFor(api, m) {
     p(4, "Wednesday Night", false, lo - 2, "Partly Cloudy", "5 mph", 10, "Partly cloudy, with a low around " + (lo - 2) + "."),
   ] } };
 }
-/* The Shasta warning. NWS gives each update of a product a new id (messageType "Update") that lists the earlier ids
+/* The Cajon Pass warning. NWS gives each update of a product a new id (messageType "Update") that lists the earlier ids
    in properties.references; s=alertupd changes v, refs and event between refreshes. */
 const WSW = { v: 1, refs: true, event: "Winter Storm Warning" };
 function alertsFor(m) {
   const feats = [];
   const A = (id, event, severity, area, extra = {}) => feats.push({ id: "urn:oid:mock." + id, properties: Object.assign({
-    id: "urn:oid:mock." + id, areaDesc: area, status: "Actual", messageType: "Alert", severity, event, senderName: "NWS Sacramento CA",
+    id: "urn:oid:mock." + id, areaDesc: area, status: "Actual", messageType: "Alert", severity, event, senderName: "NWS San Diego CA",
     onset: iso(NOW - 2 * 3600e3), effective: iso(NOW - 2 * 3600e3), expires: iso(NOW + 8 * 3600e3), ends: iso(NOW + 20 * 3600e3),
     headline: event + " issued by NWS", description: "", instruction: "", parameters: {} }, extra) });
   const refs = WSW.refs ? Array.from({ length: WSW.v - 1 }, (_, i) => ({ "@id": `https://api.weather.gov/alerts/urn:oid:mock.wsw.${i + 1}`,
     identifier: `urn:oid:mock.wsw.${i + 1}`, sender: "w-nws.webmaster@noaa.gov", sent: iso(NOW - (WSW.v - i) * 3600e3) })) : [];
-  if (m >= 700 && m <= 800) A("wsw." + WSW.v, WSW.event, "Severe", "Shasta Lake and North Shasta County; Mount Shasta and Western Siskiyou County", {
+  if (m >= 105 && m <= 160) A("wsw." + WSW.v, WSW.event, "Severe", "San Bernardino County Mountains; Victor Valley and Cajon Pass", {
     messageType: WSW.v > 1 ? "Update" : "Alert", references: refs,
-    senderName: "NWS Medford OR",
     parameters: { NWSheadline: ["WINTER STORM WARNING IN EFFECT UNTIL 10 AM PST WEDNESDAY ABOVE 2500 FEET"] },
-    description: "* WHAT...Heavy snow expected above 2500 feet. Total snow accumulations of 8 to 14 inches. Winds gusting as high as 45 mph.\n\n* WHERE...Interstate 15 from Lakehead to Weed, including Dunsmuir and Mount Shasta City.\n\n* WHEN...Until 10 AM PST Wednesday.\n\n* IMPACTS...Travel could be very difficult to impossible. The hazardous conditions could impact the morning commute.",
+    description: "* WHAT...Heavy snow expected above 2500 feet. Total snow accumulations of 8 to 14 inches. Winds gusting as high as 45 mph.\n\n* WHERE...Interstate 15 through Cajon Pass, from Devore to Hesperia.\n\n* WHEN...Until 10 AM PST Wednesday.\n\n* IMPACTS...Travel could be very difficult to impossible. The hazardous conditions could impact the morning commute.",
     instruction: "If you must travel, keep an extra flashlight, food, and water in your vehicle in case of an emergency.\nThe latest road conditions for California can be obtained by calling 1-800-427-7623." });
-  if (m >= 640 && m <= 720) A("wind.1", "Wind Advisory", "Moderate", "South-Central Shasta County Including Redding Metro; Northern Sacramento Valley", { description: "* WHAT...South winds 20 to 30 mph with gusts up to 45 mph.\n\n* WHERE...Redding and the northern Sacramento Valley.\n\n* WHEN...Until 4 PM PST Wednesday." });
-  // the last miles before the Oregon line (the alert points ahead of mile 700 end there, at the end of the road)
-  if (m >= 790 && m <= 840) A("wwa.1", "Winter Weather Advisory", "Moderate", "Central Siskiyou County Including Shasta Valley", { onset: iso(NOW + 6 * 3600e3), senderName: "NWS Medford OR", description: "* WHAT...Snow expected. Total snow accumulations of 2 to 5 inches.\n\n* WHERE...Interstate 15 from Yreka to the Oregon line, including Hornbrook and Hilt." });
+  if (m >= 60 && m <= 125) A("wind.1", "Wind Advisory", "Moderate", "San Bernardino and Riverside County Valleys-The Inland Empire; Santa Ana Mountains and Foothills", { description: "* WHAT...Northeast winds 20 to 30 mph with gusts up to 45 mph.\n\n* WHERE...The Inland Empire, below Cajon Pass.\n\n* WHEN...Until 4 PM PST Wednesday." });
+  // the Mojave from the Baker grade to the Nevada line and on to Las Vegas (the alert points of a drive toward Nevada end there)
+  if (m >= 200 && m <= 340) A("wwa.1", "Winter Weather Advisory", "Moderate", "Eastern Mojave Desert, including the Mojave National Preserve", { onset: iso(NOW + 6 * 3600e3), senderName: "NWS Las Vegas NV", description: "* WHAT...Snow expected. Total snow accumulations of 2 to 5 inches.\n\n* WHERE...Interstate 15 from Halloran Summit to the Nevada state line, including Mountain Pass." });
   A("beach.1", "Beach Hazards Statement", "Moderate", "San Diego County Coastal Areas");                 // not a road hazard: dropped
   A("test.1", "Winter Storm Warning", "Severe", "Test Zone", { status: "Test" });                        // test message: dropped
   A("old.1", "High Wind Warning", "Severe", "Old Zone", { ends: iso(NOW - 3600e3), expires: iso(NOW - 3600e3) }); // over: dropped
@@ -238,12 +239,12 @@ function editCC(d, api) {
   const set = (c, st) => { c.statusData.status = st; c.statusData.statusDescription = CC_DESC[st]; };
   for (const row of d.data) {
     const c = row.cc, L = c.location;
-    if (L.route !== "I-15") continue;
-    const lat = +L.latitude;
+    if (L.route !== "I-15" || /^(true)$/i.test(String(c.inService)) === false || !/^R-0$/.test(c.statusData.status)) continue;   // the fixture's junk rows stay as they are
+    const m = api.geo.locate(+L.latitude, +L.longitude).m;
     if (SCEN === "south") continue;
-    if (lat > 40.95 && lat < 41.1 && L.direction === "North") set(c, "R-1");      // Lakehead
-    else if (lat >= 41.1 && lat < 41.5) set(c, "R-2");                          // Castella, Dunsmuir, Mount Shasta, Weed
-    else if ((SCEN === "chains" || SCEN === "chainsapi") && lat >= 41.7 && lat < 42) set(c, "R-2"); // Yreka to Hilt: 34 mi past Mount Shasta
+    if (m > 121 && m < 126 && L.direction === "North") set(c, "R-1");            // Devore (Caltrans' nearby place: San Bernardino)
+    else if (m >= 126 && m < 146) set(c, "R-2");                                 // Cajon Junction, Cajon Summit, Hesperia (both directions)
+    else if ((SCEN === "chains" || SCEN === "chainsapi") && m >= 255 && m < 295) set(c, "R-2"); // Halloran to Mountain Pass: 120 mi past Cajon Summit
   }
   return d;
 }
@@ -251,27 +252,28 @@ function editCMS(d, signs) {
   for (const row of d.data) {
     const c = row.cms, L = c.location;
     if (L.route !== "I-15") continue;
-    if (/Lamoine/.test(L.locationName)) {
+    if (/Baseline N/.test(L.locationName)) {          // northbound in Rancho Cucamonga, mile 112.7
       c.message.display = "2 Pages (Extended)";
-      Object.assign(c.message.phase1, { phase1Line1: "CHAIN CONTROLS", phase1Line2: "AHEAD", phase1Line3: "R-2 AT CASTELLA" });
+      Object.assign(c.message.phase1, { phase1Line1: "CHAIN CONTROLS", phase1Line2: "AHEAD", phase1Line3: "R-2 AT CAJON PASS" });
       Object.assign(c.message.phase2, { phase2Line1: "CARRY CHAINS", phase2Line2: "OR TRACTION", phase2Line3: "DEVICES" });
       signs.push(L);
     }
-    if (/Smith Road S\/B/.test(L.locationName)) {      // southbound one, must not show when going north
+    if (/Baseline S/.test(L.locationName)) {          // the southbound one beside it, must not show when going north
       c.message.display = "1 Page (Normal)";
       Object.assign(c.message.phase1, { phase1Line1: "SB TRAFFIC", phase1Line2: "SHOULD NOT", phase1Line3: "SHOW NORTHBOUND" });
     }
   }
   return d;
 }
+const SIGN_AT = "0.5 miles south of Baseline N, Rancho Cucamonga";   // how the app names that sign (live.js signWhere)
 
-/* ---------- fake /api/traffic (tools/traffic-sample.json: 24 real incidents, rewritten to be current) ---------- */
+/* ---------- fake /api/traffic (tools/traffic-sample.json: 24 I-15 incidents in the server's shape, rewritten to be current) ---------- */
 let trafficFx = null;
 async function trafficFixture() {
   if (!trafficFx) trafficFx = await (await fetch("traffic-sample.json")).json();
   return JSON.parse(JSON.stringify(trafficFx));
 }
-const TRAFFIC_SCEN = /^traffic/.test(SCEN);
+const TRAFFIC_SCEN = /^(traffic|stateline|nevada)/.test(SCEN);
 
 /* ---------- network: mock (default) or real, always recorded ---------- */
 function installNet(win, api) {
@@ -310,13 +312,13 @@ function installNet(win, api) {
       net.chainsCalls = (net.chainsCalls || 0) + 1;
       await delay(30, opts.signal);
       const body = { v: 1, updated: iso(Date.now()), cc: {}, cms: {}, missing: [] };
-      for (const nn of ["11", "07", "06", "10", "03", "02"]) {
+      for (const nn of ["11", "08"]) {
         const s = await sample(`cc-${nn}.json`);
-        if (s.status === 200) { try { let j = json(s.buf); if (nn === "02") j = editCC(j, api); body.cc[String(+nn)] = j; } catch { body.missing.push("cc:" + +nn); } }
+        if (s.status === 200) { try { let j = json(new TextEncoder().encode(new TextDecoder("latin1").decode(s.buf))); if (nn === "08") j = editCC(j, api); body.cc[String(+nn)] = j; } catch { body.missing.push("cc:" + +nn); } }
       }
-      for (const nn of ["11", "12", "07", "06", "10", "03", "02"]) {
+      for (const nn of ["11", "08"]) {
         const s = await sample(`cms-${nn}.json`);
-        if (s.status === 200) { try { let j = json(s.buf); if (nn === "02") j = editCMS(j, net.signs); body.cms[String(+nn)] = j; } catch { body.missing.push("cms:" + +nn); } }
+        if (s.status === 200) { try { let j = json(s.buf); if (nn === "08") j = editCMS(j, net.signs); body.cms[String(+nn)] = j; } catch { body.missing.push("cms:" + +nn); } }
       }
       return R(body, 200, "application/json");
     }
@@ -345,9 +347,9 @@ function installNet(win, api) {
       const nn = mm[3].slice(1), file = `${mm[2]}-${nn}.json`;
       const s = await sample(file);
       if (s.status !== 200 || net.failOthers) return R("<html><h1>500 Internal Server Error</h1></html>", 500, "text/html");
-      if (nn === "02" && mm[2] === "cc") return R(editCC(json(s.buf), api), 200, "application/json");
-      if (nn === "02" && mm[2] === "cms") return R(editCMS(json(s.buf), net.signs), 200, "application/json");
-      return R(s.buf.slice(0), 200, "application/json"); // as served (cc-11 has Latin-1 bytes, cc-12 is a 500 page)
+      if (nn === "08" && mm[2] === "cc") return R(editCC(json(s.buf), api), 200, "application/json");
+      if (nn === "08" && mm[2] === "cms") return R(editCMS(json(s.buf), net.signs), 200, "application/json");
+      return R(s.buf.slice(0), 200, "application/json"); // as served (cc-11 is Latin-1 bytes, the way District 11 serves it)
     }
     return R({ title: "not found" }, 404);
   };
@@ -360,13 +362,13 @@ function staleSnap() {
   const per = (n, name, day, temp, short) => ({ name, start: iso(t + (n - 1) * 12 * 3600e3), end: iso(NOW + n * 12 * 3600e3), day, temp, unit: "F", short, wind: "10 mph", windDir: "S", pop: 70, detail: short + "." });
   return { v: 1, okT: t,
     wx: [
-      { m: 725, lat: 41.15, lon: -122.31, city: "Castella", st: "CA", url: "https://api.weather.gov/gridpoints/MOCK/725,1/forecast", t, periods: [per(1, "This Afternoon", true, 41, "Rain And Snow Showers Likely"), per(2, "Tonight", false, 29, "Snow Showers")] },
-      { m: 790, lat: 41.9, lon: -122.57, city: "Hornbrook", st: "CA", url: "https://api.weather.gov/gridpoints/MOCK/790,1/forecast", t, periods: [per(1, "This Afternoon", true, 44, "Chance Rain Showers"), per(2, "Tonight", false, 31, "Snow Showers Likely")] },
+      { m: 125, lat: 34.24, lon: -117.43, city: "Devore", st: "CA", url: "https://api.weather.gov/gridpoints/MOCK/125,1/forecast", t, periods: [per(1, "This Afternoon", true, 41, "Rain And Snow Showers Likely"), per(2, "Tonight", false, 29, "Snow Showers")] },
+      { m: 190, lat: 34.9, lon: -116.9, city: "Yermo", st: "CA", url: "https://api.weather.gov/gridpoints/MOCK/190,1/forecast", t, periods: [per(1, "This Afternoon", true, 44, "Chance Rain Showers"), per(2, "Tonight", false, 31, "Snow Showers Likely")] },
     ],
     alerts: [],
-    cc: { "02": { t, items: [
-      { id: "mock-1", m: 711.1, dir: "N", level: 1, status: "R-1", desc: CC_DESC["R-1"], place: "Lakehead", name: "19 miles south of Dunsmuir" },
-      { id: "mock-2", m: 723.8, dir: "N", level: 2, status: "R-2", desc: CC_DESC["R-2"], place: "Castella", name: "6 miles south of Dunsmuir" },
+    cc: { "08": { t, items: [
+      { id: "mock-1", m: 123.3, dir: "N", level: 1, status: "R-1", desc: CC_DESC["R-1"], place: "San Bernardino", name: "Devore Jct. 215/15 thru to  Main St in Hesperia" },
+      { id: "mock-2", m: 131.0, dir: "N", level: 2, status: "R-2", desc: CC_DESC["R-2"], place: "Cajon Junction", name: "Cajon Jct. SR-138 thru to  Cajon Summit" },
     ] } },
     cms: {},
   };
@@ -377,13 +379,13 @@ function oldWxSnap() {
   for (const w of s.wx) w.t = t;
   return { ...s, okT: t, cc: {} };
 }
-/** s=deadzone: no signal for 50 minutes; the last copy holds a sign 4 mi ahead of mile 706.5. */
+/** s=deadzone: no signal for 50 minutes; the last copy holds a sign 4 mi ahead of mile 108.7. */
 function deadSnap() {
   const t = NOW - 50 * MIN;
-  const wsw = { id: "urn:oid:mock.wsw.1", event: "Winter Storm Warning", sev: "Severe", kind: "warn", area: "Shasta Lake and North Shasta County",
-    onset: iso(NOW - 2 * 3600e3), until: iso(NOW + 20 * 3600e3), headline: "", desc: "", instr: "", sender: "NWS Medford OR", refs: [], ms: [710, 750], t };
+  const wsw = { id: "urn:oid:mock.wsw.1", event: "Winter Storm Warning", sev: "Severe", kind: "warn", area: "San Bernardino County Mountains",
+    onset: iso(NOW - 2 * 3600e3), until: iso(NOW + 20 * 3600e3), headline: "", desc: "", instr: "", sender: "NWS San Diego CA", refs: [], ms: [110, 150], t };
   return { v: 1, okT: t, wx: [], alerts: [wsw], cc: {},
-    cms: { "02": { t, items: [{ id: "mock-sign", m: 710.6, dir: "N", p1: ["CRASH AHEAD", "RIGHT LANE", "BLOCKED"], p2: [], name: "Lamoine", place: "Lakehead" }] } } };
+    cms: { "08": { t, items: [{ id: "mock-sign", m: 112.7, dir: "N", p1: ["CRASH AHEAD", "RIGHT LANE", "BLOCKED"], p2: [], name: "SBD 15 NB [005.90] 0.5 mi S/O Baseline N (17)", place: "Rancho Cucamonga" }] } } };
 }
 
 /* ---------- scenarios ---------- */
@@ -394,7 +396,7 @@ async function settle(api, ms = 500) { await wait(ms); await until(() => !api.li
 
 const SCENARIOS = {
   async optin(api, win, doc, net) {
-    api.setPosition(700, { dir: "N", jumped: true });
+    api.setPosition(100, { dir: "N", jumped: true });
     await wait(400);
     check("opt-in card shown once position is known", $(doc, "#liveBlock .lv-ask") && !$(doc, "#liveBlock").hidden);
     check("opt-in has Turn on and Not now", /Turn on/.test(txt($(doc, ".lv-ask-acts"))) && /Not now/.test(txt($(doc, ".lv-ask-acts"))));
@@ -434,14 +436,14 @@ const SCENARIOS = {
     check("live on but no position: nothing rendered", !$(doc, "#liveBlock").firstChild && !$(doc, "#liveAlerts").firstChild);
     check("live on but no position: nothing fetched", net.calls.length === 0, `${net.calls.length} calls`);
     check("weatherText asks for a position", /Start GPS/.test(api.live.weatherText()));
-    api.setPosition(519, { dir: "N", jumped: true });
+    api.setPosition(150, { dir: "N", jumped: true });
     await settle(api);
     check("position known: fetches start", net.calls.length > 0, `${net.calls.length} calls`);
     check("position known: block renders", !!$(doc, "#liveBlock .lv"));
   },
   async mock(api, win, doc, net) {
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     const st = api.live.status();
@@ -450,7 +452,7 @@ const SCENARIOS = {
     const rows = [...doc.querySelectorAll("#liveAlerts .lv-al")].map(txt);
     log("alert rows", rows);
     check("alerts strip visible", !$(doc, "#liveAlerts").hidden && rows.length >= 2);
-    check("one chain controls row: nearest level, then the next", /^Chain controls R-1 near Lakehead, \d+(\.\d)? mi ahead\s*Then R-2 near Castella, \d+ mi\. Chains/.test(rows[0] || ""), rows[0]);
+    check("one chain controls row: nearest level, then the next", /^Chain controls R-1 near San Bernardino, \d+(\.\d)? mi ahead\s*Then R-2 near Cajon Junction, \d+ mi\. Chains/.test(rows[0] || ""), rows[0]);
     check("chain row is danger (R-2 ahead)", $(doc, "#liveAlerts .lv-al").classList.contains("warn"));
     check("warning stays visible when collapsed", /Winter Storm Warning/.test(rows[1] || ""), rows[1]);
     check("strip collapses to 2 rows + more", doc.querySelectorAll("#liveAlerts .lv-al").length === 2 && /Show 2 more/.test(txt($(doc, ".lv-more"))));
@@ -458,15 +460,15 @@ const SCENARIOS = {
     check("weather says Near CITY, ST", /Near [A-Z][a-z]+.*, CA/.test(txt($(doc, ".lv-wx-city"))));
     check("freeway sign shown with its lines", /CHAIN CONTROLS/.test(txt($(doc, ".lv-cms-face"))) && /CARRY CHAINS/.test(txt($(doc, ".lv-cms-face"))));
     check("southbound sign not shown going north", !/SHOULD NOT/.test(txt($(doc, "#liveBlock"))));
-    check("sign caption at LOCATION · N mi", /^At Lamoine, Lakehead · \d+(\.\d)? mi$/.test(txt($(doc, ".lv-cms-cap"))), txt($(doc, ".lv-cms-cap")));
+    check("sign caption: LOCATION · N mi, without District 8's own prefix (SBD 15 NB [005.90]) or sign number", new RegExp(`^${SIGN_AT} · 1[23](\\.\\d)? mi$`).test(txt($(doc, ".lv-cms-cap"))), txt($(doc, ".lv-cms-cap")));
     check("3 cameras", doc.querySelectorAll(".lv-cam").length === 3);
     check("cameras have lazy images with ?t=", [...doc.querySelectorAll(".lv-cam img")].every(i => i.loading === "lazy" && /[?&]t=\d+/.test(i.getAttribute("src"))));
-    check("no TripCheck link in mid California", !$(doc, ".lv-tc") || $(doc, ".lv-tc").hidden);
+    check("no TripCheck link (Oregon is not on this road)", !$(doc, ".lv-tc") || $(doc, ".lv-tc").hidden);
     const ags = [...new Set(["Caltrans", ...api.data.CAMS.map(c => c.by)])];
     check("sources line names the agencies in the road data", txt($(doc, ".lv-src")) === `Sources: National Weather Service, ${ags.join(", ")}.`, txt($(doc, ".lv-src")));
     check("footer says updated", /Live road info\s*Updated just now(Refresh)?$/.test(txt($(doc, ".lv-foot"))), txt($(doc, ".lv-foot")));
     check("footer dot green (all current)", !$(doc, ".lv-foot").classList.contains("part") && !$(doc, ".lv-foot").classList.contains("bad"));
-    check("only districts near: D2", st.cc.join() === "02" && st.cms.join() === "02", JSON.stringify([st.cc, st.cms]));
+    check("only districts near: D8", st.cc.join() === "08" && st.cms.join() === "08", JSON.stringify([st.cc, st.cms]));
     const wxq = net.calls.map(c => c.url).filter(u => /api\.weather\.gov\/(points\/|alerts\/active\?point=)/.test(u));
     check("weather.gov points carry 2 decimals at most", wxq.length >= 3 && wxq.every(u => !/\d\.\d{3}/.test(u.split(/points\/|point=/)[1])),
       wxq.map(u => u.split(/points\/|point=/)[1]).join(" "));
@@ -476,41 +478,41 @@ const SCENARIOS = {
     check("weatherText mentions the warning", /Winter Storm Warning/.test(wt));
     log("roadText:", api.live.roadText());
     const snap = api.live.snapshot();
-    check("snapshot for other modules", snap.chains.length >= 6 && snap.sign && snap.weather.length === 2 && snap.alerts.length === 3, JSON.stringify({ c: snap.chains.length, s: !!snap.sign, w: snap.weather.length, a: snap.alerts.length }));
+    check("snapshot for other modules", snap.chains.length >= 3 && snap.sign && snap.weather.length === 2 && snap.alerts.length === 3, JSON.stringify({ c: snap.chains.length, s: !!snap.sign, w: snap.weather.length, a: snap.alerts.length }));
   },
   async cadence(api, win, doc, net) {
     const say0 = api.voice.say;
     const said = stubSay(api);                 // each item "plays" as soon as it is queued
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     const n1 = net.calls.length;
     log("first refresh requests", n1);
-    check("first refresh: 2 points + 2 forecasts + 3 alerts + D2 cc + D2 cms", n1 === 9, String(n1));
+    check("first refresh: 2 points + 2 forecasts + 3 alerts + D8 cc + D8 cms", n1 === 9, String(n1));
     const mine = () => said.filter(s => /^(cc:|urn:|cms:)/.test(s.id || ""));
     log("spoken", mine().map(s => `${s.prio} ${s.chime} ${s.id} :: ${s.text}`));
     const cc = mine().filter(s => s.id.startsWith("cc:"));
     check("chain controls spoken once, prio 3, alert chime", cc.length === 1 && cc[0].prio === 3 && cc[0].chime === "alert", cc.map(s => s.text).join(" | "));
-    check("chain levels spoken as 'R 1'", cc[0] && /R 1 near Lakehead/.test(cc[0].text) && !/R-\d/.test(cc[0].text), cc[0] && cc[0].text);
+    check("chain levels spoken as 'R 1'", cc[0] && /R 1 near San Bernardino/.test(cc[0].text) && !/R-\d/.test(cc[0].text), cc[0] && cc[0].text);
     const wsw = mine().filter(s => s.id === "urn:oid:mock.wsw.1");
     check("winter storm warning spoken once, prio 2, id = alert id", wsw.length === 1 && wsw[0].prio === 2 && wsw[0].chime === "alert");
     check("advisories not spoken", !mine().some(s => /Advisory/.test(s.text)));
     // drive 4 miles in small steps: no new requests
-    for (let m = 700.5; m <= 704; m += 0.5) { api.setPosition(m, { speed: 63 }); await wait(20); }
+    for (let m = 100.5; m <= 104; m += 0.5) { api.setPosition(m, { speed: 63 }); await wait(20); }
     await wait(300);
     check("moving < 5 mi: no new requests", net.calls.length === n1, `${net.calls.length - n1} new`);
-    // sign at Lamoine (~710.6): within 3 mi -> read once
-    for (let m = 704.5; m <= 709; m += 0.5) { api.setPosition(m, { speed: 63 }); await wait(20); }
+    // the sign in Rancho Cucamonga (mile 112.7): within 3 mi -> read once
+    for (let m = 104.5; m <= 111; m += 0.5) { api.setPosition(m, { speed: 63 }); await wait(20); }
     await wait(200);
     const sg = mine().filter(s => s.id.startsWith("cms:"));
     log("sign speech", sg.map(s => s.text));
-    check("sign read once when within 3 mi, prio 1", sg.length === 1 && sg[0].prio === 1 && /^The freeway sign ahead says: chain controls ahead R 2 at castella\. carry chains or traction devices\.$/.test(sg[0].text), sg[0] && sg[0].text);
+    check("sign read once when within 3 mi, prio 1", sg.length === 1 && sg[0].prio === 1 && /^The freeway sign ahead says: chain controls ahead R 2 at cajon pass\. carry chains or traction devices\.$/.test(sg[0].text), sg[0] && sg[0].text);
     // moved > 5 mi but less than 2 minutes since the last refresh: waits
     check("moved > 5 mi within 2 min: no request yet", net.calls.length === n1, `${net.calls.length - n1} new`);
     check("chain + warning still spoken only once", mine().filter(s => s.id.startsWith("cc:")).length === 1 && mine().filter(s => s.id === "urn:oid:mock.wsw.1").length === 1);
     // turn around: northbound chain controls go away
-    api.setPosition(709, { dir: "S", jumped: true });
+    api.setPosition(111, { dir: "S", jumped: true });
     await wait(200);
     check("turned south: northbound chain controls hidden", ![...doc.querySelectorAll("#liveAlerts .lv-al")].some(b => /Chain controls R-1/.test(txt(b))));
     check("refresh() inside 2 min does not fetch at once", (api.live.refresh(), net.calls.length === n1));
@@ -518,7 +520,7 @@ const SCENARIOS = {
     const before = mine().length;
     api.stopAll(false);                       // emits trip:end, mode off
     api.setMode("demo");
-    api.setPosition(709.2, { speed: 63 });
+    api.setPosition(111.2, { speed: 63 });
     await wait(200);
     check("new trip: active warning spoken again", mine().filter(s => s.id === "urn:oid:mock.wsw.1").length === 2, `${mine().length - before} new`);
     // turn live off: everything goes away and nothing more is fetched
@@ -528,12 +530,12 @@ const SCENARIOS = {
     api.voice.say = say0;
     api.settings.live = true; api.saveSettings();
     await wait(300);
-    api.setPosition(700, { dir: "N", jumped: true });
+    api.setPosition(100, { dir: "N", jumped: true });
     await wait(300);
   },
   async timers(api, win, doc, net) {
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     let t = api.live.status().timers;
@@ -551,7 +553,7 @@ const SCENARIOS = {
     t = api.live.status().timers;
     check("hidden page: all timers paused", !t.tick && !t.cam && !t.sched, JSON.stringify(t));
     const n0 = net.calls.length;
-    api.setPosition(720, { speed: 63 });   // moved 20 mi while hidden (GPS on Android keeps going)
+    api.setPosition(120, { speed: 63 });   // moved 20 mi while hidden (GPS on Android keeps going)
     await wait(200);
     check("hidden page: no fetch even when due", net.calls.length === n0);
     delete doc.hidden; delete doc.visibilityState;
@@ -572,87 +574,196 @@ const SCENARIOS = {
     check("refresh() resolves true when it lands", resolved === true);
     check("forecasts reused from the 30-minute cache", !net.calls.slice(n0).some(c => /forecast$/.test(c.url) && net.calls.slice(0, n0).some(o => o.url === c.url)));
   },
+  /* Southbound from Yermo through Barstow: District 8's signs (and both districts' chain controls, 150 miles ahead), a
+     two-page closure sign, and no chain controls in the desert. Then San Diego northbound: District 11, whose chain-control feed has no I-15 point. */
   async south(api, win, doc, net) {
     api.setMode("demo");
-    api.setPosition(492, { dir: "S", speed: 61, jumped: true });
+    api.setPosition(192, { dir: "S", speed: 61, jumped: true });
     await turnOn(api);
     await settle(api);
-    const st = api.live.status();
+    let st = api.live.status();
     log("status", st);
     log("requests", net.calls.map(c => c.url.replace(/^https:\/\//, "")));
-    check("districts D10, D3 (and D6 for chains)", st.cc.includes("10") && st.cms.includes("10") && st.cms.includes("03"), JSON.stringify([st.cc, st.cms]));
-    check("two-page closure sign shown", /W-4 TO CLOSE AT/.test(txt($(doc, ".lv-cms-face"))) && /TUNE TO 1670 AM/.test(txt($(doc, ".lv-cms-face"))), txt($(doc, ".lv-cms-face")));
+    check("192 southbound: District 8's signs (40 miles ahead); chain controls from Districts 8 and 11 (150 miles ahead)", st.cms.join() === "08" && st.cc.includes("08") && (st.cc.includes("11") || st.skip.some(u => /ccStatusD11/.test(u))), JSON.stringify([st.cc, st.cms, st.skip]));
+    check("two-page closure sign shown", /SR-138 TO CLOSE AT/.test(txt($(doc, ".lv-cms-face"))) && /TUNE TO 1610 AM/.test(txt($(doc, ".lv-cms-face"))), txt($(doc, ".lv-cms-face")));
     check("sign has two pages", $(doc, ".lv-cms-face") && $(doc, ".lv-cms-face").dataset.pages === "2");
-    check("no chain controls in the valley", $(doc, "#liveAlerts").hidden);
-    check("cc feeds with no I-15 points are skipped next time", st.skip.some(u => /ccStatusD10/.test(u)), JSON.stringify(st.skip));
+    check("its caption: 1.1 miles south of Yermo Rd, Barstow", /^1\.1 miles south of Yermo Rd, Barstow · \d+(\.\d)? mi$/.test(txt($(doc, ".lv-cms-cap"))), txt($(doc, ".lv-cms-cap")));
+    check("no chain controls in the desert", ![...doc.querySelectorAll("#liveAlerts .lv-al")].some(n => n.dataset.k === "cc"), txt($(doc, "#liveAlerts")).slice(0, 100));
+    check("a sign that is out of service, and signs on other roads in the feed, never show", !/MUST NOT/.test(txt($(doc, "#liveBlock"))));
+    // San Diego, northbound from Kearny Mesa: District 11 (and District 8 beyond Escondido for chain controls 150 miles on)
+    api.setPosition(7, { dir: "N", speed: 61, jumped: true });
+    await refreshNow(api);
+    await settle(api);
+    st = api.live.status();
+    log("status at mile 7", st);
+    check("mile 7 northbound: District 11 is asked", st.cc.includes("11") || st.skip.some(u => /ccStatusD11/.test(u)), JSON.stringify([st.cc, st.cms, st.skip]));
+    check("District 11's signs: the next one ahead, named without its number, the road number or a camera id", /^At Aero Dr · \d+(\.\d)? mi$/.test(txt($(doc, ".lv-cms-cap"))), txt($(doc, ".lv-cms-cap")));
+    check("a sign south of I-8 (past the south end of the road) is not on the road", !/PAST THE END|MUST NOT/.test(txt($(doc, "#liveBlock"))));
+    check("cc feeds with no I-15 points are skipped next time", st.skip.some(u => /ccStatusD11/.test(u)), JSON.stringify(st.skip));
   },
-  /* The last miles before the Oregon line, where a California-only road ends: Caltrans chain-control checks and
-     cameras right up to the line, forecasts that stop at it, and nothing about Oregon unless the data covers it (no
-     TripCheck link). Then the GPS leaves the road past the line (main.js: off route, "THE END"): nothing more is
-     spoken, nothing breaks. With Oregon in the data the road goes on: the TripCheck link and Oregon forecasts instead. */
-  async north(api, win, doc, net) {
-    const D = api.data, line = D.STATES.find(s => s.id === "CA").to, m0 = line - 18;
-    const or = D.STATES.find(s => s.id === "OR"), end = D.MAX_M - line < 0.01;   // the Oregon line ends the road
+  /* The last California miles before Nevada, and across the state line. Caltrans chain-control checks, signs and cameras
+     run right up to the line; forecasts carry on into Nevada (weather.gov covers both states). Traffic: California only.
+     Within 60 miles of the line heading north, the traffic block answers for the California miles and says plainly that
+     there is no traffic data past the line; in Nevada it says only that (never "no crashes"). */
+  async stateline(api, win, doc, net) {
+    const D = api.data, line = D.STATES.find(s => s.id === "CA").to, nv = D.STATES.find(s => s.id === "NV"), m0 = line - 46;
     const said = stubSay(api);
-    const mine = () => said.filter(s => /^(cc:|urn:|cms:|wx:|live:)/.test(s.id || ""));   // live's own speech (not a badge)
-    localCams(api, m0 - 70, m0 + 70);
+    const mine = () => said.filter(s => /^(cc:|urn:|cms:|wx:|live:|traffic:)/.test(s.id || ""));   // live's own speech (not a badge)
+    const trMsg = () => txt($(doc, ".lv-trmsg"));
+    localCams(api, m0 - 70, line + 1);
     api.setMode("demo");
     api.setPosition(m0, { dir: "N", speed: 64, jumped: true });
     await turnOn(api);
     await settle(api);
+    await until(() => api.live.status().traffic.have, 6000);
+    await wait(200);
     const st = api.live.status();
     log("status", st);
     log("requests", net.calls.map(c => c.url.replace(/^https:\/\//, "")));
-    check("Caltrans checked up to the line (D2 chain controls and signs)", st.cc.includes("02") && st.cms.includes("02") && net.count(/cwwp2/) > 0, JSON.stringify([st.cc, st.cms]));
+    check("the data has Nevada after California, and no traffic, camera or district data for it", !!nv && nv.from === line && !D.CAMS.some(c => c.m > line + 0.5) && D.DISTRICTS.every(d => d.to <= line + 0.5),
+      `cams past the line: ${D.CAMS.filter(c => c.m > line + 0.5).length}; districts: ${D.DISTRICTS.map(d => d.d + " to " + d.to).join(", ")}`);
+    check("Caltrans checked up to the line (D8 chain controls and signs)", st.cc.includes("08") && st.cms.includes("08") && net.count(/cwwp2/) > 0, JSON.stringify([st.cc, st.cms]));
     const tc = $(doc, ".lv-tc");
-    if (or) check("Oregon is in the data: TripCheck link for the road ahead", tc && !tc.hidden && tc.href.startsWith("https://tripcheck.com"));
-    else check("Oregon is not in the data: no TripCheck link", !tc || tc.hidden, tc ? tc.outerHTML : "none");
-    const want = D.camsAhead(m0, "N", 3, 60).filter(c => c.img);
-    const labels = [...doc.querySelectorAll(".lv-cam small")].map(txt);
-    check("cameras right up to the line", labels.length === want.length && labels.length >= 2, `${labels.length} shown; in the data ahead: ${want.map(c => c.m.toFixed(1)).join(", ")}`);
-    check("each camera names its source from the data", labels.every((t, i) => want[i] && t.endsWith("· " + want[i].by)), labels.join(" | "));
-    // forecast points 25 and 90 mi ahead (of the nearest 5-mile mark) stop at the end of the road (one point when both are past it)
+    check("no TripCheck link (that is Oregon's, not on this road)", !tc || tc.hidden, tc ? tc.outerHTML : "none");
+    // 46 miles before the line, nothing reported: the California miles are answered for, Nevada is named as unknown
+    check("46 miles before Nevada, nothing reported: says so for the California miles only, and that Nevada has no traffic data",
+      trMsg() === `No crashes or closures reported in the 46 miles before ${nv.name}. Past the state line there is no traffic data: Vegas Buddy has none for ${nv.name} yet.`, trMsg());
+    check("never the plain 'ahead for 60 miles' there", !/ahead for 60 miles/.test(txt($(doc, ".lv-trsec"))), txt($(doc, ".lv-trsec")).slice(0, 200));
+    // forecast points 25 and 90 mi ahead (of the nearest 5-mile mark): the second is in Nevada, the road's end clamps it
     const exp = [25, 90].map(a => Math.min(D.MAX_M, Math.round(m0 / 5) * 5 + a)).filter((t, i, a) => a.findIndex(x => Math.abs(x - t) < 12) === i);
-    check(`weather ahead: ${exp.length} point${exp.length === 1 ? "" : "s"}, the first at the end of the road or before`, doc.querySelectorAll(".lv-wxpt").length === exp.length, txt($(doc, ".lv-wx")));
-    const d0 = `In about ${Math.round(exp[0] - m0)} mi`, st0 = D.stateAt(exp[0]).id;
-    check(`first forecast: ${d0}, near a town in ${st0}`, txt($(doc, ".lv-wx-d")) === d0 && new RegExp(`^Near [A-Z][a-z]+.*, ${st0}$`).test(txt($(doc, ".lv-wx-city"))), `${txt($(doc, ".lv-wx-d"))} / ${txt($(doc, ".lv-wx-city"))}`);
-    check("weather.gov asked once per forecast point (nothing past the end of the road)", net.count(/\/points\//) === exp.length, `${net.count(/\/points\//)} /points/ requests`);
+    const cities = [...doc.querySelectorAll(".lv-wx-city")].map(txt);
+    check(`weather ahead: ${exp.length} points, the second in Nevada`, cities.length === exp.length && exp.length === 2 && /, CA$/.test(cities[0]) && /, NV$/.test(cities[1]) && D.stateAt(exp[1]).id === "NV", cities.join(" | "));
     const ags = [...new Set(["Caltrans", ...D.CAMS.map(c => c.by)])];
-    check("sources: the agencies in the road data", txt($(doc, ".lv-src")) === `Sources: National Weather Service, ${ags.join(", ")}.`, txt($(doc, ".lv-src")));
+    check("sources: the agencies in the road data (Caltrans; no Nevada agency)", txt($(doc, ".lv-src")) === `Sources: National Weather Service, ${ags.join(", ")}.` && !/NDOT|Nevada/.test(txt($(doc, ".lv-src"))), txt($(doc, ".lv-src")));
+    // a crash on the California side shows as usual, with the Nevada note under it
+    net.traffic.edit = body => {
+      const [lat, lon] = win.VBUDDY.coordAt(line - 10);
+      body.incidents.push({ id: "chp:nipton-test", source: "chp", kind: "crash", title: "Crash", detail: "At Nipton Rd Ofr", lat, lon, dir: "N", started: iso(Date.now() - 600e3) });
+    };
+    await wait(125e3);
+    await until(() => api.live.traffic().some(i => i.id === "chp:nipton-test"), 20000);
+    await wait(300);
+    const rows = [...doc.querySelectorAll("#liveBlock .lv-tr-row")].map(txt);
+    check("a crash 36 miles ahead in California is listed, and the note about Nevada stays", rows.length === 1 && /^Crash/.test(rows[0]) && trMsg() === `Past the state line there is no traffic data: Vegas Buddy has none for ${nv.name} yet.`, `${rows.join(" | ")} // ${trMsg()}`);
+    net.traffic.edit = null;
+    // 18 miles before the line: cameras right up to the line, each naming its source
+    const m1 = line - 18;
+    api.setPosition(m1, { dir: "N", speed: 64, jumped: true });
+    await wait(400);
+    const want = D.camsAhead(m1, "N", 3, 60).filter(c => c.img);
+    const labels = [...doc.querySelectorAll(".lv-cam small")].map(txt);
+    check("cameras right up to the line", labels.length === want.length && labels.length >= 2 && want.every(c => c.m <= line + 0.5), `${labels.length} shown; in the data ahead: ${want.map(c => c.m.toFixed(1)).join(", ")}`);
+    check("each camera names its source from the data, and never 'Not Reported' as its town", labels.every((t, i) => want[i] && t.endsWith("· " + want[i].by) && !/Not Reported/.test(t)), labels.join(" | "));
     const at = api.live.alertsText();
     check("road conditions: Caltrans was asked, so 'no chain controls' (not 'only California roads')", /No chain controls on the road ahead right now\./.test(at) && !/only get chain controls/.test(at), at);
-    // drive the last miles to the line: the camera strip empties out (nothing ahead), the forecast is right here
-    for (let m = m0 + 0.5; m <= line - 0.15; m += 0.5) { api.setPosition(m, { speed: 64 }); await wait(10); }
-    api.setPosition(line - 0.1, { speed: 64 });
-    await wait(200);
-    if (!end) {
-      // the road goes on into Oregon: no cameras there in the data, so the TripCheck link stands in for them
-      check("at the line, Oregon ahead: the camera section keeps the TripCheck link", !$(doc, ".lv-camsec").hidden && $(doc, ".lv-cams").hidden && !!$(doc, ".lv-tc") && !$(doc, ".lv-tc").hidden, txt($(doc, ".lv-camsec")));
-      check("at the line, Oregon ahead: forecasts from Oregon", /, OR$/.test(txt($(doc, ".lv-wx-city"))), txt($(doc, ".lv-wx-city")));
-      return;
-    }
-    check("at the line: no cameras ahead, the camera section hides", $(doc, ".lv-camsec").hidden, txt($(doc, ".lv-camsec")));
-    check("at the line: the forecast is 'Right around here'", /^Right around here$/.test(txt($(doc, ".lv-wx-d"))), txt($(doc, ".lv-wx-d")));
-    // past the line the GPS is off the road (main.js keeps the last mile, sets offRoute and says the end-of-road line)
+    // drive the last miles to the line and across it
     const n0 = mine().length;
-    api.setPosition(api.S.m, { offRoute: true, jumped: true });
-    await wait(200);
-    api.bus.emit("trip:end", {});                 // would make active warnings speakable again...
-    api.setPosition(api.S.m, { offRoute: true, jumped: true });
-    await wait(300);
-    check("past the line (off the road): live says nothing, not even the warnings a new trip would hear", mine().length === n0, mine().slice(n0).map(s => s.text).join(" | "));
-    check("past the line: the last forecast stays on screen", doc.querySelectorAll(".lv-wxpt").length === 1 && !!$(doc, "#liveBlock .lv-foot"));
+    for (let m = m1 + 0.5; m <= line + 2; m += 0.5) { api.setPosition(m, { speed: 64 }); await wait(10); }
+    await wait(400);
+    check("across the line: the camera section hides (no cameras in Nevada)", $(doc, ".lv-camsec").hidden, txt($(doc, ".lv-camsec")));
+    check("across the line: the traffic block says there is no Nevada data, and never 'No crashes'",
+      trMsg() === `Vegas Buddy has no traffic, sign or camera data for ${nv.name} yet. Weather still works here.` && !/No crashes/.test(txt($(doc, ".lv-trsec"))) && !doc.querySelector(".lv-tr-row"), txt($(doc, ".lv-trsec")));
+    check("across the line: no traffic source line (nothing was checked here)", !$(doc, ".lv-trsrc") || $(doc, ".lv-trsrc").hidden, txt($(doc, ".lv-trsrc")));
+    check("across the line: weather still shows, for Nevada", doc.querySelectorAll(".lv-wxpt").length >= 1 && [...doc.querySelectorAll(".lv-wx-city")].every(c => /, NV$/.test(txt(c))), txt($(doc, ".lv-wx")).slice(0, 120));
+    check("crossing the line itself: live says nothing new about traffic", !mine().slice(n0).some(s => /^traffic:/.test(s.id || "")), mine().slice(n0).map(s => s.id).join());
     const texts = [api.live.weatherText(), api.live.alertsText(), api.live.roadText(), api.live.signText()];
-    check("past the line: the spoken summaries still work", texts.every(t => typeof t === "string" && t.length > 10 && !/NaN|undefined|null/.test(t)), texts.join(" | "));
-    // back on the road heading south: speech comes back (the warning, once)
-    api.setPosition(line - 0.5, { dir: "S", speed: 60, jumped: true });
-    await wait(300);
-    check("back on the road: the warning is spoken again for the new trip", mine().slice(n0).some(s => /Winter Storm Warning/.test(s.text)), mine().slice(n0).map(s => s.text).join(" | "));
+    check("in Nevada the spoken summaries still work", texts.every(t => typeof t === "string" && t.length > 10 && !/NaN|undefined|null/.test(t)), texts.join(" | "));
   },
-  /* Los Angeles to the Grapevine: a camera strip from one agency (the data's own "by"), a camera sheet named after it,
-     and side-by-side forecasts whose place names wrap differently, lined up row by row (alignWx). */
+  /* In Nevada, heading north to Las Vegas: nothing ahead is in a state with traffic data. The traffic block says so in
+     plain words instead of "No crashes or closures reported"; nothing is listed or spoken even when the server's list
+     has incidents (they are all behind, in California); weather and its alerts work as everywhere. */
+  async nevada(api, win, doc, net) {
+    const D = api.data, nv = D.STATES.find(s => s.id === "NV"), m0 = nv.from + 12;   // Jean
+    const said = stubSay(api);
+    const trMsg = () => txt($(doc, ".lv-trmsg"));
+    const NONE = `Vegas Buddy has no traffic, sign or camera data for ${nv.name} yet. Weather still works here.`;
+    api.setMode("demo");
+    api.setPosition(m0, { dir: "N", speed: 66, jumped: true });
+    await turnOn(api);
+    await settle(api);
+    await until(() => api.live.status().traffic.have, 6000);
+    await wait(300);
+    const st = api.live.status();
+    log("status", st);
+    check("the traffic answer arrived (24 California incidents), all of them behind", st.traffic.have && st.traffic.n > 15 && api.live.traffic().every(i => i.m < nv.from), String(st.traffic.n));
+    check("Nevada, northbound: the traffic block says there is no Nevada data", trMsg() === NONE && !$(doc, ".lv-trsec").hidden, trMsg());
+    check("never 'No crashes' or 'no closures' in Nevada", !/No crashes|closures reported|ahead for 60 miles/i.test(txt($(doc, ".lv-trsec"))), txt($(doc, ".lv-trsec")));
+    check("no traffic rows, no traffic cards in the strip, no source line that would look checked", !doc.querySelector(".lv-tr-row") && ![...doc.querySelectorAll("#liveAlerts .lv-al")].some(n => n.dataset.k && /^(tr|pass):/.test(n.dataset.k))
+      && (!$(doc, ".lv-trsrc") || $(doc, ".lv-trsrc").hidden), txt($(doc, ".lv-trsrc")));
+    const cities = [...doc.querySelectorAll(".lv-wx-city")].map(txt);
+    check("weather still shows in Nevada", cities.length >= 1 && cities.every(c => /^Near [A-Z][a-z]+.*, NV$/.test(c)), cities.join(" | "));
+    const wt = api.live.weatherText();
+    check("weatherText speaks the Nevada forecast", /^Weather ahead\. Near \w+/.test(wt) && !/NaN|undefined/.test(wt), wt.slice(0, 120));
+    check("weather alerts work in Nevada (the advisory for the eastern Mojave)", [...doc.querySelectorAll("#liveAlerts .lv-al")].some(n => /Winter Weather Advisory/.test(txt(n))), txt($(doc, "#liveAlerts")).slice(0, 120));
+    check("no cameras, no freeway sign in Nevada", $(doc, ".lv-camsec").hidden && $(doc, ".lv-signsec").hidden);
+    check("no chain-control row", ![...doc.querySelectorAll("#liveAlerts .lv-al")].some(n => n.dataset.k === "cc"));
+    // a crash reported in Nevada by the California sources cannot exist; one just behind, in California, is not "ahead"
+    net.traffic.edit = body => {
+      const [lat, lon] = win.VBUDDY.coordAt(nv.from - 2);
+      body.incidents.push({ id: "chp:behind-test", source: "chp", kind: "crash", title: "Crash", detail: "At Yates Well Rd", lat, lon, dir: "N", started: iso(Date.now() - 600e3) });
+    };
+    await wait(125e3);
+    await until(() => api.live.traffic().some(i => i.id === "chp:behind-test"), 20000);
+    for (let m = m0 + 0.5; m <= m0 + 8; m += 0.5) { api.setPosition(m, { speed: 66 }); await wait(10); }
+    await wait(300);
+    check("driving on in Nevada: still the plain note, nothing listed", trMsg() === NONE && !doc.querySelector(".lv-tr-row"), trMsg());
+    check("nothing about traffic is spoken in Nevada", !said.some(s => /^traffic:/.test(s.id || "")), said.map(s => s.id).join());
+    net.traffic.edit = null;
+    // far enough into Nevada that no Caltrans district is near: road conditions say chain controls are California's
+    api.setPosition(nv.from + 30, { dir: "N", speed: 66, jumped: true });
+    await wait(300);
+    const at = api.live.alertsText();
+    check("30 miles into Nevada: 'I only get chain controls for California roads', not 'no chain controls'", /I only get chain controls for California roads\./.test(at) && !/No chain controls/.test(at), at);
+    check("and the traffic block is unchanged", trMsg() === NONE, trMsg());
+  },
+  /* Leaving Las Vegas heading south: the first miles are Nevada (no traffic data), California begins within 60 miles.
+     The block answers for the California miles and says the Nevada part is unknown; a crash in California shows. */
+  async nevadasouth(api, win, doc, net) {
+    const D = api.data, nv = D.STATES.find(s => s.id === "NV"), line = nv.from, m0 = D.MAX_M - 5;
+    const said = stubSay(api);
+    const trMsg = () => txt($(doc, ".lv-trmsg"));
+    api.setMode("demo");
+    api.setPosition(m0, { dir: "S", speed: 66, jumped: true });
+    await turnOn(api);
+    await settle(api);
+    await until(() => api.live.status().traffic.have, 6000);
+    await wait(300);
+    const n = Math.round(60 - (m0 - line));
+    check(`Las Vegas, southbound: ${n} California miles are in range`, n > 15 && n < 30, String(n));
+    const msg0 = trMsg();
+    log("southbound from Las Vegas:", msg0);
+    check("it says the Nevada miles have no traffic data, never a plain 'No crashes or closures reported ahead for 60 miles'",
+      new RegExp(`no traffic data: Vegas Buddy has none for ${nv.name} yet\\.$`).test(msg0) && !/ahead for 60 miles/.test(msg0), msg0);
+    check(`and answers only for the ${n} miles of California in range`, new RegExp(`^No crashes or closures reported in the ${n} miles of California ahead\\.`).test(msg0), msg0);
+    // wording: heading south the driver is IN Nevada; California is what lies past the state line
+    check("southbound wording does not put Nevada past the state line or the California miles before Nevada", !/before Nevada|Past the state line there is no traffic data/.test(msg0)
+      && msg0 === `No crashes or closures reported in the ${n} miles of California ahead. Here in ${nv.name} there is no traffic data: Vegas Buddy has none for ${nv.name} yet.`, msg0);
+    const cities = [...doc.querySelectorAll(".lv-wx-city")].map(txt);
+    check("weather: Nevada first, then California", cities.length === 2 && /, NV$/.test(cities[0]) && /, CA$/.test(cities[1]), cities.join(" | "));
+    check("no cameras in range yet is fine, but Caltrans is asked for the California miles ahead", api.live.status().cc.includes("08"), JSON.stringify(api.live.status().cc));
+    // a crash at Mountain Pass, southbound, 50 miles ahead
+    net.traffic.edit = body => {
+      const [lat, lon] = win.VBUDDY.coordAt(line - 14);
+      body.incidents.push({ id: "chp:mtnpass-test", source: "chp", kind: "crash", title: "Crash", detail: "At Bailey Rd", lat, lon, dir: "S", started: iso(Date.now() - 600e3) });
+    };
+    await wait(125e3);
+    await until(() => api.live.traffic().some(i => i.id === "chp:mtnpass-test"), 20000);
+    await wait(300);
+    const rows = [...doc.querySelectorAll("#liveBlock .lv-tr-row")].map(txt);
+    check("a crash in California 50 miles ahead is listed", rows.length === 1 && /^Crash/.test(rows[0]) && /5\d mi/.test(rows[0]), rows.join(" | "));
+    check("and the note about Nevada stays", /no traffic data/.test(trMsg()) && /Nevada/.test(trMsg()), trMsg());
+    check("nothing spoken yet (50 miles away)", !said.some(s => /^traffic:/.test(s.id || "")));
+    // across the line into California: the usual block, nothing about Nevada any more
+    api.setPosition(line - 5, { dir: "S", speed: 66, jumped: true });
+    await wait(400);
+    check("in California heading south: no Nevada note, the crash 9 miles ahead is announced", !/Nevada/.test(txt($(doc, ".lv-trsec"))) && said.filter(s => /^traffic:/.test(s.id || "")).length === 1, `${trMsg()} // ${said.filter(s => /^traffic:/.test(s.id || "")).map(s => s.text).join(" | ")}`);
+    net.traffic.edit = null;
+  },
+  /* The Inland Empire, where Los Angeles drivers join (CA-91 to I-215): a camera strip from one agency (the data's own
+     "by"), a camera sheet named after it, and side-by-side forecasts whose place names wrap differently, lined up row by
+     row (alignWx). */
   async la(api, win, doc, net) {
-    const m0 = 174;   // Castaic: forecasts near Gorman (25 mi) and Kettleman City (90 mi)
+    const m0 = 90;   // Temescal Valley: forecasts near Rancho Cucamonga (25 mi) and Barstow (90 mi)
     localCams(api, m0 - 10, m0 + 130);
     api.setMode("demo");
     api.setPosition(m0, { dir: "N", speed: 62, jumped: true });
@@ -664,7 +775,7 @@ const SCENARIOS = {
     const labels = [...doc.querySelectorAll(".lv-cam small")].map(txt);
     check("3 cameras, each naming its source from the data", labels.length === 3 && labels.every((t, i) => want[i] && t.endsWith("· " + want[i].by)), labels.join(" | "));
     const ags = [...new Set(["Caltrans", ...api.data.CAMS.map(c => c.by)])];
-    const foreign = ["WSDOT", "ODOT", "TripCheck"].filter(a => !ags.includes(a));   // no TripCheck this far from Oregon
+    const foreign = ["WSDOT", "ODOT", "TripCheck", "NDOT"].filter(a => !ags.includes(a));
     const shown = $(doc, "#liveBlock").innerText;                                     // visible text only
     check("no agency outside the data on screen", !foreign.some(a => shown.includes(a)), `not: ${foreign.join(", ")}`);
     $(doc, ".lv-cam").click();
@@ -683,19 +794,28 @@ const SCENARIOS = {
     check("weather rows line up across cards", tops.length === 2 && tops[0].join() === tops[1].join(), JSON.stringify(tops));
   },
   async end(api, win, doc, net) {
-    // a mile and a half from the end of the road (the Oregon line): both weather points clamp to it, so one is asked for
-    localCams(api, api.data.MAX_M - 70, api.data.MAX_M);
+    // a mile and a half from the north end of the road (downtown Las Vegas): both weather points clamp to it, so one is asked for
     api.setMode("demo");
     api.setPosition(api.data.MAX_M - 1.4, { dir: "N", speed: 40, jumped: true });
     await turnOn(api);
     await settle(api);
     check("end of the road: one weather point", doc.querySelectorAll(".lv-wxpt").length === 1, String(doc.querySelectorAll(".lv-wxpt").length));
     check("end of the road: 'Right around here'", /Right around here/.test(txt($(doc, ".lv-wx-d"))), txt($(doc, ".lv-wx-d")));
-    check("end of the road: 1 or 2 points asked", net.count(/\/points\//) === 1, String(net.count(/\/points\//)));
+    check("end of the road: 1 point asked", net.count(/\/points\//) === 1, String(net.count(/\/points\//)));
+    check("end of the road: it is Las Vegas, NV", /^Near Las Vegas, NV$/.test(txt($(doc, ".lv-wx-city"))), txt($(doc, ".lv-wx-city")));
+    // the south end (I-8 in San Diego, mile MIN_M, not mile 0): heading south a mile and a half from it, the same
+    api.setPosition(api.data.MIN_M + 1.4, { dir: "S", speed: 40, jumped: true });
+    await refreshNow(api);
+    await settle(api);
+    const d = [...doc.querySelectorAll(".lv-wx-d")].map(txt), c = [...doc.querySelectorAll(".lv-wx-city")].map(txt);
+    check("south end of the road: one weather point, right around here, in San Diego", d.length === 1 && /Right around here/.test(d[0]) && /^Near San Diego, CA$/.test(c[0]), `${d.join(" | ")} / ${c.join(" | ")}`);
+    const last = net.calls.filter(x => /\/points\//.test(x.url)).pop();
+    const [la, lo] = last.url.split("/points/")[1].split(",").map(Number), R0 = api.data.ROUTE[0];
+    check("the point asked for is the road's first point (mile MIN_M), not a mile 0 that does not exist", Math.abs(la - R0[1]) < 0.02 && Math.abs(lo - R0[2]) < 0.02, `${la},${lo} vs ${R0[1]},${R0[2]}`);
   },
   async fail(api, win, doc, net) {
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     const st = api.live.status();
@@ -703,7 +823,7 @@ const SCENARIOS = {
     check("refresh failed quietly", st.fails === 1);
     check("footer: unavailable + age", /Live info unavailable right now\s*Updated 12 min ago/.test(txt($(doc, ".lv-foot"))), txt($(doc, ".lv-foot")));
     check("last good weather kept", doc.querySelectorAll(".lv-wxpt").length === 2);
-    check("last good chain controls kept", /Chain controls R-1 near Lakehead/.test(txt($(doc, "#liveAlerts"))));
+    check("last good chain controls kept", /Chain controls R-1 near San Bernardino/.test(txt($(doc, "#liveAlerts"))));
     check("stale chain controls say how old", /As of 12 min ago/.test(txt($(doc, "#liveAlerts"))), txt($(doc, "#liveAlerts .lv-al small")));
     check("Try again button", /Try again/.test(txt($(doc, ".lv-foot button"))));
   },
@@ -716,7 +836,7 @@ const SCENARIOS = {
     const isCC = id => /^cc:/.test(id), isWSW = id => id === "urn:oid:mock.wsw.1";
     const both = from => () => ids(from).some(isCC) && ids(from).some(isWSW);
     const order = from => ids(from).join(" > ");
-    api.setPosition(700, { dir: "N", jumped: true });      // the app is off: live loads its data, says nothing
+    api.setPosition(100, { dir: "N", jumped: true });      // the app is off: live loads its data, says nothing
     await turnOn(api);
     await settle(api);
     check("app off: live says nothing", !spoken.length, ids().join());
@@ -734,7 +854,7 @@ const SCENARIOS = {
     // is speaking by then, and the next queued item starts over it. Let such a chime run out between the parts.
     await wait(1500);
     let k = spoken.length;
-    fakeGps(win, 704);
+    fakeGps(win, 104);
     mark("gps2"); api.startGps();
     await until(both(k), 90000, 250).catch(() => {});
     log("gps start:", ids(k));
@@ -781,12 +901,12 @@ const SCENARIOS = {
   async chains(api, win, doc, net) {
     const said = stubSay(api);
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     const cc = () => said.filter(s => /^cc:/.test(s.id || ""));
     const towns = new Set();
-    for (let m = 700.25; m <= 796; m += 0.25) {
+    for (let m = 100.25; m <= 146; m += 0.25) {
       api.setPosition(m, { speed: 63 });
       await wait(8);
       const r = txt($(doc, "#liveAlerts .lv-al[data-k='cc'] b"));
@@ -795,52 +915,62 @@ const SCENARIOS = {
     }
     log("chain announcements:", cc().map(s => s.text.replace(/ Chains are required.*$/, "")));
     log("towns the strip showed on the way:", [...towns]);
-    check("700 to 796 northbound: two announcements, not one per town", cc().length === 2, String(cc().length));
-    check("first: R 1 at Lakehead, then R 2 at Castella", cc()[0] && /^Chain controls ahead\. R 1 near Lakehead.*Then R 2 near Castella/.test(cc()[0].text), cc()[0] && cc()[0].text);
-    check("second: the separate Siskiyou area at Yreka", cc()[1] && /R 2 near Yreka, in about 3\d miles/.test(cc()[1].text), cc()[1] && cc()[1].text);
-    check("the strip still names each town on the way", ["Lakehead", "Castella", "Dunsmuir", "Mount Shasta", "Yreka", "Hornbrook"].every(t => towns.has(t)), [...towns].join());
+    check("100 to 146 northbound over Cajon Pass: two announcements, not one per checkpoint", cc().length === 2, String(cc().length));
+    check("first: R 1 at Devore (San Bernardino in Caltrans' words), then R 2 at Cajon Junction", cc()[0] && /^Chain controls ahead\. R 1 near San Bernardino.*Then R 2 near Cajon Junction/.test(cc()[0].text), cc()[0] && cc()[0].text);
+    check("second: the separate area from Halloran Springs to Mountain Pass, 120 miles on", cc()[1] && /R 2 near Baker, in about 1[12]\d miles/.test(cc()[1].text), cc()[1] && cc()[1].text);
+    check("the strip still names each place on the way", ["San Bernardino", "Cajon Junction", "Oak Hills", "Baker"].every(t => towns.has(t)), [...towns].join());
   },
-  /* 3.0.1: a full closure on the Grapevine shows from 150 miles away (other traffic from 60), as a red row first. */
+  /* A full closure at one of the road's two mountain stretches (live.js PASSES: Cajon Pass, and the Baker Grade and
+     Mountain Pass) shows from 150 miles away (other traffic from 60), as a red row first. Neither has a web page. */
   async trafficpass(api, win, doc, net) {
     net.traffic.edit = body => {
-      const [lat, lon] = win.VBUDDY.coordAt(206);
-      body.incidents.push({ id: "chp:pass-test", source: "chp", kind: "closure", title: "Road closed", detail: "I-15 closed both ways at Tejon Pass for snow", lat, lon, dir: null, started: iso(Date.now() - 3600e3) });
+      const [lat, lon] = win.VBUDDY.coordAt(281);
+      body.incidents.push({ id: "chp:pass-test", source: "chp", kind: "closure", title: "Road closed", detail: "I-15 closed both ways at Mountain Pass for snow", lat, lon, dir: null, started: iso(Date.now() - 3600e3) });
+      const [la, lo] = win.VBUDDY.coordAt(131);
+      body.incidents.push({ id: "chp:cajon-test", source: "chp", kind: "closure", title: "Road closed", detail: "I-15 closed both ways in Cajon Pass for a brush fire", lat: la, lon: lo, dir: null, started: iso(Date.now() - 3600e3) });
     };
     api.setMode("demo");
-    api.setPosition(80, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(155, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     await until(() => !!doc.querySelector("#liveAlerts .lv-al[data-k='pass:chp:pass-test']"), 20000);
     const row = doc.querySelector("#liveAlerts .lv-al[data-k='pass:chp:pass-test']");
-    check("126 mi before Tejon Pass: the closure is the first row", !!row && row === doc.querySelector("#liveAlerts .lv-al") && /I-15 closed at the Grapevine, 12\d mi ahead/.test(txt(row)), row && txt(row));
-    api.setPosition(80, { dir: "S", speed: 63, jumped: true });
+    check("126 mi before Mountain Pass: the closure is the first row", !!row && row === doc.querySelector("#liveAlerts .lv-al") && /I-15 closed at the Baker Grade and Mountain Pass, 12\d mi ahead/.test(txt(row)), row && txt(row));
+    check("the Cajon Pass closure, behind this car, is not shown", !doc.querySelector("#liveAlerts .lv-al[data-k='pass:chp:cajon-test']"));
+    row && row.click(); await wait(300);
+    check("tapping the row opens no outside page (these passes have none)", !doc.querySelector(".lv-sheet a[href*='dot.ca.gov/'][href*='grapevine'], .lv-sheet a[href*='grapevine']") && !/Grapevine|Siskiyou/.test(txt($(doc, "#liveAlerts")) + txt($(doc, ".lv-sheet"))));
+    if (api.ui.closeSheet) api.ui.closeSheet();
+    api.setPosition(155, { dir: "S", speed: 63, jumped: true });
     await wait(400);
-    check("heading the other way: no row", !doc.querySelector("#liveAlerts .lv-al[data-k^='pass:']"));
-    api.setPosition(30, { dir: "N", speed: 63, jumped: true });
+    check("heading the other way from there: no pass row (Cajon Pass is 24 miles ahead, inside the regular traffic range)", !doc.querySelector("#liveAlerts .lv-al[data-k^='pass:']"));
+    check("the Cajon Pass closure 24 miles ahead is in the regular traffic list instead", [...doc.querySelectorAll("#liveBlock .lv-tr-row")].some(r => /^Road closed/.test(txt(r))), [...doc.querySelectorAll("#liveBlock .lv-tr-row")].map(txt).join(" | ").slice(0, 160));
+    api.setPosition(10, { dir: "N", speed: 63, jumped: true });
     await wait(400);
-    check("more than 150 mi away: no row yet", !doc.querySelector("#liveAlerts .lv-al[data-k^='pass:']"));
+    const rowC = doc.querySelector("#liveAlerts .lv-al[data-k='pass:chp:cajon-test']");
+    check("San Diego, 121 mi before Cajon Pass: its closure is the first row", !!rowC && rowC === doc.querySelector("#liveAlerts .lv-al") && /I-15 closed at Cajon Pass, 12\d mi ahead/.test(txt(rowC)), rowC && txt(rowC));
+    check("Mountain Pass, 271 miles ahead, is more than 150 mi away: no row yet", !doc.querySelector("#liveAlerts .lv-al[data-k='pass:chp:pass-test']"));
   },
   /* 3.0.1: the same drive with vegas.dominares.org/api/chains answering: the same announcements, and the phone asks
      Caltrans for no chain-control or sign feed itself. */
   async chainsapi(api, win, doc, net) {
     const said = stubSay(api);
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     const cc = () => said.filter(s => /^cc:/.test(s.id || ""));
-    for (let m = 700.25; m <= 796; m += 0.25) { api.setPosition(m, { speed: 63 }); await wait(8); }
+    for (let m = 100.25; m <= 146; m += 0.25) { api.setPosition(m, { speed: 63 }); await wait(8); }
     log("chain announcements:", cc().map(s => s.text.replace(/ Chains are required.*$/, "")));
     check("the chains come from vegas.dominares.org/api/chains", net.chainsCalls >= 1, String(net.chainsCalls));
     check("no Caltrans cc or cms feed fetched by the phone", !net.calls.some(c => /\/(cc|cms)\/(cc|cms)Status/.test(c.url)), net.calls.filter(c => /cwwp2/.test(c.url)).map(c => c.url).join(" "));
-    check("700 to 796 northbound: two announcements, the same as from the feeds", cc().length === 2 && /^Chain controls ahead\. R 1 near Lakehead.*Then R 2 near Castella/.test(cc()[0].text) && /R 2 near Yreka/.test(cc()[1].text), cc().map(s => s.text.slice(0, 80)).join(" | "));
+    check("100 to 146 northbound: two announcements, the same as from the feeds", cc().length === 2 && /^Chain controls ahead\. R 1 near San Bernardino.*Then R 2 near Cajon Junction/.test(cc()[0].text) && /R 2 near Baker/.test(cc()[1].text), cc().map(s => s.text.slice(0, 80)).join(" | "));
     check("the sign ahead is there too", !!api.live.snapshot().sign || net.signs.length > 0);
   },
   /* NWS gives each update a new id. The same warning is spoken once; an upgrade (a different event) is spoken. */
   async alertupd(api, win, doc, net) {
     const said = stubSay(api);
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     const wsw = () => said.filter(s => /^urn:oid:mock\.wsw\./.test(s.id || ""));
@@ -858,7 +988,7 @@ const SCENARIOS = {
     check("upgraded to a Blizzard Warning: spoken", wsw().length === 2 && /Blizzard Warning/.test(wsw()[1].text), wsw().map(s => s.text).join(" | "));
     api.stopAll(false);
     api.setMode("demo");
-    api.setPosition(700.2, { speed: 63 });
+    api.setPosition(100.2, { speed: 63 });
     await wait(200);
     check("a new trip hears it again", wsw().length === 3, String(wsw().length));
   },
@@ -866,16 +996,16 @@ const SCENARIOS = {
   async deadzone(api, win, doc, net) {
     const said = stubSay(api);
     api.setMode("demo");
-    api.setPosition(706.5, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(108.7, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
-    for (let m = 706.6; m <= 709.6; m += 0.1) { api.setPosition(m, { speed: 63 }); await wait(15); }
+    for (let m = 108.8; m <= 111.8; m += 0.1) { api.setPosition(m, { speed: 63 }); await wait(15); }
     const cap = txt($(doc, ".lv-cms-cap"));
     check("the 50-minute-old sign is on screen with its age", /as of 50 min ago/.test(cap), cap);
     check("it is not read out by itself", !said.some(s => /^cms:/.test(s.id || "")), said.map(s => s.id).join());
     $(doc, ".lv-signsec .lv-link").click();
     const last = said[said.length - 1];
-    check("Hear it says how old it is", last && /^As of 50 minutes ago, the freeway sign at Lamoine, Lakehead said: crash ahead\. right lane blocked\.$/.test(last.text), last && last.text);
+    check("Hear it says how old it is", last && last.text === `As of 50 minutes ago, the freeway sign ${SIGN_AT} said: crash ahead. right lane blocked.`, last && last.text);
     const rt = api.live.roadText(), st = api.live.signText();
     check("road and sign summaries say how old too", /As of 50 minutes ago, the next freeway sign/.test(rt) && /^As of 50 minutes ago/.test(st), rt + " | " + st);
     check("footer: unavailable, last update 50 min ago", /Live info unavailable right now\s*Updated 50 min ago/.test(txt($(doc, ".lv-foot"))), txt($(doc, ".lv-foot")));
@@ -886,7 +1016,7 @@ const SCENARIOS = {
   /* weather.gov forecasts answer 500 while alerts and Caltrans work: kept forecasts show their age. */
   async partial(api, win, doc, net) {
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api, 3000);
     const cards = [...doc.querySelectorAll(".lv-wxpt")];
@@ -902,7 +1032,7 @@ const SCENARIOS = {
   /* Alerts and Caltrans answer 500 while the weather works: nothing on screen must look like "no chain controls". */
   async srcfail(api, win, doc, net) {
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     log("status", api.live.status().src);
@@ -917,7 +1047,7 @@ const SCENARIOS = {
   /* Forecasts answer 500 on the very first check: a quiet note instead of an empty section. */
   async nowx(api, win, doc, net) {
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api, 3000);
     const sec = $(doc, ".lv-wxsec");
@@ -928,7 +1058,7 @@ const SCENARIOS = {
   },
   /* First use: Turn on, off and on again within a moment. Data must arrive at once, not 10 minutes later. */
   async toggle(api, win, doc, net) {
-    api.setPosition(700, { dir: "N", jumped: true });
+    api.setPosition(100, { dir: "N", jumped: true });
     await wait(300);
     [...doc.querySelectorAll(".lv-ask-acts button")].find(b => /Turn on/.test(b.textContent)).click();
     await wait(12);
@@ -947,7 +1077,7 @@ const SCENARIOS = {
   },
   /* After 3 failures (backoff 8 min), Try again goes out at the 2-minute mark and says when. */
   async retry(api, win, doc, net) {
-    api.setPosition(700, { dir: "N", jumped: true });       // the app is off: no demo timer
+    api.setPosition(100, { dir: "N", jumped: true });       // the app is off: no demo timer
     await turnOn(api);
     await settle(api);
     check("first check failed", api.live.status().fails === 1);
@@ -971,7 +1101,7 @@ const SCENARIOS = {
   /* Cameras off screen are not reloaded; when one comes back into view with an old frame, it reloads at once. */
   async camvis(api, win, doc, net) {
     api.setMode("demo");
-    api.setPosition(700, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(100, { dir: "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api);
     const T = await liveMod(win, doc);
@@ -997,7 +1127,7 @@ const SCENARIOS = {
   },
   async real(api, win, doc, net) {
     api.setMode("demo");
-    api.setPosition(+(Q.get("m") || 700), { dir: Q.get("dir") || "N", speed: 63, jumped: true });
+    api.setPosition(+(Q.get("m") || 100), { dir: Q.get("dir") || "N", speed: 63, jumped: true });
     await turnOn(api);
     await settle(api, 2500);
     const st = api.live.status();
@@ -1014,10 +1144,12 @@ const SCENARIOS = {
     const T = net.traffic;
     const fx = await trafficFixture();
     const mileOf = id => { const r = fx.incidents.find(i => i.id === id); return win.VBUDDY.locate(r.lat, r.lon).m; };
-    const mOrange = mileOf("chp:261112OC0630"), mLebec = mileOf("caltrans:C5HA-138"), mMain = mileOf("chp:261112RD0156");
-    log("miles", { mOrange, mLebec, mMain });
-    // two Lebec closures become full-road closures: a cluster that must be announced in one sentence
-    T.edit = b => { for (const i of b.incidents) if (i.id === "caltrans:C5HA-143" || i.id === "caltrans:C5HA-141") { i.title = "Road closed"; i.kind = "closure"; } };
+    // the sample: a crash at Magnolia Ave in Corona (mile 95, reported twice), ramp and lane closures at Cajon Junction
+    // (mile 130 to 131), a crash at Main St in Hesperia (mile 143)
+    const mOrange = mileOf("chp:261201IN0630"), mLebec = mileOf("caltrans:C15HA-138"), mMain = mileOf("chp:261201VV0156");
+    log("miles", { magnolia: mOrange, cajon: mLebec, mainSt: mMain });
+    // two Cajon Junction ramp closures become full-road closures: a cluster that must be announced in one sentence
+    T.edit = b => { for (const i of b.incidents) if (i.id === "caltrans:C15HA-143" || i.id === "caltrans:C15HA-141") { i.title = "Road closed"; i.kind = "closure"; } };
     const events = [];
     api.bus.on("traffic", e => events.push(e));
     const said = stubSay(api);
@@ -1036,14 +1168,14 @@ const SCENARIOS = {
     const all = api.live.traffic();
     log("corridor incidents", all.map(i => `${i.id.slice(0, 22)} ${i.kind} ${i.dir || "*"} m${i.m.toFixed(1)} d${i.d.toFixed(1)}`));
     check("the corridor list has mile and distance on each incident", all.length > 15 && all.every(i => isFinite(i.m) && isFinite(i.d) && Array.isArray(i.ids)), String(all.length));
-    check("the same event reported twice is one entry that keeps both ids", all.some(i => i.ids.length === 2 && /Orangethorpe/.test(i.detail)) && all.filter(i => /Orangethorpe/.test(i.detail)).length === 1);
+    check("the same event reported twice is one entry that keeps both ids", all.some(i => i.ids.length === 2 && /Magnolia/.test(i.detail)) && all.filter(i => /Magnolia/.test(i.detail)).length === 1);
     check("every incident is within a mile of the road line", all.every(i => api.geo.locate(i.lat, i.lon).dist <= 0.5));
     check("the traffic event fired with incidents, updated and sources", events.length === 1 && events[0].incidents.length === all.length
       && events[0].incidents.every(i => isFinite(i.m) && isFinite(i.d)) && /^\d{4}-\d\d-\d\dT/.test(events[0].updated) && events[0].sources.chp === true && events[0].sources.caltrans === true, JSON.stringify(events[0] && { n: events[0].incidents.length, u: events[0].updated, s: events[0].sources }));
     // --- weather points for the chart come from what live already has
     const wa = api.live.weatherAlong();
     check("weatherAlong gives the forecast points with m, temperature, words and an icon", wa.length === 2 && wa.every(w => isFinite(w.m) && isFinite(w.tempF) && w.short && w.icon), JSON.stringify(wa.map(w => [w.m, w.tempF, w.short, w.icon])));
-    // --- on screen going north from 20 miles before Orangethorpe
+    // --- on screen going north from 20 miles before the Magnolia Ave crash
     const rows = [...doc.querySelectorAll("#liveAlerts .lv-al")].map(txt);
     log("strip", rows);
     const aheadN = all.filter(i => i.d >= -0.3 && i.d <= 60 && (!i.dir || i.dir === "N"));
@@ -1080,11 +1212,11 @@ const SCENARIOS = {
     api.setPosition(mOrange - 9, { dir: "N", speed: 63, jumped: true });
     await wait(300);
     check("a second fetch and a jump back stay quiet", said.filter(s => /^traffic:/.test(s.id || "")).length === 1);
-    // --- Lebec: ramp closures, a lane closure and two full closures in one cluster: one sentence
+    // --- Cajon Junction: ramp closures, a lane closure and two full closures in one cluster: one sentence
     api.setPosition(mLebec - 8, { dir: "N", speed: 63, jumped: true });
     await wait(300);
     sp = said.filter(s => /^traffic:/.test(s.id || ""));
-    log("lebec speech", sp.map(s => s.text));
+    log("cajon speech", sp.map(s => s.text));
     check("a cluster of closures is announced in one sentence", sp.length === 2 && /^Heads up: road closed ahead, in about \d+ miles, and 1 more incident close by\.$/.test(sp[1].text), JSON.stringify(sp.map(s => s.text)));
     api.setPosition(mLebec - 4, { dir: "N", speed: 63 });
     await wait(300);
@@ -1104,13 +1236,13 @@ const SCENARIOS = {
     api.setPosition(mMain - 7.5, { dir: "N", speed: 63, jumped: true });
     await wait(500);
     check("back on the road: spoken once", nSpoke() === 3, String(nSpoke()));
-    await refreshNow(api);                    // the weather alerts for this part of the road (Shasta is 50 to 120 miles on)
+    await refreshNow(api);                    // the weather alerts for this part of the road (Cajon Pass; the Mojave advisory 120 miles on)
     const strip = [...doc.querySelectorAll("#liveAlerts .lv-al")].map(txt);
     log("strip with a warning and a crash", strip);
     check("a weather warning and a crash are both in the strip; traffic does not push the warning out", strip.some(r => /Winter Storm Warning/.test(r)) && strip.some(r => /^Crash, \d+ mi ahead/.test(r)), strip.join(" | ").slice(0, 300));
-    check("the advisory comes after the red items, and a lone row is not hidden behind 'Show 1 more'", strip.length === 4 && /^Wind Advisory/.test(strip[3]) && strip.slice(0, 3).every(r => !/^Wind Advisory/.test(r)) && !$(doc, "#liveAlerts .lv-more"), strip.join(" | ").slice(0, 200));
+    check("the advisory comes after the red items, and a lone row is not hidden behind 'Show 1 more'", strip.length === 4 && /Advisory/.test(strip[3]) && strip.slice(0, 3).every(r => !/Advisory/.test(r)) && !$(doc, "#liveAlerts .lv-more"), strip.join(" | ").slice(0, 200));
     // --- a quiet stretch
-    api.setPosition(300, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(150, { dir: "N", speed: 63, jumped: true });   // Victorville: nothing northbound until past Barstow
     await wait(300);
     check("no incident within 60 miles: says so plainly", /No crashes or closures reported ahead for 60 miles\./.test(txt($(doc, ".lv-trmsg"))) && !doc.querySelector(".lv-tr-row"), txt($(doc, ".lv-trsec")).slice(0, 160));
     check("and the strip has no traffic cards", ![...doc.querySelectorAll("#liveAlerts .lv-al")].some(n => n.dataset.k && n.dataset.k.startsWith("tr:")));
@@ -1120,7 +1252,7 @@ const SCENARIOS = {
     const rowsS = [...doc.querySelectorAll("#liveBlock .lv-tr-row")].map(txt);
     log("southbound rows", rowsS);
     check("southbound: no northbound-only incident", rowsS.length > 0 && !rowsS.some(r => /Northbound lanes/.test(r)), rowsS.join(" | "));
-    check("southbound: Palizada crash is ahead (lower mile)", rowsS.some(r => /Crash/.test(r) && /Southbound lanes/.test(r)) || all.every(i => !(i.kind === "crash" && i.dir === "S" && i.d !== null)), rowsS[0]);
+    check("southbound: the Nichols Rd crash is ahead (lower mile)", rowsS.some(r => /Crash/.test(r) && /Southbound lanes/.test(r)) || all.every(i => !(i.kind === "crash" && i.dir === "S" && i.d !== null)), rowsS[0]);
     // --- turning live off clears it and stops asking
     const calls = T.calls.length;
     api.settings.live = false; api.saveSettings();
@@ -1131,7 +1263,7 @@ const SCENARIOS = {
     const T = net.traffic;
     const fx = await trafficFixture();
     const mileOf = id => { const r = fx.incidents.find(i => i.id === id); return win.VBUDDY.locate(r.lat, r.lon).m; };
-    const mOrange = mileOf("chp:261112OC0630"), mPaliz = mileOf("chp:261112OC0632");
+    const mOrange = mileOf("chp:261201IN0630"), mPaliz = mileOf("chp:261201IN0632");   // Magnolia Ave (north), Nichols Rd (south)
     const said = stubSay(api);
     const nextFetch = async () => { const c = T.calls.length; await until(() => T.calls.length > c, 200e3, 1000); await wait(500); return T.calls.length - c; };
     // --- the very first request fails: a plain note, no list, and nothing about a "live info" failure
@@ -1192,7 +1324,7 @@ const SCENARIOS = {
     await wait(1500);
     check("back online: it asks again at once", T.calls.length === cOff + 1, `${T.calls.length} vs ${cOff}`);
     // --- CHP (the only source of crashes) stops answering while Caltrans still does
-    const mMain = mileOf("chp:261112RD0156");
+    const mMain = mileOf("chp:261201VV0156");
     const nSaid = () => said.filter(s => /^traffic:/.test(s.id || "")).length;
     const spoken0 = nSaid();
     T.edit = b => { b.sources.chp = false; b.incidents = b.incidents.filter(i => i.source !== "chp"); };
@@ -1212,7 +1344,7 @@ const SCENARIOS = {
     api.setPosition(mMain - 6, { dir: "N", speed: 63, jumped: true });
     await wait(500);
     check("CHP down: a kept crash 6 miles ahead is on screen but never spoken", nSaid() === spoken0 && /Crash, \d+ mi ahead/.test(txt($(doc, "#liveAlerts"))) && /As of/.test(txt($(doc, "#liveAlerts"))), `${nSaid()} vs ${spoken0} | ${txt($(doc, "#liveAlerts")).slice(0, 100)}`);
-    api.setPosition(300, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(150, { dir: "N", speed: 63, jumped: true });
     await wait(300);
     const msgQ = txt($(doc, ".lv-trmsg"));
     check("CHP down on a quiet stretch: still not 'No crashes'", /Crash reports \(CHP\) aren't answering right now\. Only Caltrans closures are shown, and none are reported ahead for 60 miles\./.test(msgQ) && !/No crashes/.test(msgQ), msgQ);
@@ -1226,7 +1358,7 @@ const SCENARIOS = {
     // --- Caltrans down: a quiet stretch says nothing about closures it cannot know
     T.edit = b => { b.sources.caltrans = false; b.incidents = b.incidents.filter(i => i.source !== "caltrans"); };
     await nextFetch();
-    api.setPosition(300, { dir: "N", speed: 63, jumped: true });
+    api.setPosition(150, { dir: "N", speed: 63, jumped: true });
     await wait(300);
     const msgC = txt($(doc, ".lv-trmsg"));
     check("Caltrans down on a quiet stretch: no crashes, and the closures plainly unknown", msgC === "No crashes reported ahead for 60 miles. Lane closures (Caltrans) aren't answering right now.", msgC);
@@ -1239,23 +1371,38 @@ const SCENARIOS = {
     s.textContent = "import * as m from './js/live.js'; window.__liveMod = m;";
     doc.head.append(s);
     const T = (await until(() => win.__liveMod, 4000))._test;
+    // sign names and "nearby places" exactly as Caltrans Districts 8 and 11 write them on I-15 (downloaded 2026-12-01)
     const L = [
-      ["1 - Smith Road N/B - Redding", "Redding", "at Smith Road, Redding"],
-      ["057 - Del Paso Rd", "Sacramento", "at Del Paso Rd, Sacramento"],
-      ["CMS 90 - BROADWAY 38.72 S5", "Santa Ana", "at Broadway, Santa Ana"],
-      ["008-SB 5 JNO CARMEL MTN RD UC", "San Diego", "just north of Carmel Mtn Rd, San Diego"],
-      ["10 - SB I-15 S/O MARCH LANE", "Stockton", "south of March Lane, Stockton"],
-      ["024-NB 5 @ JNO TAMARACK AVE OC", "Carlsbad", "just north of Tamarack Ave, Carlsbad"],
-      ["026-NB 5 JNO MILE OF CARS (NC)", "", "just north of Mile Of Cars"],
-      ["19 - Henley Road OC - N/B", "Hornbrook", "at Henley Road, Hornbrook"],
-      ["21 - Abrams Lake - N/B  Wind Warning", "Mount Shasta", "at Abrams Lake, Mount Shasta"],
-      ["40 - Mountain Gate", "Mountain Gate", "at Mountain Gate"],
-      ["STADIUM WAY", "Los Angeles", "at Stadium Way, Los Angeles"],
-      ["", "Weed", "at Weed"],
+      ["SBD 15 NB [011.54] 0.5 mi S/O Sierra (34)", "FONTANA", "0.5 miles south of Sierra, Fontana"],
+      ["SBD 15 NB [018.20] 3 mi N/O Kenwood (18)", "SAN BERNARDINO CO", "3 miles north of Kenwood, San Bernardino County"],
+      ["SBD 15 NB [030.40] S/O SR 395 (42)", "HESPERIA", "south of SR 395, Hesperia"],
+      ["SBD 15 NB [051.45] Dale Evans Pkwy (54)", "APPLE VALLEY", "at Dale Evans Pkwy, Apple Valley"],
+      ["SBD 15 NB [068.52] LENWOOD (55)", "BARSTOW", "at Lenwood, Barstow"],
+      ["SBD 15 SB [070.80] N/O JCT 58 (44)", "BARSTOW", "north of Jct 58, Barstow"],
+      ["SBD 15 SB [080.60] 1.1 mi S/O Yermo Rd. (22)", "BARSTOW", "1.1 miles south of Yermo Rd, Barstow"],
+      ["RIV 15 NB [020.25] 0.7 mi S/O Main (75)", "LAKE ELSINORE", "0.7 miles south of Main, Lake Elsinore"],
+      ["RIV 15 SB [011.98] 1.4 mi N/O Cal Oaks (74)", "MURRIETA", "1.4 miles north of Cal Oaks, Murrieta"],
+      ["007-SB 15 JNO MIRAMAR WY", "CCTV040", "just north of Miramar Wy"],
+      ["029-NB 15 JNO MIRAMAR RD [EXP]", "CCTV040", "just north of Miramar Rd"],
+      ["030-NB 15 @ AERO DR", "CCTV061", "at Aero Dr"],
+      ["045-NB 15 NO SR52 [EXP]", "None", "North of SR52"],
+      ["022-SB 15 @ EL NORTE (ESCONDIDO)", "CCTV382, CCTV383", "at El Norte"],
+      ["057-SB 15 JNO SR76", "None", "just north of SR76"],
+      ["053-NB 15 JSO CITRACADO PKWY", "CCTV088", "just south of Citracado Pkwy"],
+      ["STADIUM WAY", "San Diego", "at Stadium Way, San Diego"],
+      ["", "Baker", "at Baker"],
     ];
     for (const [name, near, want] of L) { const got = T.signWhere({ name, place: near }); check(`signWhere "${name}"`, got === want, got); }
     const sp = [
       [["W-4 TO CLOSE AT", "TRACY BLVD", "11/15 7AM-7PM"], ["", "TUNE TO 1670 AM", ""], "westbound 4 to close at tracy boulevard November 15 7 AM to 7 PM. tune to 1670 AM."],
+      [["SR-138 TO CLOSE AT", "CAJON JCT", "11/15 7AM-7PM"], ["", "TUNE TO 1610 AM", ""], "state route 138 to close at cajon junction November 15 7 AM to 7 PM. tune to 1610 AM."],
+      [["SR-91 39 MIN", "", ""], [], "state route 91, 39 minutes."],
+      [["VIA SR-91 TO ", "CA-71 10 MIN", "CA-60 18 MIN"], [], "via state route 91 to highway 71 10 minutes highway 60 18 minutes."],
+      [["Devore15 MIN", "US-39530 MIN", ""], [], "devore, 15 minutes; U.S. 395, 30 minutes."],
+      [["HWY-74 AT GRAND ", "EXPECT DELAYS", ""], [], "highway 74 at grand. expect delays."],
+      [["N/B 15 OUTLET CTR", "2 RT LNS  CLOSED", "EXPECT DELAYS"], [], "northbound 15 outlet center 2 right lanes closed. expect delays."],
+      [["CHAIN CONDITIONS ", "EXIST IN ", "MOUNTAIN AREAS"], [], "chain conditions exist in mountain areas."],
+      [["HEAVY FOG", "POOR VISIBILITY", "AHEAD"], [], "heavy fog poor visibility ahead."],
       [["SLOW", "TRAFFIC", "AHEAD"], [], "slow traffic ahead."],
       [["SR-78 2 MIN", "SR-76 5 MIN", ""], [], "state route 78, 2 minutes; state route 76, 5 minutes."],
       [["MINUTES TO:", "RTE 405 20", "JW AIRPORT >50"], [], "travel times: route 405, 20 minutes; jw airport, more than 50 minutes."],
@@ -1267,61 +1414,72 @@ const SCENARIOS = {
     check("travel-time sign detected", T.isTravelTime({ p1: ["SR-78 2 MIN", "SR-76 5 MIN"], p2: [] }));
     check("closure sign is not travel time", !T.isTravelTime({ p1: ["W-4 TO CLOSE AT", "TRACY BLVD", "11/15 7AM-7PM"], p2: [] }));
     check("slow traffic sign is not travel time", !T.isTravelTime({ p1: ["SLOW TRAFFIC", "AHEAD", "10 MIN DELAY"], p2: [] }));
-    // feeds
-    const cc02 = json((await sample("cc-02.json")).buf);
-    const p = T.parseCC(cc02);
-    check("parseCC: 23 I-15 rows, none active in the sample", p.i5 === 23 && p.items.length === 0, JSON.stringify({ i5: p.i5, n: p.items.length }));
-    const cc02b = editCC(json((await sample("cc-02.json")).buf), api);
-    const pb = T.parseCC(cc02b);
+    // feeds (tools/fixtures/live: synthetic, in Caltrans' shape)
+    const cc08 = json((await sample("cc-08.json")).buf);
+    const p = T.parseCC(cc08);
+    check("parseCC: 12 I-15 rows, none active in the sample; a connector marked East, a checkpoint out of service and a malformed status are dropped even at R-2",
+      p.road === 12 && p.items.length === 0, JSON.stringify({ road: p.road, n: p.items.length }));
+    const cc08b = editCC(json((await sample("cc-08.json")).buf), api);
+    const pb = T.parseCC(cc08b);
     log("parsed chain items", pb.items.map(i => `${i.status} ${i.dir || "*"} ${i.m.toFixed(1)} ${i.place}`));
-    check("parseCC: edited sample has active items on I-15", pb.items.length >= 6 && pb.items.every(i => i.m > 700 && i.m < 760));
-    const cc07 = json((await sample("cc-07.json")).buf);
-    check("parseCC: malformed status and an off-I-15 'East' point are dropped", T.parseCC(cc07).items.length === 0);
+    check("parseCC: edited sample has active items on Cajon Pass, both directions, and nowhere else", pb.items.length === 5 && pb.items.every(i => i.m > 121 && i.m < 146) && pb.items.some(i => i.dir === "S") && pb.items.filter(i => i.level === 1).length === 1,
+      pb.items.map(i => `${i.status} ${i.dir} ${i.m.toFixed(1)}`).join(", "));
+    check("parseCC: other routes in the same feed (SR-138, SR-18, SR-330) are never I-15", !pb.items.some(i => /Rte 15|Waterman|Highland/.test(i.name)), pb.items.map(i => i.name).join(" | "));
     const latin = (await sample("cc-11.json")).buf;
     const dec = T.decode(latin);
-    check("Latin-1 feed decodes (ú, ó)", /Nueva Hindú Sección/.test(dec), (dec.match(/Nueva[^"]*/) || [""])[0]);
-    check("Latin-1 feed parses", JSON.parse(dec).data.length > 0);
-    const cms10 = json((await sample("cms-10.json")).buf);
-    const signs = T.parseCMS(cms10).items;
-    log("D10 signs", signs.map(s => `${s.dir} ${s.m.toFixed(1)} ${s.name} :: ${s.p1.join("/")} | ${s.p2.join("/")}`));
-    check("parseCMS: D10 has 5 lit I-15 signs", signs.length === 5, String(signs.length));
-    const cms03 = json((await sample("cms-03.json")).buf);
-    check("parseCMS: 'True' (capitalized) inService accepted", T.parseCMS(cms03).items.length === 1);
+    check("District 11's Latin-1 feed decodes (ñ, á)", /Cañada Verde/.test(dec) && /Julián/.test(dec), (dec.match(/Ca.ada[^"]*/) || [""])[0]);
+    const p11 = T.parseCC(JSON.parse(dec));
+    check("it parses, and has no I-15 point (District 11 has chain controls only on I-8, SR-78 and SR-79)", JSON.parse(dec).data.length > 0 && p11.road === 0 && p11.items.length === 0, JSON.stringify({ road: p11.road, n: p11.items.length }));
+    const cms08 = json((await sample("cms-08.json")).buf);
+    const signs = T.parseCMS(cms08).items;
+    log("D8 signs", signs.map(s => `${s.dir} ${s.m.toFixed(1)} ${s.name} :: ${s.p1.join("/")} | ${s.p2.join("/")} @ ${T.signWhere(s)}`));
+    check("parseCMS: D8 has 10 lit I-15 signs (blank ones, one out of service and other roads' signs are left out); 'True' (capitalized) inService accepted", signs.length === 10 && signs.filter(s => s.dir === "N").length === 5, String(signs.length));
+    check("parseCMS: places are town names (RIVERSIDE CO -> Riverside County, LAKE ELSINORE -> Lake Elsinore)", signs.every(s => !s.place || /^[A-Z][a-z]/.test(s.place)) && signs.some(s => s.place === "Riverside County") && signs.some(s => s.place === "Lake Elsinore"), [...new Set(signs.map(s => s.place))].join(", "));
+    check("parseCMS: the miles make sense (the county-line sign near Temecula, the Yermo Rd sign east of Barstow)", signs.some(s => /SD CO LINE/.test(s.name) && s.m > 52 && s.m < 58) && signs.some(s => /Yermo/.test(s.name) && s.m > 186 && s.m < 193), signs.map(s => s.m.toFixed(0)).join(","));
+    const cms11 = json((await sample("cms-11.json")).buf);
+    const s11 = T.parseCMS(cms11).items;
+    log("D11 signs", s11.map(s => `${s.dir} ${s.m.toFixed(1)} ${s.name} [${s.place}] @ ${T.signWhere(s)}`));
+    check("parseCMS: D11 has 11 lit I-15 signs on the road; the one south of I-8 (past the road's south end) and the I-5 and SR-163 signs are not", s11.length === 11 && s11.every(s => s.m >= api.data.MIN_M && s.m < 50), String(s11.length));
+    check("parseCMS: District 11's 'nearby place' is a camera id or None, never shown as a town", s11.every(s => s.place === "") && s11.every(s => !/CCTV|None|\[|\b15\b/.test(T.signWhere(s))), s11.map(s => T.signWhere(s)).join(" | "));
     // alerts
-    const al = alertsFor(710).features.map(T.parseAlert).filter(Boolean);
+    const al = alertsFor(110).features.map(T.parseAlert).filter(Boolean);
     check("parseAlert keeps warning + advisory, drops beach/test/expired", al.map(a => a.event).join() === "Winter Storm Warning,Wind Advisory", al.map(a => a.event).join());
     check("warning kind", al[0].kind === "warn" && al[1].kind === "adv");
-    const sec = T.alertSections(alertsFor(710).features[0].properties.description);
+    const sec = T.alertSections(alertsFor(110).features[0].properties.description);
     check("alert description sections", sec.length === 4 && sec[0][0] === "What" && sec[3][0] === "Impacts", JSON.stringify(sec.map(s => s[0])));
     // geometry helpers
-    const MAXM = api.data.MAX_M, endN = T.targets(MAXM - 2, "N", [25, 90], 12), endS = T.targets(2, "S", [25, 90], 12);
+    const MAXM = api.data.MAX_M, MINM = api.data.MIN_M, endN = T.targets(MAXM - 2, "N", [25, 90], 12), endS = T.targets(MINM + 2, "S", [25, 90], 12);
     check("targets clamp at the north end of the road (data.MAX_M)", endN.length === 1 && endN[0] === MAXM, JSON.stringify(endN));
-    check("targets clamp at the south end (the Mexico border)", JSON.stringify(endS) === "[0]", JSON.stringify(endS));
+    check("targets clamp at the south end, the road's first mile (data.MIN_M, not mile 0)", endS.length === 1 && endS[0] === MINM && MINM > 5, JSON.stringify(endS));
     const ags = T.agencies();
     check("agencies come from the road data", ags[0] === "Caltrans" && ags.length === new Set(["Caltrans", ...api.data.CAMS.map(c => c.by)]).size && (api.data.CAMS.some(c => c.by === "WSDOT") || !ags.includes("WSDOT")), JSON.stringify(ags));
     check("andList", T.andList(["A"]) === "A" && T.andList(["A", "B"]) === "A and B" && T.andList(["A", "B", "C"]) === "A, B and C" && T.andList([]) === "");
-    check("targets southbound", JSON.stringify(T.targets(700, "S", [25, 90], 12)) === "[675,610]");
+    check("targets southbound", JSON.stringify(T.targets(300, "S", [25, 90], 12)) === "[275,210]");
     // weather.gov never gets a fixed distance ahead of the exact spot: the points start from the nearest 5-mile mark
-    check("targets count from the nearest 5-mile mark", JSON.stringify(T.targets(402.4, "N", [10, 50, 120], 5)) === "[410,450,520]"
-      && JSON.stringify(T.targets(402.6, "N", [10, 50, 120], 5)) === "[415,455,525]" && JSON.stringify(T.targets(492, "S", [25, 90], 12)) === "[465,400]",
-      JSON.stringify([T.targets(402.4, "N", [10, 50, 120], 5), T.targets(402.6, "N", [10, 50, 120], 5), T.targets(492, "S", [25, 90], 12)]));
+    check("targets count from the nearest 5-mile mark", JSON.stringify(T.targets(102.4, "N", [10, 50, 120], 5)) === "[110,150,220]"
+      && JSON.stringify(T.targets(102.6, "N", [10, 50, 120], 5)) === "[115,155,225]" && JSON.stringify(T.targets(192, "S", [25, 90], 12)) === "[165,100]",
+      JSON.stringify([T.targets(102.4, "N", [10, 50, 120], 5), T.targets(102.6, "N", [10, 50, 120], 5), T.targets(192, "S", [25, 90], 12)]));
     // narration starts on a voice on the device (the fake synthesizer also lists an online "Google US English")
     const vl = api.voice.list();
     check("voices: the device's own first, the online one after it and marked online", vl.map(v => v.voiceURI).join() === "test-voice,test-online"
       && !api.voice.online(vl[0]) && api.voice.online(vl[1]), vl.map(v => `${v.name} ${v.localService}`).join(", "));
-    check("districts near 700 N (150 mi): D2", T.districtsNear(700, "N", 150).join() === "02");
-    check("districts near 492 S (150 mi)", T.districtsNear(492, "S", 150).join() === "06,10,03", T.districtsNear(492, "S", 150).join());
+    const DN = (m, d) => T.districtsNear(m, d, 150).join();
+    check("districts near 100 N (150 mi): D8", DN(100, "N") === "08", DN(100, "N"));
+    check("districts near 7 N (San Diego, 150 mi): D11 and D8", DN(7, "N") === "11,08", DN(7, "N"));
+    check("districts near 230 S (150 mi): D8 only; near 192 S: D11 too (San Diego County is within 150 miles)", DN(230, "S") === "08" && DN(192, "S") === "11,08", `${DN(230, "S")} / ${DN(192, "S")}`);
+    const nvFrom = api.data.STATES[1].from;
+    check("districts in Nevada: D8 near the line (its edge is approximate), none 30 miles in heading north", DN(nvFrom + 5, "N") === "08" && DN(nvFrom + 30, "N") === "" && DN(nvFrom + 30, "S") === "08", `${DN(nvFrom + 5, "N")} / ${DN(nvFrom + 30, "N")} / ${DN(nvFrom + 30, "S")}`);
     check("feed url", T.ctUrl("07", "cc") === "https://cwwp2.dot.ca.gov/data/d7/cc/ccStatusD07.json" && T.ctUrl("11", "cms") === "https://cwwp2.dot.ca.gov/data/d11/cms/cmsStatusD11.json");
     check("weather icons", T.wxIcon("Mostly Clear then Haze", false) === "🌙" && T.wxIcon("Snow Showers Likely", true) === "🌨️" && T.wxIcon("Partly Sunny", true) === "⛅");
     check("areaSaid", T.areaSaid("A; B; C") === "A, B and nearby areas" && T.areaSaid("A; B") === "A and B");
-    for (const [raw, want] of [["59 - Sb I-15 S/O Peltier Road", "South of Peltier Road"], ["Via De San Ysidro", "Via De San Ysidro"], ["At H Street", "H Street"],
-      ["SR 543 Interchange", "SR 543 Interchange"], ["I-15 at Mercer St", "Mercer St"], ["Nb at Lomas Santa Fe Dr", "Lomas Santa Fe Dr"],
-      ["Sb 5 Jso Las Flores Dr B", "Just south of Las Flores Dr"], ["Sb at Carlsbad Village_T", "Carlsbad Village"], ["6Th Ave", "6th Ave"],
-      ["17Th Street (7Th)", "17th Street (7th)"], ["Sb 5 To Wb 10 Conn", "To Wb 10 Conn"], ["Conn To Nb Rte 14", "Conn To Nb Rte 14"], ["N/O Sunland Blvd", "North of Sunland Blvd"],
-      ["SR 55", "SR 55"], ["(C 011) I-15 : Just North of Washington Street", "Just North of Washington Street"], ["I-15 @ MP 107.8: Lilly Rd", "Lilly Rd"],
-      ["I-15 NB at MP 11.6: SR 502 on ramp", "SR 502 on ramp"], ["SB/SR 512 Interchange", "SR 512 Interchange"], ["Seneca St, SB", "Seneca St"],
-      ["Hwy 5 at Laguna Nb", "Laguna"], ["Pacific Ave (Olympia)", "Pacific Ave (Olympia)"], ["Sb Just North of Encinitas Bottom", "Just North of Encinitas"],
-      ["I-15 at 130.67: 56th St NB VMS", "56th St NB VMS"], ["I-15 at MP 73.3", "MP 73.3"], ["Disneyland Dr.", "Disneyland Dr"], ["At Grapevine Uc", "Grapevine"], ["Sb So Cannon Rd T", "South of Cannon Rd"]]) {
+    for (const [raw, want] of [["(C 061) I-15 : Just South of Aero Drive", "Just South of Aero Drive"], ["(C 086 )I-15 : West Bernardo Drive / Pomerdo", "West Bernardo Drive / Pomerdo"],
+      ["Jno Mesa Rock Rd_T", "Just north of Mesa Rock Rd"], ["El Norte Pkwy_B", "El Norte Pkwy"], ["0.5 Mi N/O Sd County Line", "0.5 miles north of Sd County Line"],
+      ["S/O Rancho California Road", "South of Rancho California Road"], ["0.3 Mi S/O Nutmeg St Oc", "0.3 miles south of Nutmeg St"], ["68Th Street Overcross", "68th Street Overcross"],
+      ["S of 2Nd", "S of 2nd"], ["Foothill Blvd.", "Foothill Blvd"], ["At Oak Hill Rd", "Oak Hill Rd"], ["Nb Kenwood On", "Kenwood On"], ["Cement Co. Oc", "Cement Co"],
+      ["N/O Old Hwy 58", "North of Old Hwy 58"], ["First St. Oc", "First St"], ["S/O Harvard Oc", "South of Harvard"], ["North Baker Blvd Oc", "North Baker Blvd"],
+      ["Stateline", "Stateline"], ["I-8", "I-8"], ["SR 163 South End Hov", "SR 163 South End Hov"], ["US 395", "US 395"], ["Jct. 138", "Jct. 138"],
+      ["I-15 at Mercer St", "Mercer St"], ["Sb 15 Jso Las Flores Dr B", "Just south of Las Flores Dr"], ["I-15 NB at MP 11.6: SR 502 on ramp", "SR 502 on ramp"],
+      ["I-15 at MP 73.3", "MP 73.3"], ["Hwy 15 at Laguna Nb", "Laguna"], ["Seneca St, SB", "Seneca St"], ["Sb So Cannon Rd T", "South of Cannon Rd"]]) {
       const got = T.camName({ name: raw });
       check(`camName "${raw}"`, got === want, got);
     }
@@ -1336,12 +1494,12 @@ const SCENARIOS = {
         store: { get: (k, f) => f, set() {}, del() {} }, data: { DISTRICTS: [], CAMS: [], STATES: [] }, geo: {}, ui: {},
       };
       localStorage.setItem("vgb:live:said", JSON.stringify("junk"));   // corrupted storage must not break it
-      localStorage.setItem("vgb:live:snap", JSON.stringify({ v: 1, okT: "x", wx: [{ m: "a" }], alerts: [1], cc: { "02": { t: Date.now(), items: [{ m: "?" }, null] } }, cms: { "02": { t: Date.now(), items: [{ m: 1 }] } } }));
+      localStorage.setItem("vgb:live:snap", JSON.stringify({ v: 1, okT: "x", wx: [{ m: "a" }], alerts: [1], cc: { "08": { t: Date.now(), items: [{ m: "?" }, null] } }, cms: { "08": { t: Date.now(), items: [{ m: 1 }] } } }));
       fake.store = { get: (k, f) => { try { const v = localStorage.getItem("vgb:" + k); return v == null ? f : JSON.parse(v); } catch { return f; } }, set() {}, del() {} };
       fresh.init(fake);
       localStorage.removeItem("vgb:live:said"); localStorage.removeItem("vgb:live:snap");
       for (const [e, v] of [["pos", { m: 5, jumped: true }], ["tab", "map"], ["settings", fake.settings], ["mode", "off"], ["pos", null]]) handlers[e] && handlers[e](v);
-      fake.S.m = 790; fake.S.dir = "N";
+      fake.S.m = 290; fake.S.dir = "N";
       const onTexts = [fake.live.weatherText(), fake.live.alertsText(), fake.live.roadText(), fake.live.signText(), JSON.stringify(fake.live.snapshot())];
       check("junk snapshot in storage: summaries still work, no NaN", onTexts.every(t => typeof t === "string" && !/NaN|undefined/.test(t)), onTexts.join(" | "));
       fake.settings.live = false; handlers.settings && handlers.settings(fake.settings);
@@ -1366,7 +1524,7 @@ const SCENARIOS = {
     check("signLine: a current copy", fresh === "The freeway sign ahead says: crash ahead. right lane blocked.", fresh);
     check("signLine: an old copy says how old", old === "As of 40 minutes ago, the freeway sign ahead said: crash ahead. right lane blocked.", old);
     WSW.v = 3;
-    const upd = T.parseAlert(alertsFor(710).features[0]);
+    const upd = T.parseAlert(alertsFor(110).features[0]);
     WSW.v = 1;
     check("parseAlert keeps the ids an update replaces", upd && upd.id === "urn:oid:mock.wsw.3" && upd.refs.join() === "urn:oid:mock.wsw.1,urn:oid:mock.wsw.2", upd && JSON.stringify(upd.refs));
     // the alerts strip: which rows show before "Show N more" (a red row is never hidden)
@@ -1389,18 +1547,20 @@ const SCENARIOS = {
     {
       const fxu = await trafficFixture();
       const pt = T.parseTraffic(fxu);
-      check("parseTraffic reads the sample: 24 incidents, both sources, updated as a time", pt && pt.items.length === 24 && pt.sources.chp && pt.sources.caltrans && pt.updated > 0, pt && JSON.stringify({ n: pt.items.length, s: pt.sources }));
-      check("parseTraffic keeps kind, dir, title, detail and until", pt.items.some(i => i.kind === "other" && i.dir === "N" && i.title === "Off-ramp closed" && /Tejon/.test(i.detail) && /Apr 21, 2027/.test(i.until)) && pt.items.some(i => i.kind === "hazard" && i.dir === null));
+      check("parseTraffic reads the sample: 24 incidents, both sources, updated as a time", pt && pt.items.length === fxu.incidents.length && pt.items.length === 24 && pt.sources.chp && pt.sources.caltrans && pt.updated > 0, pt && JSON.stringify({ n: pt.items.length, s: pt.sources }));
+      check("parseTraffic keeps kind, dir, title, detail and until", pt.items.some(i => i.kind === "other" && i.dir === "N" && i.title === "Off-ramp closed" && /Brake Check/.test(i.detail) && /Apr 21, 2027/.test(i.until)) && pt.items.some(i => i.kind === "hazard" && i.dir === null));
       check("parseTraffic: not an object, no list", T.parseTraffic(null) === null && T.parseTraffic("x") === null && T.parseTraffic({}) === null && T.parseTraffic({ incidents: "no" }) === null);
       const junk = T.parseTraffic({ updated: "garbage", sources: { chp: "yes" }, incidents: [null, 5, { id: "", lat: 37, lon: -120 }, { id: "a", lat: "x", lon: 1 }, { id: "b", lat: null, lon: 1 },
         { id: "c", lat: 91, lon: 0 }, { id: "d", lat: 37, lon: -120, kind: "weird", dir: "E", title: "  Odd   thing  ", detail: 5 }, { id: "d", lat: 37, lon: -120 }, { id: "caltrans:e", lat: 37, lon: -120 }] });
       check("parseTraffic drops junk, unknown kind becomes other, bad dir becomes null, duplicate ids once", junk.items.map(i => i.id).join() === "d,caltrans:e" && junk.items[0].kind === "other" && junk.items[0].dir === null && junk.items[0].title === "Odd thing" && junk.items[1].source === "caltrans", JSON.stringify(junk.items.map(i => [i.id, i.kind, i.dir, i.title])));
       check("parseTraffic: a bad updated time is 0 and only true sources count", junk.updated === 0 && junk.sources.chp === false && junk.sources.caltrans === false);
-      const off = { id: "far", kind: "crash", title: "Crash", detail: "", lat: 37.75, lon: -119.59, started: null, dir: "N", until: "", source: "chp" };   // Yosemite: nowhere near I-15
-      const snapped = T.snapTraffic([...pt.items, off]);
-      check("snapTraffic drops incidents that are not on I-15", !snapped.some(i => i.id === "far") && snapped.length > 15 && snapped.every(i => isFinite(i.m)), String(snapped.length));
-      check("snapTraffic folds the same event reported twice (Orangethorpe, Palizada, Poinsettia)", snapped.filter(i => /Orangethorpe/.test(i.detail)).length === 1 && snapped.filter(i => /Palizada/.test(i.detail)).length === 1 && snapped.filter(i => /Poinsettia/.test(i.detail)).length === 1 && snapped.length === pt.items.filter(i => i.id !== "far").length - 3, String(snapped.length));
-      check("snapTraffic: the miles make sense (Lebec near the Grapevine, Main St north of Redding)", snapped.some(i => /Lebec/.test(i.detail) && i.m > 195 && i.m < 215) && snapped.some(i => /Main St/.test(i.detail) && i.m > 600 && i.m < 700), JSON.stringify(snapped.filter(i => /Lebec|Main St/.test(i.detail)).map(i => i.m.toFixed(1))));
+      const off = { id: "far", kind: "crash", title: "Crash", detail: "", lat: 34.1083, lon: -117.2898, started: null, dir: "N", until: "", source: "chp" };   // San Bernardino, on I-215: 10 miles from I-15
+      const near = { ...off, id: "near", lat: api.geo.coordAt(109)[0], lon: api.geo.coordAt(109)[1] - 0.02 };                        // on I-10 in Ontario, a mile west of I-15
+      const snapped = T.snapTraffic([...pt.items, off, near]);
+      check("snapTraffic drops incidents that are not on I-15 (I-215 in San Bernardino, I-10 a mile from the interchange)", !snapped.some(i => i.id === "far" || i.id === "near") && snapped.length > 15 && snapped.every(i => isFinite(i.m)), String(snapped.length));
+      check("snapTraffic folds the same event reported twice (Magnolia Ave, Nichols Rd, Winchester Rd)", snapped.filter(i => /Magnolia/.test(i.detail)).length === 1 && snapped.filter(i => /Nichols/.test(i.detail)).length === 1 && snapped.filter(i => /Winchester/.test(i.detail)).length === 1 && snapped.length === pt.items.length - 3, String(snapped.length));
+      check("snapTraffic: the miles make sense (Cajon Junction in Cajon Pass, Main St in Hesperia), all in California", snapped.some(i => /Cajon Junction/.test(i.detail) && i.m > 128 && i.m < 133) && snapped.some(i => /Main St/.test(i.detail) && i.m > 141 && i.m < 145) && snapped.every(i => i.m < api.data.STATES[0].to),
+        JSON.stringify(snapped.filter(i => /Cajon Junction|Main St/.test(i.detail)).map(i => i.m.toFixed(1))));
       check("the request URL is same-origin only on vegas.dominares.org", T.trUrl() === "https://vegas.dominares.org/api/traffic", T.trUrl());
       check("trSpeech: one, and with company", T.trSpeech({ kind: "crash", title: "Crash", d: 6.2 }, 0) === "Heads up: crash ahead, in about 6 miles."
         && T.trSpeech({ kind: "closure", title: "Road closed", d: 0.2 }, 2) === "Heads up: road closed just ahead, and 2 more incidents close by."

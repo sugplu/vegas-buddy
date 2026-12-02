@@ -1,0 +1,140 @@
+{
+ "data": [
+  {
+   "cc": {
+    "index": "11-SD-8-37.8-E-CP1",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "11",
+     "locationName": "Japatul Valley Rd thru to  Buckman Springs",
+     "nearbyPlace": "Alpine",
+     "longitude": "-116.640000",
+     "latitude": "32.822000",
+     "elevation": "0",
+     "direction": "East",
+     "county": "SD",
+     "route": "I-8",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "11-SD-8-65.9-W-CP2",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "11",
+     "locationName": "Crestwood Rd thru to  Buckman Springs",
+     "nearbyPlace": "Boulevard",
+     "longitude": "-116.340000",
+     "latitude": "32.700000",
+     "elevation": "0",
+     "direction": "West",
+     "county": "SD",
+     "route": "I-8",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "11-SD-79-20.0-N-CP1",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "11",
+     "locationName": "Jct. I-8 thru to  Cañada Verde, Santa Ysabel",
+     "nearbyPlace": "Descanso",
+     "longitude": "-116.616000",
+     "latitude": "32.853000",
+     "elevation": "0",
+     "direction": "North",
+     "county": "SD",
+     "route": "SR-79",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-1",
+     "statusDescription": "Chains are required on all vehicles except passenger vehicles and pickups under 6,000 pounds gross weight and equipped with snow tires on at least two drive wheels."
+    }
+   }
+  },
+  {
+   "cc": {
+    "index": "11-SD-78-51.0-E-CP1",
+    "recordTimestamp": {
+     "recordDate": "2026-12-01",
+     "recordTime": "19:59:02"
+    },
+    "location": {
+     "district": "11",
+     "locationName": "Santa Ysabel thru to  Julián",
+     "nearbyPlace": "Santa Ysabel",
+     "longitude": "-116.673000",
+     "latitude": "33.109000",
+     "elevation": "0",
+     "direction": "East",
+     "county": "SD",
+     "route": "SR-78",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "0.00",
+     "alignment": "",
+     "milepost": "0.00"
+    },
+    "inService": "true",
+    "statusData": {
+     "statusTimestamp": {
+      "statusDate": "2026-12-01",
+      "statusTime": "19:50:00"
+     },
+     "status": "R-0",
+     "statusDescription": "No chain controls are in effect at this time."
+    }
+   }
+  }
+ ]
+}

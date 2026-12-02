@@ -104,7 +104,9 @@ function maxM() {
   const st = Array.isArray(data.STATES) ? data.STATES[data.STATES.length - 1] : null;
   return st && Number.isFinite(st.to) ? st.to : Infinity;
 }
-const clampM = m => Math.max(0, Math.min(maxM(), m));
+/** The start of the road in the data (I-15 begins near mile 6, at I-8: data.MIN_M). */
+function minM() { return Number.isFinite(data.MIN_M) ? data.MIN_M : 0; }
+const clampM = m => Math.max(minM(), Math.min(maxM(), m));
 const ahead = (m, dir, x) => (dir === "N" ? x - m : m - x);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function warn(e) { try { console.warn("[live]", (e && e.message) || e); } catch {} }
@@ -499,12 +501,21 @@ function parseCC(j) {
     if (m == null) continue;
     items.push({
       id: String(c.index || `${L.latitude},${L.longitude}`), m, dir, level: +lv[1], status: "R-" + lv[1],
-      desc: String(sd.statusDescription || "").trim(), place: String(L.nearbyPlace || "").trim(), name: String(L.locationName || "").trim(),
+      desc: String(sd.statusDescription || "").trim(), place: nearName(L.nearbyPlace), name: String(L.locationName || "").trim(),
     });
   }
   return { road: onRoad, items };
 }
 const clean = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+/** A feed's "nearby place" as a town name. Caltrans District 11 (San Diego) fills it with camera ids ("CCTV040",
+    "CCTV382, CCTV383") or "None", District 8 writes towns in capitals and counties as "RIVERSIDE CO", and some cameras
+    say "Not Reported": none of those is a place name to show or say as it stands. */
+function nearName(v) {
+  let s = clean(v);
+  if (!s || /^(none|not reported|n\/?a)$/i.test(s) || /^CCTV\s*\d+/i.test(s)) return "";
+  if (!/[a-z]/.test(s)) s = titleCase(s);
+  return s.replace(/\bCo\.?$/, "County");
+}
 function signLines(ph, pre) {
   if (!ph) return [];
   const a = [1, 2, 3].map(i => clean(ph[pre + "Line" + i]));
@@ -524,7 +535,7 @@ function parseCMS(j) {
     if (dir === "X") continue;
     const m = place(L.latitude, L.longitude);
     if (m == null) continue;
-    items.push({ id: String(c.index || L.locationName), m, dir, p1: p1.length ? p1 : p2, p2: p1.length ? p2 : [], name: clean(L.locationName), place: clean(L.nearbyPlace) });
+    items.push({ id: String(c.index || L.locationName), m, dir, p1: p1.length ? p1 : p2, p2: p1.length ? p2 : [], name: clean(L.locationName), place: nearName(L.nearbyPlace) });
   }
   return { items };
 }
@@ -656,18 +667,21 @@ function titleCase(s) {
 function cleanLoc(name, near, keepParens = false) {
   let s = clean(name);
   s = s.replace(/^(CMS\s*)?#?\d+[A-Z]?\s*-\s*/i, "");                 // "CMS 90 - ", "057 - ", "008-"
-  s = s.replace(/^\(C\s*\d+\)\s*/i, "");                               // "(C 011) "
-  s = s.replace(/\s+[A-Z]?\d+(\.\d+)?\s+[NSEW]\s?5\s*$/i, "");       // " 38.72 S5"
+  s = s.replace(/^\(C\s*\d+\s*\)\s*/i, "");                            // "(C 011) ", "(C 086 )"
+  s = s.replace(/^[A-Z]{2,3}\s+15\s+[NS]B\s+\[[\d.]+\]\s*/, "");       // District 8 signs: "SBD 15 NB [011.54] 0.5 mi S/O Sierra (34)"
+  s = s.replace(/\s*\[[^\]]*\]/g, "");                                 // District 11 signs: "... MIRAMAR RD [EXP]"
+  s = s.replace(/\s+[A-Z]?\d+(\.\d+)?\s+[NSEW]\s?15\s*$/i, "");      // " 38.72 S15"
   s = s.replace(/\s+-\s+[^-]+$/, "");                                // " - Redding" (the town is shown on its own)
   for (let i = 0; i < 3; i++) {                                     // leading road, direction and milepost words
-    s = s.replace(/^(I|Hwy|Highway|Interstate)[\s-]*5\b\s*(at\b|@|:)?\s*/i, "")
-      .replace(/^[NSEW]\/?B\b\.?[\/\s]*((I-?)?5\b)?\s*/i, "")
+    s = s.replace(/^(I|Hwy|Highway|Interstate)[\s-]*15\b\s*(at\b|@|:)?\s*/i, "")   // the road's own number: I-15
+      .replace(/^[NSEW]\/?B\b\.?[\/\s]*((I-?)?15\b)?\s*/i, "")
       .replace(/^(at\s+|@\s*)?(MP\s*)?\d+(\.\d+)?\s*:\s*/i, "");
   }
   s = s.replace(/[\s,]+[NSEW]\/?B\.?$/i, "");                         // trailing ", SB" / " N/B"
   if (!keepParens) s = s.replace(/\([^)]*\)/g, "");                   // "(NC)"
   s = s.replace(/\b(UC|OC|POC)\b\.?/gi, "").replace(/\b(UP|OH|IC)\b\.?/g, ""); // under/over crossings
-  s = s.replace(/^So\s+(?=[A-Z])/, "South of ");                     // "So Cannon Rd"
+  s = s.replace(/^S[Oo]\s+(?=[A-Z])/, "South of ").replace(/^N[Oo]\s+(?=[A-Z])/, "North of ");   // "So Cannon Rd", "NO SR52"
+  s = s.replace(/^(\d+(?:\.\d+)?)\s*mi\b\.?/i, (_, n) => `${n} ${+n === 1 ? "mile" : "miles"}`);   // "0.5 mi S/O Sierra"
   if (!/[a-z]/.test(s) && s.replace(/[^A-Z]/g, "").length > 4) s = titleCase(s);
   s = s.replace(/\bJ([NSEW])O\b/gi, (_, c) => "just " + DIRS[c.toUpperCase()] + " of");
   s = s.replace(/\b([NSEW])\/O\b/gi, (_, c) => DIRS[c.toUpperCase()] + " of");
@@ -677,9 +691,9 @@ function cleanLoc(name, near, keepParens = false) {
 }
 function signWhere(s) {
   const loc = cleanLoc(s.name, s.place);
-  const near = clean(s.place);
+  const near = nearName(s.place);
   const both = near && !loc.toLowerCase().includes(near.toLowerCase()) ? `${loc}, ${near}` : loc;
-  return /^(just |north |south |east |west )/i.test(both) ? both : t("live.at_both", { both });
+  return /^(just |north |south |east |west |\d[\d.]* miles? )/i.test(both) ? both : t("live.at_both", { both });
 }
 /** Read a sign the way a person would ("SR-78 2 MIN" -> "state route 78, 2 minutes"). */
 const SAY = [
@@ -690,6 +704,8 @@ const SAY = [
   [/\bJ([NS])O\b/g, (_, c) => (c === "N" ? "just north of" : "just south of")],
   [/\b([NSEW])\/O\b/g, (_, c) => `${{ N: "north", S: "south", E: "east", W: "west" }[c]} of`],
   [/\bSR-?\s*(\d+)/g, "state route $1"], [/\bUS-?\s*(\d+)/g, "U.S. $1"], [/\bI-\s*(\d+)/g, "I $1"], [/\bRTE\b/g, "route"],
+  [/\bCA-\s*(\d+)/g, "highway $1"], [/\bHWY-\s*(\d+)/g, "highway $1"], [/\b([NS])\/B\b/g, (_, c) => (c === "N" ? "northbound" : "southbound")],   // District 8: "CA-71 10 MIN", "HWY-74 AT GRAND", "N/B 15 OUTLET CTR"
+  [/\bJCT\b/g, "junction"], [/\bCTR\b/g, "center"],
   [/\bMINS?\b/g, "minutes"], [/\bHWY\b/g, "highway"], [/\bFWY\b/g, "freeway"], [/\bBLVD\b/g, "boulevard"],
   [/\bAVE\b/g, "avenue"], [/\bRD\b/g, "road"], [/\bST\b/g, "street"], [/\bLNS\b/g, "lanes"], [/\bLN\b/g, "lane"],
   [/\bRT\b/g, "right"], [/\b(LT|LFT)\b/g, "left"], [/\bNB\b/g, "northbound"], [/\bSB\b/g, "southbound"],
@@ -705,8 +721,14 @@ function sayOne(l) {
     .replace(/\bu\.s\./g, "U.S.").replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december) (\d)/g, (_, mo, d) => mo[0].toUpperCase() + mo.slice(1) + " " + d)
     .replace(/\s+/g, " ").trim();
 }
+/** District 8's travel-time signs reach the feed with the padding between a place and its minutes gone: "Devore15 MIN",
+    "US-39530 MIN" (Devore 15, US-395 30). A name run into its minutes, and a three-digit route run into two-digit
+    minutes, can be told apart; anything less clear is left as the sign gives it. */
+function unfuse(l) {
+  return l.replace(/([A-Za-z])(\d{1,3}\s*MIN)/i, "$1 $2").replace(/\b((?:US|SR|CA|I|HWY|RTE)-?\s?\d{3})(\d{2}\s*MIN)/i, "$1 $2");
+}
 function sayLines(lines) {
-  const ls = lines.map(clean).filter(Boolean);
+  const ls = lines.map(clean).filter(Boolean).map(unfuse);
   const hdr = ls.findIndex(l => /MINUTES TO|TRAVEL TIME/i.test(l));
   if (hdr >= 0 || (ls.some(l => TRAVEL_RX.test(l)) && ls.every(l => TRAVEL_RX.test(l) || /\d$/.test(l)))) {
     // travel times: "RTE 405 17" under "MINUTES TO:", or "SR-78 2 MIN" -> "state route 78, 2 minutes"
@@ -1024,14 +1046,16 @@ function trCoverage(range = TR_RANGE) {
   if (S.m == null) return { covered: 0, gap: null };
   const lo = Math.max(Number.isFinite(data.MIN_M) ? data.MIN_M : 0, S.dir === "N" ? S.m : S.m - range);
   const hi = Math.min(maxM(), S.dir === "N" ? S.m + range : S.m);
-  let covered = 0, gap = null;
+  let covered = 0, gap = null, here = false, name = null;
   for (const s of Array.isArray(data.STATES) ? data.STATES : []) {
     const a = Math.max(lo, s.from), b = Math.min(hi, s.to);
     if (!(b > a)) continue;
-    if (TR_STATES.includes(s.id)) covered += b - a;
-    else if (!gap) gap = s.name;
+    if (TR_STATES.includes(s.id)) { covered += b - a; name = name || s.name; }
+    else if (!gap) { gap = s.name; here = S.m >= s.from && S.m <= s.to; }
   }
-  return { covered, gap };
+  // here: the car is in the state without data now (leaving Las Vegas heading south), so the covered miles lie past
+  // the state line, not before it; name: the state those covered miles are in
+  return { covered, gap, here, name };
 }
 function renderTraffic(list) {
   const sec = dom.trSec;
@@ -1071,10 +1095,11 @@ function renderTraffic(list) {
     : t("live.no_crashes_or_closures_reported_ahead", { TR_RANGE });
   if (cov.gap && good && !chpDown && !old && !list.length) {
     const n = Math.max(1, Math.round(cov.covered));
-    msg = ctDown ? t("live.no_crashes_reported_before_state", { n, state: cov.gap }) : t("live.no_crashes_or_closures_before_state", { n, state: cov.gap });
+    msg = cov.here ? (ctDown ? t("live.no_crashes_reported_in_state_ahead", { n, state: cov.name }) : t("live.no_crashes_or_closures_in_state_ahead", { n, state: cov.name }))
+      : ctDown ? t("live.no_crashes_reported_before_state", { n, state: cov.gap }) : t("live.no_crashes_or_closures_before_state", { n, state: cov.gap });
   }
   if (off && list.length && !chpDown) msg = "";
-  if (cov.gap) msg = (msg ? msg + " " : "") + t("live.state_has_no_traffic_data", { state: cov.gap });
+  if (cov.gap) msg = (msg ? msg + " " : "") + t(cov.here ? "live.here_state_has_no_traffic_data" : "live.state_has_no_traffic_data", { state: cov.gap });
   src = good ? t("live.traffic_join_updated_ago_x1", { join: names.join(" · "), ago: ago(trT()), x1: old ? t("live.old") : "" }) : "";
   if (off) src = t("live.traffic_needs_a_connection_x1", { x1: good ? t("live.showing_the_list_from_ago", { ago: ago(trT()) }) : "" }).trim();
   if (old && list.length && !off) src += t("live.this_list_may_be_out_of_date");
@@ -1748,7 +1773,7 @@ function makeCam(c) {
 }
 function updateCam(li, c) {
   const sm = li.querySelector("small > span");
-  const t = `${c.d < 0.3 ? i18n.t("live.here_2") : i18n.t("live.d_mi", { d: fmtMi(c.d) })}${c.near ? " · " + c.near : ""} · ${c.by || i18n.t("live.live")}`;
+  const t = `${c.d < 0.3 ? i18n.t("live.here_2") : i18n.t("live.d_mi", { d: fmtMi(c.d) })}${nearName(c.near) ? " · " + nearName(c.near) : ""} · ${c.by || i18n.t("live.live")}`;
   if (sm && sm.textContent !== t) sm.textContent = t;
 }
 /** The oldest forecast on screen, if it is old enough to mention (the rest of the block carries its own ages). */
@@ -1846,7 +1871,7 @@ function camSheet(imgUrl) {
       img.src = camSrc(c.img);
       sheetCam = { img, fig, url: c.img };
       const d = S.m != null ? ahead(S.m, S.dir, c.m) : null;
-      metaText.textContent = [t("live.live_image_from_x1", { x1: c.by || t("live.the_state_dot") }), c.near, d != null && (d < 0.3 ? (d < -0.3 ? t("live.fmtmi_mi_behind", { fmtMi: fmtMi(-d) }) : t("live.right_here")) : t("live.d_mi_ahead", { d: fmtMi(d) }))].filter(Boolean).join(" · ");
+      metaText.textContent = [t("live.live_image_from_x1", { x1: c.by || t("live.the_state_dot") }), nearName(c.near), d != null && (d < 0.3 ? (d < -0.3 ? t("live.fmtmi_mi_behind", { fmtMi: fmtMi(-d) }) : t("live.right_here")) : t("live.d_mi_ahead", { d: fmtMi(d) }))].filter(Boolean).join(" · ");
       count.textContent = t("live.x1_of_length", { x1: i + 1, length: list.length });
       prev.disabled = i === 0; next.disabled = i === list.length - 1;
     }

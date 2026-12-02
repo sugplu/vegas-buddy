@@ -148,10 +148,26 @@ SUITE = [
     ("live toggle", "test-live.html?s=toggle", 120000, "900,960", False),
     ("live fail", "test-live.html?s=fail", 60000, "900,960", False),
     ("live nopos", "test-live.html?s=nopos", 60000, "900,960", False),
-    ("live north", "test-live.html?s=north", 60000, "900,960", False),
+    # Nevada has no traffic, sign, camera or chain data: the last California miles and the line, in Nevada northbound,
+    # and southbound out of Las Vegas (the block says there is no Nevada data, never "no crashes"; weather works)
+    ("live stateline", "test-live.html?s=stateline", 400000, "900,960", True),
+    ("live nevada", "test-live.html?s=nevada", 400000, "900,960", True),
+    ("live nevada south", "test-live.html?s=nevadasouth", 400000, "900,960", True),
     ("live la", "test-live.html?s=la", 60000, "900,960", False),
-    ("live end", "test-live.html?s=end", 150000, "900,960", False),
-    ("live south", "test-live.html?s=south", 60000, "900,960", False),
+    ("live end", "test-live.html?s=end", 300000, "900,960", False),
+    ("live south", "test-live.html?s=south", 300000, "900,960", False),
+    # scenes that were in the page but not in this list before the I-15 rewrite
+    ("live optin no", "test-live.html?s=optin&tap=no", 60000, "900,960", False),
+    ("live optin on", "test-live.html?s=optin&tap=on", 60000, "900,960", False),
+    ("live cadence", "test-live.html?s=cadence", 120000, "900,960", False),
+    ("live timers", "test-live.html?s=timers", 400000, "900,960", False),
+    ("live alert update", "test-live.html?s=alertupd", 900000, "900,960", False),
+    ("live deadzone", "test-live.html?s=deadzone", 120000, "900,960", False),
+    ("live partial", "test-live.html?s=partial", 120000, "900,960", False),
+    ("live source fail", "test-live.html?s=srcfail", 120000, "900,960", False),
+    ("live no weather", "test-live.html?s=nowx", 120000, "900,960", False),
+    ("live retry", "test-live.html?s=retry", 1500000, "900,960", False),
+    ("live camera view", "test-live.html?s=camvis", 150000, "900,960", False),
 ]
 
 def silent_guard(tests):
