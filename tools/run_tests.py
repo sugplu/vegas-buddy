@@ -5,7 +5,8 @@ Serves the repo root itself on a free port chosen at start (see serve()), so sev
   --root FOLDER   serve and test another folder (a built site); its tools/ files, or this repo's when it has none
 To use a server that is already running instead:
   --base http://127.0.0.1:8765/tools/   (python3 -m http.server 8765 --bind 127.0.0.1, from the repo root)
-Run:  python3 tools/run_tests.py [--quick] [--only NAME] [-j 4] [--root FOLDER] [--base URL]
+Run:  python3 tools/run_tests.py [--quick] [--only NAME] [-j 4] [--root FOLDER] [--base URL] [--show [all]]
+  --show       under each row, the page's own FAIL / ERROR / KNOWN lines (--show all: every line it printed)
 Drive transcripts for Claude to read (claude-power/jobs/i5_drive_eval.py):  python3 tools/run_tests.py --transcript [--only N-default]
   four 797-mile drives on simulated time (tools/transcript.html), every spoken line written to
   tools/qa-tmp/transcript-<dir>-<mode>.jsonl; nothing is heard, and the same silent guard applies.
@@ -70,6 +71,8 @@ SUITE = [
     # (test-voice.html?real=1 decodes the real clips: it needs real time, not this runner's virtual time, so it runs with
     #  python3 tools/voice/collect.py --page "tools/test-voice.html?real=1" --out /tmp/voice-real.json)
     ("e2e drive", "e2e.html", 400000, "900,960", True),
+    # the GPS bank alone (tools/fixtures/gps/, also the last section of e2e.html): one line per scenario, for triage
+    ("gps bank", "test-gps.html", 400000, "900,960", False),
     # 3.0.1: the strength-audit fixes (speech watchdog, made-up speeds, turning around, a parked start, the border line,
     # not on I-15 yet, Precise Location, location refused, GPS lost, captions, the demo's end, Trip saved, rating rules,
     # resuming after a restart); it waits out a 4-minute demo in page time
@@ -223,6 +226,9 @@ def main_transcript():
     sys.exit(1 if bad else 0)
 
 
+SHOW = None       # --show [all]: print each page's own report lines under its row
+SHOW_WIDTH = 700
+
 FAIL_RE = re.compile(r"\b(FAILED|FAIL)\b")
 PASS_RE = re.compile(r"\bALL PASS\b|\bPASS\b")
 
@@ -262,11 +268,23 @@ def run(test):
     else:
         verdict = "UNKNOWN"
     detail = text if verdict != "ERROR" else "; ".join(errors[:2])
+    if SHOW:
+        # --show: the page's own report lines (FAIL, ERROR, KNOWN; --show all = every line) and console errors
+        body = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", "", dom, flags=re.S)
+        body = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"</(div|li|p|tr|h\d)>|<br\s*/?>", "\n", body)))
+        rows = [l.rstrip() for l in body.splitlines() if l.strip()]
+        if SHOW != "all":
+            rows = [l for l in rows if re.search(r"FAIL|ERROR|KNOWN|Error", l)]
+        detail = detail[:220] + "".join("\n      " + l[:SHOW_WIDTH] for l in rows + ["console: " + c for c in errors])
+        return name, verdict, detail, time.time() - t0
     return name, verdict, detail[:220], time.time() - t0
 
 
 def main():
-    global BASE, ROOT
+    global BASE, ROOT, SHOW
+    if "--show" in sys.argv:
+        i = sys.argv.index("--show")
+        SHOW = "all" if sys.argv[i + 1:i + 2] == ["all"] else "fails"
     if "--transcript" in sys.argv:
         return main_transcript()
     quick = "--quick" in sys.argv
@@ -285,7 +303,7 @@ def main():
             results[name] = (verdict, detail, secs)
             print(f"{verdict:8} {name:18} {secs:5.0f}s  {detail}", flush=True)
     # Headless virtual time is sensitive to CPU load: rerun anything that didn't pass, one at a time.
-    again = [t for t in tests if results[t[0]][0] != "PASS"]
+    again = [] if SHOW else [t for t in tests if results[t[0]][0] != "PASS"]  # --show is for reading one page: no retry
     if again:
         print(f"\nretrying {len(again)} one at a time:")
         for t in again:

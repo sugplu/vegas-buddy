@@ -1,37 +1,36 @@
 {
  "family": "a",
+ "notes": "Road splits and joins on I-15 (rewritten 2026-12-01 from the I-5 Buddy family: CA-99, I-805, I-580, I-405, the El Toro Y). CA-163 and I-805 at the south end are not on the line (I-15 begins at I-8), so the parallel-road case is Las Vegas Boulevard in Nevada.",
  "scenarios": [
   {
-   "name": "a-ca99-split-north",
-   "summary": "Northbound car takes CA-99 at Wheeler Ridge (~mile 221) toward Bakersfield, diverging east to 15 miles; must go OFF I-5 and stay quiet.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "a-i215-murrieta-split-north",
+   "summary": "Northbound car takes I-215 at Murrieta (mile 63.5) toward Perris and Riverside, diverging east to 12 miles; must go OFF I-15 and stay quiet.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 205,
-     "to_mile": 221,
+     "from_mile": 48,
+     "to_mile": 63.5,
      "mph": 65,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 221,
-     "to_mile": 235,
+     "from_mile": 63.5,
+     "to_mile": 78,
      "mph": 65,
      "lateral_start_mi": 0,
-     "lateral_end_mi": 12,
+     "lateral_end_mi": 10,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 235,
-     "to_mile": 250,
+     "from_mile": 78,
+     "to_mile": 92,
      "mph": 65,
-     "lateral_mi": 15,
+     "lateral_mi": 12,
      "every_s": 20
     }
    ],
@@ -43,7 +42,7 @@
       "mode": "gps",
       "off_route": false,
       "mile": [
-       213,
+       55.75,
        2
       ],
       "dir": "N"
@@ -54,19 +53,19 @@
      "after_op": 2,
      "state": {
       "off_route": true,
-      "pill": "OFF I-5",
-      "card_re": "OFF I-5 FOR NOW"
+      "pill": "OFF I-15",
+      "card_re": "OFF I-15 FOR NOW"
      },
-     "why": "far = dist>1.2 for 2 fixes (offCount>=2), drove=true so offI5Card"
+     "why": "far = dist>1.2 for 2 fixes (offCount>=2), drove=true so the off-for-now card"
     },
     {
      "after_op": 3,
      "state": {
       "off_route": true,
-      "pill": "OFF I-5",
+      "pill": "OFF I-15",
       "mile": [
-       225,
-       5
+       67,
+       4
       ],
       "not_said_re": "In about|Right now|Right about here"
      },
@@ -75,33 +74,31 @@
    ]
   },
   {
-   "name": "a-805-parallel-north",
-   "summary": "Northbound car on I-805 modeled 0.8 mi east of I-5 from mile 22 to 31 then merging back; app stays on I-5 (within 1.2 mi) and mile must not go backwards.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "a-lv-blvd-parallel-north",
+   "summary": "Northbound car on Las Vegas Boulevard, 0.8 mi east of I-15, from Jean (Nevada mile 12) to Sloan, then merging back; the app stays on I-15 (within 1.2 mi) and the mile must not go backwards.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 15,
-     "to_mile": 22,
+     "from_mile": 301,
+     "to_mile": 308,
      "mph": 60,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 22,
-     "to_mile": 31,
+     "from_mile": 308,
+     "to_mile": 318,
      "mph": 60,
      "lateral_mi": 0.8,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 31,
-     "to_mile": 33,
+     "from_mile": 318,
+     "to_mile": 320,
      "mph": 60,
      "lateral_start_mi": 0.8,
      "lateral_end_mi": 0,
@@ -109,8 +106,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 33,
-     "to_mile": 40,
+     "from_mile": 320,
+     "to_mile": 327,
      "mph": 65,
      "every_s": 10
     }
@@ -122,7 +119,7 @@
      "state": {
       "off_route": false,
       "mile": [
-       26.5,
+       313,
        2.5
       ],
       "pill": "GPS"
@@ -134,19 +131,19 @@
      "state": {
       "off_route": false,
       "mile": [
-       33,
+       320,
        2
       ],
       "dir": "N"
      },
-     "why": "merge back; locate snaps to I-5"
+     "why": "merge back; locate snaps to I-15"
     },
     {
      "after_op": 4,
      "state": {
       "off_route": false,
       "mile": [
-       40,
+       327,
        1.5
       ],
       "dir": "N",
@@ -157,18 +154,16 @@
    ]
   },
   {
-   "name": "a-i580-west-off",
-   "summary": "Northbound car leaves I-5 at exit 446 onto I-580 heading west toward Tracy, ramping to 8 miles west; off-route detected within a few fixes and stays.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "a-ca58-barstow-west-off",
+   "summary": "Northbound car leaves I-15 at exit 179 in Barstow onto CA-58 west toward Hinkley and Bakersfield; off-route within a few fixes and stays.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 430,
-     "to_mile": 446,
+     "from_mile": 163,
+     "to_mile": 179,
      "mph": 70,
      "every_s": 10
     },
@@ -176,20 +171,24 @@
      "op": "path",
      "waypoints": [
       [
-       37.5923,
-       -121.3352
+       34.87134,
+       -117.07564
       ],
       [
-       37.62,
-       -121.38
+       34.905,
+       -117.16
       ],
       [
-       37.66,
-       -121.42
+       34.935,
+       -117.2
       ],
       [
-       37.7,
-       -121.48
+       34.96,
+       -117.3
+      ],
+      [
+       34.985,
+       -117.42
       ]
      ],
      "mph": 65,
@@ -207,7 +206,7 @@
      "state": {
       "off_route": false,
       "mile": [
-       443,
+       175.8,
        2
       ]
      },
@@ -217,55 +216,53 @@
      "after_op": 2,
      "state": {
       "off_route": true,
-      "pill": "OFF I-5",
+      "pill": "OFF I-15",
       "mile": [
-       446,
+       179,
        3
       ]
      },
-     "why": "I-580 ~5+ mi west at end; far>1.2 twice; drove keeps last mile"
+     "why": "CA-58 is 10+ mi west at the end; far>1.2 twice; drove keeps the last mile"
     },
     {
      "after_op": 3,
      "state": {
       "off_route": true,
-      "card_re": "OFF I-5 FOR NOW",
+      "card_re": "OFF I-15 FOR NOW",
       "not_said_re": "In about|Right now"
      },
-     "why": "offI5Card while drove and off"
+     "why": "off-for-now card while drove and off"
     }
    ]
   },
   {
-   "name": "a-ca99-return-south",
-   "summary": "Car on CA-99 southbound 15 mi east rejoins I-5 at Wheeler Ridge and drives south; off-route clears, mile jumps without narrating, dir S.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "a-i215-murrieta-return-south",
+   "summary": "Car on I-215 southbound, 12 mi east of I-15, rejoins I-15 at Murrieta and drives south toward Temecula; off-route clears, mile jumps without narrating, dir S.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 245,
-     "to_mile": 232,
+     "from_mile": 88,
+     "to_mile": 76,
      "mph": 65,
-     "lateral_mi": 15,
+     "lateral_mi": 12,
      "every_s": 20
     },
     {
      "op": "drive",
-     "from_mile": 232,
-     "to_mile": 221,
+     "from_mile": 76,
+     "to_mile": 63.5,
      "mph": 65,
-     "lateral_start_mi": 12,
+     "lateral_start_mi": 10,
      "lateral_end_mi": 0,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 221,
-     "to_mile": 205,
+     "from_mile": 63.5,
+     "to_mile": 48,
      "mph": 60,
      "every_s": 10
     }
@@ -275,17 +272,17 @@
      "after_op": 1,
      "state": {
       "off_route": true,
-      "pill": "OFF I-5",
-      "card_re": "NOT ON I-5 YET"
+      "pill": "OFF I-15",
+      "card_re": "NOT ON I-15 YET"
      },
-     "why": "never drove this session: notOnI5Card, setPosition save:false"
+     "why": "never drove this session: the not-on-the-road card, setPosition save:false"
     },
     {
      "after_op": 2,
      "state": {
       "off_route": false,
       "mile": [
-       221,
+       63.5,
        2
       ],
       "pill": "GPS"
@@ -297,7 +294,7 @@
      "state": {
       "off_route": false,
       "mile": [
-       205,
+       48,
        2
       ],
       "dir": "S",
@@ -308,25 +305,23 @@
    ]
   },
   {
-   "name": "a-405-sfv-turnaround",
-   "summary": "Northbound car takes I-405 west of I-5 near mile 159, diverges 3 mi, turns around and returns to I-5 southbound; narration resumes and dir becomes S.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "a-ca210-turnaround",
+   "summary": "Northbound car takes CA-210 west at mile 115, goes 3 miles, turns around and returns to I-15 southbound; narration resumes and dir becomes S.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 150,
-     "to_mile": 159,
+     "from_mile": 106,
+     "to_mile": 115,
      "mph": 60,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 159,
-     "to_mile": 163,
+     "from_mile": 115,
+     "to_mile": 119,
      "mph": 60,
      "lateral_start_mi": 0,
      "lateral_end_mi": -3,
@@ -334,8 +329,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 163,
-     "to_mile": 159,
+     "from_mile": 119,
+     "to_mile": 115,
      "mph": 60,
      "lateral_start_mi": -3,
      "lateral_end_mi": 0,
@@ -343,8 +338,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 159,
-     "to_mile": 150,
+     "from_mile": 115,
+     "to_mile": 106,
      "mph": 60,
      "every_s": 10
     }
@@ -354,7 +349,7 @@
      "after_op": 2,
      "state": {
       "off_route": true,
-      "pill": "OFF I-5"
+      "pill": "OFF I-15"
      },
      "why": "3 mi > 1.2 two fixes"
     },
@@ -363,7 +358,7 @@
      "state": {
       "off_route": false,
       "mile": [
-       159,
+       115,
        2
       ]
      },
@@ -374,7 +369,7 @@
      "state": {
       "off_route": false,
       "mile": [
-       150,
+       106,
        2
       ],
       "dir": "S",
@@ -385,35 +380,39 @@
    ]
   },
   {
-   "name": "a-el-toro-y-south",
-   "summary": "Southbound car on I-405 joining I-5 at the El Toro Y (~mile 92): approaching from 3 mi west, then on I-5 south; no backwards mile once on.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "a-ca91-corona-join-north",
+   "summary": "Car coming from Orange County on CA-91 east joins I-15 at Corona (mile 96) and heads north; not on I-15 until the merge, no backwards mile once on.",
    "script": [
     {
      "op": "start"
     },
     {
-     "op": "drive",
-     "from_mile": 100,
-     "to_mile": 95,
+     "op": "path",
+     "waypoints": [
+      [
+       33.868,
+       -117.76
+      ],
+      [
+       33.872,
+       -117.68
+      ],
+      [
+       33.878,
+       -117.61
+      ],
+      [
+       33.87718,
+       -117.5457
+      ]
+     ],
      "mph": 65,
-     "lateral_mi": -3,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 95,
-     "to_mile": 92,
-     "mph": 65,
-     "lateral_start_mi": -3,
-     "lateral_end_mi": 0,
-     "every_s": 5
-    },
-    {
-     "op": "drive",
-     "from_mile": 92,
-     "to_mile": 82,
+     "from_mile": 96,
+     "to_mile": 108,
      "mph": 65,
      "every_s": 10
     }
@@ -421,51 +420,118 @@
    "expect": [
     {
      "after_op": 1,
+     "at": "0.5",
      "state": {
       "off_route": true,
-      "card_re": "NOT ON I-5"
+      "card_re": "NOT ON I-15 YET",
+      "not_said_re": "In about|Right now|Right about here"
      },
-     "why": "never on I-5: notOnI5Card"
+     "why": "never on I-15: the not-on-the-road card"
+    },
+    {
+     "after_op": 2,
+     "at": "0.2",
+     "state": {
+      "off_route": false,
+      "mile": [
+       98.2,
+       2
+      ]
+     },
+     "why": "merged onto the line"
     },
     {
      "after_op": 2,
      "state": {
       "off_route": false,
       "mile": [
-       92,
-       2
-      ]
-     },
-     "why": "merge onto line"
-    },
-    {
-     "after_op": 3,
-     "state": {
-      "off_route": false,
-      "mile": [
-       82,
+       108,
        2
       ],
-      "dir": "S",
+      "dir": "N",
       "pill": "GPS"
      },
-     "why": "heading votes S"
+     "why": "heading votes N"
     }
    ]
   },
   {
-   "name": "a-ca99-slow-diverge-dropout",
-   "summary": "Car takes CA-99 north with a 60 s GPS dropout right at the split; after dropout it is 5 mi east and must be off-route, not snapped ahead.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "a-i215-devore-join-north",
+   "summary": "Car coming up I-215 from San Bernardino joins I-15 at Devore (mile 123) and climbs Cajon Pass; not on I-15 until Devore, then direction N.",
+   "script": [
+    {
+     "op": "start"
+    },
+    {
+     "op": "path",
+     "waypoints": [
+      [
+       34.1083,
+       -117.2898
+      ],
+      [
+       34.16,
+       -117.33
+      ],
+      [
+       34.205,
+       -117.385
+      ],
+      [
+       34.23196,
+       -117.41865
+      ]
+     ],
+     "mph": 65,
+     "every_s": 10
+    },
+    {
+     "op": "drive",
+     "from_mile": 123.3,
+     "to_mile": 138,
+     "mph": 60,
+     "every_s": 10
+    }
+   ],
+   "expect": [
+    {
+     "after_op": 1,
+     "at": "0.3",
+     "state": {
+      "off_route": true,
+      "pill": "OFF I-15",
+      "card_re": "NOT ON I-15 YET"
+     },
+     "why": "San Bernardino is about 10 miles east of I-15"
+    },
+    {
+     "after_op": 2,
+     "state": {
+      "off_route": false,
+      "mile": [
+       138,
+       2
+      ],
+      "dir": "N",
+      "dir_sure": true,
+      "pill": "GPS",
+      "said_re": "In about|Right now|Right about here|Now passing"
+     },
+     "why": "on I-15 up the pass: narration from the road"
+    }
+   ]
+  },
+  {
+   "name": "a-i40-barstow-diverge-dropout",
+   "summary": "Car takes I-40 east at the I-15 / I-40 split in Barstow with a 60 s GPS dropout right at the split; after the dropout it is 4 mi south of I-15 and must be off-route, not snapped ahead.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 210,
-     "to_mile": 221,
+     "from_mile": 173,
+     "to_mile": 184,
      "mph": 65,
      "every_s": 10
     },
@@ -474,12 +540,26 @@
      "secs": 60
     },
     {
-     "op": "drive",
-     "from_mile": 226,
-     "to_mile": 232,
+     "op": "path",
+     "waypoints": [
+      [
+       34.866,
+       -116.9
+      ],
+      [
+       34.845,
+       -116.8
+      ],
+      [
+       34.826,
+       -116.69
+      ],
+      [
+       34.8,
+       -116.55
+      ]
+     ],
      "mph": 65,
-     "lateral_start_mi": 5,
-     "lateral_end_mi": 8,
      "every_s": 10
     }
    ],
@@ -499,7 +579,7 @@
       "off_route": true,
       "stale": false,
       "mile": [
-       221,
+       184,
        3
       ]
      },
@@ -509,10 +589,10 @@
      "after_op": 3,
      "state": {
       "off_route": true,
-      "pill": "OFF I-5",
+      "pill": "OFF I-15",
       "not_said_re": "In about|Right now"
      },
-     "why": "offI5Card, no pos updates"
+     "why": "off-for-now card, no pos updates"
     }
    ]
   }

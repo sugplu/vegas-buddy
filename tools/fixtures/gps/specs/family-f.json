@@ -1,9 +1,11 @@
 {
  "family": "f",
+ "authored_by": "rewritten 2026-12-01 for I-15 from the I-5 Buddy family (Lake Elsinore, Bakersfield, the border queue, Oregon, Fresno)",
+ "notes": "Starting off the road, the two ends of the road and the state line. New for I-15: the state line at Primm, driving past the north end (on up I-15, onto US-95 west, onto I-515 southeast), and a Los Angeles start that joins at I-10. Dropped: the Mexico border queue (I-15 has no border; its south end is the I-8 interchange, covered by f-south-end-start-creep and f-south-end-onto-ca15).",
  "scenarios": [
   {
-   "name": "f-i15-lake-elsinore-home",
-   "summary": "GPS started at home on I-15 in Lake Elsinore and driven south along I-15 toward Temecula: never on I-5, so no countdown, nothing announced, the Not on I-5 card.",
+   "name": "f-i5-oceanside-home",
+   "summary": "GPS started at home near I-5 in Oceanside and driven south along I-5 toward Del Mar: never on I-15 (it is 12 to 20 miles east), so no countdown, nothing announced, the Not on I-15 card.",
    "script": [
     {
      "op": "start"
@@ -12,20 +14,20 @@
      "op": "path",
      "waypoints": [
       [
-       33.675,
-       -117.33
+       33.2,
+       -117.37
       ],
       [
-       33.6,
-       -117.25
+       33.12,
+       -117.32
       ],
       [
-       33.5,
-       -117.15
+       33.03,
+       -117.285
       ],
       [
-       33.45,
-       -117.1
+       32.96,
+       -117.255
       ]
      ],
      "mph": 65,
@@ -39,8 +41,8 @@
      "state": {
       "mode": "gps",
       "off_route": true,
-      "pill": "OFF I-5",
-      "card_re": "not on i-5 yet",
+      "pill": "OFF I-15",
+      "card_re": "not on i-15 yet",
       "card_not_re": "\\d\\s*mi\\b",
       "not_said_re": [
        "in about",
@@ -55,18 +57,16 @@
      "state": {
       "mode": "gps",
       "off_route": true,
-      "card_re": "not on i-5 yet",
+      "card_re": "not on i-15 yet",
       "max_said": 3
      },
-     "why": "nothing narrated off I-5 (onPos returns when S.offRoute); only greeting/badges"
+     "why": "nothing narrated off I-15 (onPos returns when S.offRoute); only greeting/badges"
     }
-   ],
-   "suspect": false,
-   "suspect_why": ""
+   ]
   },
   {
-   "name": "f-bakersfield-roaming-20min",
-   "summary": "Started in Bakersfield, 30 miles from I-5, driving around town for 20 minutes.",
+   "name": "f-palm-springs-roaming-20min",
+   "summary": "Started in Palm Springs, about 45 miles from I-15, driving around town for 20 minutes.",
    "script": [
     {
      "op": "start"
@@ -75,24 +75,24 @@
      "op": "path",
      "waypoints": [
       [
-       35.3733,
-       -119.0187
+       33.8303,
+       -116.5453
       ],
       [
-       35.38,
-       -119.03
+       33.837,
+       -116.556
       ],
       [
-       35.39,
-       -119.02
+       33.847,
+       -116.546
       ],
       [
-       35.37,
-       -119.0
+       33.827,
+       -116.526
       ],
       [
-       35.3733,
-       -119.0187
+       33.8303,
+       -116.5453
       ]
      ],
      "mph": 25,
@@ -111,10 +111,10 @@
      "at": "end",
      "state": {
       "off_route": true,
-      "pill": "OFF I-5",
-      "card_re": "not on i-5 yet"
+      "pill": "OFF I-15",
+      "card_re": "not on i-15 yet"
      },
-     "why": "far from I-5 the whole time"
+     "why": "far from I-15 the whole time"
     },
     {
      "after_op": 2,
@@ -122,46 +122,44 @@
      "state": {
       "mode": "gps",
       "off_route": true,
-      "card_re": "not on i-5 yet",
+      "card_re": "not on i-15 yet",
       "card_not_re": "\\d\\s*mi\\b",
       "max_said": 3
      },
      "why": "no countdown, nothing announced; GPS stays on"
     }
-   ],
-   "suspect": false,
-   "suspect_why": ""
+   ]
   },
   {
    "name": "f-frontage-road-inside-radius",
-   "summary": "A northbound car on a frontage road 0.8 mile from I-5 (inside the 1.2-mile on-road radius) is treated as on I-5; at 1.9 miles it is off.",
+   "summary": "A northbound car on old Route 66 (National Trails Highway) 0.8 mile from I-15 north of Victorville (inside the 1.2-mile on-road radius) is treated as on I-15; at 1.9 miles it is off.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 300,
-     "to_mile": 306,
+     "from_mile": 158,
+     "to_mile": 164,
      "mph": 60,
-     "lateral_mi": 0.8,
+     "lateral_mi": -0.8,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 306,
-     "to_mile": 312,
+     "from_mile": 164,
+     "to_mile": 170,
      "mph": 60,
-     "lateral_start_mi": 0.8,
-     "lateral_end_mi": 1.9,
+     "lateral_start_mi": -0.8,
+     "lateral_end_mi": -1.9,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 312,
-     "to_mile": 318,
+     "from_mile": 170,
+     "to_mile": 176,
      "mph": 60,
-     "lateral_mi": 1.9,
+     "lateral_mi": -1.9,
      "every_s": 10
     }
    ],
@@ -172,7 +170,7 @@
      "state": {
       "off_route": false,
       "mile": [
-       305,
+       163.4,
        2
       ],
       "pill": "GPS"
@@ -184,17 +182,15 @@
      "at": "end",
      "state": {
       "off_route": true,
-      "pill": "OFF I-5"
+      "pill": "OFF I-15"
      },
      "why": "1.9 miles from the line for many fixes: off route (far branch, two in a row)"
     }
-   ],
-   "suspect": false,
-   "suspect_why": ""
+   ]
   },
   {
-   "name": "f-mexico-queue-creep",
-   "summary": "Started in the border queue at the road's first point, then creeping north into California.",
+   "name": "f-south-end-start-creep",
+   "summary": "Started parked at the road's first point (the I-8 interchange in San Diego, mile 5.9, not mile 0), then creeping north in traffic and on at speed.",
    "script": [
     {
      "op": "start"
@@ -202,75 +198,23 @@
     {
      "op": "hold",
      "secs": 300,
-     "at_mile": 0.3,
+     "at_mile": 5.93,
      "lateral_mi": 0,
      "jitter_m": 4,
-     "every_s": 20
+     "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 0.3,
-     "to_mile": 6,
+     "from_mile": 5.93,
+     "to_mile": 10,
      "mph": 20,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 6,
-     "to_mile": 12,
+     "from_mile": 10,
+     "to_mile": 16,
      "mph": 60,
-     "every_s": 10
-    }
-   ],
-   "expect": [
-    {
-     "after_op": 3,
-     "at": "end",
-     "state": {
-      "mode": "gps",
-      "off_route": false,
-      "dir": "N",
-      "mile": [
-       12,
-       1.5
-      ],
-      "not_said_re": [
-       "end of the road"
-      ]
-     },
-     "why": "never says the goodbye: it is only said after driving to an end (drove)"
-    }
-   ],
-   "suspect": false,
-   "suspect_why": ""
-  },
-  {
-   "name": "f-oregon-start-heading-south",
-   "summary": "GPS started past the north end (42.1 N, in Oregon) and driving south onto I-5 in Siskiyou County.",
-   "script": [
-    {
-     "op": "start"
-    },
-    {
-     "op": "path",
-     "waypoints": [
-      [
-       42.1,
-       -122.6
-      ],
-      [
-       42.03,
-       -122.613
-      ]
-     ],
-     "mph": 60,
-     "every_s": 10
-    },
-    {
-     "op": "drive",
-     "from_mile": 796,
-     "to_mile": 780,
-     "mph": 65,
      "every_s": 10
     }
    ],
@@ -280,8 +224,642 @@
      "at": "end",
      "state": {
       "mode": "gps",
+      "off_route": false,
+      "mile": [
+       5.93,
+       1
+      ],
+      "pill": "GPS",
       "not_said_re": [
-       "end of the road for i-5 buddy"
+       "end of the road"
+      ]
+     },
+     "why": "at the start of the road: on it, at mile 5.9, never mile 0, not past the end"
+    },
+    {
+     "after_op": 3,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": false,
+      "dir": "N",
+      "mile": [
+       16,
+       1.5
+      ],
+      "not_said_re": [
+       "end of the road"
+      ]
+     },
+     "why": "never says the goodbye: it is only said after driving to an end (drove)"
+    }
+   ]
+  },
+  {
+   "name": "f-south-end-onto-ca15",
+   "summary": "Southbound through Mission Valley to the south end of I-15 at I-8, then on down CA-15 toward downtown San Diego: the goodbye once, THE END, the marker at the road's first mile.",
+   "script": [
+    {
+     "op": "start"
+    },
+    {
+     "op": "drive",
+     "from_mile": 14,
+     "to_mile": 5.63,
+     "mph": 60,
+     "every_s": 5
+    },
+    {
+     "op": "path",
+     "waypoints": [
+      [
+       32.78122,
+       -117.11309
+      ],
+      [
+       32.76,
+       -117.112
+      ],
+      [
+       32.74,
+       -117.113
+      ],
+      [
+       32.72,
+       -117.118
+      ]
+     ],
+     "mph": 55,
+     "every_s": 5
+    }
+   ],
+   "expect": [
+    {
+     "after_op": 1,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": false,
+      "dir": "S",
+      "dir_sure": true,
+      "mile": [
+       5.63,
+       1
+      ],
+      "not_said_re": [
+       "end of the road"
+      ]
+     },
+     "why": "still on the road at its south end"
+    },
+    {
+     "after_op": 2,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": true,
+      "pill": "THE END",
+      "mile": [
+       5.63,
+       0.2
+      ],
+      "status_re": "^Past the south end of I-15 in San Diego$",
+      "card_re": "You made it to the south end of I-15 in San Diego",
+      "said_re": [
+       "the south end of I-15 in San Diego, the end of the road for Vegas Buddy"
+      ]
+     },
+     "why": "past the road's first point by more than 200 m, twice: off the road past the south end, goodbye said (drove)"
+    }
+   ]
+  },
+  {
+   "name": "f-primm-state-line-north",
+   "summary": "Northbound out of the Ivanpah Valley across the state line at Primm and on to Jean: Welcome to Nevada once, the mile carries on past 295.85 without a jump, and Nevada has stories.",
+   "script": [
+    {
+     "op": "start"
+    },
+    {
+     "op": "drive",
+     "from_mile": 284,
+     "to_mile": 295,
+     "mph": 70,
+     "every_s": 5
+    },
+    {
+     "op": "drive",
+     "from_mile": 295,
+     "to_mile": 297,
+     "mph": 70,
+     "every_s": 5
+    },
+    {
+     "op": "drive",
+     "from_mile": 297,
+     "to_mile": 309,
+     "mph": 70,
+     "every_s": 5
+    }
+   ],
+   "expect": [
+    {
+     "after_op": 1,
+     "state": {
+      "mode": "gps",
+      "off_route": false,
+      "dir": "N",
+      "mile": [
+       295,
+       1.5
+      ],
+      "not_said_re": [
+       "Welcome to Nevada"
+      ]
+     },
+     "why": "still in California: no welcome before the line"
+    },
+    {
+     "after_op": 2,
+     "state": {
+      "off_route": false,
+      "mile": [
+       297,
+       1.5
+      ],
+      "pill": "GPS",
+      "said_re": [
+       "^Welcome to Nevada"
+      ]
+     },
+     "why": "narrator onPos: stateAt(m) changed without a jump"
+    },
+    {
+     "after_op": 3,
+     "state": {
+      "off_route": false,
+      "dir": "N",
+      "dir_sure": true,
+      "mile": [
+       309,
+       1.5
+      ],
+      "pill": "GPS",
+      "not_said_re": [
+       "Welcome to (Nevada|California)"
+      ],
+      "said_re": [
+       "In about|Right now|Right about here"
+      ]
+     },
+     "why": "in Nevada the corridor mile is 295.85 + the Nevada exit number; landmarks are announced there too, and the welcome is not repeated"
+    }
+   ]
+  },
+  {
+   "name": "f-primm-state-line-south",
+   "summary": "Southbound from Jean across the state line into California: Welcome to California once, no Welcome to Nevada.",
+   "script": [
+    {
+     "op": "start"
+    },
+    {
+     "op": "drive",
+     "from_mile": 308,
+     "to_mile": 297,
+     "mph": 70,
+     "every_s": 5
+    },
+    {
+     "op": "drive",
+     "from_mile": 297,
+     "to_mile": 294,
+     "mph": 70,
+     "every_s": 5
+    },
+    {
+     "op": "drive",
+     "from_mile": 294,
+     "to_mile": 286,
+     "mph": 70,
+     "every_s": 5
+    }
+   ],
+   "expect": [
+    {
+     "after_op": 1,
+     "state": {
+      "off_route": false,
+      "dir": "S",
+      "dir_sure": true,
+      "mile": [
+       297,
+       1.5
+      ],
+      "not_said_re": [
+       "Welcome to"
+      ]
+     },
+     "why": "Nevada, heading south"
+    },
+    {
+     "after_op": 2,
+     "state": {
+      "off_route": false,
+      "mile": [
+       294,
+       1.5
+      ],
+      "said_re": [
+       "^Welcome to California"
+      ],
+      "not_said_re": [
+       "Welcome to Nevada"
+      ]
+     },
+     "why": "the line crossed southbound"
+    },
+    {
+     "after_op": 3,
+     "state": {
+      "off_route": false,
+      "dir": "S",
+      "mile": [
+       286,
+       1.5
+      ],
+      "not_said_re": [
+       "Welcome to"
+      ]
+     },
+     "why": "not repeated"
+    }
+   ]
+  },
+  {
+   "name": "f-north-end-up-i15",
+   "summary": "Northbound through Las Vegas to the north end of the covered road (the US-95 interchange) and on up I-15 toward North Las Vegas: the goodbye once, THE END, nothing else.",
+   "script": [
+    {
+     "op": "start"
+    },
+    {
+     "op": "drive",
+     "from_mile": 326,
+     "to_mile": 338.2,
+     "mph": 60,
+     "every_s": 5
+    },
+    {
+     "op": "path",
+     "waypoints": [
+      [
+       36.17222,
+       -115.15666
+      ],
+      [
+       36.19,
+       -115.142
+      ],
+      [
+       36.215,
+       -115.125
+      ],
+      [
+       36.245,
+       -115.108
+      ]
+     ],
+     "mph": 60,
+     "every_s": 5
+    },
+    {
+     "op": "hold",
+     "secs": 120,
+     "jitter_m": 3,
+     "every_s": 10
+    }
+   ],
+   "expect": [
+    {
+     "after_op": 1,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": false,
+      "dir": "N",
+      "mile": [
+       338.2,
+       1
+      ],
+      "not_said_re": [
+       "end of the road"
+      ]
+     },
+     "why": "on the road at its north end"
+    },
+    {
+     "after_op": 2,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": true,
+      "pill": "THE END",
+      "mile": [
+       338.2,
+       0.2
+      ],
+      "status_re": "^Past downtown Las Vegas$",
+      "card_re": "You made it to downtown Las Vegas",
+      "said_re": [
+       "downtown Las Vegas, the end of the road for Vegas Buddy"
+      ]
+     },
+     "why": "past the road's last point: off the road past the north end; the goodbye is said once (drove)"
+    },
+    {
+     "after_op": 3,
+     "state": {
+      "mode": "gps",
+      "off_route": true,
+      "pill": "THE END",
+      "not_said_re": [
+       "end of the road",
+       "In about",
+       "Right now"
+      ],
+      "max_said": 1
+     },
+     "why": "parked past the end: no second goodbye, no landmarks"
+    }
+   ]
+  },
+  {
+   "name": "f-north-end-onto-us95-west",
+   "summary": "Northbound to the north end, then west and north on US-95 toward Summerlin and Centennial: past the end of the road, the goodbye once.",
+   "script": [
+    {
+     "op": "start"
+    },
+    {
+     "op": "drive",
+     "from_mile": 328,
+     "to_mile": 338.2,
+     "mph": 60,
+     "every_s": 5
+    },
+    {
+     "op": "path",
+     "waypoints": [
+      [
+       36.17222,
+       -115.15666
+      ],
+      [
+       36.1745,
+       -115.18
+      ],
+      [
+       36.176,
+       -115.207
+      ],
+      [
+       36.18,
+       -115.243
+      ],
+      [
+       36.205,
+       -115.25
+      ],
+      [
+       36.24,
+       -115.25
+      ]
+     ],
+     "mph": 60,
+     "every_s": 5
+    }
+   ],
+   "expect": [
+    {
+     "after_op": 1,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": false,
+      "dir": "N",
+      "not_said_re": [
+       "end of the road"
+      ]
+     },
+     "why": "on the road near its north end"
+    },
+    {
+     "after_op": 2,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": true,
+      "pill": "THE END",
+      "status_re": "^Past downtown Las Vegas$",
+      "said_re": [
+       "downtown Las Vegas, the end of the road for Vegas Buddy"
+      ]
+     },
+     "why": "US-95 leaves the interchange at the road's last point; more than 1.2 miles from the line, north of the end: past the end"
+    }
+   ]
+  },
+  {
+   "name": "f-north-end-us95-west-quiet",
+   "summary": "The same exit onto US-95 west at the north end: while the car is still within 1.2 miles of the line the app must not take it for a car that turned around, and must not announce landmarks behind it.",
+   "script": [
+    {
+     "op": "start"
+    },
+    {
+     "op": "drive",
+     "from_mile": 328,
+     "to_mile": 338.2,
+     "mph": 60,
+     "every_s": 5
+    },
+    {
+     "op": "path",
+     "waypoints": [
+      [
+       36.17222,
+       -115.15666
+      ],
+      [
+       36.1745,
+       -115.18
+      ],
+      [
+       36.176,
+       -115.207
+      ],
+      [
+       36.18,
+       -115.243
+      ],
+      [
+       36.205,
+       -115.25
+      ],
+      [
+       36.24,
+       -115.25
+      ]
+     ],
+     "mph": 60,
+     "every_s": 5
+    }
+   ],
+   "expect": [
+    {
+     "after_op": 1,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": false,
+      "dir": "N"
+     },
+     "why": "on the road near its north end (also marks where the exit begins)"
+    },
+    {
+     "after_op": 2,
+     "at": "end",
+     "state": {
+      "off_route": true,
+      "max_said": 1,
+      "not_said_re": [
+       "In about",
+       "Right now",
+       "Right about here"
+      ]
+     },
+     "why": "only the goodbye may be said after leaving the road at its end"
+    }
+   ],
+   "known_bug": "2026-12-01: leaving the north end on US-95 west, the first mile and a half is inside the on-road radius; the closest point on I-15 moves back south, the direction flips to S and landmarks behind the car are announced (\"In about a mile, off to your right: Red Rock Canyon\") before the goodbye."
+  },
+  {
+   "name": "f-north-end-onto-i515-southeast",
+   "summary": "Northbound to the north end, then southeast on I-515 / US-95 toward Henderson: the driver drove to the end of the covered road and left it, so it is the end of the road (the goodbye, THE END), not a detour to come back from.",
+   "script": [
+    {
+     "op": "start"
+    },
+    {
+     "op": "drive",
+     "from_mile": 328,
+     "to_mile": 338.2,
+     "mph": 60,
+     "every_s": 5
+    },
+    {
+     "op": "path",
+     "waypoints": [
+      [
+       36.17222,
+       -115.15666
+      ],
+      [
+       36.168,
+       -115.135
+      ],
+      [
+       36.16,
+       -115.11
+      ],
+      [
+       36.14,
+       -115.085
+      ],
+      [
+       36.11,
+       -115.065
+      ]
+     ],
+     "mph": 60,
+     "every_s": 5
+    }
+   ],
+   "expect": [
+    {
+     "after_op": 1,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": false,
+      "dir": "N"
+     },
+     "why": "on the road near its north end"
+    },
+    {
+     "after_op": 2,
+     "at": "end",
+     "state": {
+      "mode": "gps",
+      "off_route": true,
+      "pill": "THE END",
+      "status_re": "^Past downtown Las Vegas$",
+      "said_re": [
+       "downtown Las Vegas, the end of the road for Vegas Buddy"
+      ]
+     },
+     "why": "left the road at its last point"
+    }
+   ],
+   "known_bug": "2026-12-01: main.js pastEnd() decides 'past the end' by latitude alone (I-5's ends are east-west borders). I-515 leaves the north end heading southeast, so the app shows OFF I-15 FOR NOW (paused until you are back) and never says the goodbye. The same holds for any exit that leaves an end sideways or backwards."
+  },
+  {
+   "name": "f-north-las-vegas-start-heading-south",
+   "summary": "GPS started past the north end (on I-15 in North Las Vegas) and driving south onto the covered road and down the Strip.",
+   "script": [
+    {
+     "op": "start"
+    },
+    {
+     "op": "path",
+     "waypoints": [
+      [
+       36.245,
+       -115.108
+      ],
+      [
+       36.215,
+       -115.125
+      ],
+      [
+       36.19,
+       -115.142
+      ],
+      [
+       36.17222,
+       -115.15666
+      ]
+     ],
+     "mph": 60,
+     "every_s": 10
+    },
+    {
+     "op": "drive",
+     "from_mile": 338.2,
+     "to_mile": 322,
+     "mph": 60,
+     "every_s": 10
+    }
+   ],
+   "expect": [
+    {
+     "after_op": 1,
+     "at": "0.5",
+     "state": {
+      "mode": "gps",
+      "not_said_re": [
+       "end of the road for Vegas Buddy"
       ]
      },
      "why": "started past the end: no goodbye (drove false)"
@@ -292,23 +870,23 @@
      "state": {
       "off_route": false,
       "dir": "S",
+      "dir_sure": true,
       "mile": [
-       780,
+       322,
        2
       ],
+      "pill": "GPS",
       "not_said_re": [
-       "end of the road for i-5 buddy"
+       "end of the road for Vegas Buddy"
       ]
      },
-     "why": "driving south on I-5, heading votes S"
+     "why": "driving south on I-15, heading votes S"
     }
-   ],
-   "suspect": false,
-   "suspect_why": ""
+   ]
   },
   {
-   "name": "f-join-i5-from-city-then-direction",
-   "summary": "Starts in a city off I-5 (Fresno area), then a long drive reaches I-5 near mile 380 and heads north: narration only from the road, direction from heading.",
+   "name": "f-join-from-los-angeles-i10",
+   "summary": "Starts in downtown Los Angeles, 45 miles from I-15, drives east on I-10 and joins I-15 north at Ontario (mile 109): narration only from the road, direction from heading.",
    "script": [
     {
      "op": "start"
@@ -317,16 +895,24 @@
      "op": "path",
      "waypoints": [
       [
-       36.74,
-       -119.79
+       34.0522,
+       -118.2437
       ],
       [
-       36.8,
-       -120.2
+       34.07,
+       -118.02
       ],
       [
-       36.9,
-       -120.6
+       34.072,
+       -117.8
+      ],
+      [
+       34.068,
+       -117.62
+      ],
+      [
+       34.06415,
+       -117.5449
       ]
      ],
      "mph": 65,
@@ -334,8 +920,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 380,
-     "to_mile": 392,
+     "from_mile": 109.3,
+     "to_mile": 123,
      "mph": 65,
      "every_s": 8
     }
@@ -343,12 +929,32 @@
    "expect": [
     {
      "after_op": 1,
-     "at": "end",
+     "at": "0.5",
      "state": {
       "off_route": true,
-      "card_re": "not on i-5 yet"
+      "pill": "OFF I-15",
+      "card_re": "not on i-15 yet",
+      "card_not_re": "\\d\\s*mi\\b",
+      "not_said_re": [
+       "in about",
+       "right now",
+       "right about here"
+      ]
      },
-     "why": "Fresno is far from I-5"
+     "why": "Los Angeles is far from I-15: the Not on I-15 card, nothing announced"
+    },
+    {
+     "after_op": 1,
+     "at": "0.93",
+     "state": {
+      "off_route": true,
+      "card_re": "not on i-15 yet",
+      "mile": [
+       109,
+       6
+      ]
+     },
+     "why": "still on I-10, a few miles west of the join: the closest point on I-15 follows the car"
     },
     {
      "after_op": 2,
@@ -358,17 +964,17 @@
       "dir": "N",
       "dir_sure": true,
       "mile": [
-       392,
+       123,
        2
       ],
-      "pill": "GPS"
+      "pill": "GPS",
+      "said_re": [
+       "in about|right now|right about here"
+      ]
      },
-     "why": "on I-5 after the jump: on route, direction N"
+     "why": "on I-15 after the join: on route, direction N, landmarks announced"
     }
-   ],
-   "suspect": false,
-   "suspect_why": ""
+   ]
   }
- ],
- "authored_by": "the session (hand-written; the API budget for the family-f request was spent)"
+ ]
 }

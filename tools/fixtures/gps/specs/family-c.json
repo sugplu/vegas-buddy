@@ -1,19 +1,18 @@
 {
  "family": "c",
+ "notes": "GPS dropouts, fuzzy fixes and jumps on I-15 (rewritten 2026-12-01 from the I-5 Buddy family: the Grapevine and the Sacramento River canyon became Cajon Pass, Mountain Pass, Afton Canyon and the open Mojave).",
  "scenarios": [
   {
-   "name": "c-grapevine-20s-dropout-stale",
-   "summary": "Northbound over Tejon Pass, fixes stop for 20 s then resume; pill goes GPS? and recovers.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "c-cajon-20s-dropout-stale",
+   "summary": "Northbound up Cajon Pass, fixes stop for 20 s then resume; the pill goes GPS? and recovers.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 200,
-     "to_mile": 205,
+     "from_mile": 125,
+     "to_mile": 130,
      "mph": 65,
      "every_s": 5
     },
@@ -23,8 +22,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 205.4,
-     "to_mile": 208,
+     "from_mile": 130.4,
+     "to_mile": 133,
      "mph": 65,
      "every_s": 5
     }
@@ -37,7 +36,7 @@
       "mode": "gps",
       "off_route": false,
       "mile": [
-       202.5,
+       127.5,
        1.5
       ],
       "dir": "N",
@@ -53,7 +52,7 @@
       "pill": "GPS?",
       "status_re": "waiting for a gps signal",
       "mile": [
-       205,
+       130,
        1.5
       ]
      },
@@ -65,7 +64,7 @@
       "stale": false,
       "pill": "GPS",
       "mile": [
-       208,
+       133,
        1.5
       ],
       "off_route": false
@@ -75,18 +74,16 @@
    ]
   },
   {
-   "name": "c-canyon-3min-gap-jump-ahead",
-   "summary": "Southbound... no, northbound through the Sacramento River canyon near Dunsmuir: 3-minute dropout then fixes resume 3 miles ahead without flooding announcements.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "c-mountain-pass-3min-gap-jump-ahead",
+   "summary": "Northbound over Mountain Pass: a 3-minute dropout, then fixes resume 3 miles ahead without flooding announcements.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 715,
-     "to_mile": 722,
+     "from_mile": 274,
+     "to_mile": 281,
      "mph": 60,
      "every_s": 5
     },
@@ -96,8 +93,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 725,
-     "to_mile": 730,
+     "from_mile": 284,
+     "to_mile": 289,
      "mph": 60,
      "every_s": 5
     }
@@ -109,7 +106,7 @@
      "state": {
       "mode": "gps",
       "mile": [
-       718.5,
+       277.5,
        1.5
       ],
       "dir": "N",
@@ -123,7 +120,7 @@
       "stale": true,
       "pill": "GPS?",
       "mile": [
-       722,
+       281,
        1.5
       ]
      },
@@ -136,7 +133,7 @@
      "state": {
       "stale": false,
       "mile": [
-       725.5,
+       284.5,
        1.5
       ],
       "off_route": false,
@@ -148,7 +145,7 @@
      "after_op": 3,
      "state": {
       "mile": [
-       730,
+       289,
        1.5
       ],
       "pill": "GPS",
@@ -159,39 +156,37 @@
    ]
   },
   {
-   "name": "c-grapevine-fuzzy-blips-precise",
-   "summary": "Grapevine northbound with alternating good and 300-2000 m fixes; two >1500 m in a row shows the precise notice, a good fix hides it.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "c-cajon-fuzzy-blips-precise",
+   "summary": "Cajon Pass northbound with alternating good and 300-2000 m fixes; two >1500 m in a row shows the precise notice, a good fix hides it.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 207,
-     "to_mile": 210,
+     "from_mile": 132,
+     "to_mile": 135,
      "mph": 60,
      "every_s": 5
     },
     {
      "op": "fix",
-     "lat": 34.8746,
-     "lon": -118.8919,
+     "lat": 34.34068,
+     "lon": -117.45907,
      "acc": 400,
      "speed_mph": 60
     },
     {
      "op": "fix",
-     "lat": 34.879,
-     "lon": -118.8975,
+     "lat": 34.34145,
+     "lon": -117.45654,
      "acc": 2000,
      "speed_mph": 60
     },
     {
      "op": "fix",
-     "lat": 34.8805,
-     "lon": -118.8987,
+     "lat": 34.34187,
+     "lon": -117.45529,
      "acc": 1800,
      "speed_mph": 60
     },
@@ -203,8 +198,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 210.6,
-     "to_mile": 213,
+     "from_mile": 135.6,
+     "to_mile": 138,
      "mph": 60,
      "every_s": 5
     }
@@ -215,7 +210,7 @@
      "state": {
       "mode": "gps",
       "mile": [
-       210,
+       135,
        1.5
       ],
       "off_route": false,
@@ -230,7 +225,7 @@
        "precise"
       ],
       "mile": [
-       210,
+       135,
        1.5
       ]
      },
@@ -243,7 +238,7 @@
        "precise"
       ],
       "mile": [
-       213,
+       138,
        1.5
       ],
       "off_route": false,
@@ -254,32 +249,30 @@
    ]
   },
   {
-   "name": "c-canyon-wild-jump-40mi",
-   "summary": "Northbound near Castella, one fix lands 40 miles north then the car is back on its line; the marker must return without staying at the jump.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "c-mojave-wild-jump-40mi",
+   "summary": "Northbound across the Lake Manix basin, one fix lands 40 miles north (near Baker) then the car is back on its line; the marker must return without staying at the jump.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 735,
-     "to_mile": 740,
+     "from_mile": 205,
+     "to_mile": 210,
      "mph": 60,
      "every_s": 5
     },
     {
      "op": "fix",
-     "lat": 41.6185,
-     "lon": -122.5151,
+     "lat": 35.30163,
+     "lon": -116.01757,
      "acc": 10,
      "speed_mph": 60
     },
     {
      "op": "drive",
-     "from_mile": 740.2,
-     "to_mile": 744,
+     "from_mile": 210.2,
+     "to_mile": 214,
      "mph": 60,
      "every_s": 5
     }
@@ -289,7 +282,7 @@
      "after_op": 1,
      "state": {
       "mile": [
-       740,
+       210,
        1.5
       ],
       "dir": "N",
@@ -310,7 +303,7 @@
      "after_op": 3,
      "state": {
       "mile": [
-       744,
+       214,
        1.5
       ],
       "off_route": false,
@@ -321,18 +314,16 @@
    ]
   },
   {
-   "name": "c-grapevine-southbound-dropout",
-   "summary": "Southbound down the Grapevine from Lebec, 40 s dropout then resume 0.7 mile lower; direction stays S.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "c-cajon-southbound-dropout",
+   "summary": "Southbound down Cajon Pass from the summit, a 40 s dropout then resume 0.7 mile lower; the direction stays S.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 214,
-     "to_mile": 205,
+     "from_mile": 139,
+     "to_mile": 130,
      "mph": 60,
      "every_s": 5
     },
@@ -342,8 +333,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 204.3,
-     "to_mile": 198,
+     "from_mile": 129.3,
+     "to_mile": 123,
      "mph": 60,
      "every_s": 5
     }
@@ -356,7 +347,7 @@
       "dir": "S",
       "dir_sure": true,
       "mile": [
-       209.5,
+       134.5,
        1.5
       ]
      },
@@ -377,7 +368,7 @@
       "stale": false,
       "dir": "S",
       "mile": [
-       198,
+       123,
        1.5
       ],
       "pill": "GPS"
@@ -387,18 +378,16 @@
    ]
   },
   {
-   "name": "c-canyon-overnight-gap-new-trip",
-   "summary": "Parked at Dunsmuir with the app open, 4-hour dropout, then driving north again: new trip, direction re-learned.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "c-baker-overnight-gap-new-trip",
+   "summary": "Parked in Baker with the app open, a 4-hour dropout, then driving north again: a new trip, the direction re-learned.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 725,
-     "to_mile": 729,
+     "from_mile": 242,
+     "to_mile": 246,
      "mph": 55,
      "every_s": 5
     },
@@ -408,8 +397,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 729,
-     "to_mile": 733,
+     "from_mile": 246,
+     "to_mile": 250,
      "mph": 55,
      "every_s": 5
     }
@@ -419,7 +408,7 @@
      "after_op": 1,
      "state": {
       "mile": [
-       729,
+       246,
        1.5
       ],
       "dir": "N"
@@ -433,7 +422,7 @@
       "stale": true,
       "pill": "GPS?",
       "mile": [
-       729,
+       246,
        1.5
       ]
      },
@@ -447,7 +436,7 @@
       "dir": "N",
       "dir_sure": true,
       "mile": [
-       733,
+       250,
        1.5
       ],
       "off_route": false
@@ -457,18 +446,16 @@
    ]
   },
   {
-   "name": "c-canyon-null-speed-no-accuracy",
-   "summary": "Near Lakehead northbound, fixes with speed null and no heading after a dropout; no fake speed, still placed.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "c-afton-null-speed-no-accuracy",
+   "summary": "Near Afton Canyon northbound, fixes with speed null and no heading after a dropout; no fake speed, still placed.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 700,
-     "to_mile": 704,
+     "from_mile": 216,
+     "to_mile": 220,
      "mph": 60,
      "every_s": 5
     },
@@ -478,8 +465,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 705,
-     "to_mile": 708,
+     "from_mile": 221,
+     "to_mile": 224,
      "mph": 60,
      "every_s": 5,
      "speed_field": false,
@@ -492,7 +479,7 @@
      "after_op": 1,
      "state": {
       "mile": [
-       704,
+       220,
        1.5
       ],
       "dir": "N"
@@ -513,7 +500,7 @@
       "stale": false,
       "off_route": false,
       "mile": [
-       708,
+       224,
        1.5
       ],
       "dir": "N",

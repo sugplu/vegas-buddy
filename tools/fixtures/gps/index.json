@@ -1,54 +1,60 @@
 [
  {
-  "name": "a-ca99-split-north",
+  "name": "a-i215-murrieta-split-north",
   "family": "a",
-  "points": 212,
+  "points": 208,
   "checks": 3
  },
  {
-  "name": "a-805-parallel-north",
+  "name": "a-lv-blvd-parallel-north",
   "family": "a",
-  "points": 163,
+  "points": 169,
   "checks": 3
  },
  {
-  "name": "a-i580-west-off",
+  "name": "a-ca58-barstow-west-off",
   "family": "a",
-  "points": 157,
+  "points": 214,
   "checks": 3
  },
  {
-  "name": "a-ca99-return-south",
+  "name": "a-i215-murrieta-return-south",
   "family": "a",
-  "points": 196,
+  "points": 198,
   "checks": 3
  },
  {
-  "name": "a-405-sfv-turnaround",
+  "name": "a-ca210-turnaround",
   "family": "a",
   "points": 160,
   "checks": 3
  },
  {
-  "name": "a-el-toro-y-south",
+  "name": "a-ca91-corona-join-north",
   "family": "a",
-  "points": 119,
+  "points": 135,
   "checks": 3
  },
  {
-  "name": "a-ca99-slow-diverge-dropout",
+  "name": "a-i215-devore-join-north",
   "family": "a",
-  "points": 96,
+  "points": 153,
+  "checks": 2
+ },
+ {
+  "name": "a-i40-barstow-diverge-dropout",
+  "family": "a",
+  "points": 175,
   "checks": 3
  },
  {
-  "name": "b-buttonwillow-rest-stop-north",
+  "name": "b-valley-wells-rest-stop-north",
   "family": "b",
-  "points": 435,
+  "points": 424,
   "checks": 5
  },
  {
-  "name": "b-uturn-lost-hills-north-to-south",
+  "name": "b-uturn-baker-fuel-north-to-south",
   "family": "b",
   "points": 350,
   "checks": 4
@@ -60,67 +66,67 @@
   "checks": 5
  },
  {
-  "name": "b-detour-50min-off-i5",
+  "name": "b-calico-detour-50min-off-i15",
   "family": "b",
   "points": 216,
   "checks": 3
  },
  {
-  "name": "b-detour-20min-returns",
+  "name": "b-calico-detour-20min-returns",
   "family": "b",
   "points": 383,
   "checks": 3
  },
  {
-  "name": "b-creep-traffic-30min-valley",
+  "name": "b-creep-traffic-30min-ivanpah-south",
   "family": "b",
   "points": 442,
   "checks": 3
  },
  {
-  "name": "b-parked-start-weed-rest-area",
+  "name": "b-parked-start-valley-wells-rest-area",
   "family": "b",
-  "points": 188,
+  "points": 187,
   "checks": 4
  },
  {
-  "name": "c-grapevine-20s-dropout-stale",
+  "name": "c-cajon-20s-dropout-stale",
   "family": "c",
   "points": 86,
   "checks": 3
  },
  {
-  "name": "c-canyon-3min-gap-jump-ahead",
+  "name": "c-mountain-pass-3min-gap-jump-ahead",
   "family": "c",
   "points": 146,
   "checks": 4
  },
  {
-  "name": "c-grapevine-fuzzy-blips-precise",
+  "name": "c-cajon-fuzzy-blips-precise",
   "family": "c",
   "points": 71,
   "checks": 3
  },
  {
-  "name": "c-canyon-wild-jump-40mi",
+  "name": "c-mojave-wild-jump-40mi",
   "family": "c",
   "points": 109,
   "checks": 3
  },
  {
-  "name": "c-grapevine-southbound-dropout",
+  "name": "c-cajon-southbound-dropout",
   "family": "c",
   "points": 186,
   "checks": 3
  },
  {
-  "name": "c-canyon-overnight-gap-new-trip",
+  "name": "c-baker-overnight-gap-new-trip",
   "family": "c",
   "points": 106,
   "checks": 3
  },
  {
-  "name": "c-canyon-null-speed-no-accuracy",
+  "name": "c-afton-null-speed-no-accuracy",
   "family": "c",
   "points": 86,
   "checks": 3
@@ -162,7 +168,7 @@
   "checks": 3
  },
  {
-  "name": "d-restart-while-off-i5",
+  "name": "d-restart-while-off-i15",
   "family": "d",
   "points": 140,
   "checks": 3
@@ -174,13 +180,13 @@
   "checks": 4
  },
  {
-  "name": "e-denied-mid-drive-la-then-allowed",
+  "name": "e-denied-mid-drive-ontario-then-allowed",
   "family": "e",
   "points": 282,
   "checks": 5
  },
  {
-  "name": "e-permission-flapping-grapevine",
+  "name": "e-permission-flapping-cajon",
   "family": "e",
   "points": 134,
   "checks": 3
@@ -204,19 +210,19 @@
   "checks": 5
  },
  {
-  "name": "e-precise-off-mid-drive-sacramento",
+  "name": "e-precise-off-mid-drive-san-diego",
   "family": "e",
   "points": 289,
   "checks": 5
  },
  {
-  "name": "f-i15-lake-elsinore-home",
+  "name": "f-i5-oceanside-home",
   "family": "f",
-  "points": 114,
+  "points": 100,
   "checks": 2
  },
  {
-  "name": "f-bakersfield-roaming-20min",
+  "name": "f-palm-springs-roaming-20min",
   "family": "f",
   "points": 97,
   "checks": 2
@@ -228,21 +234,63 @@
   "checks": 2
  },
  {
-  "name": "f-mexico-queue-creep",
+  "name": "f-south-end-start-creep",
   "family": "f",
-  "points": 156,
-  "checks": 1
- },
- {
-  "name": "f-oregon-start-heading-south",
-  "family": "f",
-  "points": 120,
+  "points": 141,
   "checks": 2
  },
  {
-  "name": "f-join-i5-from-city-then-direction",
+  "name": "f-south-end-onto-ca15",
   "family": "f",
-  "points": 256,
+  "points": 157,
   "checks": 2
+ },
+ {
+  "name": "f-primm-state-line-north",
+  "family": "f",
+  "points": 260,
+  "checks": 3
+ },
+ {
+  "name": "f-primm-state-line-south",
+  "family": "f",
+  "points": 229,
+  "checks": 3
+ },
+ {
+  "name": "f-north-end-up-i15",
+  "family": "f",
+  "points": 229,
+  "checks": 3
+ },
+ {
+  "name": "f-north-end-onto-us95-west",
+  "family": "f",
+  "points": 232,
+  "checks": 2
+ },
+ {
+  "name": "f-north-end-us95-west-quiet",
+  "family": "f",
+  "points": 232,
+  "checks": 2
+ },
+ {
+  "name": "f-north-end-onto-i515-southeast",
+  "family": "f",
+  "points": 209,
+  "checks": 2
+ },
+ {
+  "name": "f-north-las-vegas-start-heading-south",
+  "family": "f",
+  "points": 134,
+  "checks": 2
+ },
+ {
+  "name": "f-join-from-los-angeles-i10",
+  "family": "f",
+  "points": 246,
+  "checks": 3
  }
 ]

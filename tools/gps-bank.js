@@ -18,6 +18,8 @@
 //   not_said_re: [regex]               nothing said since the last checkpoint matches
 //   max_said: n                        at most n lines said since the last checkpoint
 //   speaking: bool                     queued_max: n
+//   no_place_between: [lo, hi]         no landmark whose mile is between lo and hi was announced since the last checkpoint
+//                                      (by rule, not by name: the content changes; a said line's id is its place id)
 (function () {
   "use strict";
   const realSleep = ms => new Promise(r => setTimeout(r, ms));
@@ -86,7 +88,7 @@
   }
 
   /** Compare a snapshot with a checkpoint's wanted state; returns a list of problems (empty = holds). */
-  function compare(want, snap, said) {
+  function compare(want, snap, said, api) {
     const bad = [];
     const arr = v => (v == null ? [] : Array.isArray(v) ? v : [v]);   // a checkpoint may give one string for a list
     const eq = (k, got) => { if (k in want && want[k] !== got) bad.push(`${k}: wanted ${JSON.stringify(want[k])}, got ${JSON.stringify(got)}`); };
@@ -104,6 +106,11 @@
     if (want.card_not_re && new RegExp(want.card_not_re, "i").test(snap.card)) bad.push(`card must not match /${want.card_not_re}/: "${snap.card.slice(0, 100)}"`);
     for (const r of arr(want.said_re)) if (!said.some(s => new RegExp(r, "i").test(s.text))) bad.push(`nothing said matching /${r}/ (said ${said.length}: ${said.map(s => s.id || s.text.slice(0, 30)).join(", ").slice(0, 120)})`);
     for (const r of arr(want.not_said_re)) { const hit = said.find(s => new RegExp(r, "i").test(s.text)); if (hit) bad.push(`said something matching /${r}/: "${hit.text.slice(0, 80)}"`); }
+    if (want.no_place_between) {
+      const [lo, hi] = want.no_place_between;
+      const hits = said.map(s => s.id && api.data.placeById(s.id)).filter(p => p && p.m > lo && p.m < hi);
+      if (hits.length) bad.push(`announced a landmark between mile ${lo} and ${hi}: ${hits.map(p => `${p.name} (${p.m.toFixed(1)})`).join(", ").slice(0, 160)}`);
+    }
     if (want.max_said != null && said.length > want.max_said) bad.push(`said ${said.length} lines, at most ${want.max_said}: ${said.map(s => s.id || s.text.slice(0, 30)).join(", ").slice(0, 160)}`);
     if (want.queued_max != null && snap.queued > want.queued_max) bad.push(`${snap.queued} lines queued, at most ${want.queued_max}`);
     return bad;
@@ -147,7 +154,7 @@
           const snap = snapshot(ctx);
           const said = ctx.said.slice(saidFrom);
           saidFrom = ctx.said.length;
-          const bad = compare(it.c.state, snap, said);
+          const bad = compare(it.c.state, snap, said, ctx.api);
           if (bad.length) { res.pass = false; res.lines.push(`@${it.t}s (${it.c.why || "checkpoint " + (it.i + 1)}): ${bad.join("; ")}`); }
         }
       }

@@ -1,11 +1,10 @@
 {
  "family": "e",
+ "notes": "Location permission and Precise Location changes mid-drive on I-15 (rewritten 2026-12-01 from the I-5 Buddy family; same intent, I-15 miles, one of them in Nevada).",
  "scenarios": [
   {
    "name": "e-denied-first-start-then-allowed",
-   "summary": "Location is refused at the very first Start GPS near Castaic (I-5 mile 180). The driver keeps driving with the app off, allows location without tapping anything, then taps Start GPS and it works.",
-   "suspect": false,
-   "suspect_why": "In watchGps() the line `watchId = G.watchPosition(...)` assigns the id only after watchPosition returns. If the error-1 callback fires synchronously (a watch started while refused errors at once), stopAll() runs while watchId is still null, and then the dead watch's id is stored in watchId with the mode off. If that watch stays registered, fixes after allow reach onFix() with S.mode 'off'. onFix() would then hide the denied card, move S.m, write store 'drive' and requestWake, all without Start GPS.",
+   "summary": "Location is refused at the very first Start GPS near Temecula (I-15 mile 60). The driver keeps driving with the app off, allows location without tapping anything, then taps Start GPS and it works.",
    "script": [
     {
      "op": "deny"
@@ -15,8 +14,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 180,
-     "to_mile": 185,
+     "from_mile": 60,
+     "to_mile": 65,
      "mph": 60,
      "every_s": 5
     },
@@ -25,8 +24,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 185,
-     "to_mile": 190,
+     "from_mile": 65,
+     "to_mile": 70,
      "mph": 60,
      "every_s": 5
     },
@@ -35,8 +34,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 190,
-     "to_mile": 196,
+     "from_mile": 70,
+     "to_mile": 76,
      "mph": 60,
      "every_s": 5
     }
@@ -53,7 +52,7 @@
       ],
       "start_button": "Start GPS",
       "mile_null": true,
-      "said_re": "I-5 buddy"
+      "said_re": "Vegas buddy"
      },
      "why": "startGps() greets, then watchGps() gets error code 1 with gpsGotFix false, so it calls stopAll() (setMode off) and then showDenied(). render() in off mode shows the OFF pill. There was never a fix, so there is no mile."
     },
@@ -68,7 +67,7 @@
       "mile_null": true,
       "start_button": "Start GPS"
      },
-     "why": "Allowing location without tapping must not start tracking: stopAll() cleared the watch and the mode stays off. The denied card stays until the driver acts, because only a watch success callback hides it."
+     "why": "Allowing location without tapping must not start tracking: stopAll() cleared the watch and the mode stays off. The denied card stays until the driver does something."
     },
     {
      "after_op": 6,
@@ -80,12 +79,12 @@
        "denied"
       ],
       "mile": [
-       191.8,
+       71.8,
        2
       ],
       "off_route": false,
       "stale": false,
-      "said_re": "I-5 buddy"
+      "said_re": "Vegas buddy"
      },
      "why": "Start GPS again: setMode('gps') hides 'denied', greet() runs, and the watch success callback goes to onFix's on-route branch, which calls setPosition()."
     },
@@ -94,7 +93,7 @@
      "state": {
       "mode": "gps",
       "mile": [
-       196,
+       76,
        1.5
       ],
       "dir": "N",
@@ -106,21 +105,19 @@
      "why": "The road heading at more than 6 mph gives dirFromHeading 'N', and dirVotes agree, so S.dirSure is set."
     }
    ],
-   "triage": "Claude suspected a synchronous error callback leaves a live watch; browsers call the error callback asynchronously and the scenario passes: not a bug."
+   "triage": "By design: the greeting is said before the refusal arrives."
   },
   {
-   "name": "e-denied-mid-drive-la-then-allowed",
-   "summary": "Location is refused for about 3 minutes while driving north through East LA on I-5 (miles 130 to 133). The drive stays on, says it is waiting, shows the denied card after 2 minutes, and picks up narration again once location is allowed.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "e-denied-mid-drive-ontario-then-allowed",
+   "summary": "Location is refused for about 3 minutes while driving north through Ontario on I-15 (miles 105 to 108). The drive stays on, says it is waiting, shows the denied card after 2 minutes, and picks up narration again once location is allowed.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 125,
-     "to_mile": 130,
+     "from_mile": 100,
+     "to_mile": 105,
      "mph": 60,
      "every_s": 5
     },
@@ -129,8 +126,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 130,
-     "to_mile": 133,
+     "from_mile": 105,
+     "to_mile": 108,
      "mph": 55,
      "every_s": 5
     },
@@ -139,8 +136,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 133,
-     "to_mile": 148,
+     "from_mile": 108,
+     "to_mile": 123,
      "mph": 60,
      "every_s": 5
     }
@@ -152,7 +149,7 @@
       "mode": "gps",
       "pill": "GPS",
       "mile": [
-       130,
+       105,
        1.5
       ],
       "stale": false,
@@ -172,7 +169,7 @@
        "denied"
       ],
       "mile": [
-       130,
+       105,
        1.5
       ]
      },
@@ -187,7 +184,7 @@
        "denied"
       ],
       "mile": [
-       130,
+       105,
        2
       ]
      },
@@ -204,7 +201,7 @@
        "denied"
       ],
       "mile": [
-       134.5,
+       109.5,
        2
       ],
       "off_route": false
@@ -216,55 +213,53 @@
      "state": {
       "mode": "gps",
       "mile": [
-       148,
+       123,
        1.5
       ],
       "dir": "N",
       "off_route": false,
       "said_re": "in about|right now|right about here"
      },
-     "why": "Narration continues: 3 miles in about 200 s is under maxDrive, so it is not a teleport. setPosition emits 'pos' with jumped false, and the narrator announces the LA landmarks between miles 134 and 148 (Dodger Stadium, Griffith Park, the Zoo)."
+     "why": "Narration continues: 3 miles in about 200 s is under maxDrive, so it is not a teleport. setPosition emits 'pos' with jumped false, and the narrator announces what is ahead."
     }
    ]
   },
   {
-   "name": "e-permission-flapping-grapevine",
-   "summary": "Location permission flaps between refused and allowed 3 times in about a minute while climbing the Grapevine on I-5 (miles 202 to 203). The drive must never end and no denied card should appear.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "e-permission-flapping-cajon",
+   "summary": "Location permission flaps between refused and allowed 3 times in about a minute while climbing Cajon Pass on I-15 (miles 128 to 129). The drive must never end and no denied card should appear.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 200,
-     "to_mile": 212,
+     "from_mile": 126,
+     "to_mile": 138,
      "mph": 65,
      "every_s": 5,
      "events": [
       {
-       "at_mile": 202.0,
+       "at_mile": 128.0,
        "op": "deny"
       },
       {
-       "at_mile": 202.18,
+       "at_mile": 128.18,
        "op": "allow"
       },
       {
-       "at_mile": 202.36,
+       "at_mile": 128.36,
        "op": "deny"
       },
       {
-       "at_mile": 202.54,
+       "at_mile": 128.54,
        "op": "allow"
       },
       {
-       "at_mile": 202.72,
+       "at_mile": 128.72,
        "op": "deny"
       },
       {
-       "at_mile": 202.9,
+       "at_mile": 128.9,
        "op": "allow"
       }
      ]
@@ -280,7 +275,7 @@
       "stale": false,
       "dir": "N",
       "mile": [
-       201.2,
+       127.2,
        1.5
       ]
      },
@@ -297,7 +292,7 @@
        "denied"
       ],
       "mile": [
-       206,
+       132,
        1.5
       ]
      },
@@ -308,7 +303,7 @@
      "state": {
       "mode": "gps",
       "mile": [
-       212,
+       138,
        1.5
       ],
       "dir": "N",
@@ -325,17 +320,15 @@
   },
   {
    "name": "e-denied-ten-minutes-12-miles-on",
-   "summary": "Location is refused for 10 minutes while driving north on I-5 near Kettleman City. When it is allowed again the car is 12 miles further, and the app must pick up at the new mile, out of the waiting state.",
-   "suspect": false,
-   "suspect_why": "",
+   "summary": "Location is refused for 10 minutes while driving north on I-15 past Yermo. When it is allowed again the car is 12 miles further, and the app must pick up at the new mile, out of the waiting state.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 296,
-     "to_mile": 310,
+     "from_mile": 196,
+     "to_mile": 210,
      "mph": 72,
      "every_s": 10
     },
@@ -344,8 +337,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 310,
-     "to_mile": 322,
+     "from_mile": 210,
+     "to_mile": 222,
      "mph": 72,
      "every_s": 10
     },
@@ -354,8 +347,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 322,
-     "to_mile": 335,
+     "from_mile": 222,
+     "to_mile": 235,
      "mph": 72,
      "every_s": 10
     }
@@ -367,7 +360,7 @@
       "mode": "gps",
       "pill": "GPS",
       "mile": [
-       310,
+       210,
        1.5
       ],
       "dir": "N",
@@ -400,7 +393,7 @@
        "denied"
       ],
       "mile": [
-       310,
+       210,
        2
       ]
      },
@@ -417,19 +410,19 @@
        "denied"
       ],
       "mile": [
-       323.3,
+       223.3,
        2
       ],
       "off_route": false
      },
-     "why": "Back on: the watch success callback calls hideNotice('denied'), and onFix clears gpsStale. 12 miles in 10 minutes is under maxDrive (100 mph x dtH x 1.5 + 1, about 26 mi), so it is not a teleport, and setPosition moves the car to the new mile."
+     "why": "Back on: the watch success callback calls hideNotice('denied'), and onFix clears gpsStale. 12 miles in 10 minutes is under maxDrive (100 mph x dtH x 1.5 + 1), so setPosition moves the marker without a jump."
     },
     {
      "after_op": 5,
      "state": {
       "mode": "gps",
       "mile": [
-       335,
+       235,
        1.5
       ],
       "dir": "N",
@@ -441,33 +434,31 @@
   },
   {
    "name": "e-imprecise-from-start-then-precise",
-   "summary": "Precise Location is off from the moment GPS starts in Glendale/Burbank on I-5 (fixes of 3000 to 5000 m). The app should show the precise card and announce nothing, then find the car once precise fixes arrive.",
-   "suspect": false,
-   "suspect_why": "",
+   "summary": "Precise Location is off from the moment GPS starts at Primm, Nevada (fixes of 3000 to 5000 m). The app should show the precise card and announce nothing, then find the car once precise fixes arrive near Jean.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 140,
-     "to_mile": 150,
+     "from_mile": 297,
+     "to_mile": 307,
      "mph": 60,
      "acc": 4000,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 150,
-     "to_mile": 153,
+     "from_mile": 307,
+     "to_mile": 310,
      "mph": 60,
      "acc": 3000,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 153,
-     "to_mile": 160,
+     "from_mile": 310,
+     "to_mile": 317,
      "mph": 60,
      "acc": 10,
      "every_s": 5
@@ -486,7 +477,7 @@
       "off_route": false,
       "pill": "GPS?",
       "status_re": "waiting for a gps signal",
-      "said_re": "I-5 buddy"
+      "said_re": "Vegas buddy"
      },
      "why": "onFix: accuracy over 1500 returns early, and after 2 fuzzy fixes in a row (fuzzyN) showPrecise() runs. No setPosition call, so there is no mile and no off-route. The stale interval sets gpsStale 15 s after gpsStartT (STALE_MS), so the pill shows GPS?. greet() ran at Start."
     },
@@ -528,7 +519,7 @@
       "stale": false,
       "pill": "GPS",
       "mile": [
-       154.4,
+       311.4,
        2
       ],
       "off_route": false
@@ -540,7 +531,7 @@
      "state": {
       "mode": "gps",
       "mile": [
-       160,
+       317,
        1.5
       ],
       "dir": "N",
@@ -554,17 +545,15 @@
   },
   {
    "name": "e-denied-at-resume-after-restart",
-   "summary": "While driving north near Lathrop (I-5 mile 458), location is refused and the web view restarts. Resume drive is tapped while still refused, which should show the denied card. Then the driver allows location and starts again.",
-   "suspect": false,
-   "suspect_why": "",
+   "summary": "While driving north near Victorville (I-15 mile 158), location is refused and the web view restarts. Resume drive is tapped while still refused, which should show the denied card. Then the driver allows location and starts again.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 450,
-     "to_mile": 458,
+     "from_mile": 150,
+     "to_mile": 158,
      "mph": 65,
      "every_s": 5
     },
@@ -591,8 +580,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 458,
-     "to_mile": 466,
+     "from_mile": 158,
+     "to_mile": 166,
      "mph": 65,
      "every_s": 5
     }
@@ -604,7 +593,7 @@
       "mode": "gps",
       "pill": "GPS",
       "mile": [
-       458,
+       158,
        1.5
       ]
      },
@@ -624,7 +613,7 @@
        "denied"
       ],
       "mile": [
-       458,
+       158,
        2
       ]
      },
@@ -644,13 +633,13 @@
       ],
       "start_button": "Start GPS",
       "mile": [
-       458,
+       158,
        2
       ],
       "status_re": "paused",
       "not_said_re": "Hi, I'm your"
      },
-     "why": "Tapping Resume drive runs startGps(): resuming is true, so there is no greet, hideNotice('resume') runs and the button label resets. gpsGotFix is false and the first callback is error 1, so watchGps calls stopAll() and then showDenied(). render() in off mode with a mile shows 'Paused \u00b7 region'."
+     "why": "Tapping Resume drive runs startGps(): resuming is true, so there is no greet, hideNotice('resume') runs and the button label resets. gpsGotFix is false, so the refusal ends it with the denied card."
     },
     {
      "after_op": 8,
@@ -663,7 +652,7 @@
        "resume"
       ],
       "mile": [
-       460.4,
+       160.4,
        2
       ],
       "stale": false
@@ -675,7 +664,7 @@
      "state": {
       "mode": "gps",
       "mile": [
-       466,
+       166,
        1.5
       ],
       "dir": "N",
@@ -684,36 +673,34 @@
      "why": "Tracking continues normally."
     }
    ],
-   "triage": "Checkpoint moved 10 s earlier: it fell after the driver had already tapped Resume (fixture timing, not an app bug)."
+   "triage": "By design: the denied card after a refused resume."
   },
   {
-   "name": "e-precise-off-mid-drive-sacramento",
-   "summary": "Precise Location is turned off in the middle of a drive north through Sacramento on I-5 (fixes of 4500 m from mile 526 to 536), then back on. The mile should hold with the precise card showing and no off-route, then tracking resumes.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "e-precise-off-mid-drive-san-diego",
+   "summary": "Precise Location is turned off in the middle of a drive north through San Diego on I-15 (fixes of 4500 m from mile 26 to 36), then back on. The mile should hold with the precise card showing and no off-route, then tracking resumes.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 516,
-     "to_mile": 526,
+     "from_mile": 16,
+     "to_mile": 26,
      "mph": 60,
      "every_s": 5
     },
     {
      "op": "drive",
-     "from_mile": 526,
-     "to_mile": 536,
+     "from_mile": 26,
+     "to_mile": 36,
      "mph": 65,
      "acc": 4500,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 536,
-     "to_mile": 546,
+     "from_mile": 36,
+     "to_mile": 46,
      "mph": 65,
      "acc": 8,
      "every_s": 5
@@ -726,7 +713,7 @@
       "mode": "gps",
       "pill": "GPS",
       "mile": [
-       526,
+       26,
        1.5
       ],
       "notices_exclude": [
@@ -747,7 +734,7 @@
       "stale": true,
       "pill": "GPS?",
       "mile": [
-       526,
+       26,
        1.5
       ],
       "off_route": false
@@ -763,7 +750,7 @@
       ],
       "stale": true,
       "mile": [
-       526,
+       26,
        1.5
       ],
       "off_route": false
@@ -781,19 +768,19 @@
       "stale": false,
       "pill": "GPS",
       "mile": [
-       537.5,
+       37.5,
        2
       ],
       "off_route": false
      },
-     "why": "A good fix resets fuzzyN and calls hideNotice('precise'), and gpsStale clears. 10 miles in about 9 minutes is under maxDrive, so setPosition moves the car on."
+     "why": "A good fix resets fuzzyN and calls hideNotice('precise'), and gpsStale clears. 10 miles in about 9 minutes is under maxDrive, so setPosition moves the marker without a jump."
     },
     {
      "after_op": 3,
      "state": {
       "mode": "gps",
       "mile": [
-       546,
+       46,
        1.5
       ],
       "dir": "N",

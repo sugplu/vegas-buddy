@@ -9,8 +9,9 @@
 <script src="gps-bank.js"></script>
 <script>
 // Feeds a fake GPS track into the real app (via window.__VB_FAKE_GEO__) and checks what it does.
-// The road comes from the data (data.MAX_M, ENDS, STATES), so the drives fit whatever tools/build.py covers:
-// California only since 2026-11-11, from the Mexico border to the Oregon line.
+// The road comes from the data (data.MIN_M, MAX_M, LEN_M, ENDS, STATES, JOINS), so the drives fit whatever
+// tools/build.py covers: I-15 from its south end at I-8 in San Diego (mile MIN_M, not 0) across the Nevada line to
+// downtown Las Vegas. Places are picked from the data by rule, never by name.
 const out = document.getElementById("out");
 const lines = [];
 let fails = 0;
@@ -44,7 +45,7 @@ async function drive(win, api, geoFake, fromM, toM, { mph = 70, stepMi = 0.25, u
 }
 
 /** Keep driving past an end of the covered road ("N" or "S"): fixes fromMi..toMi miles beyond it, straight on along
- *  the road's last mile (into Oregon past the Oregon line, into Tijuana past San Ysidro). */
+ *  the road's last mile (on up I-15 past downtown Las Vegas, down CA-15 past I-8 in San Diego). */
 async function driveOff(api, geoFake, end, toMi, { fromMi = 0.25, stepMi = 0.25, mph = 70 } = {}) {
   const R = api.data.ROUTE, M = end === "N" ? R[R.length - 1][0] : R[0][0];
   const [a0, o0] = api.geo.coordAt(end === "N" ? M - 1 : M + 1), [a1, o1] = api.geo.coordAt(M);
@@ -78,7 +79,7 @@ async function run() {
   const win = document.getElementById("f").contentWindow;
   for (let i = 0; i < 100 && !win.VBUDDY; i++) await sleep(100);
   const api = win.VBUDDY.api;
-  const { MAX_M, ENDS, STATES, SCOPE, ROUTE } = api.data;
+  const { MAX_M, MIN_M, LEN_M, JOINS, ENDS, STATES, SCOPE, ROUTE } = api.data;
   await sleep(800); // let modules load
   // spy on speech instead of really speaking
   const said = [];
@@ -99,8 +100,10 @@ async function run() {
   api.S.m = null; api.ui.queueRender(); await sleep(400);
   {
     const h = doc.querySelector("#nextCard h2")?.textContent || "";
-    const want = `${Math.round(MAX_M).toLocaleString()} miles of I-15${SCOPE.length === 1 ? " in " + STATES[0].name : ""}`;
+    const want = `${Math.round(LEN_M).toLocaleString()} miles of I-15${SCOPE.length === 1 ? " in " + STATES[0].name : ""}`;
     ok(h.endsWith(want), `welcome card: "${h}"`);
+    ok(MIN_M > 5 && MIN_M < 7 && Math.abs(LEN_M - (MAX_M - MIN_M)) < 1e-6 && ROUTE[0][0] >= MIN_M - 0.01 && ROUTE[0][0] <= MIN_M + 0.01,
+      `the road starts at mile ${MIN_M.toFixed(2)} (I-8 in San Diego), not 0, and is ${LEN_M.toFixed(1)} miles long`);
     ok(txt("statusText") === `${ENDS.S.short} to ${ENDS.N.short}`, `header: "${txt("statusText")}"`);
     // a link that says Privacy on the first screen: beside the welcome card's byline, and under Drive's safety line
     // (which returning visitors see too), each privacy.html in a new tab and 44 px tall
@@ -112,12 +115,13 @@ async function run() {
   }
 
   // 0b. Installing. Chrome and Edge send an install offer: Install app then shows in the welcome card, right under the
-  //     headline, and in Settings. iPhones get "Get the iPhone app" (the App Store badge) there instead, in Safari, in an
-  //     app's own browser such as Instagram's, and from the Home Screen; Settings says how to add the page to the Home
+  //     headline, and in Settings. Vegas Buddy has no App Store listing (native.STORE_ID is ""), so an iPhone never gets
+  //     an App Store badge or "Get the iPhone app": the welcome card's slot stays empty there, in Safari, in an app's
+  //     own browser such as Instagram's, and from the Home Screen; Settings says how to add the page to the Home
   //     Screen (in an app's own browser: open it in Safari first, its Share has no Add to Home Screen). The install offer
   //     never shows in the installed app. A tap opens the browser's install dialog once, and the focus stays nearby when
   //     the button goes. On a 390x844 phone Start GPS is on the first screen, clear of the tab bar; in a phone browser's
-  //     shorter tab so are the button and the App Store badge. (tools/test-getapp.html checks the badge itself.)
+  //     shorter tab so is the Install app button.
   {
     const frame = document.getElementById("f"), nav = win.navigator;
     const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
@@ -128,8 +132,8 @@ async function run() {
     const shown = id => { const e = doc.getElementById(id); return !!e && !e.hidden; };
     const size = (w, h) => { frame.style.width = w ? w + "px" : ""; frame.style.height = h ? h + "px" : ""; return sleep(300); };
     const tipText = () => slot() && !slot().hidden ? slot().textContent : "(none)";
-    const STORE = "https://apps.apple.com/us/app/i-5-buddy/id6834991531";
-    const getApp = () => { const a = slot() && !slot().hidden && slot().querySelector("a.get-app"); return a && a.href === STORE && /^Get the iPhone app/.test(a.textContent) ? a : null; };
+    const noStore = () => tipText() === "(none)" && !doc.querySelector("a.get-app") && doc.getElementById("appRow").hidden && doc.getElementById("rateRow").hidden
+      && !doc.querySelector('a[href*="apps.apple.com"], img[src*="app-store"], meta[name="apple-itunes-app"]');
     const span = e => { if (!e) return "missing"; const b = e.getBoundingClientRect(); return `${Math.round(b.top)} to ${Math.round(b.bottom)} px`; };
     const tabTop = () => Math.round(doc.querySelector(".tabs").getBoundingClientRect().top);
     const clear = e => { if (!e) return false; const b = e.getBoundingClientRect(); return win.scrollY === 0 && b.height >= 16 && b.top >= 0 && b.bottom <= tabTop(); };
@@ -143,22 +147,17 @@ async function run() {
       return o;
     };
 
-    // iPhone, Safari: "Get the iPhone app" under the headline, on the first screen of a browser tab
+    // iPhone, Safari: no App Store link anywhere; Settings tells how to add it to the Home Screen
     setUA(IPHONE); await refresh();
-    ok(getApp() && slot()?.previousElementSibling === doc.querySelector("#nextCard h2")
-      && txt("installHint") === "To install: tap Share, then Add to Home Screen." && !shown("installApp"),
-      `iPhone: under the welcome headline "${tipText()}"; Settings: "${txt("installHint")}"`);
-    await size(390, 664);
-    ok(clear(getApp()), `390x664 browser tab: Get the iPhone app (${span(getApp())}) is clear of the tab bar (from ${tabTop()} px)`);
-    await size();
+    ok(noStore() && txt("installHint") === "To install: tap Share, then Add to Home Screen." && !shown("installApp"),
+      `iPhone: nothing about an App Store under the welcome headline (${tipText()}); Settings: "${txt("installHint")}"`);
     setUA(IPHONE.replace("Safari/604.1", "Instagram 380.0.0.29.109 (iPhone15,2; iOS 18_5; en_US)")); await refresh();
-    ok(getApp() && txt("installHint") === "To install: open this page in Safari, tap Share, then Add to Home Screen.",
-      `iPhone, in Instagram's browser: "${tipText()}"; Settings: "${txt("installHint")}"`);
+    ok(noStore() && txt("installHint") === "To install: open this page in Safari, tap Share, then Add to Home Screen.",
+      `iPhone, in Instagram's browser: (${tipText()}); Settings: "${txt("installHint")}"`);
     setUA(IPHONE); Object.defineProperty(nav, "standalone", { value: true, configurable: true }); await refresh();
-    ok(getApp() && txt("installHint") === "Installed on this device.", `iPhone, opened from the Home Screen: "${tipText()}"; Settings: "${txt("installHint")}"`);
+    ok(noStore() && txt("installHint") === "Installed on this device.", `iPhone, opened from the Home Screen: (${tipText()}); Settings: "${txt("installHint")}"`);
     delete nav.standalone; setUA(null); await refresh();
-    ok(tipText() === "(none)" && !doc.querySelector("a.get-app:not([hidden] *)") && doc.getElementById("appRow").hidden,
-      `back to this computer's browser: no App Store badge (${tipText()})`);
+    ok(noStore(), `back to this computer's browser: no App Store link either (${tipText()})`);
 
     // Chrome: the offer, but not in the installed app
     const o1 = offer("dismissed"); await sleep(100);
@@ -203,7 +202,7 @@ async function run() {
   }
 
   // 0c. Settings on a 360 px phone, with a voice whose name is long: nothing scrolls sideways, and the About links
-  //     (Made by Dominares, and Lina, which opens in a new tab) are whole tap targets of 44 px or more, on screen.
+  //     (Made by Dominares, and I-5 Buddy, the sister guide, which opens in a new tab) are whole tap targets of 44 px or more, on screen.
   {
     const frame = document.getElementById("f"), list = api.voice.list;
     api.voice.list = () => [{ name: "Grandma (English (United Kingdom))", lang: "en-GB", voiceURI: "test:grandma" },
@@ -217,12 +216,12 @@ async function run() {
     const vo = [...doc.getElementById("voice").options].map(o => o.text);
     ok(vo.join(" | ") === "Grandma (English (United Kingdom)) (en-GB) | Google UK English Female (en-GB) (online)", `Settings > Narration > Voice: ${vo.join(" | ")}`);
     const lina = sheet.querySelector(".also-from"), made = sheet.querySelector(".made-by"), none = { height: 0, right: Infinity };
-    ok(lina?.tagName === "A" && lina.getAttribute("href") === "https://linasystems.org/" && lina.target === "_blank" && /\bnoopener\b/.test(lina.rel)
-      && lina.textContent === "Also from Dominares: Lina, the AI front desk for businesses",
+    ok(lina?.tagName === "A" && lina.getAttribute("href") === "https://i5.dominares.org/" && lina.target === "_blank" && /\bnoopener\b/.test(lina.rel)
+      && lina.textContent === "Also from Dominares: I-5 Buddy, the same kind of guide for Interstate 5 in California",
       `About: "${lina?.textContent}" links to ${lina?.getAttribute("href")} in a new tab`);
     const lb = lina ? lina.getBoundingClientRect() : none, mb = made ? made.getBoundingClientRect() : none;
     ok(lb.height >= 44 && mb.height >= 44 && lb.right <= sheet.clientWidth && mb.right <= sheet.clientWidth,
-      `About links on screen and 44 px or taller: Made by Dominares ${Math.round(mb.height)} px, Lina ${Math.round(lb.height)} px (right edges ${Math.round(mb.right)} and ${Math.round(lb.right)} of ${sheet.clientWidth})`);
+      `About links on screen and 44 px or taller: Made by Dominares ${Math.round(mb.height)} px, I-5 Buddy ${Math.round(lb.height)} px (right edges ${Math.round(mb.right)} and ${Math.round(lb.right)} of ${sheet.clientWidth})`);
     // the privacy notice: its own row right after Share Vegas Buddy (feedback, share, privacy), a whole link of 44 px or more
     const pv = sheet.querySelector("#privacyRow a"), pb = pv ? pv.getBoundingClientRect() : none;
     ok(pv && pv.textContent === "Privacy" && pv.getAttribute("href") === "privacy.html" && pv.target === "_blank" && /\bnoopener\b/.test(pv.rel)
@@ -237,7 +236,7 @@ async function run() {
   {
     const meta = k => doc.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.content || "";
     const img = meta("og:image");
-    ok(/^https:\/\/i5\.dominares\.org\/icons\/[\w.-]+\.png$/.test(img) && meta("twitter:image") === img && meta("twitter:card") === "summary_large_image"
+    ok(/^https:\/\/vegas\.dominares\.org\/icons\/[\w.-]+\.png$/.test(img) && meta("twitter:image") === img && meta("twitter:card") === "summary_large_image"
       && meta("og:image:width") === "1200" && meta("og:image:height") === "630" && meta("og:image:alt").length > 20 && meta("twitter:image:alt") === meta("og:image:alt"),
       `link preview tags: ${img}, ${meta("og:image:width")}x${meta("og:image:height")}, ${meta("twitter:card")}`);
     // the size from the PNG header: headless Chrome's virtual clock does not wait for an image decode (createImageBitmap)
@@ -249,30 +248,73 @@ async function run() {
     ok(got === "1200x630", `the link preview picture ${new URL(img).pathname} is in the repo, ${got}`);
   }
 
+  // 0e. "Where do you get on?" on the welcome card (main.js startFrom / lookFrom): San Diego, Los Angeles by I-10, Las
+  //     Vegas. A chip puts the position there by hand (manual mode, no GPS): Los Angeles at the I-10 join heading north,
+  //     Las Vegas at the north end heading south, San Diego at the south end heading north.
+  {
+    api.S.m = null; api.ui.queueRender(); await sleep(300);
+    const chips = () => [...doc.querySelectorAll("#nextCard .start-from .chip")];
+    const i10 = JOINS.find(j => j.short === "I-10");
+    ok(doc.querySelector("#nextCard .start-from b")?.textContent === "Where do you get on?" && chips().length === 3
+      && chips()[0].textContent === ENDS.S.short && /^Los Angeles/.test(chips()[1].textContent) && chips()[1].textContent.includes("I-10") && chips()[2].textContent === ENDS.N.short,
+      `welcome card: Where do you get on? ${chips().map(c => c.textContent).join(" / ")}`);
+    ok(JOINS.length >= 3 && !!i10 && JOINS.every((j, i) => j.m > MIN_M && j.m < STATES[0].to && (!i || j.m > JOINS[i - 1].m)) && Math.abs(i10.m - 109) < 2,
+      `the data lists where Los Angeles drivers get on, south to north (${JOINS.map(j => j.short + " " + j.m).join(", ")})`);
+    const hint = doc.querySelector("#nextCard .start-from .hint")?.textContent || "";
+    ok(/I-10/.test(hint) && /CA-60/.test(hint) && /CA-210/.test(hint), `and says which freeways join from Los Angeles: "${hint}"`);
+    ok(chips().every(c => c.getBoundingClientRect().height >= 40), `the chips are finger sized (${chips().map(c => Math.round(c.getBoundingClientRect().height)).join(", ")} px)`);
+    const stamps0 = Object.keys(api.S.stamps).length, said0 = said.length;
+    chips()[1].click(); await sleep(300);
+    ok(api.S.mode === "manual" && api.S.dir === "N" && Math.abs(api.S.m - i10.m) < 0.01, `Los Angeles (I-10): by hand at mile ${api.S.m} heading ${api.S.dir}, mode ${api.S.mode}`);
+    ok(!doc.querySelector("#nextCard.welcome") && Object.keys(api.S.stamps).length === stamps0,
+      `the welcome card gives way to the road ahead; nothing is stamped by the jump (${Object.keys(api.S.stamps).length - stamps0} stamps; said ${said.slice(said0).map(x => x.id || x.text.slice(0, 30)).join(", ") || "nothing"})`);
+    { const nx = api.data.PLACES.find(p => p.m > i10.m + 0.3), h = doc.querySelector("#nextCard h2")?.textContent || "";
+      ok(!!nx && api.data.PLACES.some(p => p.m > i10.m - 0.5 && p.m < i10.m + 25 && p.name === h), `the next card shows a landmark north of the I-10 join: ${h}`); }
+    api.S.m = null; api.ui.queueRender(); await sleep(300);
+    chips()[2].click(); await sleep(300);
+    ok(api.S.mode === "manual" && api.S.dir === "S" && Math.abs(api.S.m - (MAX_M - 0.2)) < 0.01, `${ENDS.N.short}: by hand at the north end (mile ${api.S.m.toFixed(1)}) heading ${api.S.dir}`);
+    ok(txt("stateBadge") === STATES[STATES.length - 1].id && txt("toEndText").endsWith(`${Math.round(api.S.m - MIN_M).toLocaleString()} mi to ${ENDS.S.short}`), `sign: ${txt("stateBadge")} · ${txt("toEndText")}`);
+    api.S.m = null; api.ui.queueRender(); await sleep(300);
+    chips()[0].click(); await sleep(300);
+    ok(api.S.mode === "manual" && api.S.dir === "N" && Math.abs(api.S.m - (MIN_M + 0.2)) < 0.01, `${ENDS.S.short}: by hand at the south end (mile ${api.S.m.toFixed(1)}) heading ${api.S.dir}`);
+    ok(txt("stateBadge") === STATES[0].id && txt("toEndText").endsWith(`${Math.round(MAX_M - api.S.m).toLocaleString()} mi to ${ENDS.N.short}`), `sign: ${txt("stateBadge")} · ${txt("toEndText")}`);
+    api.stopAll(false); api.setMode("off"); api.S.m = null; said.length = 0; announced.length = 0; stamped.length = 0;
+    await sleep(100);
+  }
+
   const G = fakeGeo();
   win.__VB_FAKE_GEO__ = G;
 
-  // 1. northbound across the Grapevine into the valley
+  // 1. northbound up Cajon Pass and across the high desert to Barstow (Devore to past Barstow)
+  const A1 = 120, B1 = 186;
   api.startGps();
-  await drive(win, api, G, 196, 262);
+  await drive(win, api, G, A1, B1);
   ok(api.S.mode === "gps", `mode is gps (${api.S.mode})`);
   ok(api.S.dir === "N", `direction north after northbound drive (${api.S.dir})`);
-  ok(Math.abs(api.S.m - 262) < 1, `mile tracks GPS: ${api.S.m.toFixed(2)} ~ 262`);
+  ok(Math.abs(api.S.m - B1) < 1, `mile tracks GPS: ${api.S.m.toFixed(2)} ~ ${B1}`);
   ok(!api.S.offRoute, "on route");
   ok(Math.abs(api.S.speed - 70) < 3, `speed from GPS ~70 (${api.S.speed && api.S.speed.toFixed(1)})`);
-  const placesNB = api.data.PLACES.filter(p => p.m > 197.5 && p.m < 261);
+  const placesNB = api.data.PLACES.filter(p => p.m > A1 + 1.5 && p.m < B1 - 1);
   const ids = new Set(announced.map(a => a.id));
-  ok(placesNB.every(p => ids.has(p.id)), `announced all ${placesNB.length} landmarks between 197.5 and 261 (got ${announced.length})`);
+  ok(placesNB.length >= 8 && placesNB.every(p => ids.has(p.id)), `announced all ${placesNB.length} landmarks between ${A1 + 1.5} and ${B1 - 1} (got ${announced.length}; missing ${placesNB.filter(p => !ids.has(p.id)).map(p => p.id).join(", ") || "none"})`);
   ok(new Set(announced.map(a => a.id)).size === announced.length, "no landmark announced twice");
   ok(announced.every(a => a.pm - a.at > -0.6), "every landmark announced before passing it");
   ok(announced.every((a, i) => i === 0 || a.pm >= announced[i - 1].pm - 0.01), "announcements in road order");
   ok(placesNB.every(p => api.S.stamps[p.id]), `stamps collected for every landmark passed (${stamped.length})`);
   ok(said.some(s => /^Now passing/.test(s.text)), "landscape zone narration happened");
+  // the halfway point of the road (MIN_M + LEN_M / 2, near Barstow) is on this drive: said once, with half the road's
+  // length (not half of the last mile number) and both ends
+  const half = MIN_M + LEN_M / 2;
+  {
+    const hw = said.filter(s => s.id === "halfway"), m = hw[0] && /halfway point of I-15( in \w+)?, about (\d+) miles from both (.+) and (.+)\.$/.exec(hw[0].text);
+    ok(half > A1 && half < B1 && hw.length === 1 && m && +m[2] === Math.round(LEN_M / 2) && m[3] === ENDS.S.short && m[4] === ENDS.N.short &&
+      (SCOPE.length === 1) === (m[1] === " in " + STATES[0].name) && Math.abs(hw[0].m - half) < 0.6, `halfway line spoken once, at mile ${hw[0] && hw[0].m.toFixed(1)} (halfway is ${half.toFixed(1)}): ${hw.map(s => s.text).join(" | ") || "never"}`);
+  }
 
   // 2. turn around, southbound, sides flip (everything here was announced northbound already, so check the screen;
   //    the spoken sides are checked on the southbound drive in 4)
   said.length = 0; announced.length = 0;
-  await drive(win, api, G, 262, 230);
+  await drive(win, api, G, B1, B1 - 32);
   ok(api.S.dir === "S", `direction south after turning around (${api.S.dir})`);
   await sleep(400);
   {
@@ -281,10 +323,9 @@ async function run() {
     ok(sided.length > 0 && sided.every(r => r.sd === (r.p.side === 1 ? "◀" : "▶")), `up-next arrows flip southbound (${sided.map(r => r.sd + " " + r.p.name).join(", ")})`);
   }
 
-  // 3. off route (Yosemite Valley; San Francisco is within 2 miles of Mission Dolores, where 2.6.0 says "Near Mission
-  //    San Francisco de Asis" instead) pauses narration; this is not the end of the road
+  // 3. off route (Palm Springs, about 45 miles from I-15) pauses narration; this is not the end of the road
   said.length = 0;
-  for (let i = 0; i < 4; i++) { G.fix(37.7456, -119.5936, { speed: 20 }); await sleep(5); }
+  for (let i = 0; i < 4; i++) { G.fix(33.8303, -116.5453, { speed: 20 }); await sleep(5); }
   await sleep(400);
   ok(api.S.offRoute, "off route detected far from I-15");
   ok(!said.some(s => s.id && api.data.placeById(s.id)), "no landmark narration while off route");
@@ -292,10 +333,10 @@ async function run() {
   ok(/^Not on I-15( right now| · \d+ mi away)$/.test(txt("statusText")), `status line: ${txt("statusText")}`);
   ok(!said.some(s => s.id === "end-of-road"), "no goodbye in the middle of the road");
 
-  // 4. back on route in the Central Valley, southbound with no heading and no speed field (direction from movement),
-  //    across the halfway point of the road
+  // 4. back on route in the Mojave, southbound with no heading and no speed field (direction from movement),
+  //    back across the halfway point of the road
   said.length = 0; announced.length = 0;
-  const half = MAX_M / 2, a4 = Math.round(half + 32), b4 = Math.round(half - 8);
+  const a4 = Math.round(half + 32), b4 = Math.round(half - 8);
   await drive(win, api, G, a4, b4, { useHeading: false, speedField: false, mph: 60 });
   ok(!api.S.offRoute, `back on route near the halfway point (mile ${api.S.m.toFixed(1)}, ${api.data.regionAt(api.S.m).name})`);
   ok(api.S.dir === "S", `direction from movement alone = S (${api.S.dir})`);
@@ -308,23 +349,19 @@ async function run() {
     const lead = ({ s, p }) => s.text.split(": " + p.name)[0];   // "In about 2 miles, on your left"
     ok(sb.length > 0 && sb.every(x => lead(x).endsWith(`your ${x.p.side === 1 ? "left" : "right"}`)), `spoken sides flip southbound (${sb.length} sided lines checked)`);
   }
-  {
-    const hw = said.filter(s => s.id === "halfway"), m = hw[0] && /halfway point of I-15( in \w+)?, about (\d+) miles from both (.+) and (.+)\.$/.exec(hw[0].text);
-    ok(hw.length === 1 && m && +m[2] === Math.round(half) && m[3] === ENDS.S.short && m[4] === ENDS.N.short &&
-      (SCOPE.length === 1) === (m[1] === " in " + STATES[0].name), `halfway line spoken once: ${hw.map(s => s.text).join(" | ") || "never"}`);
-  }
+  ok(!said.some(s => s.id === "halfway"), "crossing the halfway point again on the way back, same trip: not said a second time");
   await sleep(400);
   ok(txt("stateBadge") === api.data.stateAt(api.S.m).id && txt("statusText") === api.data.regionAt(api.S.m).name,
     `sign shows ${txt("stateBadge")}, status line ${txt("statusText")}`);
-  ok(txt("toEndText").endsWith(`${Math.round(api.S.m).toLocaleString()} mi to ${ENDS.S.short}`), `sign: ${txt("toEndText")}`);
+  ok(txt("toEndText").endsWith(`${Math.round(api.S.m - MIN_M).toLocaleString()} mi to ${ENDS.S.short}`), `sign counts to the start of the road, mile ${MIN_M.toFixed(1)}, not to mile 0: ${txt("toEndText")}`);
   api.narrator.whereAreWe();
   { const w = said.filter(s => s.id === "where").pop();
-    ok(w && w.text.endsWith(`${Math.round(api.S.m)} miles to ${ENDS.S.long}.`), `where are we: ${w && w.text}`); }
+    ok(w && w.text.endsWith(`${Math.round(api.S.m - MIN_M)} miles to ${ENDS.S.long}.`), `where are we: ${w && w.text}`); }
 
   // 5. a GPS glitch (one wild fix) does not move you or narrate
   said.length = 0;
   const mBefore = api.S.m;
-  G.fix(40.0, -121.0, { speed: 25, t: tick(5) }); await sleep(5);
+  G.fix(37.0, -119.0, { speed: 25, t: tick(5) }); await sleep(5);   // the Sierra Nevada, 150 miles from here
   const [ga, go] = api.geo.coordAt(mBefore + 0.1); G.fix(ga, go, { speed: 26 }); await sleep(5);
   ok(Math.abs(api.S.m - mBefore) < 0.5, `one wild fix ignored (${mBefore.toFixed(2)} -> ${api.S.m.toFixed(2)})`);
   ok(!said.some(s => s.id && api.data.placeById(s.id)), "no narration from a GPS glitch");
@@ -335,23 +372,43 @@ async function run() {
   for (let i = 0; i < 10; i++) { G.fix(la + (Math.random() - .5) * 0.0003, lo + (Math.random() - .5) * 0.0003, { speed: 0 }); await sleep(3); }
   ok(api.S.dir === dirBefore, `jitter at a stop keeps direction ${dirBefore} (${api.S.dir})`);
 
-  // 6b. crossing a state line northbound speaks a welcome (only when tools/build.py covers more than one state)
-  if (STATES.length > 1) {
-    const B = STATES[STATES.length - 1];
+  // 6b. crossing the state line northbound at Primm speaks "Welcome to Nevada", once, and the sign changes
+  ok(STATES.length === 2 && STATES[0].id === "CA" && STATES[1].id === "NV", `the data covers California and Nevada (${STATES.map(s => s.id).join(", ")})`);
+  {
+    const B = STATES[STATES.length - 1], A = STATES[STATES.length - 2];
+    const entered = [], offSt = api.bus.on("state:enter", e => entered.push(e.st));
     said.length = 0;
-    await drive(win, api, G, B.from - 3, B.from + 3, { mph: 60 });
-    ok(said.some(s => s.id === "state:" + B.id && s.text.startsWith(`Welcome to ${B.name}`)), `Welcome to ${B.name} spoken at the state line`);
+    await drive(win, api, G, B.from - 3, B.from - 0.5, { mph: 60 });
+    await sleep(300);
+    ok(txt("stateBadge") === A.id && !said.some(s => s.id === "state:" + B.id), `half a mile before the line the sign shows ${A.id} (${txt("stateBadge")}) and no welcome yet`);
+    await drive(win, api, G, B.from - 0.25, B.from + 3, { mph: 60 });
+    const wl = said.filter(s => s.id === "state:" + B.id);
+    ok(wl.length === 1 && wl[0].text.startsWith(`Welcome to ${B.name}`) && Math.abs(wl[0].m - B.from) < 0.6,
+      `Welcome to ${B.name} spoken once, at the state line (${wl.map(s => `mile ${s.m.toFixed(1)}: ${s.text.slice(0, 60)}`).join(" | ") || "never"})`);
+    ok(entered.join() === B.id, `one "state:enter" event for ${B.id} (${entered.join() || "none"})`);
     await sleep(400);
-    ok(txt("stateBadge") === B.id, `sign shows ${B.id} (${txt("stateBadge")})`);
-  } else lines.push(`SKIP state line welcome: the data covers ${STATES[0].name} only`);
+    ok(txt("stateBadge") === B.id && txt("statusText") === api.data.regionAt(api.S.m).name, `sign shows ${B.id} (${txt("stateBadge")}), status line ${txt("statusText")}`);
+    { const lm = api.data.localMile(api.S.m);
+      ok(lm.st === B.id && Math.abs(lm.mi - 3) < 0.5, `Nevada counts its own exit miles from the line: ${lm.st} mile ${lm.mi.toFixed(1)}`); }
+    // back south across the line: "Welcome to California", once, and the sign changes back
+    said.length = 0; entered.length = 0;
+    await drive(win, api, G, B.from + 3, B.from - 3, { mph: 60 });
+    await sleep(400);
+    const wc = said.filter(s => s.id === "state:" + A.id);
+    ok(txt("stateBadge") === A.id && wc.length === 1 && wc[0].text.startsWith(`Welcome to ${A.name}`) && entered.join() === A.id && !said.some(s => s.id === "state:" + B.id),
+      `southbound across the line: the sign shows ${A.id} (${txt("stateBadge")}), Welcome to ${A.name} once (${wc.map(s => s.text.slice(0, 50)).join(" | ") || "never"})`);
+    if (typeof offSt === "function") offSt();
+    await drive(win, api, G, B.from - 3, B.from + 1, { mph: 60 });   // and north again for the next part
+  }
 
-  // 7. the end of the road, northbound: across the line at the north end (the Oregon line) the app goes off route,
+  // 7. the end of the road, northbound: past the north end (the US-95 interchange in downtown Las Vegas, where I-15
+  //    itself goes on toward Utah) the app goes off route,
   //    says goodbye exactly once and nothing else, and shows the end of the road
   said.length = 0; announced.length = 0;
   await drive(win, api, G, MAX_M - 6, MAX_M);
   ok(!api.S.offRoute && api.S.dir === "N" && api.S.m > MAX_M - 0.3, `on the road at the north end (${api.S.m.toFixed(2)} of ${MAX_M.toFixed(2)}, ${api.S.dir})`);
   const lastOnes = api.data.PLACES.filter(p => p.m > MAX_M - 5);
-  ok(lastOnes.every(p => announced.some(a => a.id === p.id)), `the last landmarks are announced before the line (${lastOnes.map(p => p.name).join(", ")})`);
+  ok(lastOnes.every(p => announced.some(a => a.id === p.id)), `the last landmarks are announced before the end (${lastOnes.map(p => p.name).join(", ")})`);
   await sleep(1500);                   // anything still on its way (a badge after its chime) comes out before we leave
   const n7 = said.length;
   await driveOff(api, G, "N", 4);
@@ -365,13 +422,13 @@ async function run() {
   ok(api.S.offRoute && txt("statusText") === `Past ${ENDS.N.long}`, `off again after the bounce: ${txt("statusText")}`);
   ok(said.slice(n7).filter(s => s.id === "end-of-road").length === 1, "still only one goodbye");
 
-  // 8. the end of the road, southbound: into Mexico at San Ysidro, the same
+  // 8. the end of the road, southbound: past I-8 in San Diego (the freeway goes on as CA-15), the same
   said.length = 0; announced.length = 0;
   const M0 = ROUTE[0][0];
   await drive(win, api, G, M0 + 8, M0 + 0.25);
   ok(!api.S.offRoute && api.S.dir === "S", `back on the road southbound in San Diego (${api.S.m.toFixed(2)}, ${api.S.dir})`);
   const firstOnes = api.data.PLACES.filter(p => p.m < M0 + 5);
-  ok(firstOnes.every(p => announced.some(a => a.id === p.id)), `the first landmarks are announced before the border (${firstOnes.map(p => p.name).join(", ")})`);
+  ok(firstOnes.every(p => announced.some(a => a.id === p.id)), `the first landmarks are announced before the end (${firstOnes.map(p => p.name).join(", ")})`);
   await sleep(1500);
   const n8 = said.length;
   await driveOff(api, G, "S", 4);
@@ -381,17 +438,26 @@ async function run() {
   // 9. manual jump does not stamp or narrate passed places
   api.stopAll(false);
   const before = Object.keys(api.S.stamps).length;
-  api.setMode("manual"); api.setPosition(500, { jumped: true }); api.setPosition(560, { jumped: true });
+  api.setMode("manual"); api.setPosition(100, { jumped: true }); api.setPosition(160, { jumped: true });
   ok(Object.keys(api.S.stamps).length === before, "manual jump collects no stamps");
 
   // 10. a southbound demo drive from a position at the end of the road starts back inside it
   api.S.m = MAX_M; api.S.dir = "S";
   api.startDemo(); await sleep(50);
   const demoStart = api.S.m;
-  ok(api.S.mode === "demo" && demoStart >= 1 && demoStart <= MAX_M - 1, `demo starts on the road: mile ${demoStart.toFixed(1)} of ${MAX_M.toFixed(1)}`);
+  ok(api.S.mode === "demo" && demoStart >= MIN_M + 1 && demoStart <= MAX_M - 1, `demo starts on the road: mile ${demoStart.toFixed(1)}, between ${MIN_M.toFixed(1)} and ${MAX_M.toFixed(1)}`);
   await sleep(1200);
   ok(api.S.m < demoStart && api.S.dir === "S", `demo drives south (${demoStart.toFixed(2)} -> ${api.S.m.toFixed(2)})`);
   api.stopAll(false);
+
+  // 10b. a northbound demo with no position starts a few miles below the road's biggest climb (read from the elevations)
+  {
+    api.S.m = null; api.S.dir = "N";
+    api.startDemo(); await sleep(50);
+    const m0 = api.S.m, E = api.data.ELEV, k = Math.round(m0) + 4, gain = E[Math.min(E.length - 1, k + 12)] - E[k];
+    ok(api.S.mode === "demo" && m0 > MIN_M + 1 && m0 < MAX_M - 20 && gain > 1500, `a northbound demo starts at mile ${m0.toFixed(1)}, 4 miles before a climb of ${Math.round(gain)} ft in 12 miles`);
+    api.stopAll(false);
+  }
 
   // 11. location denied stops GPS mode
   api.stopAll(false);
@@ -422,16 +488,19 @@ async function run() {
     f2.remove();
   }
 
-  // 14. a turn-off (detour) place: a mission a few miles off I-15 is announced at its exit, never "on your left/right",
-  //     shown as "Detour: ...", and stamped only when GPS gets there (2.6.0)
-  const det = api.data.PLACES.filter(p => p.detour && p.mission && p.lat != null).sort((a, b) => (b.off || 0) - (a.off || 0))[0];
-  ok(!!det && api.data.MISSIONS.length >= 1, `the data has missions (${api.data.MISSIONS.length}) and a turn-off place (${det && det.name})`);
+  // 14. a turn-off (detour) place: a place a few miles off I-15 is announced at its exit, never "on your left/right",
+  //     shown as "Detour: ...", and stamped only when GPS gets there or "I went there" is tapped. (I-5 Buddy's missions
+  //     used this; Vegas Buddy has no missions module, so the visit card, mission stamps and "Near Mission ..." checks are
+  //     gone. The checks run whenever the content has a turn-off place; with none they are skipped and the line says so.)
+  ok(Array.isArray(api.data.MISSIONS) && api.data.MISSIONS.length === 0 && !api.missions && !doc.getElementById("missionCard"), "no missions in Vegas Buddy: MISSIONS is empty, no missions module, no mission card");
+  const det = api.data.PLACES.filter(p => p.detour && p.lat != null).sort((a, b) => (b.off || 0) - (a.off || 0))[0];
+  if (!det) lines.push("SKIP turn-off places: the content has none right now");
   if (det) {
     api.stopAll(false);
     api.settings.narr = true; api.settings.chat = "normal";
     api.startGps();
     said.length = 0; announced.length = 0;
-    const from = Math.max(1, det.m - 9);
+    const from = Math.max(MIN_M + 1, det.m - 9);
     await drive(win, api, G, from, det.m - 3);
     await sleep(300);
     const shown = [...doc.querySelectorAll("#upNextList li.detour .det, #nextCard .meta span")].map(e => e.textContent);
@@ -444,38 +513,6 @@ async function run() {
     ok(api.data.sideWord(det, "N") === "" && api.data.sideWord(det, "S") === "", "sideWord is empty for a turn-off");
     const away = api.geo.miles(...api.geo.coordAt(det.m), det.lat, det.lon);
     if (away > 0.6) ok(!api.S.stamps[det.id], `driving past its exit does not stamp it (it is ${away.toFixed(1)} mi off I-15)`);
-    // off I-15 to the mission: every fix still goes out ("fix"), "Near Mission ..." instead of "Not on I-15", the visit card,
-    // the mission's GPS stamp, the place's stamp within half a mile, and one welcome (narration on)
-    const mis = api.data.MISSIONS.find(m => m.n === det.mission);
-    const fixes = [], nears = [];
-    const offF = api.bus.on("fix", e => fixes.push(e)), offN = api.bus.on("mission:near", e => nears.push(e));
-    said.length = 0;
-    for (const k of [3, 2, 1.2, 0.5]) { G.fix(mis.lat + k / 69, mis.lon, { speed: 25 / 2.23694, t: tick(60) }); await sleep(5); }
-    for (let i = 0; i < 3; i++) { G.fix(mis.lat + 0.0004, mis.lon, { speed: 0, t: tick(30) }); await sleep(5); }
-    await sleep(400);
-    ok(api.S.offRoute, `at ${mis.name}: off I-15 (${api.geo.locate(mis.lat, mis.lon).dist.toFixed(1)} mi from the road)`);
-    ok(fixes.length === 7 && fixes.every(f => typeof f.lat === "number" && "accuracy" in f && "offRoute" in f), `"fix" for every GPS reading off I-15 (${fixes.length} of 7)`);
-    ok(nears.length >= 3 && nears.every(e => e.place && e.place.n === mis.n && e.dist <= 2), `"mission:near" within 2 miles (${nears.length})`);
-    ok(txt("statusText") === `Near ${mis.name}` && txt("statusPill") === "GPS", `status near a mission: ${txt("statusPill")} · ${txt("statusText")}`);
-    ok(!!api.missions && api.missions.state().kind === "at" && api.missions.state().n === mis.n, `the visit card: ${api.missions && JSON.stringify(api.missions.state()).slice(0, 80)}`);
-    ok(/^You are at /.test(doc.querySelector("#missionCard h2")?.textContent || ""), `card: ${doc.querySelector("#missionCard h2")?.textContent}`);
-    ok((api.missions.stamps()[mis.n] || {}).how === "gps", "the mission passport stamp, by GPS");
-    if (api.geo.miles(det.lat, det.lon, mis.lat, mis.lon) < 0.45) ok(!!api.S.stamps[det.id], "and the I-15 place's passport stamp (GPS within half a mile)");
-    const w = said.filter(s => s.id === `mission:${mis.n}:visit`);
-    ok(w.length === 1, `one spoken welcome (${w.map(s => s.text).join(" | ") || "none"})`);
-    ok(!said.some(s => s.id && api.data.placeById(s.id)), "no landmark narration off I-15");
-    // a mission far from I-15 works the same (anywhere in California)
-    const far = api.data.MISSIONS.filter(m => api.geo.locate(m.lat, m.lon).dist > 20)[0];
-    if (far) {
-      for (let i = 0; i < 3; i++) { G.fix(far.lat, far.lon + 0.0003, { speed: 0, t: tick(3600) }); await sleep(5); }
-      await sleep(300);
-      ok(api.missions.state().kind === "at" && api.missions.state().n === far.n && txt("statusText") === `Near ${far.name}`, `far from I-15 at ${far.name}: ${JSON.stringify(api.missions.state()).slice(0, 60)} · ${txt("statusText")}`);
-    }
-    // away from every mission: the usual off-route line again
-    for (let i = 0; i < 2; i++) { G.fix(36.2, -119.9, { speed: 20, t: tick(1800) }); await sleep(5); }
-    await sleep(300);
-    ok(/^Not on I-15( right now| · \d+ mi away)$/.test(txt("statusText")), `away from the missions: ${txt("statusText")}`);
-    offF(); offN();
     // "I went there" on the place sheet
     api.stopAll(false);
     delete api.S.stamps[det.id];
@@ -485,9 +522,22 @@ async function run() {
     if (went) { went.click(); await sleep(20); ok(!!api.S.stamps[det.id] && went.disabled, "I went there stamps it"); }
     api.ui.closeSheet();
   }
+  // every fix still goes out to the modules while off I-15 ("fix" with offRoute), and nothing is narrated there
+  {
+    api.stopAll(false); api.startGps();
+    const fixes = [], offF = api.bus.on("fix", e => fixes.push(e));
+    said.length = 0;
+    for (const k of [3, 2, 1.2, 0.5]) { G.fix(34.1083 + k / 69, -117.2898, { speed: 25 / 2.23694, t: tick(60) }); await sleep(5); }   // San Bernardino, about 10 miles east
+    await sleep(300);
+    ok(api.S.offRoute && fixes.length === 4 && fixes.every(f => typeof f.lat === "number" && "accuracy" in f && "offRoute" in f) && fixes[3].offRoute === true,
+      `"fix" for every GPS reading off I-15 (${fixes.length} of 4), marked off the road`);
+    ok(!said.some(s => s.id && api.data.placeById(s.id)) && /^Not on I-15( right now| · \d+ mi away)$/.test(txt("statusText")) && !/^Near /.test(txt("statusText")),
+      `no landmark narration off I-15; status line: ${txt("statusText")}`);
+    offF(); api.stopAll(false);
+  }
 
-  // 15. "New in Vegas Buddy" (3.0.7; it was the 3.0 card before): once for people who used the app before, never for a first
-  //     visit, and once more for someone who saw the 3.0 card
+  // 15. No "New in Vegas Buddy" card in 1.0.0 (main.js FIRST_RELEASE): it is the first release, so neither a first
+  //     visit nor a phone with saved state sees it, and it is remembered as seen so a later update can show its own.
   {
     const keep = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("vgb:")) keep[k] = localStorage.getItem(k); }
@@ -504,121 +554,100 @@ async function run() {
     };
     clear();
     let r = await boot();
-    ok(r.box && r.box.hidden && localStorage.getItem("vgb:whatsNew") === '"3.0.7-ask-buddy"', `a first visit: no card, and it is remembered as seen (${r.box && r.box.hidden})`);
+    const seen = localStorage.getItem("vgb:whatsNew");
+    ok(r.box && r.box.hidden && !r.box.textContent.trim() && !!seen, `a first visit: no "New in" card, and it is remembered as seen (${seen})`);
+    ok(r.w3.VBUDDY.api.S.m == null && !!r.w3.document.querySelector("#nextCard.welcome .start-from"), "a first visit opens on the welcome card with Where do you get on?");
+    // ("vgbtheme" is the one key outside the store: index.html's head reads it before the first paint)
+    ok(!Object.keys(localStorage).some(k => /^i5/.test(k)) && Object.keys(localStorage).filter(k => !k.startsWith("vgb:") && k !== "vgbtheme").length === 0,
+      `everything the app stores is under "vgb:" (${Object.keys(localStorage).join(", ").slice(0, 120)})`);
     r.f3.remove();
     clear(); localStorage.setItem("vgb:stamps", JSON.stringify({ "x": 1 }));
     r = await boot();
-    const h = r.box && r.box.querySelector("h2");
-    const mic = !!(r.w3.SpeechRecognition || r.w3.webkitSpeechRecognition);
-    const lis = r.box ? [...r.box.querySelectorAll("li")].map(li => li.textContent) : [];
-    ok(r.box && !r.box.hidden && h && h.textContent === (mic ? "New in Vegas Buddy 3.0.7: ask about the places you pass" : "New in Vegas Buddy 3.0.7: calmer directions and clearer words")
-      && lis.length === (mic ? 5 : 4) && (!mic || /^Ask about the places you pass: tap the mic/.test(lis[0])), `a returning user sees it: ${h && h.textContent} (${lis.length} lines)`);
-    const bts = r.box ? [...r.box.querySelectorAll("button")].map(b => b.textContent) : [];
-    ok(bts.join() === "Got it", `its button: ${bts.join(", ")}`);
-    const words = r.box ? r.box.textContent : "";
-    ok(!/—/.test(words) && !/!/.test(words) && !/\bfree\b|\bAI\b|\$\s?\d/i.test(words), "no em dashes, exclamation marks, 'free', 'AI' or prices");
-    const wnRect = r.box.getBoundingClientRect(), nc = r.w3.document.getElementById("nextCard").getBoundingClientRect();
-    ok(wnRect.bottom <= nc.top + 1 && wnRect.top < 844 && wnRect.top > 0, `it sits above the next-landmark card, on the first screen (top ${Math.round(wnRect.top)})`);
-    {
-      const a3 = r.w3.VBUDDY.api; a3.voice.say = () => Promise.resolve(false);
-      a3.startDemo(); await sleep(50);
-      const below = r.box.getBoundingClientRect().top >= r.w3.document.getElementById("nextCard").getBoundingClientRect().bottom - 1;
-      a3.voice.stop = () => {}; a3.stopAll(false); await sleep(50);
-      const back = r.box.getBoundingClientRect().bottom <= r.w3.document.getElementById("nextCard").getBoundingClientRect().top + 1;
-      ok(below && back && !r.box.hidden, `on the move it steps under the next card, and back on top when stopped (${below}, ${back})`);
-    }
-    [...r.box.querySelectorAll("button")].find(b => b.textContent === "Got it").click(); await sleep(200);
-    ok(r.box.hidden && localStorage.getItem("vgb:whatsNew") === '"3.0.7-ask-buddy"', "Got it hides it, and it is stored as seen");
-    r.f3.remove();
-    r = await boot();
-    ok(r.box && r.box.hidden, "after that it never shows again");
-    r.f3.remove();
-    localStorage.setItem("vgb:whatsNew", '"3.0.0-voice-gps"');
-    r = await boot();
-    ok(r.box && !r.box.hidden && /3\.0\.7/.test((r.box.querySelector("h2") || {}).textContent || ""), "someone who saw the 3.0 card sees the 3.0.7 one once");
-    r.f3.remove();
-    localStorage.removeItem("vgb:whatsNew");
-    r = await boot();
-    if (r.box && !r.box.hidden) { [...r.box.querySelectorAll("button")].find(b => b.textContent === "Got it").click(); await sleep(50); }
-    ok(r.box && r.box.hidden && localStorage.getItem("vgb:whatsNew") === '"3.0.7-ask-buddy"', "Got it hides it and stores it");
+    ok(r.box && r.box.hidden && !r.box.querySelector("h2"), "a phone with saved stamps: no card either in 1.0.0");
+    ok(/^1\.0\.\d+$/.test(r.w3.document.getElementById("appVersion")?.textContent.replace(/^\D+/, "") || ""), `Settings > About shows version ${r.w3.document.getElementById("appVersion")?.textContent}`);
     r.f3.remove();
     clear();
     for (const [k, v] of Object.entries(keep)) localStorage.setItem(k, v);
-    ok(doc.getElementById("updateBar").textContent.trim().startsWith("A new version of Vegas Buddy is ready. Reload to get it."), `the new-version prompt: ${doc.getElementById("updateBar").textContent.trim()}`);
+    ok(doc.getElementById("updateBar").hidden && doc.getElementById("updateBar").textContent.trim().startsWith("A new version of Vegas Buddy is ready. Reload to get it."), `the new-version prompt, hidden until there is one: ${doc.getElementById("updateBar").textContent.trim()}`);
   }
 
-  // 16. Off I-15 since the app opened (2026-11-17, a real report): the app's saved spot was the Grapevine from the day
-  //     before, the driver was on I-15 near Lake Elsinore, and "Where to?" said "Grapevine: You're here". Now the
-  //     closest point on I-15 is used, the status line says how far I-15 is, and nothing off I-15 says "You're here".
+  // 16. Off I-15 since the app opened (I-5 Buddy 2026-11-17, a real report: the saved spot was from the day before, the
+  //     driver was on another freeway, and "Where to?" said "You're here" at the old spot). The app's saved spot is
+  //     Baker; the driver is in San Bernardino on I-215, about 10 miles east of I-15. Now the closest point on I-15 is
+  //     used, the status line says how far I-15 is, and nothing off I-15 says "You're here".
+  const OLD = api.data.DESTS.find(d => d.m > 230 && d.m < 260) || { name: "Baker", m: 246 };
   {
     api.stopAll(false); await sleep(50);
-    api.setPosition(205, { dir: "N", speed: 0, jumped: true });       // the spot saved at the Grapevine yesterday
+    api.setPosition(OLD.m, { dir: "N", speed: 0, jumped: true });       // the spot saved yesterday
     api.startGps(); await sleep(20);
-    const [elLat, elLon] = [33.6681, -117.3273];                      // I-15 at Lake Elsinore
+    const [elLat, elLon] = [34.1083, -117.2898];                        // San Bernardino
     const hit = api.geo.locate(elLat, elLon);
     G.fix(elLat, elLon, { speed: 29, heading: 330, t: tick(1) }); await sleep(10);
     G.fix(elLat + 0.002, elLon - 0.001, { speed: 29, heading: 330, t: tick(1) }); await sleep(400);
-    ok(api.S.offRoute === true, "on I-15, far from I-15: off route");
-    ok(hit.m != null && Math.abs(api.S.m - hit.m) < 1 && Math.abs(api.S.m - 205) > 50, `the old Grapevine spot is dropped for the closest point on I-15 (mile ${api.S.m && api.S.m.toFixed(1)}, closest ${hit.m && hit.m.toFixed(1)})`);
+    ok(api.S.offRoute === true, `in San Bernardino, ${hit.dist && hit.dist.toFixed(1)} mi from I-15: off route`);
+    ok(hit.m != null && Math.abs(api.S.m - hit.m) < 1 && Math.abs(api.S.m - OLD.m) > 50, `the old ${OLD.name} spot is dropped for the closest point on I-15 (mile ${api.S.m && api.S.m.toFixed(1)}, closest ${hit.m && hit.m.toFixed(1)})`);
     const st = doc.getElementById("statusText").textContent;
     ok(/^Not on I-15 · \d+ mi away$/.test(st), `the status line says how far I-15 is: ${st}`);
-    // 2026-11-30, a real report: "what's around me" off I-15 described the closest point on I-15 as "right there on your left"
+    // I-5 Buddy 2026-11-30, a real report: "what's around me" off the road described the closest point on it as "right there on your left"
     {
       const heard = [], realSay = api.voice.say;
       api.voice.say = (x) => { heard.push(String(x)); };
       try { api.narrator.look("left"); api.narrator.whereAreWe(); } finally { api.voice.say = realSay; }
       ok(heard.length === 2 && heard.every(x => /^You're not on I-15 right now\. It's about \d+ miles away/.test(x) && !/on your left|We're on I-15/.test(x)), `off I-15, "what's around" and "where are we" say so: ${heard[0]}`);
     }
-    // the same family (bug hunt 2026-11-30): gas, the next landmark and "how far" off I-15 never sound like the car is on the road
+    // the same family: gas, the next landmark and "how far" off I-15 never sound like the car is on the road
     {
       const heard = [], realSay = api.voice.say;
       api.voice.say = (x) => { heard.push(String(x)); };
-      try { api.narrator.tellServices("fuel"); api.narrator.nextOne(); api.narrator.howFar({ name: "Sacramento", m: api.S.m + 300 }); } finally { api.voice.say = realSay; }
+      try { api.narrator.tellServices("fuel"); api.narrator.nextOne(); api.narrator.howFar({ name: ENDS.N.short, m: api.S.m + 150 }); } finally { api.voice.say = realSay; }
       const lead = /^You're about \d+ miles from I-15\. Counting from the closest point on it: /;
       ok(heard.length === 3 && lead.test(heard[0]) && /gas/i.test(heard[0]), `off I-15, "next gas" is counted from the closest point: ${heard[0] && heard[0].slice(0, 110)}`);
       ok(/^You're not on I-15 right now/.test(heard[1] || "") && !/ahead|on your (left|right)/.test(heard[1] || ""), `off I-15, "what's next" says you are not on I-15: ${heard[1] && heard[1].slice(0, 80)}`);
-      ok(lead.test(heard[2] || "") && /Sacramento is about 300 miles away/.test(heard[2] || ""), `off I-15, "how far" is counted from the closest point: ${heard[2] && heard[2].slice(0, 120)}`);
+      ok(lead.test(heard[2] || "") && new RegExp(ENDS.N.short + " is about 150 miles away").test(heard[2] || ""), `off I-15, "how far" is counted from the closest point: ${heard[2] && heard[2].slice(0, 120)}`);
       ok(lead.test(api.narrator.offLead() + " "), "the off-I-15 lead is there for the typed and spoken answers (distance, ETA, elevation)");
     }
     api.trip.openDest(); await sleep(80);
     const sheet = doc.getElementById("tripDestSheet"), txt = sheet ? sheet.innerText : "";
     ok(!!sheet && !/You're here/.test(txt), "Where to? never says You're here off I-15");
     ok(/You're not on I-15 right now, about \d+ miles from it/.test(txt) && /Closest point on I-15/.test(txt), `it says where you are instead: ${(sheet && sheet.querySelector(".trip-lede") || {}).textContent}`);
-    const g = [...sheet.querySelectorAll(".trip-dopt")].find(b => /Grapevine/.test(b.textContent));
-    ok(!g || !/You're here|Closest/.test(g.textContent), `the Grapevine is not marked as your spot: ${g && g.innerText.replace(/\s+/g, " ")}`);
+    const g = [...sheet.querySelectorAll(".trip-dopt")].find(b => b.textContent.includes(OLD.name));
+    ok(!g || !/You're here|Closest/.test(g.textContent), `${OLD.name} is not marked as your spot: ${g && g.innerText.replace(/\s+/g, " ")}`);
     try { doc.querySelector("#tripDestSheet .sheet-close, #tripDestSheet [data-close]")?.click(); } catch {}
     api.stopAll(false); await sleep(30);
   }
 
-  // 17. Off I-15 after driving on it (2026-11-18, a real report): the Drive card kept counting down "3.2 mi, Wheeler
-  //     Ridge" from the last spot on I-15, all evening and the next day, with the OFF I-15 pill on. Now a short stop shows
-  //     "Off I-15 for now" (paused at the mile where you left), and after 45 minutes off I-15, or a night's gap, the Not on
-  //     I-15 card with the closest point, which follows you. No landmark countdown while off I-15.
+  // 17. Off I-15 after driving on it (I-5 Buddy 2026-11-18, a real report: the Drive card kept counting down to the next
+  //     landmark from the last spot on the road, all evening and the next day, with the OFF pill on). Here: on I-15
+  //     through Victorville, then a stop in Lucerne Valley, about 25 miles east. A short stop shows "Off I-15 for now"
+  //     (paused at the mile where you left), and after 45 minutes off I-15, or a night's gap, the Not on I-15 card with
+  //     the closest point, which follows you. No landmark countdown while off I-15.
   {
     api.stopAll(false); await sleep(50);
-    const pts = api.data.ROUTE.filter(r => r[0] > 214.5 && r[0] < 219);
+    const pts = api.data.ROUTE.filter(r => r[0] > 148.5 && r[0] < 156);
+    const hd = Math.round(api.geo.bearingAt(151));
     api.startGps(); await sleep(20);
-    for (const r of pts.slice(0, 3)) { G.fix(r[1], r[2], { speed: 60, heading: 330, t: tick(20) }); await sleep(10); }
+    for (const r of pts.slice(0, 3)) { G.fix(r[1], r[2], { speed: 60, heading: hd, t: tick(20) }); await sleep(10); }
     await sleep(200);
-    ok(!api.S.offRoute && api.S.m > 214 && api.S.m < 217, `driving on I-15 near Wheeler Ridge (mile ${api.S.m && api.S.m.toFixed(1)})`);
+    const lo17 = pts[0][0] - 0.5, hi17 = pts[2][0] + 0.5;
+    ok(!api.S.offRoute && api.S.m > lo17 && api.S.m < hi17, `driving on I-15 in Victorville (mile ${api.S.m && api.S.m.toFixed(1)})`);
     const card = () => doc.getElementById("nextCard");
     const counting = () => /\d\s*mi\b/.test(card().querySelector(".count")?.textContent || "");
-    const [bkLat, bkLon] = [35.3733, -119.0187];                       // downtown Bakersfield, about 20 miles off I-15
+    const [bkLat, bkLon] = [34.4439, -116.9678];                       // Lucerne Valley, about 25 miles off I-15
     G.fix(bkLat, bkLon, { speed: 0, t: tick(600) }); await sleep(10);
     G.fix(bkLat + 0.001, bkLon, { speed: 0, t: tick(30) }); await sleep(300);
-    ok(api.S.offRoute === true, "a stop in Bakersfield, 10 minutes later: off I-15");
+    ok(api.S.offRoute === true, `a stop in Lucerne Valley (${api.geo.locate(bkLat, bkLon).dist?.toFixed(0)} mi away), 10 minutes later: off I-15`);
     ok(/OFF I-15 FOR NOW/.test(card().textContent) && !counting(), `a short stop: the card says paused, no countdown (${card().innerText.replace(/\s+/g, " ").slice(0, 120)})`);
-    ok(api.S.m > 214 && api.S.m < 217, `and the last mile on I-15 is kept for the drive back (mile ${api.S.m.toFixed(1)})`);
+    ok(api.S.m > lo17 && api.S.m < hi17, `and the last mile on I-15 is kept for the drive back (mile ${api.S.m.toFixed(1)})`);
     G.fix(bkLat, bkLon + 0.001, { speed: 0, t: tick(50 * 60) }); await sleep(300);
     ok(/NOT ON I-15 YET/.test(card().textContent) && !counting(), `50 minutes off I-15: the Not on I-15 card, no countdown (${card().innerText.replace(/\s+/g, " ").slice(0, 120)})`);
     const near = api.geo.locate(bkLat, bkLon).m;
     ok(near != null && Math.abs(api.S.m - near) < 1.5, `the spot is the closest point on I-15 now (mile ${api.S.m.toFixed(1)}, closest ${near && near.toFixed(1)})`);
-    // the next day, still off I-15 (the app left open overnight): the same, never "3.2 mi, Wheeler Ridge"
+    // the next day, still off I-15 (the app left open overnight): the same, never a landmark countdown
     G.fix(bkLat + 0.002, bkLon, { speed: 0, t: tick(14 * 3600) }); await sleep(10);
     G.fix(bkLat + 0.002, bkLon + 0.001, { speed: 0, t: tick(30) }); await sleep(300);
     ok(/NOT ON I-15 YET/.test(card().textContent) && !counting(), "the next day: still the Not on I-15 card");
     // and back on I-15: the countdown comes back
-    for (const r of pts.slice(-3)) { G.fix(r[1], r[2], { speed: 60, heading: 330, t: tick(20) }); await sleep(10); }
+    for (const r of pts.slice(-3)) { G.fix(r[1], r[2], { speed: 60, heading: hd, t: tick(20) }); await sleep(10); }
     await sleep(300);
     ok(!api.S.offRoute && !/NOT ON I-15|OFF I-15/.test(card().textContent), `back on I-15: the landmark card again (${card().innerText.replace(/\s+/g, " ").slice(0, 80)})`);
     api.stopAll(false); await sleep(30);
@@ -633,7 +662,7 @@ async function run() {
     const real = api.voice.say;
     api.voice.say = (text, o = {}) => { said.push({ text, id: o.id }); return Promise.resolve(true); };
     api.setMode("demo");
-    const z = api.data.ZONES.find(x => x.from > 300 && x.to - x.from > 3);
+    const z = api.data.ZONES.find(x => x.from > MIN_M + 100 && x.to - x.from > 3 && x.to < MAX_M - 5);
     api.setPosition(z.from - 1, { dir: "N", speed: 60, jumped: true });
     for (const m of [z.from - 0.4, z.from + 0.1, z.from - 0.1, z.from + 0.15, z.from - 0.05, z.from + 0.3]) api.setPosition(m, { dir: "N", speed: 60 });
     const zl = said.filter(x => x.id === "zone:" + z.from).length;
@@ -655,7 +684,7 @@ async function run() {
     const real = api.voice.say, calls = [];
     api.voice.say = (text, opts = {}) => { calls.push({ text, opts }); return Promise.resolve(true); };
     api.settings.narr = true; api.settings.autoStories = true;
-    const p = api.data.PLACES.find(p => p.more && p.more.length > 300 && p.m > 300 && p.m < 600);
+    const p = api.data.PLACES.find(p => p.more && p.more.length > 300 && p.m > 100 && p.m < 290 && (p.cat === "hist" || p.cat === "nature") && !p.detour);
     api.settings.cats = new Set([p.cat]);
     api.setMode("demo");
     api.setPosition(p.m - 1, { dir: "N", speed: 60, jumped: true });
@@ -694,8 +723,9 @@ async function run() {
   }
 
   // 20. The GPS bank (tools/fixtures/gps/, 2026-11-20): hostile GPS scenarios, each in its own hidden copy of the app on
-  //     simulated time (tools/simclock.js, tools/gps-bank.js): road splits (I-805, I-405, CA-99, I-580), a rest-area U-turn and a
-  //     two-hour stop, GPS dropouts, a phone call and a restart mid-drive, location denied then allowed, and starting off I-15.
+  //     simulated time (tools/simclock.js, tools/gps-bank.js): road splits (I-215 at Murrieta and Devore, CA-91, CA-58 and I-40 at
+  //     Barstow), a rest-area U-turn and a two-hour stop, GPS dropouts, a phone call and a restart mid-drive, location denied then
+  //     allowed, starting off I-15 (Los Angeles, joining at I-10), the state line at Primm and both ends of the road.
   //     A fixture with known_bug is a suspected app bug filed with this repro: its failure shows as KNOWN, and the day it
   //     passes the line says so (remove known_bug then).
   {

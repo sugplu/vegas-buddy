@@ -1,26 +1,25 @@
 {
  "family": "b",
+ "notes": "Stops, U-turns and detours on I-15 (rewritten 2026-12-01 from the I-5 Buddy family: Buttonwillow and Westley rest areas, Lost Hills, Kettleman City, the San Joaquin Valley, Weed).",
  "scenarios": [
   {
-   "name": "b-buttonwillow-rest-stop-north",
-   "summary": "Northbound on I-5 in the valley, the car pulls into the Buttonwillow rest area (mile 259.2, about 0.1 mi east), parks 15 minutes with jitter, then continues north.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "b-valley-wells-rest-stop-north",
+   "summary": "Northbound up the Baker grade, the car pulls into the Valley Wells rest area (mile 270.0, about 0.1 mi off the line), parks 15 minutes with jitter, then continues north over Mountain Pass.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 245,
-     "to_mile": 258.9,
+     "from_mile": 256,
+     "to_mile": 269.7,
      "mph": 65,
      "every_s": 5
     },
     {
      "op": "drive",
-     "from_mile": 258.9,
-     "to_mile": 259.2,
+     "from_mile": 269.7,
+     "to_mile": 270,
      "mph": 25,
      "lateral_start_mi": 0,
      "lateral_end_mi": 0.1,
@@ -29,14 +28,14 @@
     {
      "op": "hold",
      "secs": 900,
-     "at_mile": 259.2,
+     "at_mile": 270,
      "lateral_mi": 0.1,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 259.2,
-     "to_mile": 259.6,
+     "from_mile": 270,
+     "to_mile": 270.4,
      "mph": 40,
      "lateral_start_mi": 0.1,
      "lateral_end_mi": 0,
@@ -44,8 +43,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 259.6,
-     "to_mile": 275,
+     "from_mile": 270.4,
+     "to_mile": 285,
      "mph": 65,
      "every_s": 5
     }
@@ -60,7 +59,7 @@
       "dir": "N",
       "dir_sure": true,
       "mile": [
-       252,
+       262.85,
        2
       ]
      },
@@ -81,7 +80,7 @@
       "mode": "gps",
       "off_route": false,
       "mile": [
-       259.2,
+       270,
        1.5
       ],
       "dir": "N",
@@ -95,7 +94,7 @@
      "after_op": 3,
      "state": {
       "mile": [
-       259.2,
+       270,
        1.5
       ],
       "dir": "N",
@@ -110,7 +109,7 @@
       "off_route": false,
       "dir": "N",
       "mile": [
-       275,
+       285,
        2
       ],
       "pill": "GPS"
@@ -118,53 +117,51 @@
      "why": "resumes north; on-route branch moves the mile"
     }
    ],
-   "triage": "max_said 2 counted the heads-ups asked while driving up to the rest area (Henry Miller, Midway Substation, Buttonwillow Tree); a checkpoint at the start of the hold now makes the parked window clean: nothing said while parked."
+   "triage": "By design: one landmark line queued before the hold may finish in the first seconds of it; the checkpoint at 0.05 of the hold marks the point after which nothing new may be asked."
   },
   {
-   "name": "b-uturn-lost-hills-north-to-south",
-   "summary": "Northbound to exit 278 (Lost Hills), leaves 0.3 mi east, stops 3 minutes, and rejoins I-5 southbound; direction must flip to S.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "b-uturn-baker-fuel-north-to-south",
+   "summary": "Northbound to exit 246 (Baker), leaves 0.3 mi off the line for gas, stops 3 minutes, and rejoins I-15 southbound; direction must flip to S and nothing north of Baker may be announced.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 265,
-     "to_mile": 277.8,
+     "from_mile": 233,
+     "to_mile": 245.8,
      "mph": 65,
      "every_s": 5
     },
     {
      "op": "drive",
-     "from_mile": 277.8,
-     "to_mile": 278,
+     "from_mile": 245.8,
+     "to_mile": 246,
      "mph": 30,
      "lateral_start_mi": 0,
-     "lateral_end_mi": 0.3,
+     "lateral_end_mi": -0.3,
      "every_s": 5
     },
     {
      "op": "hold",
      "secs": 180,
-     "at_mile": 278,
-     "lateral_mi": 0.3,
+     "at_mile": 246,
+     "lateral_mi": -0.3,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 278,
-     "to_mile": 277.7,
+     "from_mile": 246,
+     "to_mile": 245.7,
      "mph": 30,
-     "lateral_start_mi": 0.3,
+     "lateral_start_mi": -0.3,
      "lateral_end_mi": 0,
      "every_s": 5
     },
     {
      "op": "drive",
-     "from_mile": 277.7,
-     "to_mile": 262,
+     "from_mile": 245.7,
+     "to_mile": 230,
      "mph": 65,
      "every_s": 5
     }
@@ -176,7 +173,7 @@
       "dir": "N",
       "dir_sure": true,
       "mile": [
-       277.8,
+       245.8,
        1.5
       ],
       "off_route": false
@@ -187,7 +184,7 @@
      "after_op": 3,
      "state": {
       "mile": [
-       278,
+       246,
        1.5
       ],
       "off_route": false,
@@ -210,51 +207,52 @@
      "state": {
       "dir": "S",
       "mile": [
-       262,
+       230,
        2
       ],
       "off_route": false,
-      "not_said_re": "Kettleman|Coalinga"
+      "no_place_between": [
+       248,
+       400
+      ]
      },
-     "why": "heading south; landmarks north of 278 are behind and must not be announced (narrator upcoming() by S.dir)"
+     "why": "heading south; landmarks north of Baker are behind and must not be announced (narrator upcoming() by S.dir)"
     }
    ]
   },
   {
    "name": "b-two-hour-stop-then-overnight",
-   "summary": "Northbound near Westley rest area (mile 445): a 2-hour parked hold keeps the trip, then a 3.5-hour dropout starts a new trip with direction unsure until moving.",
-   "suspect": false,
-   "suspect_why": "",
+   "summary": "Northbound to the Clyde V. Kane rest area (mile 217): a 2-hour parked hold keeps the trip, then a 3.5-hour dropout starts a new trip with direction unsure until moving.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 430,
-     "to_mile": 445,
+     "from_mile": 202,
+     "to_mile": 217,
      "mph": 65,
      "every_s": 10
     },
     {
      "op": "hold",
      "secs": 7200,
-     "at_mile": 445,
+     "at_mile": 217,
      "lateral_mi": 0.05,
      "acc": 25,
      "every_s": 60
     },
     {
      "op": "drive",
-     "from_mile": 445,
-     "to_mile": 450,
+     "from_mile": 217,
+     "to_mile": 222,
      "mph": 65,
      "every_s": 10
     },
     {
      "op": "hold",
      "secs": 120,
-     "at_mile": 450,
+     "at_mile": 222,
      "acc": 25,
      "every_s": 10
     },
@@ -265,14 +263,14 @@
     {
      "op": "hold",
      "secs": 60,
-     "at_mile": 450,
+     "at_mile": 222,
      "acc": 25,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 450,
-     "to_mile": 458,
+     "from_mile": 222,
+     "to_mile": 230,
      "mph": 65,
      "every_s": 10
     }
@@ -285,7 +283,7 @@
       "mode": "gps",
       "off_route": false,
       "mile": [
-       445,
+       217,
        1.5
       ],
       "dir": "N",
@@ -299,7 +297,7 @@
       "dir": "N",
       "dir_sure": true,
       "mile": [
-       450,
+       222,
        1.5
       ]
      },
@@ -320,7 +318,7 @@
       "dir_sure": false,
       "stale": false,
       "mile": [
-       450,
+       222,
        1.5
       ],
       "off_route": false
@@ -333,7 +331,7 @@
       "dir": "N",
       "dir_sure": true,
       "mile": [
-       458,
+       230,
        1.5
       ]
      },
@@ -342,35 +340,33 @@
    ]
   },
   {
-   "name": "b-detour-50min-off-i5",
-   "summary": "Northbound to exit 309 (Kettleman City), then drives 3 mi east into town on CA 41 and stays 50 minutes; drive is over past DETOUR_MS, card switches to not-on-I-5.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "b-calico-detour-50min-off-i15",
+   "summary": "Northbound to exit 191 (Ghost Town Road), then 3 mi north to Calico Ghost Town and stays 50 minutes; the drive is over past DETOUR_MS, the card switches to not-on-I-15.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 295,
-     "to_mile": 309,
+     "from_mile": 177,
+     "to_mile": 191,
      "mph": 65,
      "every_s": 5
     },
     {
      "op": "drive",
-     "from_mile": 309,
-     "to_mile": 309.5,
+     "from_mile": 191,
+     "to_mile": 191.5,
      "mph": 40,
      "lateral_start_mi": 0,
-     "lateral_end_mi": 3,
+     "lateral_end_mi": -3,
      "every_s": 5
     },
     {
      "op": "hold",
      "secs": 3000,
-     "at_mile": 309.5,
-     "lateral_mi": 3,
+     "at_mile": 191.5,
+     "lateral_mi": -3,
      "acc": 20,
      "every_s": 60
     }
@@ -381,21 +377,21 @@
      "plus_s": 20,
      "state": {
       "off_route": true,
-      "pill": "OFF I-5",
-      "card_re": "OFF I-5 FOR NOW",
+      "pill": "OFF I-15",
+      "card_re": "OFF I-15 FOR NOW",
       "mile": [
-       309,
+       191,
        1.5
       ]
      },
-     "why": "two far fixes (>1.2 mi): offCount>=2 with drove keeps last mile; offI5Card"
+     "why": "two far fixes (>1.2 mi): offCount>=2 with drove keeps last mile; the off-for-now card"
     },
     {
      "after_op": 3,
      "at": "0.5",
      "state": {
       "off_route": true,
-      "card_re": "OFF I-5 FOR NOW"
+      "card_re": "OFF I-15 FOR NOW"
      },
      "why": "25 min < DETOUR_MS: drove still true"
     },
@@ -404,58 +400,56 @@
      "state": {
       "off_route": true,
       "mode": "gps",
-      "card_re": "NOT ON I-5 YET"
+      "card_re": "NOT ON I-15 YET"
      },
-     "why": "far branch: pos.timestamp-lastOnRouteFixT > DETOUR_MS sets drove=false, renderNext shows notOnI5Card"
+     "why": "far branch: pos.timestamp-lastOnRouteFixT > DETOUR_MS sets drove=false, renderNext shows the not-on-the-road card"
     }
    ]
   },
   {
-   "name": "b-detour-20min-returns",
-   "summary": "Same Kettleman City detour 3 mi east for only 20 minutes, then back on I-5 north: mile resumes, card back to countdown.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "b-calico-detour-20min-returns",
+   "summary": "The same Calico detour 3 mi north for only 20 minutes, then back on I-15 north: the mile resumes, the card goes back to the countdown.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 295,
-     "to_mile": 309,
+     "from_mile": 177,
+     "to_mile": 191,
      "mph": 65,
      "every_s": 5
     },
     {
      "op": "drive",
-     "from_mile": 309,
-     "to_mile": 309.5,
+     "from_mile": 191,
+     "to_mile": 191.5,
      "mph": 40,
      "lateral_start_mi": 0,
-     "lateral_end_mi": 3,
+     "lateral_end_mi": -3,
      "every_s": 5
     },
     {
      "op": "hold",
      "secs": 1200,
-     "at_mile": 309.5,
-     "lateral_mi": 3,
+     "at_mile": 191.5,
+     "lateral_mi": -3,
      "acc": 20,
      "every_s": 30
     },
     {
      "op": "drive",
-     "from_mile": 309.5,
-     "to_mile": 310,
+     "from_mile": 191.5,
+     "to_mile": 192,
      "mph": 40,
-     "lateral_start_mi": 3,
+     "lateral_start_mi": -3,
      "lateral_end_mi": 0,
      "every_s": 5
     },
     {
      "op": "drive",
-     "from_mile": 310,
-     "to_mile": 325,
+     "from_mile": 192,
+     "to_mile": 207,
      "mph": 65,
      "every_s": 5
     }
@@ -465,13 +459,13 @@
      "after_op": 3,
      "state": {
       "off_route": true,
-      "card_re": "OFF I-5 FOR NOW",
+      "card_re": "OFF I-15 FOR NOW",
       "mile": [
-       309,
+       191,
        1.5
       ]
      },
-     "why": "20 min < DETOUR_MS: drove kept, offI5Card"
+     "why": "20 min < DETOUR_MS: drove kept, the off-for-now card"
     },
     {
      "after_op": 5,
@@ -479,7 +473,7 @@
      "state": {
       "off_route": false,
       "pill": "GPS",
-      "card_not_re": "OFF I-5|NOT ON I-5",
+      "card_not_re": "OFF I-15|NOT ON I-15",
       "dir": "N"
      },
      "why": "back near line: on-route branch with wasOff teleport, offRoute false"
@@ -489,7 +483,7 @@
      "state": {
       "off_route": false,
       "mile": [
-       325,
+       207,
        1.5
       ],
       "dir": "N",
@@ -500,25 +494,23 @@
    ]
   },
   {
-   "name": "b-creep-traffic-30min-valley",
-   "summary": "Northbound near mile 350 in the San Joaquin Valley, 30 minutes of 0-5 mph creep (hold with jitter), then 65 mph; direction must not flip from jitter.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "b-creep-traffic-30min-ivanpah-south",
+   "summary": "Southbound from Primm into the Sunday backup in the Ivanpah Valley near mile 290: 30 minutes of 0-5 mph creep (a hold with jitter), then 65 mph; the direction must not flip from jitter.",
    "script": [
     {
      "op": "start"
     },
     {
      "op": "drive",
-     "from_mile": 340,
-     "to_mile": 350,
+     "from_mile": 300,
+     "to_mile": 290,
      "mph": 65,
      "every_s": 5
     },
     {
      "op": "drive",
-     "from_mile": 350,
-     "to_mile": 350.6,
+     "from_mile": 290,
+     "to_mile": 289.4,
      "mph": 2,
      "every_s": 10,
      "heading": "none"
@@ -531,8 +523,8 @@
     },
     {
      "op": "drive",
-     "from_mile": 350.6,
-     "to_mile": 365,
+     "from_mile": 289.4,
+     "to_mile": 275,
      "mph": 65,
      "every_s": 5
     }
@@ -542,35 +534,35 @@
      "after_op": 2,
      "at": "0.5",
      "state": {
-      "dir": "N",
+      "dir": "S",
       "off_route": false,
       "mile": [
-       350.3,
+       289.7,
        1.5
       ],
       "stale": false
      },
-     "why": "slow movement without heading uses anchorM >0.15 mi votes, all N"
+     "why": "slow movement without heading uses anchorM >0.15 mi votes, all S"
     },
     {
      "after_op": 3,
      "state": {
-      "dir": "N",
+      "dir": "S",
       "dir_sure": true,
       "mile": [
-       350.6,
+       289.4,
        1.5
       ],
       "pill": "GPS"
      },
-     "why": "8 m jitter < 0.15 mi anchor threshold, no S vote"
+     "why": "8 m jitter < 0.15 mi anchor threshold, no N vote"
     },
     {
      "after_op": 4,
      "state": {
-      "dir": "N",
+      "dir": "S",
       "mile": [
-       365,
+       275,
        1.5
       ],
       "off_route": false
@@ -580,10 +572,8 @@
    ]
   },
   {
-   "name": "b-parked-start-weed-rest-area",
-   "summary": "GPS started while parked at the Weed Airport rest area (mile 753.1), 5 minutes stationary, then pulls out southbound.",
-   "suspect": false,
-   "suspect_why": "",
+   "name": "b-parked-start-valley-wells-rest-area",
+   "summary": "GPS started while parked at the Valley Wells rest area (mile 270.0), 5 minutes stationary, then pulls out southbound down the Baker grade.",
    "script": [
     {
      "op": "start"
@@ -591,14 +581,14 @@
     {
      "op": "hold",
      "secs": 300,
-     "at_mile": 753.1,
+     "at_mile": 270,
      "lateral_mi": 0.05,
      "every_s": 10
     },
     {
      "op": "drive",
-     "from_mile": 753.1,
-     "to_mile": 740,
+     "from_mile": 270,
+     "to_mile": 257,
      "mph": 60,
      "every_s": 5
     }
@@ -612,7 +602,7 @@
       "dir_sure": false,
       "off_route": false,
       "mile": [
-       753.1,
+       270,
        1.5
       ],
       "not_said_re": "^In about|^Right now|^Right about here"
@@ -641,7 +631,7 @@
      "state": {
       "dir": "S",
       "mile": [
-       740,
+       257,
        1.5
       ]
      },
