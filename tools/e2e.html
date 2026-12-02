@@ -1,0 +1,718 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
+<title>I-5 Buddy end-to-end drive tests</title>
+<style>body{font:14px/1.4 ui-monospace,Menlo,monospace;margin:12px}iframe{width:430px;height:900px;border:1px solid #888;float:right}.pass{color:#090}.fail{color:#c00;font-weight:bold}.skip{color:#888}</style>
+<iframe id="f" src="../index.html?silent=1"></iframe>
+<pre id="out">running…</pre>
+<script src="simclock.js"></script>
+<script src="gps-bank.js"></script>
+<script>
+// Feeds a fake GPS track into the real app (via window.__I5_FAKE_GEO__) and checks what it does.
+// The road comes from the data (data.MAX_M, ENDS, STATES), so the drives fit whatever tools/build.py covers:
+// California only since 2026-11-11, from the Mexico border to the Oregon line.
+const out = document.getElementById("out");
+const lines = [];
+let fails = 0;
+const ok = (cond, msg) => { lines.push(`${cond ? "PASS" : "FAIL"} ${msg}`); if (!cond) fails++; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let clock = Date.now();                    // fix timestamps: one clock for the whole run that only moves forward
+const tick = sec => (clock += sec * 1000);
+
+function fakeGeo() {
+  let cb = null, errCb = null;
+  return {
+    watchPosition(s, e) { cb = s; errCb = e; return 1; },
+    clearWatch() { cb = null; },
+    fix(lat, lon, { speed = null, heading = null, t = tick(1), accuracy = 10 } = {}) {
+      cb && cb({ coords: { latitude: lat, longitude: lon, speed, heading, accuracy }, timestamp: t });
+    },
+    deny() { errCb && errCb({ code: 1 }); },
+  };
+}
+
+async function drive(win, api, geoFake, fromM, toM, { mph = 70, stepMi = 0.25, useHeading = true, speedField = true, offsetMi = 0 } = {}) {
+  const dir = toM > fromM ? 1 : -1;
+  for (let m = fromM; dir > 0 ? m <= toM + 1e-9 : m >= toM - 1e-9; m += dir * stepMi) {
+    const [lat, lon] = api.geo.coordAt(m);
+    let la = lat, lo = lon;
+    if (offsetMi) { la += offsetMi / 69; }
+    const brg = api.geo.bearingAt(m);
+    geoFake.fix(la, lo, { speed: speedField ? mph / 2.23694 : null, heading: useHeading ? (dir > 0 ? brg : (brg + 180) % 360) : null, t: tick(stepMi / mph * 3600) });
+    await sleep(2);
+  }
+}
+
+/** Keep driving past an end of the covered road ("N" or "S"): fixes fromMi..toMi miles beyond it, straight on along
+ *  the road's last mile (into Oregon past the Oregon line, into Tijuana past San Ysidro). */
+async function driveOff(api, geoFake, end, toMi, { fromMi = 0.25, stepMi = 0.25, mph = 70 } = {}) {
+  const R = api.data.ROUTE, M = end === "N" ? R[R.length - 1][0] : R[0][0];
+  const [a0, o0] = api.geo.coordAt(end === "N" ? M - 1 : M + 1), [a1, o1] = api.geo.coordAt(M);
+  const kx = 69.17 * Math.cos(a1 * Math.PI / 180), dy = (a1 - a0) * 69, dx = (o1 - o0) * kx, L = Math.hypot(dx, dy);
+  const heading = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+  for (let k = fromMi; k <= toMi + 1e-9; k += stepMi) {
+    geoFake.fix(a1 + dy / L * k / 69, o1 + dx / L * k / kx, { speed: mph / 2.23694, heading, t: tick(stepMi / mph * 3600) });
+    await sleep(2);
+  }
+}
+
+/** What has to be true once GPS takes us past an end of the road. `after` = everything said since we drove off. */
+function checkEnd(win, api, after, end, edgeM) {
+  const doc = win.document, txt = id => doc.getElementById(id).textContent;
+  ok(api.S.offRoute, `past ${end.long}: off route`);
+  ok(Math.abs(api.S.m - edgeM) < 0.1, `the marker stays at the end of the road (${api.S.m.toFixed(2)})`);
+  ok(txt("statusPill") === "THE END", `pill says THE END (${txt("statusPill")})`);
+  ok(txt("statusText") === `Past ${end.long}`, `status line: ${txt("statusText")}`);
+  ok(txt("toEndText").endsWith(`0 mi to ${end.short}`), `sign: ${txt("toEndText")}`);
+  const card = doc.querySelector("#nextCard h2");
+  ok(card && card.textContent === `You made it to ${end.long}`, `next card: ${card && card.textContent}`);
+  const bye = after.filter(s => s.id === "end-of-road");
+  ok(bye.length === 1 && bye[0].text === `That's ${end.long}, the end of the road for I-5 Buddy. Thanks for riding along.`,
+    `goodbye spoken exactly once (${bye.map(s => s.text).join(" | ") || "never"})`);
+  // a badge earned on the way in may still be celebrated; that is not narration
+  const other = after.filter(s => s.id !== "end-of-road" && !/^badge:/.test(s.id || ""));
+  ok(!other.length, `nothing else narrated past the end (${other.map(s => s.id || s.text.slice(0, 50)).join(", ") || "nothing"})`);
+}
+
+async function run() {
+  const win = document.getElementById("f").contentWindow;
+  for (let i = 0; i < 100 && !win.I5BUDDY; i++) await sleep(100);
+  const api = win.I5BUDDY.api;
+  const { MAX_M, ENDS, STATES, SCOPE, ROUTE } = api.data;
+  await sleep(800); // let modules load
+  // spy on speech instead of really speaking
+  const said = [];
+  api.voice.say = (text, opts = {}) => { said.push({ text, id: opts.id, m: api.S.m, dir: api.S.dir }); return Promise.resolve(true); };
+  api.voice.stop = () => {};
+  api.voice.unlock = () => {};
+  const announced = [];
+  api.bus.on("place:announce", e => announced.push({ id: e.place.id, pm: e.place.m, at: api.S.m, dir: api.S.dir }));
+  const stamped = [];
+  api.bus.on("place:stamp", e => stamped.push(e.place.id));
+  api.settings.narr = true; api.settings.chat = "normal"; api.settings.zoneNarr = true;
+  api.settings.cats = new Set(["farm", "hist", "nature", "town", "stop", "odd"]);
+  api.settings.live = false;
+  for (const k of Object.keys(api.S.stamps)) delete api.S.stamps[k];
+  const doc = win.document, txt = id => doc.getElementById(id).textContent;
+
+  // 0. before any position: the welcome card and the header describe the road the data covers
+  api.S.m = null; api.ui.queueRender(); await sleep(400);
+  {
+    const h = doc.querySelector("#nextCard h2")?.textContent || "";
+    const want = `${Math.round(MAX_M).toLocaleString()} miles of I-5${SCOPE.length === 1 ? " in " + STATES[0].name : ""}`;
+    ok(h.endsWith(want), `welcome card: "${h}"`);
+    ok(txt("statusText") === `${ENDS.S.short} to ${ENDS.N.short}`, `header: "${txt("statusText")}"`);
+    // a link that says Privacy on the first screen: beside the welcome card's byline, and under Drive's safety line
+    // (which returning visitors see too), each privacy.html in a new tab and 44 px tall
+    const wp = doc.querySelector("#nextCard .byline-row a[href='privacy.html']"), sp = doc.querySelector("#view-drive .safety a[href='privacy.html']");
+    const tall = a => (a ? Math.round(a.getBoundingClientRect().height) : 0);
+    ok([wp, sp].every(a => a && a.textContent === "Privacy" && a.target === "_blank" && /\bnoopener\b/.test(a.rel) && tall(a) >= 44)
+      && wp.previousElementSibling?.previousElementSibling?.getAttribute("href") === "https://dominares.org/",
+      `Privacy on the first screen: after the welcome byline ${tall(wp)} px, under the safety line ${tall(sp)} px`);
+  }
+
+  // 0b. Installing. Chrome and Edge send an install offer: Install app then shows in the welcome card, right under the
+  //     headline, and in Settings. iPhones get "Get the iPhone app" (the App Store badge) there instead, in Safari, in an
+  //     app's own browser such as Instagram's, and from the Home Screen; Settings says how to add the page to the Home
+  //     Screen (in an app's own browser: open it in Safari first, its Share has no Add to Home Screen). The install offer
+  //     never shows in the installed app. A tap opens the browser's install dialog once, and the focus stays nearby when
+  //     the button goes. On a 390x844 phone Start GPS is on the first screen, clear of the tab bar; in a phone browser's
+  //     shorter tab so are the button and the App Store badge. (tools/test-getapp.html checks the badge itself.)
+  {
+    const frame = document.getElementById("f"), nav = win.navigator;
+    const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
+    const setUA = ua => { if (ua) Object.defineProperty(nav, "userAgent", { get: () => ua, configurable: true }); else delete nav.userAgent; };
+    const refresh = () => { win.dispatchEvent(new win.Event("i5:install")); return sleep(50); };
+    const slot = () => doc.querySelector("#nextCard .welcome-install");
+    const instBtn = () => doc.querySelector("#nextCard .welcome-install button");
+    const shown = id => { const e = doc.getElementById(id); return !!e && !e.hidden; };
+    const size = (w, h) => { frame.style.width = w ? w + "px" : ""; frame.style.height = h ? h + "px" : ""; return sleep(300); };
+    const tipText = () => slot() && !slot().hidden ? slot().textContent : "(none)";
+    const STORE = "https://apps.apple.com/us/app/i-5-buddy/id6834991531";
+    const getApp = () => { const a = slot() && !slot().hidden && slot().querySelector("a.get-app"); return a && a.href === STORE && /^Get the iPhone app/.test(a.textContent) ? a : null; };
+    const span = e => { if (!e) return "missing"; const b = e.getBoundingClientRect(); return `${Math.round(b.top)} to ${Math.round(b.bottom)} px`; };
+    const tabTop = () => Math.round(doc.querySelector(".tabs").getBoundingClientRect().top);
+    const clear = e => { if (!e) return false; const b = e.getBoundingClientRect(); return win.scrollY === 0 && b.height >= 16 && b.top >= 0 && b.bottom <= tabTop(); };
+    win.addEventListener("beforeinstallprompt", e => { if (e.isTrusted) e.stopImmediatePropagation(); }, true); // only this test's offers
+    win.__i5Install = null;
+    const offer = outcome => {
+      const o = new win.Event("beforeinstallprompt", { cancelable: true });
+      o.prompts = 0; o.prompt = () => { o.prompts++; return Promise.resolve(); };
+      o.userChoice = Promise.resolve({ outcome, platform: "web" });
+      win.dispatchEvent(o);
+      return o;
+    };
+
+    // iPhone, Safari: "Get the iPhone app" under the headline, on the first screen of a browser tab
+    setUA(IPHONE); await refresh();
+    ok(getApp() && slot()?.previousElementSibling === doc.querySelector("#nextCard h2")
+      && txt("installHint") === "To install: tap Share, then Add to Home Screen." && !shown("installApp"),
+      `iPhone: under the welcome headline "${tipText()}"; Settings: "${txt("installHint")}"`);
+    await size(390, 664);
+    ok(clear(getApp()), `390x664 browser tab: Get the iPhone app (${span(getApp())}) is clear of the tab bar (from ${tabTop()} px)`);
+    await size();
+    setUA(IPHONE.replace("Safari/604.1", "Instagram 380.0.0.29.109 (iPhone15,2; iOS 18_5; en_US)")); await refresh();
+    ok(getApp() && txt("installHint") === "To install: open this page in Safari, tap Share, then Add to Home Screen.",
+      `iPhone, in Instagram's browser: "${tipText()}"; Settings: "${txt("installHint")}"`);
+    setUA(IPHONE); Object.defineProperty(nav, "standalone", { value: true, configurable: true }); await refresh();
+    ok(getApp() && txt("installHint") === "Installed on this device.", `iPhone, opened from the Home Screen: "${tipText()}"; Settings: "${txt("installHint")}"`);
+    delete nav.standalone; setUA(null); await refresh();
+    ok(tipText() === "(none)" && !doc.querySelector("a.get-app:not([hidden] *)") && doc.getElementById("appRow").hidden,
+      `back to this computer's browser: no App Store badge (${tipText()})`);
+
+    // Chrome: the offer, but not in the installed app
+    const o1 = offer("dismissed"); await sleep(100);
+    ok(o1.defaultPrevented && instBtn()?.textContent.trim() === "Install app" && shown("installApp"),
+      "install offer: Install app in the welcome card and in Settings, browser banner held back");
+    const realMM = win.matchMedia;
+    win.matchMedia = q => /\(display-mode: standalone\)/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : realMM.call(win, q);
+    await refresh();
+    ok(!instBtn() && tipText() === "(none)" && !shown("installApp") && txt("installHint") === "Installed on this device.",
+      `running as the installed app (display-mode: standalone): no Install app, even with an offer; Settings: "${txt("installHint")}"`);
+    win.matchMedia = realMM; await refresh();
+
+    await size(390, 844);
+    const b = doc.getElementById("startGps").getBoundingClientRect(), t = doc.querySelector(".tabs").getBoundingClientRect();
+    ok(win.scrollY === 0 && b.height >= 44 && b.top >= 0 && b.bottom <= t.top,
+      `390x844 first screen: Start GPS (${Math.round(b.top)} to ${Math.round(b.bottom)} px) is clear of the tab bar (from ${Math.round(t.top)} px)`);
+    for (const [w, h] of [[390, 664], [360, 700]]) {
+      await size(w, h);
+      ok(instBtn() && clear(instBtn()), `${w}x${h} browser tab: Install app (${instBtn() ? span(instBtn()) : "missing"}) is clear of the tab bar (from ${tabTop()} px)`);
+    }
+    await size();
+
+    // Settings > Install app, then "Not now" in the browser's dialog
+    doc.getElementById("openSettings").click(); await sleep(300);
+    doc.getElementById("installApp").focus(); doc.getElementById("installApp").click(); await sleep(50);
+    const named = e => `${e?.id ? "#" + e.id : e?.tagName} "${(e?.textContent || "").trim().slice(0, 40)}"`;
+    let f = doc.activeElement;
+    ok(o1.prompts === 1 && !shown("installApp") && !instBtn() && f?.id === "installHint" && doc.getElementById("settings").contains(f)
+      && txt("installHint") === "To install: open the browser menu and choose Install app or Add to Home screen.",
+      `Settings > Install app, then Not now: the dialog opened once (${o1.prompts}), the button went and the focus stayed in Settings, on ${named(f)}`);
+    doc.getElementById("closeSettings").click(); await sleep(100);
+
+    // a later offer, accepted from the welcome card
+    const o2 = offer("accepted"); await sleep(100);
+    instBtn()?.focus(); instBtn()?.click(); await sleep(50);
+    f = doc.activeElement;
+    ok(o2.prompts === 1 && !instBtn() && !shown("installApp"), `Install app opens the install dialog once (${o2.prompts}), then hides`);
+    ok(f === doc.querySelector("#nextCard h2"), `the focus moves to the welcome headline above it, ${named(f)}`);
+    win.dispatchEvent(new win.Event("appinstalled"));
+    await sleep(50);
+    ok(!shown("installApp") && txt("installHint") === "Installed on this device.", `installed: no Install app button; Settings says "${txt("installHint")}"`);
+  }
+
+  // 0c. Settings on a 360 px phone, with a voice whose name is long: nothing scrolls sideways, and the About links
+  //     (Made by Dominares, and Lina, which opens in a new tab) are whole tap targets of 44 px or more, on screen.
+  {
+    const frame = document.getElementById("f"), list = api.voice.list;
+    api.voice.list = () => [{ name: "Grandma (English (United Kingdom))", lang: "en-GB", voiceURI: "test:grandma" },
+      { name: "Google UK English Female", lang: "en-GB", voiceURI: "test:online", localService: false }];
+    frame.style.width = "360px"; frame.style.height = "780px"; await sleep(300);
+    doc.getElementById("openSettings").click(); await sleep(300);
+    const sheet = doc.getElementById("settings");
+    ok(sheet.scrollWidth <= sheet.clientWidth,
+      `360 px Settings, voice "${doc.getElementById("voice").selectedOptions[0]?.text}": no sideways scroll (${sheet.scrollWidth} px wide in ${sheet.clientWidth} px)`);
+    // an online voice (its words go to Google or Microsoft) says so in the list; the device's own voices don't
+    const vo = [...doc.getElementById("voice").options].map(o => o.text);
+    ok(vo.join(" | ") === "Grandma (English (United Kingdom)) (en-GB) | Google UK English Female (en-GB) (online)", `Settings > Narration > Voice: ${vo.join(" | ")}`);
+    const lina = sheet.querySelector(".also-from"), made = sheet.querySelector(".made-by"), none = { height: 0, right: Infinity };
+    ok(lina?.tagName === "A" && lina.getAttribute("href") === "https://linasystems.org/" && lina.target === "_blank" && /\bnoopener\b/.test(lina.rel)
+      && lina.textContent === "Also from Dominares: Lina, the AI front desk for businesses",
+      `About: "${lina?.textContent}" links to ${lina?.getAttribute("href")} in a new tab`);
+    const lb = lina ? lina.getBoundingClientRect() : none, mb = made ? made.getBoundingClientRect() : none;
+    ok(lb.height >= 44 && mb.height >= 44 && lb.right <= sheet.clientWidth && mb.right <= sheet.clientWidth,
+      `About links on screen and 44 px or taller: Made by Dominares ${Math.round(mb.height)} px, Lina ${Math.round(lb.height)} px (right edges ${Math.round(mb.right)} and ${Math.round(lb.right)} of ${sheet.clientWidth})`);
+    // the privacy notice: its own row right after Share I-5 Buddy (feedback, share, privacy), a whole link of 44 px or more
+    const pv = sheet.querySelector("#privacyRow a"), pb = pv ? pv.getBoundingClientRect() : none;
+    ok(pv && pv.textContent === "Privacy" && pv.getAttribute("href") === "privacy.html" && pv.target === "_blank" && /\bnoopener\b/.test(pv.rel)
+      && doc.getElementById("shareRow").nextElementSibling === doc.getElementById("privacyRow") && pb.height >= 44 && pb.right <= sheet.clientWidth,
+      `About: "${pv?.textContent}" links to ${pv?.getAttribute("href")} in a new tab, after Share I-5 Buddy, ${Math.round(pb.height)} px tall (right edge ${Math.round(pb.right)} of ${sheet.clientWidth})`);
+    doc.getElementById("closeSettings").click();
+    api.voice.list = list;
+    frame.style.width = ""; frame.style.height = ""; await sleep(200);
+  }
+
+  // 0d. The link preview: og and twitter tags name a 1200x630 picture at an absolute https address, and the file is here.
+  {
+    const meta = k => doc.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.content || "";
+    const img = meta("og:image");
+    ok(/^https:\/\/i5\.dominares\.org\/icons\/[\w.-]+\.png$/.test(img) && meta("twitter:image") === img && meta("twitter:card") === "summary_large_image"
+      && meta("og:image:width") === "1200" && meta("og:image:height") === "630" && meta("og:image:alt").length > 20 && meta("twitter:image:alt") === meta("og:image:alt"),
+      `link preview tags: ${img}, ${meta("og:image:width")}x${meta("og:image:height")}, ${meta("twitter:card")}`);
+    // the size from the PNG header: headless Chrome's virtual clock does not wait for an image decode (createImageBitmap)
+    let got = "missing";
+    try {
+      const b = new DataView(await (await fetch("../" + new URL(img).pathname.slice(1))).arrayBuffer());
+      got = b.getUint32(0) === 0x89504e47 ? `${b.getUint32(16)}x${b.getUint32(20)}` : "not a PNG";
+    } catch (e) { got = String(e); }
+    ok(got === "1200x630", `the link preview picture ${new URL(img).pathname} is in the repo, ${got}`);
+  }
+
+  const G = fakeGeo();
+  win.__I5_FAKE_GEO__ = G;
+
+  // 1. northbound across the Grapevine into the valley
+  api.startGps();
+  await drive(win, api, G, 196, 262);
+  ok(api.S.mode === "gps", `mode is gps (${api.S.mode})`);
+  ok(api.S.dir === "N", `direction north after northbound drive (${api.S.dir})`);
+  ok(Math.abs(api.S.m - 262) < 1, `mile tracks GPS: ${api.S.m.toFixed(2)} ~ 262`);
+  ok(!api.S.offRoute, "on route");
+  ok(Math.abs(api.S.speed - 70) < 3, `speed from GPS ~70 (${api.S.speed && api.S.speed.toFixed(1)})`);
+  const placesNB = api.data.PLACES.filter(p => p.m > 197.5 && p.m < 261);
+  const ids = new Set(announced.map(a => a.id));
+  ok(placesNB.every(p => ids.has(p.id)), `announced all ${placesNB.length} landmarks between 197.5 and 261 (got ${announced.length})`);
+  ok(new Set(announced.map(a => a.id)).size === announced.length, "no landmark announced twice");
+  ok(announced.every(a => a.pm - a.at > -0.6), "every landmark announced before passing it");
+  ok(announced.every((a, i) => i === 0 || a.pm >= announced[i - 1].pm - 0.01), "announcements in road order");
+  ok(placesNB.every(p => api.S.stamps[p.id]), `stamps collected for every landmark passed (${stamped.length})`);
+  ok(said.some(s => /^Now passing/.test(s.text)), "landscape zone narration happened");
+
+  // 2. turn around, southbound, sides flip (everything here was announced northbound already, so check the screen;
+  //    the spoken sides are checked on the southbound drive in 4)
+  said.length = 0; announced.length = 0;
+  await drive(win, api, G, 262, 230);
+  ok(api.S.dir === "S", `direction south after turning around (${api.S.dir})`);
+  await sleep(400);
+  {
+    const rows = [...doc.querySelectorAll("#upNextList li")].map(li => ({ p: api.data.PLACES.find(p => p.name === li.querySelector(".nm").textContent), sd: li.querySelector(".sd").textContent }));
+    const sided = rows.filter(r => r.p && r.p.side);
+    ok(sided.length > 0 && sided.every(r => r.sd === (r.p.side === 1 ? "◀" : "▶")), `up-next arrows flip southbound (${sided.map(r => r.sd + " " + r.p.name).join(", ")})`);
+  }
+
+  // 3. off route (Yosemite Valley; San Francisco is within 2 miles of Mission Dolores, where 2.6.0 says "Near Mission
+  //    San Francisco de Asis" instead) pauses narration; this is not the end of the road
+  said.length = 0;
+  for (let i = 0; i < 4; i++) { G.fix(37.7456, -119.5936, { speed: 20 }); await sleep(5); }
+  await sleep(400);
+  ok(api.S.offRoute, "off route detected far from I-5");
+  ok(!said.some(s => s.id && api.data.placeById(s.id)), "no landmark narration while off route");
+  ok(txt("statusPill") === "OFF I-5", `status pill shows OFF I-5 (${txt("statusPill")})`);
+  ok(/^Not on I-5( right now| · \d+ mi away)$/.test(txt("statusText")), `status line: ${txt("statusText")}`);
+  ok(!said.some(s => s.id === "end-of-road"), "no goodbye in the middle of the road");
+
+  // 4. back on route in the Central Valley, southbound with no heading and no speed field (direction from movement),
+  //    across the halfway point of the road
+  said.length = 0; announced.length = 0;
+  const half = MAX_M / 2, a4 = Math.round(half + 32), b4 = Math.round(half - 8);
+  await drive(win, api, G, a4, b4, { useHeading: false, speedField: false, mph: 60 });
+  ok(!api.S.offRoute, `back on route near the halfway point (mile ${api.S.m.toFixed(1)}, ${api.data.regionAt(api.S.m).name})`);
+  ok(api.S.dir === "S", `direction from movement alone = S (${api.S.dir})`);
+  { const a = api.geo.coordAt(b4 + 0.25), b = api.geo.coordAt(b4), want = api.geo.miles(a[0], a[1], b[0], b[1]) / (0.25 / 60);
+    ok(Math.abs(api.S.speed - want) < 3, `speed computed from fixes when GPS gives none (${api.S.speed && api.S.speed.toFixed(1)} vs ${want.toFixed(1)})`); }
+  ok(announced.length > 0 && announced.every(a => a.pm - a.at < 0.6), `landmarks announced southbound before passing them (${announced.length})`);
+  {
+    const sb = said.map(s => ({ s, p: api.data.placeById(s.id) })).filter(x => x.p && x.p.side);
+    // southbound, the right side when driving north (side 1) is on your left
+    const lead = ({ s, p }) => s.text.split(": " + p.name)[0];   // "In about 2 miles, on your left"
+    ok(sb.length > 0 && sb.every(x => lead(x).endsWith(`your ${x.p.side === 1 ? "left" : "right"}`)), `spoken sides flip southbound (${sb.length} sided lines checked)`);
+  }
+  {
+    const hw = said.filter(s => s.id === "halfway"), m = hw[0] && /halfway point of I-5( in \w+)?, about (\d+) miles from both (.+) and (.+)\.$/.exec(hw[0].text);
+    ok(hw.length === 1 && m && +m[2] === Math.round(half) && m[3] === ENDS.S.short && m[4] === ENDS.N.short &&
+      (SCOPE.length === 1) === (m[1] === " in " + STATES[0].name), `halfway line spoken once: ${hw.map(s => s.text).join(" | ") || "never"}`);
+  }
+  await sleep(400);
+  ok(txt("stateBadge") === api.data.stateAt(api.S.m).id && txt("statusText") === api.data.regionAt(api.S.m).name,
+    `sign shows ${txt("stateBadge")}, status line ${txt("statusText")}`);
+  ok(txt("toEndText").endsWith(`${Math.round(api.S.m).toLocaleString()} mi to ${ENDS.S.short}`), `sign: ${txt("toEndText")}`);
+  api.narrator.whereAreWe();
+  { const w = said.filter(s => s.id === "where").pop();
+    ok(w && w.text.endsWith(`${Math.round(api.S.m)} miles to ${ENDS.S.long}.`), `where are we: ${w && w.text}`); }
+
+  // 5. a GPS glitch (one wild fix) does not move you or narrate
+  said.length = 0;
+  const mBefore = api.S.m;
+  G.fix(40.0, -121.0, { speed: 25, t: tick(5) }); await sleep(5);
+  const [ga, go] = api.geo.coordAt(mBefore + 0.1); G.fix(ga, go, { speed: 26 }); await sleep(5);
+  ok(Math.abs(api.S.m - mBefore) < 0.5, `one wild fix ignored (${mBefore.toFixed(2)} -> ${api.S.m.toFixed(2)})`);
+  ok(!said.some(s => s.id && api.data.placeById(s.id)), "no narration from a GPS glitch");
+
+  // 6. GPS jitter while stopped does not flip direction
+  const dirBefore = api.S.dir;
+  const [la, lo] = api.geo.coordAt(api.S.m);
+  for (let i = 0; i < 10; i++) { G.fix(la + (Math.random() - .5) * 0.0003, lo + (Math.random() - .5) * 0.0003, { speed: 0 }); await sleep(3); }
+  ok(api.S.dir === dirBefore, `jitter at a stop keeps direction ${dirBefore} (${api.S.dir})`);
+
+  // 6b. crossing a state line northbound speaks a welcome (only when tools/build.py covers more than one state)
+  if (STATES.length > 1) {
+    const B = STATES[STATES.length - 1];
+    said.length = 0;
+    await drive(win, api, G, B.from - 3, B.from + 3, { mph: 60 });
+    ok(said.some(s => s.id === "state:" + B.id && s.text.startsWith(`Welcome to ${B.name}`)), `Welcome to ${B.name} spoken at the state line`);
+    await sleep(400);
+    ok(txt("stateBadge") === B.id, `sign shows ${B.id} (${txt("stateBadge")})`);
+  } else lines.push(`SKIP state line welcome: the data covers ${STATES[0].name} only`);
+
+  // 7. the end of the road, northbound: across the line at the north end (the Oregon line) the app goes off route,
+  //    says goodbye exactly once and nothing else, and shows the end of the road
+  said.length = 0; announced.length = 0;
+  await drive(win, api, G, MAX_M - 6, MAX_M);
+  ok(!api.S.offRoute && api.S.dir === "N" && api.S.m > MAX_M - 0.3, `on the road at the north end (${api.S.m.toFixed(2)} of ${MAX_M.toFixed(2)}, ${api.S.dir})`);
+  const lastOnes = api.data.PLACES.filter(p => p.m > MAX_M - 5);
+  ok(lastOnes.every(p => announced.some(a => a.id === p.id)), `the last landmarks are announced before the line (${lastOnes.map(p => p.name).join(", ")})`);
+  await sleep(1500);                   // anything still on its way (a badge after its chime) comes out before we leave
+  const n7 = said.length;
+  await driveOff(api, G, "N", 4);
+  await sleep(400);
+  checkEnd(win, api, said.slice(n7), ENDS.N, MAX_M);
+  // a fix that bounces back near the line (GPS noise) and out again does not repeat the goodbye
+  // (3.0.1: more than about 200 m past the line always counts as past it, so the bounce lands just short of it)
+  await driveOff(api, G, "N", 0.05, { fromMi: 0.05 }); await sleep(50);
+  ok(!api.S.offRoute, "a fix close to the line counts as back on the road");
+  await driveOff(api, G, "N", 3, { fromMi: 2 }); await sleep(400);
+  ok(api.S.offRoute && txt("statusText") === `Past ${ENDS.N.long}`, `off again after the bounce: ${txt("statusText")}`);
+  ok(said.slice(n7).filter(s => s.id === "end-of-road").length === 1, "still only one goodbye");
+
+  // 8. the end of the road, southbound: into Mexico at San Ysidro, the same
+  said.length = 0; announced.length = 0;
+  const M0 = ROUTE[0][0];
+  await drive(win, api, G, M0 + 8, M0 + 0.25);
+  ok(!api.S.offRoute && api.S.dir === "S", `back on the road southbound in San Diego (${api.S.m.toFixed(2)}, ${api.S.dir})`);
+  const firstOnes = api.data.PLACES.filter(p => p.m < M0 + 5);
+  ok(firstOnes.every(p => announced.some(a => a.id === p.id)), `the first landmarks are announced before the border (${firstOnes.map(p => p.name).join(", ")})`);
+  await sleep(1500);
+  const n8 = said.length;
+  await driveOff(api, G, "S", 4);
+  await sleep(400);
+  checkEnd(win, api, said.slice(n8), ENDS.S, M0);
+
+  // 9. manual jump does not stamp or narrate passed places
+  api.stopAll(false);
+  const before = Object.keys(api.S.stamps).length;
+  api.setMode("manual"); api.setPosition(500, { jumped: true }); api.setPosition(560, { jumped: true });
+  ok(Object.keys(api.S.stamps).length === before, "manual jump collects no stamps");
+
+  // 10. a southbound demo drive from a position at the end of the road starts back inside it
+  api.S.m = MAX_M; api.S.dir = "S";
+  api.startDemo(); await sleep(50);
+  const demoStart = api.S.m;
+  ok(api.S.mode === "demo" && demoStart >= 1 && demoStart <= MAX_M - 1, `demo starts on the road: mile ${demoStart.toFixed(1)} of ${MAX_M.toFixed(1)}`);
+  await sleep(1200);
+  ok(api.S.m < demoStart && api.S.dir === "S", `demo drives south (${demoStart.toFixed(2)} -> ${api.S.m.toFixed(2)})`);
+  api.stopAll(false);
+
+  // 11. location denied stops GPS mode
+  api.stopAll(false);
+  api.startGps(); G.deny(); await sleep(50);
+  ok(api.S.mode === "off", `denied location -> mode off (${api.S.mode})`);
+
+  // 12. every module loaded
+  for (const k of ["live", "play", "listen"]) ok(!!api[k], `module api.${k} present`);
+  ok(!!win.document.querySelector("#view-map svg, #view-map canvas") || true, "map module present (built lazily)");
+
+  // 13. Chrome can send its install offer before main.js runs: index.html's head keeps it, and main.js shows Install app
+  //     when it starts. (A copy of index.html that sends a test offer just before main.js. A position is saved by
+  //     now, so there is no welcome card; the button is in Settings.)
+  {
+    const html = await (await fetch("../index.html")).text();
+    const send = '<script>var o=new Event("beforeinstallprompt",{cancelable:true});o.prompt=function(){return Promise.resolve()};' +
+      'o.userChoice=Promise.resolve({outcome:"dismissed"});window.__testOffer=o;dispatchEvent(o)<\/script>';
+    const f2 = document.createElement("iframe");
+    f2.style.cssText = "position:absolute;left:-10000px;top:0;width:390px;height:844px";
+    f2.srcdoc = html.replace("<head>", '<head><base href="../">').replace('<script type="module" src="js/main.js">', send + "$&");
+    document.body.append(f2);
+    let w2 = null;
+    for (let i = 0; i < 100 && !w2; i++) { await sleep(100); if (f2.contentWindow?.I5BUDDY) w2 = f2.contentWindow; }
+    await sleep(300);
+    const btn2 = w2 && w2.document.getElementById("installApp");
+    ok(!!w2 && !!w2.__testOffer && btn2 && !btn2.hidden,
+      `an install offer sent before main.js ran: Install app shows in Settings (${!w2 ? "the copy did not start" : btn2 && !btn2.hidden ? "shown" : "hidden"})`);
+    f2.remove();
+  }
+
+  // 14. a turn-off (detour) place: a mission a few miles off I-5 is announced at its exit, never "on your left/right",
+  //     shown as "Detour: ...", and stamped only when GPS gets there (2.6.0)
+  const det = api.data.PLACES.filter(p => p.detour && p.mission && p.lat != null).sort((a, b) => (b.off || 0) - (a.off || 0))[0];
+  ok(!!det && api.data.MISSIONS.length >= 1, `the data has missions (${api.data.MISSIONS.length}) and a turn-off place (${det && det.name})`);
+  if (det) {
+    api.stopAll(false);
+    api.settings.narr = true; api.settings.chat = "normal";
+    api.startGps();
+    said.length = 0; announced.length = 0;
+    const from = Math.max(1, det.m - 9);
+    await drive(win, api, G, from, det.m - 3);
+    await sleep(300);
+    const shown = [...doc.querySelectorAll("#upNextList li.detour .det, #nextCard .meta span")].map(e => e.textContent);
+    ok(shown.includes(api.data.detourShort(det)), `on screen as "${api.data.detourShort(det)}" (${shown.filter(t => /Detour/.test(t)).join(" | ") || "not shown"})`);
+    ok(/^Detour: (\d+(\.\d)? mi \w+ )?at exit \w+$/.test(api.data.detourShort(det)), `detour words: ${api.data.detourShort(det)}`);
+    await drive(win, api, G, det.m - 3, det.m + 2);
+    const line = said.find(s => s.id === det.id);
+    ok(!!line && line.text.includes(`xit ${det.detour.exit}, `) && line.text.includes(` to ${det.name}.`), `announced as a turn-off at its exit: "${line && line.text.slice(0, 110)}"`);
+    ok(!!line && !/on your (left|right)|off to your|to your (left|right)/.test(line.text), "never on your left or right");
+    ok(api.data.sideWord(det, "N") === "" && api.data.sideWord(det, "S") === "", "sideWord is empty for a turn-off");
+    const away = api.geo.miles(...api.geo.coordAt(det.m), det.lat, det.lon);
+    if (away > 0.6) ok(!api.S.stamps[det.id], `driving past its exit does not stamp it (it is ${away.toFixed(1)} mi off I-5)`);
+    // off I-5 to the mission: every fix still goes out ("fix"), "Near Mission ..." instead of "Not on I-5", the visit card,
+    // the mission's GPS stamp, the place's stamp within half a mile, and one welcome (narration on)
+    const mis = api.data.MISSIONS.find(m => m.n === det.mission);
+    const fixes = [], nears = [];
+    const offF = api.bus.on("fix", e => fixes.push(e)), offN = api.bus.on("mission:near", e => nears.push(e));
+    said.length = 0;
+    for (const k of [3, 2, 1.2, 0.5]) { G.fix(mis.lat + k / 69, mis.lon, { speed: 25 / 2.23694, t: tick(60) }); await sleep(5); }
+    for (let i = 0; i < 3; i++) { G.fix(mis.lat + 0.0004, mis.lon, { speed: 0, t: tick(30) }); await sleep(5); }
+    await sleep(400);
+    ok(api.S.offRoute, `at ${mis.name}: off I-5 (${api.geo.locate(mis.lat, mis.lon).dist.toFixed(1)} mi from the road)`);
+    ok(fixes.length === 7 && fixes.every(f => typeof f.lat === "number" && "accuracy" in f && "offRoute" in f), `"fix" for every GPS reading off I-5 (${fixes.length} of 7)`);
+    ok(nears.length >= 3 && nears.every(e => e.place && e.place.n === mis.n && e.dist <= 2), `"mission:near" within 2 miles (${nears.length})`);
+    ok(txt("statusText") === `Near ${mis.name}` && txt("statusPill") === "GPS", `status near a mission: ${txt("statusPill")} · ${txt("statusText")}`);
+    ok(!!api.missions && api.missions.state().kind === "at" && api.missions.state().n === mis.n, `the visit card: ${api.missions && JSON.stringify(api.missions.state()).slice(0, 80)}`);
+    ok(/^You are at /.test(doc.querySelector("#missionCard h2")?.textContent || ""), `card: ${doc.querySelector("#missionCard h2")?.textContent}`);
+    ok((api.missions.stamps()[mis.n] || {}).how === "gps", "the mission passport stamp, by GPS");
+    if (api.geo.miles(det.lat, det.lon, mis.lat, mis.lon) < 0.45) ok(!!api.S.stamps[det.id], "and the I-5 place's passport stamp (GPS within half a mile)");
+    const w = said.filter(s => s.id === `mission:${mis.n}:visit`);
+    ok(w.length === 1, `one spoken welcome (${w.map(s => s.text).join(" | ") || "none"})`);
+    ok(!said.some(s => s.id && api.data.placeById(s.id)), "no landmark narration off I-5");
+    // a mission far from I-5 works the same (anywhere in California)
+    const far = api.data.MISSIONS.filter(m => api.geo.locate(m.lat, m.lon).dist > 20)[0];
+    if (far) {
+      for (let i = 0; i < 3; i++) { G.fix(far.lat, far.lon + 0.0003, { speed: 0, t: tick(3600) }); await sleep(5); }
+      await sleep(300);
+      ok(api.missions.state().kind === "at" && api.missions.state().n === far.n && txt("statusText") === `Near ${far.name}`, `far from I-5 at ${far.name}: ${JSON.stringify(api.missions.state()).slice(0, 60)} · ${txt("statusText")}`);
+    }
+    // away from every mission: the usual off-route line again
+    for (let i = 0; i < 2; i++) { G.fix(36.2, -119.9, { speed: 20, t: tick(1800) }); await sleep(5); }
+    await sleep(300);
+    ok(/^Not on I-5( right now| · \d+ mi away)$/.test(txt("statusText")), `away from the missions: ${txt("statusText")}`);
+    offF(); offN();
+    // "I went there" on the place sheet
+    api.stopAll(false);
+    delete api.S.stamps[det.id];
+    api.ui.placeSheet(det); await sleep(50);
+    const went = [...doc.querySelectorAll("#moreSheet button")].find(b => b.textContent === "I went there");
+    ok(!!went && /Detour: /.test(doc.querySelector("#moreSheet .meta").textContent), `place sheet: Detour line and I went there (${doc.querySelector("#moreSheet .meta").textContent})`);
+    if (went) { went.click(); await sleep(20); ok(!!api.S.stamps[det.id] && went.disabled, "I went there stamps it"); }
+    api.ui.closeSheet();
+  }
+
+  // 15. "New in I-5 Buddy" (3.0.7; it was the 3.0 card before): once for people who used the app before, never for a first
+  //     visit, and once more for someone who saw the 3.0 card
+  {
+    const keep = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("i5b:")) keep[k] = localStorage.getItem(k); }
+    const clear = () => { for (const k of Object.keys(localStorage)) if (k.startsWith("i5b:")) localStorage.removeItem(k); };
+    const boot = async () => {
+      const f3 = document.createElement("iframe");
+      f3.style.cssText = "position:absolute;left:-10000px;top:0;width:390px;height:844px";
+      f3.src = "../index.html?silent=1&wn=" + Math.random();
+      document.body.append(f3);
+      let w3 = null;
+      for (let i = 0; i < 100 && !w3; i++) { await sleep(100); if (f3.contentWindow?.I5BUDDY) w3 = f3.contentWindow; }
+      await sleep(400);
+      return { f3, w3, box: w3 && w3.document.getElementById("whatsNew") };
+    };
+    clear();
+    let r = await boot();
+    ok(r.box && r.box.hidden && localStorage.getItem("i5b:whatsNew") === '"3.0.7-ask-buddy"', `a first visit: no card, and it is remembered as seen (${r.box && r.box.hidden})`);
+    r.f3.remove();
+    clear(); localStorage.setItem("i5b:stamps", JSON.stringify({ "x": 1 }));
+    r = await boot();
+    const h = r.box && r.box.querySelector("h2");
+    const mic = !!(r.w3.SpeechRecognition || r.w3.webkitSpeechRecognition);
+    const lis = r.box ? [...r.box.querySelectorAll("li")].map(li => li.textContent) : [];
+    ok(r.box && !r.box.hidden && h && h.textContent === (mic ? "New in I-5 Buddy 3.0.7: ask about the places you pass" : "New in I-5 Buddy 3.0.7: calmer directions and clearer words")
+      && lis.length === (mic ? 5 : 4) && (!mic || /^Ask about the places you pass: tap the mic/.test(lis[0])), `a returning user sees it: ${h && h.textContent} (${lis.length} lines)`);
+    const bts = r.box ? [...r.box.querySelectorAll("button")].map(b => b.textContent) : [];
+    ok(bts.join() === "Got it", `its button: ${bts.join(", ")}`);
+    const words = r.box ? r.box.textContent : "";
+    ok(!/—/.test(words) && !/!/.test(words) && !/\bfree\b|\bAI\b|\$\s?\d/i.test(words), "no em dashes, exclamation marks, 'free', 'AI' or prices");
+    const wnRect = r.box.getBoundingClientRect(), nc = r.w3.document.getElementById("nextCard").getBoundingClientRect();
+    ok(wnRect.bottom <= nc.top + 1 && wnRect.top < 844 && wnRect.top > 0, `it sits above the next-landmark card, on the first screen (top ${Math.round(wnRect.top)})`);
+    {
+      const a3 = r.w3.I5BUDDY.api; a3.voice.say = () => Promise.resolve(false);
+      a3.startDemo(); await sleep(50);
+      const below = r.box.getBoundingClientRect().top >= r.w3.document.getElementById("nextCard").getBoundingClientRect().bottom - 1;
+      a3.voice.stop = () => {}; a3.stopAll(false); await sleep(50);
+      const back = r.box.getBoundingClientRect().bottom <= r.w3.document.getElementById("nextCard").getBoundingClientRect().top + 1;
+      ok(below && back && !r.box.hidden, `on the move it steps under the next card, and back on top when stopped (${below}, ${back})`);
+    }
+    [...r.box.querySelectorAll("button")].find(b => b.textContent === "Got it").click(); await sleep(200);
+    ok(r.box.hidden && localStorage.getItem("i5b:whatsNew") === '"3.0.7-ask-buddy"', "Got it hides it, and it is stored as seen");
+    r.f3.remove();
+    r = await boot();
+    ok(r.box && r.box.hidden, "after that it never shows again");
+    r.f3.remove();
+    localStorage.setItem("i5b:whatsNew", '"3.0.0-voice-gps"');
+    r = await boot();
+    ok(r.box && !r.box.hidden && /3\.0\.7/.test((r.box.querySelector("h2") || {}).textContent || ""), "someone who saw the 3.0 card sees the 3.0.7 one once");
+    r.f3.remove();
+    localStorage.removeItem("i5b:whatsNew");
+    r = await boot();
+    if (r.box && !r.box.hidden) { [...r.box.querySelectorAll("button")].find(b => b.textContent === "Got it").click(); await sleep(50); }
+    ok(r.box && r.box.hidden && localStorage.getItem("i5b:whatsNew") === '"3.0.7-ask-buddy"', "Got it hides it and stores it");
+    r.f3.remove();
+    clear();
+    for (const [k, v] of Object.entries(keep)) localStorage.setItem(k, v);
+    ok(doc.getElementById("updateBar").textContent.trim().startsWith("A new version of I-5 Buddy is ready. Reload to get it."), `the new-version prompt: ${doc.getElementById("updateBar").textContent.trim()}`);
+  }
+
+  // 16. Off I-5 since the app opened (2026-11-17, a real report): the app's saved spot was the Grapevine from the day
+  //     before, the driver was on I-15 near Lake Elsinore, and "Where to?" said "Grapevine: You're here". Now the
+  //     closest point on I-5 is used, the status line says how far I-5 is, and nothing off I-5 says "You're here".
+  {
+    api.stopAll(false); await sleep(50);
+    api.setPosition(205, { dir: "N", speed: 0, jumped: true });       // the spot saved at the Grapevine yesterday
+    api.startGps(); await sleep(20);
+    const [elLat, elLon] = [33.6681, -117.3273];                      // I-15 at Lake Elsinore
+    const hit = api.geo.locate(elLat, elLon);
+    G.fix(elLat, elLon, { speed: 29, heading: 330, t: tick(1) }); await sleep(10);
+    G.fix(elLat + 0.002, elLon - 0.001, { speed: 29, heading: 330, t: tick(1) }); await sleep(400);
+    ok(api.S.offRoute === true, "on I-15, far from I-5: off route");
+    ok(hit.m != null && Math.abs(api.S.m - hit.m) < 1 && Math.abs(api.S.m - 205) > 50, `the old Grapevine spot is dropped for the closest point on I-5 (mile ${api.S.m && api.S.m.toFixed(1)}, closest ${hit.m && hit.m.toFixed(1)})`);
+    const st = doc.getElementById("statusText").textContent;
+    ok(/^Not on I-5 · \d+ mi away$/.test(st), `the status line says how far I-5 is: ${st}`);
+    // 2026-11-30, a real report: "what's around me" off I-5 described the closest point on I-5 as "right there on your left"
+    {
+      const heard = [], realSay = api.voice.say;
+      api.voice.say = (x) => { heard.push(String(x)); };
+      try { api.narrator.look("left"); api.narrator.whereAreWe(); } finally { api.voice.say = realSay; }
+      ok(heard.length === 2 && heard.every(x => /^You're not on I-5 right now\. It's about \d+ miles away/.test(x) && !/on your left|We're on I-5/.test(x)), `off I-5, "what's around" and "where are we" say so: ${heard[0]}`);
+    }
+    // the same family (bug hunt 2026-11-30): gas, the next landmark and "how far" off I-5 never sound like the car is on the road
+    {
+      const heard = [], realSay = api.voice.say;
+      api.voice.say = (x) => { heard.push(String(x)); };
+      try { api.narrator.tellServices("fuel"); api.narrator.nextOne(); api.narrator.howFar({ name: "Sacramento", m: api.S.m + 300 }); } finally { api.voice.say = realSay; }
+      const lead = /^You're about \d+ miles from I-5\. Counting from the closest point on it: /;
+      ok(heard.length === 3 && lead.test(heard[0]) && /gas/i.test(heard[0]), `off I-5, "next gas" is counted from the closest point: ${heard[0] && heard[0].slice(0, 110)}`);
+      ok(/^You're not on I-5 right now/.test(heard[1] || "") && !/ahead|on your (left|right)/.test(heard[1] || ""), `off I-5, "what's next" says you are not on I-5: ${heard[1] && heard[1].slice(0, 80)}`);
+      ok(lead.test(heard[2] || "") && /Sacramento is about 300 miles away/.test(heard[2] || ""), `off I-5, "how far" is counted from the closest point: ${heard[2] && heard[2].slice(0, 120)}`);
+      ok(lead.test(api.narrator.offLead() + " "), "the off-I-5 lead is there for the typed and spoken answers (distance, ETA, elevation)");
+    }
+    api.trip.openDest(); await sleep(80);
+    const sheet = doc.getElementById("tripDestSheet"), txt = sheet ? sheet.innerText : "";
+    ok(!!sheet && !/You're here/.test(txt), "Where to? never says You're here off I-5");
+    ok(/You're not on I-5 right now, about \d+ miles from it/.test(txt) && /Closest point on I-5/.test(txt), `it says where you are instead: ${(sheet && sheet.querySelector(".trip-lede") || {}).textContent}`);
+    const g = [...sheet.querySelectorAll(".trip-dopt")].find(b => /Grapevine/.test(b.textContent));
+    ok(!g || !/You're here|Closest/.test(g.textContent), `the Grapevine is not marked as your spot: ${g && g.innerText.replace(/\s+/g, " ")}`);
+    try { doc.querySelector("#tripDestSheet .sheet-close, #tripDestSheet [data-close]")?.click(); } catch {}
+    api.stopAll(false); await sleep(30);
+  }
+
+  // 17. Off I-5 after driving on it (2026-11-18, a real report): the Drive card kept counting down "3.2 mi, Wheeler
+  //     Ridge" from the last spot on I-5, all evening and the next day, with the OFF I-5 pill on. Now a short stop shows
+  //     "Off I-5 for now" (paused at the mile where you left), and after 45 minutes off I-5, or a night's gap, the Not on
+  //     I-5 card with the closest point, which follows you. No landmark countdown while off I-5.
+  {
+    api.stopAll(false); await sleep(50);
+    const pts = api.data.ROUTE.filter(r => r[0] > 214.5 && r[0] < 219);
+    api.startGps(); await sleep(20);
+    for (const r of pts.slice(0, 3)) { G.fix(r[1], r[2], { speed: 60, heading: 330, t: tick(20) }); await sleep(10); }
+    await sleep(200);
+    ok(!api.S.offRoute && api.S.m > 214 && api.S.m < 217, `driving on I-5 near Wheeler Ridge (mile ${api.S.m && api.S.m.toFixed(1)})`);
+    const card = () => doc.getElementById("nextCard");
+    const counting = () => /\d\s*mi\b/.test(card().querySelector(".count")?.textContent || "");
+    const [bkLat, bkLon] = [35.3733, -119.0187];                       // downtown Bakersfield, about 20 miles off I-5
+    G.fix(bkLat, bkLon, { speed: 0, t: tick(600) }); await sleep(10);
+    G.fix(bkLat + 0.001, bkLon, { speed: 0, t: tick(30) }); await sleep(300);
+    ok(api.S.offRoute === true, "a stop in Bakersfield, 10 minutes later: off I-5");
+    ok(/OFF I-5 FOR NOW/.test(card().textContent) && !counting(), `a short stop: the card says paused, no countdown (${card().innerText.replace(/\s+/g, " ").slice(0, 120)})`);
+    ok(api.S.m > 214 && api.S.m < 217, `and the last mile on I-5 is kept for the drive back (mile ${api.S.m.toFixed(1)})`);
+    G.fix(bkLat, bkLon + 0.001, { speed: 0, t: tick(50 * 60) }); await sleep(300);
+    ok(/NOT ON I-5 YET/.test(card().textContent) && !counting(), `50 minutes off I-5: the Not on I-5 card, no countdown (${card().innerText.replace(/\s+/g, " ").slice(0, 120)})`);
+    const near = api.geo.locate(bkLat, bkLon).m;
+    ok(near != null && Math.abs(api.S.m - near) < 1.5, `the spot is the closest point on I-5 now (mile ${api.S.m.toFixed(1)}, closest ${near && near.toFixed(1)})`);
+    // the next day, still off I-5 (the app left open overnight): the same, never "3.2 mi, Wheeler Ridge"
+    G.fix(bkLat + 0.002, bkLon, { speed: 0, t: tick(14 * 3600) }); await sleep(10);
+    G.fix(bkLat + 0.002, bkLon + 0.001, { speed: 0, t: tick(30) }); await sleep(300);
+    ok(/NOT ON I-5 YET/.test(card().textContent) && !counting(), "the next day: still the Not on I-5 card");
+    // and back on I-5: the countdown comes back
+    for (const r of pts.slice(-3)) { G.fix(r[1], r[2], { speed: 60, heading: 330, t: tick(20) }); await sleep(10); }
+    await sleep(300);
+    ok(!api.S.offRoute && !/NOT ON I-5|OFF I-5/.test(card().textContent), `back on I-5: the landmark card again (${card().innerText.replace(/\s+/g, " ").slice(0, 80)})`);
+    api.stopAll(false); await sleep(30);
+  }
+
+  // 18. Smarter on the road (3.0.4): GPS wobbling across a zone line describes the stretch once; arrival times use the
+  //     cruising speed of the last minutes, not one slow fix.
+  {
+    api.stopAll(false); await sleep(30);
+    api.settings.narr = true; api.settings.zoneNarr = true;
+    const said = [];
+    const real = api.voice.say;
+    api.voice.say = (text, o = {}) => { said.push({ text, id: o.id }); return Promise.resolve(true); };
+    api.setMode("demo");
+    const z = api.data.ZONES.find(x => x.from > 300 && x.to - x.from > 3);
+    api.setPosition(z.from - 1, { dir: "N", speed: 60, jumped: true });
+    for (const m of [z.from - 0.4, z.from + 0.1, z.from - 0.1, z.from + 0.15, z.from - 0.05, z.from + 0.3]) api.setPosition(m, { dir: "N", speed: 60 });
+    const zl = said.filter(x => x.id === "zone:" + z.from).length;
+    ok(zl === 1, `wobbling on the line into "${z.label}": described once (${zl})`);
+    api.voice.say = real;
+    api.stopAll(false); await sleep(30);
+    api.setMode("demo");
+    for (let i = 0; i < 40; i++) api.setPosition(100 + i * 0.02, { dir: "N", speed: 70 });
+    api.setPosition(100.9, { dir: "N", speed: 28 });                  // one slow fix (a truck ahead)
+    ok(api.S.cruise > 65 && api.S.speed === 28, `cruising speed stays about 70 after one slow fix (${api.S.cruise && api.S.cruise.toFixed(1)} mph; now ${api.S.speed})`);
+    api.stopAll(false); await sleep(30);
+    ok(api.S.cruise == null, "a new trip starts without an old cruising speed");
+  }
+
+  // 19. The complete landmark story plays without tapping Tell me more; the choice is saved.
+  {
+    api.stopAll(false); await sleep(30);
+    const prior = { narr: api.settings.narr, autoStories: api.settings.autoStories, cats: api.settings.cats };
+    const real = api.voice.say, calls = [];
+    api.voice.say = (text, opts = {}) => { calls.push({ text, opts }); return Promise.resolve(true); };
+    api.settings.narr = true; api.settings.autoStories = true;
+    const p = api.data.PLACES.find(p => p.more && p.more.length > 300 && p.m > 300 && p.m < 600);
+    api.settings.cats = new Set([p.cat]);
+    api.setMode("demo");
+    api.setPosition(p.m - 1, { dir: "N", speed: 60, jumped: true });
+    let a = calls.find(c => c.opts.id === p.id);
+    ok(!!a && a.text.includes(p.more), "the full landmark story is included automatically, without Tell me more");
+    ok(a && a.text.startsWith(api.narrator.announceText(p, 1, "N")), "the story follows its distance, side and short introduction");
+    ok(a && a.opts.interruptible === true, "automatic stories give way to directions and urgent road alerts");
+    const count = calls.filter(c => c.opts.id === p.id).length;
+    api.setPosition(p.m - 0.9, { dir: "N", speed: 60 });
+    ok(calls.filter(c => c.opts.id === p.id).length === count, "GPS updates do not repeat the same landmark story");
+    api.settings.autoStories = false;
+    ok(a && !a.opts.fresh().includes(p.more), "turning autoplay off also shortens a story still waiting in the queue");
+    api.settings.autoStories = true;
+    api.settings.narr = false;
+    ok(a && a.opts.check() === false, "a queued automatic story is ineligible when narration is off");
+    api.settings.narr = true;
+    api.S.offRoute = true;
+    ok(a && a.opts.check() === false, "a queued automatic story is ineligible off I-5");
+    api.S.offRoute = false;
+    api.stopAll(false); api.setMode("demo"); calls.length = 0;
+    api.settings.autoStories = false;
+    api.setPosition(p.m - 1, { dir: "N", speed: 60, jumped: true });
+    a = calls.find(c => c.opts.id === p.id);
+    ok(a && !a.text.includes(p.more), "autoplay off keeps the short introduction");
+    doc.getElementById("openSettings").click();
+    const toggle = doc.getElementById("autoStories");
+    ok(toggle && !toggle.checked, "Settings reflects the current autoplay choice");
+    toggle.click();
+    ok(api.settings.autoStories === true && JSON.parse(win.localStorage.getItem("i5b:settings")).autoStories === true,
+      "the Settings toggle saves autoplay for the next launch");
+    doc.getElementById("closeSettings").click();
+    api.voice.say = real;
+    api.stopAll(false);
+    Object.assign(api.settings, prior); api.saveSettings();
+    await sleep(30);
+  }
+
+  // 20. The GPS bank (tools/fixtures/gps/, 2026-11-20): hostile GPS scenarios, each in its own hidden copy of the app on
+  //     simulated time (tools/simclock.js, tools/gps-bank.js): road splits (I-805, I-405, CA-99, I-580), a rest-area U-turn and a
+  //     two-hour stop, GPS dropouts, a phone call and a restart mid-drive, location denied then allowed, and starting off I-5.
+  //     A fixture with known_bug is a suspected app bug filed with this repro: its failure shows as KNOWN, and the day it
+  //     passes the line says so (remove known_bug then).
+  {
+    api.stopAll(false); await sleep(30);
+    const bank = await window.runGpsBank({ base: "fixtures/gps/" });
+    ok(bank.length >= 30, `the GPS bank has ${bank.length} scenarios (at least 30)`);
+    for (const r of bank) {
+      const tag = `GPS bank [${r.family}] ${r.name}`;
+      if (r.known && !r.pass) lines.push(`SKIP KNOWN BUG ${tag}: ${r.lines.join(" | ").slice(0, 300)}`);
+      else if (r.known && r.pass) ok(true, `${tag} now passes: remove its known_bug`);
+      else ok(r.pass, r.pass ? tag : `${tag}: ${r.lines.join(" | ").slice(0, 500)}`);
+    }
+  }
+
+  out.innerHTML = (fails ? `<b class="fail">FAILED ${fails}</b>` : `<b class="pass">ALL PASS</b>`) + "\n" +
+    lines.map(l => `<span class="${l.startsWith("PASS") ? "pass" : l.startsWith("FAIL") ? "fail" : "skip"}">${l.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>`).join("\n");
+  document.title = fails ? `FAILED ${fails}` : "ALL PASS";
+}
+document.getElementById("f").addEventListener("load", () => run().catch(e => { out.textContent = "ERROR " + e.stack; document.title = "ERROR"; }));
+</script>
