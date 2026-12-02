@@ -9,7 +9,7 @@
   Drives js/nav.js (the "normal GPS") inside the real app. Results: bottom bar + console "[test-nav] ...".
   ?s=      search | route | drive (each has its own page load) | view (leaves one screen up for a screenshot)
   ?v=      view: search | gate | preview | steps | guide | guide2 | hud | arrived | error      ?theme= dark | light      ?w= ?h= iframe size (default 390 x 844)
-  search:  local results (a city, a landmark, a brand, an exit, a mission), the one-time notice before the first online search,
+  search:  local results (a city, a landmark, a brand, an exit; no missions on this road), the one-time notice before the first online search,
            Not now = local only, the debounce (3 letters, 350 ms), the abort of the old request on a new keystroke, offline,
            category chips, recents, Home and Work.
   route:   the preview with MapLibre blocked (the SVG sketch and the steps list), the summary (time, miles, arrival clock,
@@ -75,7 +75,7 @@ function seg(a, b, step = 0.02) {
   for (let i = 1; i <= n; i++) out.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
   return out;
 }
-/** A hand-made route in the Burbank area: three streets, an on-ramp onto I-15 (its real coordinates for six miles), exit 155,
+/** A hand-made route in Victorville: three streets, an on-ramp onto I-15 at Bear Valley Road (its real coordinates for six miles), exit 154,
     two more streets, arrival on the right. Returns {raw, pts, idx}. */
 function makeRoute(api) {
   const at = m => api.geo.coordAt(m);
@@ -93,9 +93,9 @@ function makeRoute(api) {
     st("turn-right", "B", "C", { text: "Turn right onto Oak Street", street: "Oak Street" }),
     st("turn-left", "C", "D", { text: "Turn left onto Olive Avenue", street: "Olive Avenue" }),
     st("merge", "D", "X", { text: "Merge onto I-15 North", street: "I-15 North", ref: "I-15", speed_limit_mph: 65 }),
-    st("exit-right", "X", "Y", { text: "Take exit 155 toward Sunland Boulevard", exit: "155", toward: "Sunland Boulevard", speed_limit_mph: 45 }),
-    st("turn-left", "Y", "Z", { text: "Turn left onto Sunland Boulevard", street: "Sunland Boulevard" }),
-    st("turn-right", "Z", "W", { text: "Turn right onto Hollywood Way", street: "Hollywood Way" }),
+    st("exit-right", "X", "Y", { text: "Take exit 154 toward Stoddard Wells Road", exit: "154", toward: "Stoddard Wells Road", speed_limit_mph: 45 }),
+    st("turn-left", "Y", "Z", { text: "Turn left onto Stoddard Wells Road", street: "Stoddard Wells Road" }),
+    st("turn-right", "Z", "W", { text: "Turn right onto Outer Highway", street: "Outer Highway" }),
     { type: "arrive", i0: idx.W, i1: idx.W, text: "Arrive at your destination", side: "right", street: null, ref: null, exit: null, toward: null, roundabout_exit: null, speed_limit_mph: null },
   ];
   let total = 0;
@@ -117,9 +117,9 @@ function mockProvider(api, over = {}) {
       signal.addEventListener("abort", () => { c.aborted = true; });
       return new Promise((res, rej) => {
         const t = setTimeout(() => res({ results: [
-          { id: "g1", name: "Costco Burbank", address: "1051 W Burbank Blvd, Burbank, CA 91506", lat: 34.1855, lon: -118.3295, kind: "poi", cat: "commercial.supermarket" },
-          { id: "g2", name: "Costco Wholesale", address: "2121 N Victory Pl, Burbank, CA 91504", lat: 34.2012, lon: -118.3511, kind: "poi", cat: "commercial.supermarket" },
-          { id: "g3", name: "Costco Gasoline", address: "1051 W Burbank Blvd, Burbank, CA", lat: 34.1858, lon: -118.3301, kind: "poi", cat: "service.fuel" },
+          { id: "g1", name: "Costco Victorville", address: "14555 Valley Center Dr, Victorville, CA 92392", lat: 34.4712, lon: -117.3498, kind: "poi", cat: "commercial.supermarket" },
+          { id: "g2", name: "Costco Wholesale", address: "12353 Mariposa Rd, Victorville, CA 92395", lat: 34.4861, lon: -117.3312, kind: "poi", cat: "commercial.supermarket" },
+          { id: "g3", name: "Costco Gasoline", address: "14555 Valley Center Dr, Victorville, CA", lat: 34.4715, lon: -117.3504, kind: "poi", cat: "service.fuel" },
         ], attribution: "© OpenStreetMap contributors · Geoapify" }), 60);
         signal.addEventListener("abort", () => { clearTimeout(t); const e = new Error("aborted"); e.aborted = true; rej(e); });
       });
@@ -137,7 +137,7 @@ function mockProvider(api, over = {}) {
   };
   return p;
 }
-const NEARBY = { lat: 34.19, lon: -118.33 };
+const NEARBY = { lat: 34.47, lon: -117.35 };   // Victorville, by I-15
 function setConsent(api, v) { api.store.set("nav:consent", v); }
 function fakeGeo(win, here) {
   win.__VB_FAKE_GEO__ = { watchPosition() { return 1; }, clearWatch() {}, getCurrentPosition(ok) { ok({ coords: { latitude: here.lat, longitude: here.lon, accuracy: 10 } }); } };
@@ -178,22 +178,37 @@ const SCENARIOS = {
         && (prev === $(doc, "#signBoard") || (prev && prev.id === "rideInvite" && prev.previousElementSibling === $(doc, "#signBoard"))));
       api.setMode("demo"); }
     const names = (q, kind) => nav.search(q).filter(r => !kind || r.kind === kind);
-    const sac = names("sacramento", "city")[0];
-    check("local search finds a city on I-15", !!sac && sac.name === "Sacramento" && Math.abs(sac.m - 519) < 1 && /ahead/.test(sac.sub) && Math.abs(sac.lat - 38.6) < 1, JSON.stringify(sac));
-    check("it ranks an exact city first", nav.search("burbank")[0].name === "Burbank" && nav.search("burb")[0].kind === "city");
+    // what to search for is read from the data: a city ahead of mile 100, a two-word city, a brand with punctuation that
+    // at least two exits ahead have, and a three-digit California exit number that Nevada does not repeat
+    const D = api.data, CITY = D.DESTS.find(d => d.m > 150 && d.m < 220 && /^[A-Za-z]+$/.test(d.name)), CITY2 = D.DESTS.find(d => / /.test(d.name) && d.m > 100);
+    const sac = names(CITY.name.toLowerCase(), "city")[0];
+    check(`local search finds a city on I-15 (${CITY.name})`, !!sac && sac.name === CITY.name && Math.abs(sac.m - CITY.m) < 1 && /ahead/.test(sac.sub) && Math.abs(sac.lat - api.geo.coordAt(CITY.m)[0]) < 0.01, JSON.stringify(sac));
+    check("it ranks an exact city first", nav.search(CITY.name.toLowerCase())[0].name === CITY.name && nav.search(CITY.name.slice(0, 4).toLowerCase())[0].kind === "city", nav.search(CITY.name.slice(0, 4).toLowerCase()).slice(0, 2).map(r => r.kind + " " + r.name).join(", "));
     const lmk = api.data.PLACES.find(p => p.lat != null && /^[A-Za-z' ]{8,}$/.test(p.name)), noLat = api.data.PLACES.find(p => p.lat == null);
-    const land = nav.search(lmk.name).find(r => r.kind === "place" && r.id === "place:" + lmk.id), land2 = nav.search(noLat.name).find(r => r.kind === "place" && r.id === "place:" + noLat.id);
-    check("local search finds a landmark (its own coordinates, or the road's where it has none)", !!land && Math.abs(land.lat - lmk.lat) < 1e-9 && !!land2 && Number.isFinite(land2.lat) && Number.isFinite(land2.lon) && land2.m === noLat.m, `${lmk.name} / ${noLat.name}`);
-    const kett = nav.search("kettleman").find(r => r.kind === "city");
-    check("and a city on I-15 by a partial name", !!kett && /Kettleman/.test(kett.name) && Number.isFinite(kett.lat), JSON.stringify(kett));
-    const mis = names("san luis rey", "mission")[0];
-    check("local search finds a mission with its own coordinates", !!mis && /San Luis Rey/.test(mis.name) && Math.abs(mis.lat - 33.2) < 0.2, JSON.stringify(mis));
-    const inn = names("in-n-out", "brand");
-    check("local search finds a service brand at the next exits", inn.length >= 2 && inn.every(r => /In-N-Out/.test(r.name) && /Exit/.test(r.sub)) && /mi ahead/.test(inn[0].sub), inn.map(r => r.name + " | " + r.sub).join(" ; "));
-    check("brand matching ignores punctuation (in n out)", names("in n out", "brand").length >= 2);
-    const ex = nav.search("exit 278");
-    check("local search matches an exit number", ex[0] && ex[0].kind === "exit" && /Exit 278/.test(ex[0].name) && ex[0].m != null && Math.abs(ex[0].m - 278) < 1, JSON.stringify(ex[0]));
-    check("a bare number of 2 or 3 digits matches an exit too", nav.search("278").some(r => r.kind === "exit"));
+    const land = nav.search(lmk.name).find(r => r.kind === "place" && r.id === "place:" + lmk.id), land2 = noLat && nav.search(noLat.name).find(r => r.kind === "place" && r.id === "place:" + noLat.id);
+    check("local search finds a landmark (its own coordinates, or the road's where it has none)", !!land && Math.abs(land.lat - lmk.lat) < 1e-9 && (!noLat || (!!land2 && Number.isFinite(land2.lat) && Number.isFinite(land2.lon) && land2.m === noLat.m)), `${lmk.name} / ${noLat ? noLat.name : "(every place has coordinates)"}`);
+    const part = CITY2.name.split(" ").pop().toLowerCase(), kett = nav.search(part).find(r => r.kind === "city");
+    check(`and a city on I-15 by a partial name (${part})`, !!kett && kett.name === CITY2.name && Number.isFinite(kett.lat), JSON.stringify(kett));
+    // (I-5 Buddy also found California's missions here; Vegas Buddy has none)
+    check("no mission results on this road", D.MISSIONS.length === 0 && ["mission", "san luis rey", "san diego"].every(q => !nav.search(q).some(r => r.kind === "mission")));
+    const count = {};
+    for (const x of D.SERVICES) if (x.m > 100.5 && x.m < D.STATES[0].to) for (const k of ["fuel", "food", "sleep", "ev"]) for (const b of x[k] || []) if (/['.-]/.test(b)) count[b] = (count[b] || 0) + 1;
+    const BRAND = Object.keys(count).sort((a, b) => count[b] - count[a])[0], plain = BRAND.toLowerCase().replace(/['.-]/g, " ").replace(/\s+/g, " ").trim();
+    const inn = names(BRAND.toLowerCase(), "brand");
+    check(`local search finds a service brand at the next exits (${BRAND}, at ${count[BRAND]} exits ahead)`, count[BRAND] >= 2 && inn.length >= 2 && inn.every(r => r.name === BRAND && /Exit/.test(r.sub)) && /mi ahead/.test(inn[0].sub), inn.map(r => r.name + " | " + r.sub).join(" ; "));
+    check(`brand matching ignores punctuation (${plain})`, names(plain, "brand").length >= 2 && names(plain.replace(/ /g, ""), "brand").length >= 2);
+    const nvRefs = new Set(D.EXITS.filter(e => e[1] !== "CA").map(e => String(e[2])));
+    const EX = D.EXITS.find(e => e[1] === "CA" && /^\d{3}$/.test(String(e[2])) && e[0] > 200 && !nvRefs.has(String(e[2])));
+    const ex = nav.search("exit " + EX[2]);
+    check(`local search matches an exit number (exit ${EX[2]})`, ex[0] && ex[0].kind === "exit" && new RegExp(`Exit ${EX[2]}\\b`).test(ex[0].name) && ex[0].m != null && Math.abs(ex[0].m - EX[0]) < 1, JSON.stringify(ex[0]));
+    check("a bare number of 2 or 3 digits matches an exit too", nav.search(String(EX[2])).some(r => r.kind === "exit"));
+    // an exit number both states have (Nevada's numbers start over at the line): both are offered, each with its state's miles
+    const both = D.EXITS.find(e => e[1] === "CA" && nvRefs.has(String(e[2])) && /^\d{2}$/.test(String(e[2])));
+    if (both) {
+      const r2 = nav.search("exit " + both[2]).filter(r => r.kind === "exit"), nvFrom = D.STATES[1].from;
+      check(`exit ${both[2]} is in both states: California's and Nevada's are both found, at their own miles`, r2.length === 2 && r2.some(r => Math.abs(r.m - both[0]) < 1) && r2.some(r => Math.abs(r.m - (nvFrom + +both[2])) < 1.5) && r2[0].name !== r2[1].name,
+        r2.map(r => `${r.name} @${r.m.toFixed(1)}`).join(" ; "));
+    }
     check("nothing matches nonsense", nav.search("zzqxj").length === 0);
     // --- the sheet
     pill.click();
@@ -208,8 +223,8 @@ const SCENARIOS = {
     const mock = mockProvider(api); nav.setProvider(mock);
     const spoken = spy(api); void spoken;
     const type = async v => { input.value = v; input.dispatchEvent(new win.Event("input", { bubbles: true })); await wait(10); };
-    await type("burbank");
-    check("local results show at once, with no online request yet", $$(doc, ".nav-row").some(b => /Burbank/.test(txt(b)) && /On I-15/.test(txt(b))) && mock.calls.search.length === 0);
+    await type("victorville");
+    check("local results show at once, with no online request yet", $$(doc, ".nav-row").some(b => /Victorville/.test(txt(b)) && /On I-15/.test(txt(b))) && mock.calls.search.length === 0);
     check("rows are 44 px or more", $$(doc, ".nav-row").every(b => b.getBoundingClientRect().height >= 43.5) && $$(doc, ".nav-star").every(sizeOK));
     // --- the one-time notice: before the first online search
     check("no consent yet", nav.consent() === null);
@@ -220,9 +235,9 @@ const SCENARIOS = {
     check("the online search is blocked until Continue", mock.calls.search.length === 0);
     $$(doc, "#navConsent button").find(b => /Not now/.test(txt(b))).click();
     await wait(150);
-    check("Not now: the notice goes away, nothing was sent, local results stay", gate.hidden && mock.calls.search.length === 0 && nav.consent() === "no" && $$(doc, ".nav-row").some(b => /Burbank/.test(txt(b))));
+    check("Not now: the notice goes away, nothing was sent, local results stay", gate.hidden && mock.calls.search.length === 0 && nav.consent() === "no" && $$(doc, ".nav-row").some(b => /Victorville/.test(txt(b))));
     check("and it says online search is off, with a way to turn it on", /Online search is off/.test(txt($(doc, ".nav-sh-body"))) && /Turn on online search/.test(txt($(doc, ".nav-sh-body"))));
-    await type("burbank airport");
+    await type("victorville airport");
     await wait(450);
     check("no nagging: typing more shows no notice and sends nothing", gate.hidden && mock.calls.search.length === 0);
     $$(doc, ".nav-sh-body .link").find(b => /Turn on/.test(txt(b))).click();
@@ -231,11 +246,11 @@ const SCENARIOS = {
     $$(doc, "#navConsent button").find(b => /Continue/.test(txt(b))).click();
     await until(() => mock.calls.search.length >= 1, 3000);
     check("Continue is stored", nav.consent() === "yes" && api.store.get("nav:consent") === "yes");
-    check("the search asks for what was typed, near the car", mock.calls.search.length === 1 && mock.calls.search[0].q === "burbank airport" && mock.calls.search[0].pos && Math.abs(mock.calls.search[0].pos.lat - api.geo.coordAt(100)[0]) < 0.01, JSON.stringify(mock.calls.search[0] && mock.calls.search[0].pos));
+    check("the search asks for what was typed, near the car", mock.calls.search.length === 1 && mock.calls.search[0].q === "victorville airport" && mock.calls.search[0].pos && Math.abs(mock.calls.search[0].pos.lat - api.geo.coordAt(100)[0]) < 0.01, JSON.stringify(mock.calls.search[0] && mock.calls.search[0].pos));
     await type("costco");
     await wait(520);
     const rows = $$(doc, ".nav-row").map(txt);
-    check("online results are labeled and listed under the local ones, with their address", /Online results/.test(txt($(doc, ".nav-sh-body"))) && rows.some(r => /Costco Burbank/.test(r) && /1051 W Burbank/.test(r)) && rows.length >= 3, rows.join(" || "));
+    check("online results are labeled and listed under the local ones, with their address", /Online results/.test(txt($(doc, ".nav-sh-body"))) && rows.some(r => /Costco Victorville/.test(r) && /14555 Valley Center/.test(r)) && rows.length >= 3, rows.join(" || "));
     check("the attribution line shows", /© OpenStreetMap contributors · Geoapify/.test(txt($(doc, ".nav-fine"))));
     // --- debounce, minimum length, abort on a new keystroke
     const n0 = mock.calls.search.length;
@@ -252,13 +267,13 @@ const SCENARIOS = {
     check("a new keystroke aborts the request for the old words", mid.q === "costc" && mid.aborted === true, `${mid.q} aborted=${mid.aborted}`);
     await wait(500);
     // --- a result: route preview starts, recents remember it
-    const quiet = $$(doc, ".nav-row").find(b => /Costco Burbank/.test(txt(b)));
+    const quiet = $$(doc, ".nav-row").find(b => /Costco Victorville/.test(txt(b)));
     const star = quiet.parentElement.querySelector(".nav-star");
     star.click(); await wait(50);
     const saveBtns = $$(doc, ".nav-save button").map(txt);
     check("the star offers Set as Home and Set as Work", saveBtns.join("|") === "Set as Home|Set as Work", saveBtns.join("|"));
     $$(doc, ".nav-save button").find(b => /Home/.test(txt(b))).click(); await wait(50);
-    check("Home is saved on this phone", nav.favorites().home && nav.favorites().home.name === "Costco Burbank" && api.store.get("nav:fav").home.lat === 34.1855);
+    check("Home is saved on this phone", nav.favorites().home && nav.favorites().home.name === "Costco Victorville" && api.store.get("nav:fav").home.lat === 34.4712);
     // --- offline
     const onLine = Object.getOwnPropertyDescriptor(win.Navigator.prototype, "onLine");
     Object.defineProperty(win.navigator, "onLine", { configurable: true, get: () => false });
@@ -286,7 +301,7 @@ const SCENARIOS = {
     check("closing the preview returns to the app", $(doc, "#navView").hidden && nav.state() === "idle");
     // --- the sheet again: recents, Home as a one-tap shortcut
     $(doc, "#navSearch .nav-pill").click(); await wait(100);
-    check("reopened: Home is a button with its name, and Recent lists the last destination", /Home/.test(txt($(doc, ".nav-favs"))) && /Costco Burbank/.test(txt($(doc, ".nav-favs"))) && /Recent/.test(txt($(doc, ".nav-sh-body"))) && /Costco Wholesale/.test(txt($(doc, ".nav-sh-body"))));
+    check("reopened: Home is a button with its name, and Recent lists the last destination", /Home/.test(txt($(doc, ".nav-favs"))) && /Costco Victorville/.test(txt($(doc, ".nav-favs"))) && /Recent/.test(txt($(doc, ".nav-sh-body"))) && /Costco Wholesale/.test(txt($(doc, ".nav-sh-body"))));
     // recents hold at most 8
     for (let i = 0; i < 12; i++) api.store.set("nav:recent", [{ name: "x" + i, lat: 34 + i / 100, lon: -118, kind: "place" }, ...(api.store.get("nav:recent", []))].slice(0, 12));
     check("the recent list shows the last 8 only", nav.recents().length === 8);
@@ -305,7 +320,7 @@ const SCENARIOS = {
     api.S.lat = NEARBY.lat; api.S.lon = NEARBY.lon;
     const mock = mockProvider(api); nav.setProvider(mock);
     const ev = eventsOf(api, ["nav:route", "nav:start", "nav:end"]);
-    const dest = { name: "Hollywood Way Diner", address: "300 N Hollywood Way, Burbank, CA", lat: mock.made.pts.W[0], lon: mock.made.pts.W[1], kind: "poi" };
+    const dest = { name: "Outer Highway Diner", address: "300 N Outer Highway, Victorville, CA", lat: mock.made.pts.W[0], lon: mock.made.pts.W[1], kind: "poi" };
     // --- the notice comes before the first route request
     const pending = nav.preview(dest);
     await wait(150);
@@ -313,10 +328,11 @@ const SCENARIOS = {
     check("a route request asks first: the notice shows, no request has gone out", !gate.hidden && mock.calls.route.length === 0 && nav.state() === "previewing", String(mock.calls.route.length));
     $$(doc, "#navConsent button").find(b => /Not now/.test(txt(b))).click();
     check("Not now: no route, the app is back, nothing was sent", (await pending) === null && mock.calls.route.length === 0 && nav.state() === "idle" && $(doc, "#navView").hidden);
-    const city = nav.search("kettleman")[0];
+    const CITY = api.data.DESTS.find(d => d.m > 150 && d.m < 220 && /^[A-Za-z]+$/.test(d.name));
+    const city = nav.search(CITY.name.toLowerCase())[0];
     nav.preview(city); await wait(150);
     $$(doc, "#navConsent button").find(b => /Not now/.test(txt(b))).click(); await wait(100);
-    check("Not now on a place on I-15 still sets the I-15 countdown", api.S.dest && /Kettleman/.test(api.S.dest.name), JSON.stringify(api.S.dest));
+    check("Not now on a place on I-15 still sets the I-15 countdown", api.S.dest && api.S.dest.name === CITY.name, JSON.stringify(api.S.dest));
     api.trip && api.trip.clearDest();
     setConsent(api, "yes");
     // --- the preview, with MapLibre blocked (no tiles: the sketch and the list)
@@ -329,7 +345,7 @@ const SCENARIOS = {
     const mins = Math.round(route.duration_s / 60);
     check("summary: travel time, distance and the arrival clock", new RegExp(`${mins} min`).test(body) && new RegExp(`${route.distance_mi.toFixed(1)} mi`).test(body) && body.includes("Arrive " + new Date(T + route.duration_s * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })), body);
     check("summary: Mostly on I-15 (N mi), from snapping the route to the I-15 line", /^.*Mostly on I-15 \((6|7) mi\)/.test(body), body);
-    check("the title shows the destination and its address", /Hollywood Way Diner/.test(txt($(doc, ".nav-pv-who"))) && /300 N Hollywood Way/.test(txt($(doc, ".nav-pv-who"))));
+    check("the title shows the destination and its address", /Outer Highway Diner/.test(txt($(doc, ".nav-pv-who"))) && /300 N Outer Highway/.test(txt($(doc, ".nav-pv-who"))));
     check("Start, Steps and Close are real buttons of 44 px or more", $$(doc, ".nav-pv-acts button").map(txt).join("|") === "Start|Steps|Close" && $$(doc, ".nav-pv-acts button").every(sizeOK) && sizeOK($(doc, ".nav-pv-x")));
     check("the attribution line is visible", /© OpenStreetMap contributors · OpenFreeMap · Routes: Geoapify/.test(txt($(doc, ".nav-attrib"))) && $(doc, ".nav-attrib").getBoundingClientRect().height > 0);
     await until(() => $(doc, "#navView").dataset.map === "failed" || $(doc, "#navView").dataset.map === "ready", 20000);
@@ -342,7 +358,7 @@ const SCENARIOS = {
     // --- steps
     $$(doc, ".nav-pv-acts button").find(b => /Steps/.test(txt(b))).click(); await wait(80);
     const stepRows = $$(doc, ".nav-step");
-    check("Steps lists every maneuver with an icon, words and a distance", !$(doc, ".nav-steps").hidden && stepRows.length === 8 && stepRows.every(r => r.querySelector("svg")) && /Take exit 155 toward Sunland Boulevard/.test(txt(stepRows[4])) && /mi|ft/.test(txt(stepRows[3])) && /Merge onto I-15 North/.test(txt(stepRows[3])) && /Arrive/.test(txt(stepRows[7])), stepRows.map(txt).join(" | "));
+    check("Steps lists every maneuver with an icon, words and a distance", !$(doc, ".nav-steps").hidden && stepRows.length === 8 && stepRows.every(r => r.querySelector("svg")) && /Take exit 154 toward Stoddard Wells Road/.test(txt(stepRows[4])) && /mi|ft/.test(txt(stepRows[3])) && /Merge onto I-15 North/.test(txt(stepRows[3])) && /Arrive/.test(txt(stepRows[7])), stepRows.map(txt).join(" | "));
     check("each icon is its own drawing (turn, merge, exit, arrive differ)", new Set(stepRows.map(r => r.querySelector("svg").innerHTML)).size >= 6);
     $(doc, ".nav-steps .nav-iconbtn").click(); await wait(50);
     check("the list closes again", $(doc, ".nav-steps").hidden);
@@ -401,7 +417,7 @@ const SCENARIOS = {
     const said = spy(api);
     const ev = eventsOf(api, ["nav:route", "nav:start", "nav:step", "nav:reroute", "nav:arrive", "nav:end", "place:announce"]);
     const mock = mockProvider(api); nav.setProvider(mock);
-    const dest = { name: "Hollywood Way Diner", address: "300 N Hollywood Way, Burbank, CA", lat: mock.made.pts.W[0], lon: mock.made.pts.W[1], kind: "poi", m: 151 };
+    const dest = { name: "Outer Highway Diner", address: "300 N Outer Highway, Victorville, CA", lat: mock.made.pts.W[0], lon: mock.made.pts.W[1], kind: "poi", m: 151 };
     const route = await nav.preview(dest);
     check("route ready", !!route && nav.state() === "previewing");
     // --- grammar, pure
@@ -426,13 +442,13 @@ const SCENARIOS = {
     nav.start();
     await wait(100);
     check("Start: GPS on, state navigating, nav:start once", nav.state() === "navigating" && api.S.mode === "gps" && ev["nav:start"].length === 1);
-    check("the pill on Drive now says Navigating", /Navigating/.test(txt($(doc, "#navSearch .nav-pill"))) && /Hollywood Way Diner/.test(txt($(doc, "#navSearch .nav-pill"))));
-    check("an I-15 destination also sets the Drive countdown (trip.js)", api.S.dest && api.S.dest.name === "Hollywood Way Diner" && api.S.dest.m === 151, JSON.stringify(api.S.dest));
+    check("the pill on Drive now says Navigating", /Navigating/.test(txt($(doc, "#navSearch .nav-pill"))) && /Outer Highway Diner/.test(txt($(doc, "#navSearch .nav-pill"))));
+    check("an I-15 destination also sets the Drive countdown (trip.js)", api.S.dest && api.S.dest.name === "Outer Highway Diner" && api.S.dest.m === 151, JSON.stringify(api.S.dest));
     const r0 = nav.simulate({ mph: 65, sync: true, until: 0.3 });
     check("a simulated drive emits synthetic fixes into the engine", r0.fixes >= 10 && nav.guide().stepIdx === 0 && nav.guide().along > 0.25);
     await wait(300);
     const status = nav.statusText();
-    check("the status hook says the destination and the next maneuver", /Turn right onto Oak Street in/.test(status) && /to Hollywood Way Diner/.test(status), status);
+    check("the status hook says the destination and the next maneuver", /Turn right onto Oak Street in/.test(status) && /to Outer Highway Diner/.test(status), status);
     check("and the app's own status line shows it, with a NAV pill", /Oak Street/.test(txt($(doc, "#statusText"))) && txt($(doc, "#statusPill")) === "NAV", txt($(doc, "#statusText")));
     check("the banner shows distance, instruction, the arrow and, since the next turn is under 0.3 mi later, a Then line", /Turn right onto Oak Street/.test(txt($(doc, ".nav-bn-text"))) && /\d/.test(txt($(doc, ".nav-bn-dist"))) && !!$(doc, ".nav-bn-ic svg") && !$(doc, ".nav-bn-then").hidden && /^Then turn left onto Olive Avenue$/.test(txt($(doc, ".nav-bn-then"))), txt($(doc, ".nav-banner")));
     check("the speed shows, and a speed limit sign when the step has one", $(doc, ".nav-speed b").textContent !== "--" && !$(doc, ".nav-limit").hidden && $(doc, ".nav-limit b").textContent === "35");
@@ -462,7 +478,7 @@ const SCENARIOS = {
     const pu = (s, st) => (prompts.find(p => p.id.endsWith(`:${s}:${st}`)) || {}).units;
     check("the units: 1,000 feet before the first turn, and the final adds then turn left", J(pu(1, "mid") || []) === "In 1,000 feet, turn right." && J(pu(1, "final") || []) === "Turn right. Then turn left.", J(pu(1, "mid") || []) + " / " + J(pu(1, "final") || []));
     check("the merge names the highway as its own unit", J(pu(3, "mid") || []) === "In 1,000 feet, merge onto I-15." && (pu(3, "mid") || []).join("|") === "In 1,000 feet,|merge|onto|I-15.", (pu(3, "mid") || []).join("|"));
-    check("the exit: 2 miles, then 1 mile, then the final, by its number", J(pu(4, "far") || []) === "In 2 miles, take exit 155." && J(pu(4, "mid") || []) === "In 1 mile, take exit 155." && J(pu(4, "final") || []) === "Take exit 155.", J(pu(4, "far") || []));
+    check("the exit: 2 miles, then 1 mile, then the final, by its number", J(pu(4, "far") || []) === "In 2 miles, take exit 154." && J(pu(4, "mid") || []) === "In 1 mile, take exit 154." && J(pu(4, "final") || []) === "Take exit 154.", J(pu(4, "far") || []));
     check("no street name or place name is ever spoken", prompts.every(p => !/Oak|Olive|Main|Sunland|Hollywood|toward/i.test(p.text)));
     check("each prompt's units joined with spaces are exactly its words", prompts.every(p => p.units && p.units.join(" ") === p.text));
     const inBank = new Set(bank.units);
@@ -482,13 +498,13 @@ const SCENARIOS = {
     check("not arrived yet at 0.12 mi out", arrivedBefore === 0 && nav.state() === "navigating");
     nav.simulate({ mph: 65, sync: true, until: 1e9 });
     await wait(300);
-    check("arrival fires once, with the destination", ev["nav:arrive"].length === 1 && ev["nav:arrive"][0].dest.name === "Hollywood Way Diner" && nav.state() === "arrived");
+    check("arrival fires once, with the destination", ev["nav:arrive"].length === 1 && ev["nav:arrive"][0].dest.name === "Outer Highway Diner" && nav.state() === "arrived");
     const arr = T.log().filter(x => /:arrive$/.test(x.id));
     check("the arrival lines: You have arrived. and the side", arr.length === 1 && arr[0].units.join("|") === "You have arrived.|Your destination is on the right." && arr[0].now === true);
-    check("the arrival card shows the destination and Done", $(doc, "#navView").dataset.mode === "arrived" && /You have arrived/.test(txt($(doc, ".nav-arrived"))) && /Hollywood Way Diner/.test(txt($(doc, ".nav-arrived"))) && /on the right/.test(txt($(doc, ".nav-arrived"))) && /Done/.test(txt($(doc, ".nav-arrived"))));
+    check("the arrival card shows the destination and Done", $(doc, "#navView").dataset.mode === "arrived" && /You have arrived/.test(txt($(doc, ".nav-arrived"))) && /Outer Highway Diner/.test(txt($(doc, ".nav-arrived"))) && /on the right/.test(txt($(doc, ".nav-arrived"))) && /Done/.test(txt($(doc, ".nav-arrived"))));
     for (let i = 0; i < 6; i++) T.fix({ lat: dest.lat, lon: dest.lon, accuracy: 6, speed: 0, heading: 90, t: T0 + 999999 + i * 1000 });
     check("more fixes at the door do not fire it again", ev["nav:arrive"].length === 1 && T.log().filter(x => /:arrive$/.test(x.id)).length === 1);
-    check("the status line says arrived", /Arrived at Hollywood Way Diner/.test(nav.statusText()));
+    check("the status line says arrived", /Arrived at Outer Highway Diner/.test(nav.statusText()));
     $(doc, ".nav-arrived .primary").click(); await wait(150);
     check("Done (End) returns to the normal app", nav.state() === "idle" && $(doc, "#navView").hidden && $(doc, "#navBanner").hidden && win.getComputedStyle($(doc, ".tabs")).display !== "none" && ev["nav:end"].length === 1 && nav.route() === null && nav.dest() === null && nav.statusText() === "");
     check("the countdown nav set is gone again", !api.S.dest);
@@ -605,10 +621,10 @@ const SCENARIOS = {
     fakeGeo(win, NEARBY);
     api.setMode("gps"); api.setPosition(150, { dir: "N", speed: 0, jumped: true });
     const mock = mockProvider(api); nav.setProvider(mock);
-    const dest = { name: "Hollywood Way Diner", address: "300 N Hollywood Way, Burbank, CA", lat: mock.made.pts.W[0], lon: mock.made.pts.W[1], kind: "poi", m: 151 };
+    const dest = { name: "Outer Highway Diner", address: "300 N Outer Highway, Victorville, CA", lat: mock.made.pts.W[0], lon: mock.made.pts.W[1], kind: "poi", m: 151 };
     if (v === "search" || v === "gate") {
-      api.store.set("nav:recent", [{ name: "Costco Burbank", address: "1051 W Burbank Blvd, Burbank", lat: 34.18, lon: -118.33, kind: "poi" }, { name: "Sacramento", address: "On I-15", lat: 38.58, lon: -121.5, kind: "city", m: 519 }]);
-      api.store.set("nav:fav", { home: { name: "Home: 12 Oak St", address: "Burbank", lat: 34.2, lon: -118.3, kind: "address" }, work: null });
+      api.store.set("nav:recent", [{ name: "Costco Victorville", address: "14555 Valley Center Dr, Victorville", lat: 34.4712, lon: -117.3498, kind: "poi" }, { name: "Barstow", address: "On I-15", lat: 34.889, lon: -117.006, kind: "city", m: 184.7 }]);
+      api.store.set("nav:fav", { home: { name: "Home: 12 Oak St", address: "Victorville", lat: 34.52, lon: -117.31, kind: "address" }, work: null });
       nav.openSearch(v === "gate" ? "costco" : "");
       if (v === "gate") await wait(450);
       await wait(200);
