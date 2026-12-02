@@ -610,7 +610,7 @@ const N = {
   said: new Set(), plans: new Map(), lastPromptT: -1e9,
   offCount: 0, rerouting: false, lastRerouteT: -1e9, rerouteN: 0, offlineSaid: false, wantReroute: false, rctrl: null,
   startedAt: 0, startAlong: 0, arrivedAt: 0,
-  muted: false, setDest: null, i5: null, log: [],
+  muted: false, setDest: null, onRoad: null, log: [],
   sim: null,
 };
 let clockFn = () => Date.now();

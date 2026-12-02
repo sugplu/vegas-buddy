@@ -33,7 +33,7 @@ OUT = os.path.join(ROOT, "tools", "fixtures", "gps")
 
 
 def load_route():
-    s = open(os.path.join(ROOT, "data", "i5.js"), encoding="utf-8").read()
+    s = open(os.path.join(ROOT, "data", "road.js"), encoding="utf-8").read()
     return json.loads(s[s.index("{"): s.rindex("}") + 1])["route"]
 
 

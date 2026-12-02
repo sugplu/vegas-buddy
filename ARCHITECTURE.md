@@ -1,9 +1,53 @@
-# I-5 Buddy architecture (v2)
+# Vegas Buddy architecture
+
+Vegas Buddy 1.0.0 is a fork of I-5 Buddy 3.1.7 (same engine, new road): Interstate 15 from I-8 in San Diego to the
+US-95 / I-11 interchange just north of downtown Las Vegas, California and Nevada, both directions.
+
+## What is different from the engine described below (read this first)
+
+The rest of this file is I-5 Buddy's architecture with the names changed. It is still right about the module
+contract, events, containers, voice queue, rides, the 3D map and testing. These parts are different in Vegas Buddy:
+
+- **The road does not start at mile 0.** California's exit numbers count from the south end of State Route 15 at
+  I-5; I-15 itself begins at I-8, near exit 6. `data.MIN_M` (about 5.63) is the first corridor mile, `data.MAX_M`
+  (about 338.2) the last, `data.LEN_M` the length (about 333 miles). Use them, never 0 or a fixed length.
+- **Two states.** `STATES` = California (0 to 295.85) and Nevada (295.85 to 338.2); a Nevada exit number is
+  `m - STATES[1].from`. State badges, "Welcome to Nevada" and `state:enter` are live. Token `--st-nv`.
+- **Ends and joins come from the data.** `ENDS.S` = "San Diego" / "the south end of I-15 in San Diego", `ENDS.N` =
+  "Las Vegas" / "downtown Las Vegas" (tools/build.py `ENDS`). `data.JOINS` lists the freeways that bring Los Angeles
+  drivers onto I-15 (CA-91, CA-60, I-10, CA-210, I-215); the welcome card's "Where do you get on?" chips use it
+  (main.js `startFrom`, `lookFrom`), so the wording never assumes everyone starts in San Diego.
+- **Regions**: `sd`, `ie`, `hd`, `mj`, `lv` (js/data.js `REGION_LIST`).
+- **English only.** js/i18n.js keeps the engine's exports but the language is always "en": no es.json, no Spanish road
+  data, no language setting. Everything below about Spanish, Estrella and `*_es` fields describes the engine, not this app.
+- **No California missions.** js/missions.js, the mission passport and `content/missions.json` are gone; `data.MISSIONS`
+  is always `[]` (the hooks in main.js, nav.js and map3d.js stay and do nothing). Turn-offs (`detour`) still work for
+  any place.
+- **No Ask Buddy answers.** data/ask.js is not built (it was written by a language model from I-5 content).
+- **No recorded voice.** js/voice.js `RECORDED = false`: the device voice reads everything and nothing is fetched
+  from `voice/`. Recording a set: see README ("Voice").
+- **No App Store hooks.** `native.STORE_ID` is "": no Safari banner, no "Get the iPhone app" badge, no Rate row, no
+  update check, no Universal Links file. get/index.html is a plain page. No "New in" card (`FIRST_RELEASE`).
+- **No SEO pages** (town/, drive/, rest-areas/, grapevine/, es/, sponsor.html, the sitemap).
+- **Live road info.** Weather (weather.gov) covers both states. Traffic, chain controls, signs and cameras are
+  California only (CHP, Caltrans districts 11 and 8). In Nevada js/live.js says on screen that it has no Nevada data
+  (`trCoverage`), never "no crashes reported". The server routes (`/api/traffic`, `/api/chains`, `/api/feedback`,
+  `/api/geo/*`) belong to a separate Worker, `~/Dominares/ship/vegas-buddy-worker` (not deployed yet): until it is,
+  those requests fail quietly and the app says traffic is not available.
+- **The map frames the road**, not the whole states (js/map.js).
+- **Content** comes from `~/Dominares/ship/vegas-buddy-content/*.json` (copied into content/v2/ by tools/build.py);
+  there is no fact-check gate file as in I-5 Buddy.
+- **Names**: storage prefix `vgb:`, data file `data/road.js` (`window.ROADDATA`), test handle `window.VBUDDY`, native
+  plugin `BuddyNative`, caches `vgb-v<version>`, `vgb-photos`.
+
+---
+
+# The engine (from I-5 Buddy 3.1.7)
 
 A static PWA, no build step, no dependencies. Plain ES modules. Hosted on GitHub Pages. Targets iOS Safari 15+ and
 Chrome on Android 100+, and must keep working offline (except live data). Trip data stays on the phone; the only
-network calls are the static files, opt-in live data (weather.gov, Caltrans, and `/api/traffic` on i5.dominares.org:
-CHP incidents and Caltrans lane closures for all of I-5, so the request carries no location), feedback the user sends
+network calls are the static files, opt-in live data (weather.gov, Caltrans, and `/api/traffic` on vegas.dominares.org:
+CHP incidents and Caltrans lane closures for all of I-15, so the request carries no location), feedback the user sends
 (`/api/feedback`), Wikimedia photos already in `img/`, map pictures (terrain and basemap tiles) only while the 3D
 map or a route is open, the natural voice's recordings (`voice/`, fetched as they are needed), and, only after the
 one-time notice, place searches and routes (`/api/geo/search`, `/api/geo/route`: the words typed, the position rounded
@@ -17,13 +61,13 @@ index.html            markup and containers (its head keeps the browser's instal
 privacy.html          the privacy notice: a standalone page on app.css (linked from Settings > About, the feedback sheet,
                       the welcome card's byline and the last line of Drive, so a link that says Privacy is on the first screen)
 support.html          the support page (the App Store listing's Support URL): help, contact, "Get the app"
-get/index.html        i5.dominares.org/get, the one link to share: an iPhone or iPad goes straight to the App Store; Android
+get/index.html        vegas.dominares.org/get, the one link to share: an iPhone or iPad goes straight to the App Store; Android
                       gets a short page (Google Play is coming, the web app today), computers the App Store badge, the web
                       app and a QR code of the link
 app.css               core styles and design tokens (night = default, day = [data-theme="light"])
 css/<module>.css      one stylesheet per module, using ONLY the tokens from app.css
-data/i5.js            window.I5DATA (generated by tools/build.py; never edit by hand)
-data/ask.js           window.I5ASK, Ask Buddy's offline answers (generated by tools/ask.py from content/ask.json; never edit by
+data/road.js            window.ROADDATA (generated by tools/build.py; never edit by hand)
+data/ask.js           window.ROADASK, Ask Buddy's offline answers (generated by tools/ask.py from content/ask.json; never edit by
                       hand): 4-6 questions passengers ask about each place, stretch and mission, answered only from the app's
                       own text. Loaded on demand by js/listen.js (a few seconds after start, and when the mic opens), NOT in
                       sw.js SHELL, so the all-or-nothing install stays small; the service worker keeps it once fetched
@@ -33,7 +77,7 @@ js/i18n.js            the words (3.1.0): picks the language (?lang=, the saved c
                       t(key, vars), en(key), loc(orig) for Intl, applyDom() for index.html's data-i18n marks, setLang(),
                       localizeData(D) (called by data.js)
 i18n/en.json          every user-facing string, by key ("main.start_gps"); i18n/es.json the same keys (empty = English shows)
-data/i5.es.js         window.I5DATA_ES, the Spanish names and stories (tools/build.py); loaded only in Spanish, NOT in SHELL
+data/i5.es.js         window.ROADDATA_ES, the Spanish names and stories (tools/build.py); loaded only in Spanish, NOT in SHELL
 js/data.js            road data + helpers (corridor miles, sides, services, cams, regions)
 js/geo.js             GPS -> corridor mile, bearings, sun altitude
 js/voice.js           speech queue + chime; the natural voice: speechUnits/unitKey, clips from voice/<id>/, joined and played
@@ -62,7 +106,7 @@ sw.js                 offline cache: SHELL (the app's files) and PAGES (support.
                       only the app's own address falls back to the app shell, and an unsaved page goes to the app
 ```
 
-## Scope: which stretch of I-5
+## Scope: which stretch of I-15
 
 The app covers the states listed in `SCOPE` in `tools/build.py`: `["CA"]` since 2026-11-11, so the road runs from
 the Mexico border at San Ysidro to the Oregon line, 797 miles. The data says so itself (`data.SCOPE`, `data.STATES`,
@@ -78,7 +122,7 @@ the Mexico border at San Ysidro to the Oregon line, 797 miles. The data says so 
 
 ## Units and directions
 
-- `m` = corridor mile: miles from the Mexico border along northbound I-5, 0 to `data.MAX_M` (796.97, the Oregon line).
+- `m` = corridor mile: miles from the Mexico border along northbound I-15, 0 to `data.MAX_M` (796.97, the Oregon line).
   In California it is the exit number. When the build covers more states, each one's exit numbers continue from the
   previous state's end: CA 0 to 797, OR 797 to 1105 (OR exit = m - 797), WA 1105 to 1382 (WA exit = m - 1105).
   Use `data.localMile(m)` and `data.exitName(st, ref)`.
@@ -88,7 +132,7 @@ the Mexico border at San Ysidro to the Oregon line, 797 miles. The data says so 
   Use `data.sideWord(place, S.dir)` to get `"left" | "right" | ""`.
 - `data.aheadOf(m, dir, x)`: signed miles from m to x in the travel direction (positive = still ahead).
 
-## Data (`window.I5DATA`, re-exported by js/data.js)
+## Data (`window.ROADDATA`, re-exported by js/data.js)
 
 | export | shape |
 | --- | --- |
@@ -104,7 +148,7 @@ the Mexico border at San Ysidro to the Oregon line, 797 miles. The data says so 
 | `SERVICES` | `{m, st, ref, fuel[], fuelN, ev[], evN, food[], foodN, sleep[], sleepN}` per exit (brand names) |
 | `REST` | `{m, name, side, kind: "rest_area" or "services", toilets, status?, src?, checked?, until?}` (`status`: closed, partial or truck_only, from Caltrans QuickMap via tools/rest_status.py; read it with `restStatus(r)`, which drops it after `until` and `REST_STATUS_DAYS` (7) after `checked`, the day Caltrans was read, and never trusts one without `checked`; build.py leaves out rest stops with no real name: "Water", "Rest area", "Services") |
 | `CAMS` | `{m, name, near, img (live JPEG URL), by: "Caltrans", d?: Caltrans district}` (`by: "WSDOT"` only when Washington is covered; Oregon has none) |
-| `DISTRICTS` | Caltrans districts on I-5 `[{d: "02", from, to}]` (corridor miles) |
+| `DISTRICTS` | Caltrans districts on I-15 `[{d: "02", from, to}]` (corridor miles) |
 | `ELEV` | feet at each whole corridor mile (index = mile) |
 | `OUTLINE` | `[{st, pts: [[lat, lon], ...]}]` simplified state rings: the covered states plus their neighbours, for context (now CA with OR, NV, AZ) |
 | `ROUTE` | `[[m, lat, lon], ...]` simplified corridor line |
@@ -126,13 +170,13 @@ road `m` is that end and `dist` grows), `coordAt(m) -> [lat, lon]`, `bearingAt(m
 
 ## Off the road, and the end of the road (main.js)
 
-Two GPS fixes in a row more than 1.2 miles from I-5 (or 1.5 times the fix's accuracy) set `S.offRoute`: the marker
-stays at the last mile on the road, the pill says OFF I-5 and the status line "Not on I-5 right now. Narration
+Two GPS fixes in a row more than 1.2 miles from I-15 (or 1.5 times the fix's accuracy) set `S.offRoute`: the marker
+stays at the last mile on the road, the pill says OFF I-15 and the status line "Not on I-15 right now. Narration
 paused." The narrator says nothing while `S.offRoute` is true, and modules must not either (except what the user asks
 for). If that fix is past an end of the covered road (beyond the latitude of the line's last point, with the last mile
 on the road within 3 miles of that end), the pill says THE END, the status line "Past the Oregon line. Narration
 paused." (`Past ${ENDS.N.long}`; "Past the Mexico border" at San Ysidro), the next card "You made it to the Oregon
-line", and, if this GPS session drove there, it says once "That's the Oregon line, the end of the road for I-5 Buddy.
+line", and, if this GPS session drove there, it says once "That's the Oregon line, the end of the road for Vegas Buddy.
 Thanks for riding along." (speech id `end-of-road`). A fix that bounces back near the line does not repeat it; only
 driving back onto the road more than 3 miles from that end lets it be said again. Ending the trip clears `S.offRoute`.
 
@@ -152,7 +196,7 @@ driving back onto the road more than 3 miles from that end lets it be said again
   question, mission or destination keeps its English in a non-enumerable `en` (`p.en.name`): Ask Buddy and anything else
   that must match English reads that.
 - Which language a phone starts in (the 3.1.0 ship rule, Joseph 2026-11-21): `?lang=` (saved), else the saved choice, else
-  a NEW install follows the phone (`es*` = Spanish); a phone with any `i5b:` key from before 3.1.0 (`store.RETURNING`, read
+  a NEW install follows the phone (`es*` = Spanish); a phone with any `vgb:` key from before 3.1.0 (`store.RETURNING`, read
   before anything is saved, and no open first-run question `langAsk`) keeps English, saved, until Spanish is picked in
   Settings. `tools/test-i18n.html?s=default&phone=es|en` (run_tests.py starts that page with `--accept-lang=es-MX,es`).
 - Voices: `voice.settingKey` is the settings field of the picked device voice for this language (`voice` / `voiceEs`);
@@ -160,9 +204,9 @@ driving back onto the road more than 3 miles from that end lets it be said again
   (3.1.0: `voice/estrella/`, made by `tools/voice/make.py --lang es` from `tools/voice/units-es.json`; numbers and route
   names said in Spanish words by `tools/voice/spoken_es.py`). A Spanish line plays Estrella's clips when every unit has
   one, else the device's Spanish voice reads it; English recordings never play in Spanish. Each voice has its own offline
-  cache (`i5b-voice-<id>`, kept across releases by sw.js).
+  cache (`vgb-voice-<id>`, kept across releases by sw.js).
 - Spanish turn-by-turn (js/nav.js): the same steps in Spanish word order, a highway unit with its article joined to
-  "hacia" or "a" ("hacia la Highway 41.", "a la I-5.": no clip is a lone one-syllable word), "Luego," before the next
+  "hacia" or "a" ("hacia la Highway 41.", "a la I-15.": no clip is a lone one-syllable word), "Luego," before the next
   maneuver; with Say street names on, the Spanish prompt with the street for the phone's voice (the provider's words are
   English). A turn-off in Spanish: "la Highway 76 va unas 4.5 millas al este hacia ..." (data.js `roadSaid`, `towardSaid`).
 - Stories for kids: `settings.kidStories`; `narrator.storyOf(p)` (the kids text or the text) and `narrator.moreOf(p)` (the
@@ -186,7 +230,7 @@ api = {
   settings,     // {narr, zoneNarr, chat, lead, rate, voice, voiceEs, cats:Set, kid, kidStories, chime, live: null|true|false, theme}
   saveSettings, // persist settings and emit "settings"
   bus,          // bus.on(evt, fn) -> unsubscribe; bus.emit(evt, data)
-  store,        // store.get(key, fallback) / store.set(key, value) / store.del(key)  (localStorage, "i5b:" prefix)
+  store,        // store.get(key, fallback) / store.set(key, value) / store.del(key)  (localStorage, "vgb:" prefix)
   voice,        // voice.say(text, {id, prio 0-3, now, chime: true|"alert"|"success", check, onstart, onend}) -> Promise<bool spoken>
                 //   now:true interrupts and goes first, but KEEPS queued urgent items (prio >= 2) and re-queues an
                 //   interrupted urgent item after itself; lower-prio queued items are dropped (resolve false).
@@ -211,7 +255,7 @@ A module may attach its own public API to `api` (for example `api.live = {weathe
 | event | payload | when |
 | --- | --- | --- |
 | `pos` | `{m, prevM, dir, speed, offRoute, jumped}` | every position update (GPS fix, demo tick, manual move). `jumped` = teleport, not driving. |
-| `fix` | `{lat, lon, accuracy, m, dist, offRoute, fuzzy?}` | main.js: every GPS reading, on I-5 or off it (`offRoute` = this fix is far from I-5; `fuzzy` = over 1500 m, not used for the position) |
+| `fix` | `{lat, lon, accuracy, m, dist, offRoute, fuzzy?}` | main.js: every GPS reading, on I-15 or off it (`offRoute` = this fix is far from I-15; `fuzzy` = over 1500 m, not used for the position) |
 | `mission:near` | `{place, n, dist, offRoute}` | main.js: a GPS fix within 2 miles of a mission (`place` = the `data.MISSIONS` entry, `dist` in miles) |
 | `mission:stamp`, `mission:unstamp`, `mission:visit` | `{place, n, how?}` | missions.js: a mission stamp (`how` "gps" or "self"), a tap stamp taken back, arriving within 300 m |
 | `mode` | `"off" or "gps" or "demo" or "manual"` | tracking mode changes |
@@ -229,7 +273,7 @@ A module may attach its own public API to `api` (for example `api.live = {weathe
 | `place:sheet` | `{place, sheet, acts}` | main.js built a place details sheet; a module may append buttons to `acts` |
 | `ride` | `{ride}` | ride.js: the user picked or changed their ride (see `api.ride`) |
 | `ride:state` | `{state}` | ride.js: the ride started moving, rests awake, or fell asleep (`"moving"`, `"idle"`, `"sleepy"`) |
-| `traffic` | `{incidents, updated, sources}` | live.js: a fresh traffic list arrived. `incidents`: every incident on the corridor (within 0.5 mi of I-5), each `{id, ids, source, kind, title, detail, lat, lon, started, dir, until, m, d, old, asOf}` (`d` = miles ahead in your direction, negative behind, null without a position; `old` = not current, either the whole list is old or it is a CHP item kept while CHP is not answering; `asOf` = when it was last confirmed, ms); `updated`: ISO string; `sources`: `{chp, caltrans}` |
+| `traffic` | `{incidents, updated, sources}` | live.js: a fresh traffic list arrived. `incidents`: every incident on the corridor (within 0.5 mi of I-15), each `{id, ids, source, kind, title, detail, lat, lon, started, dir, until, m, d, old, asOf}` (`d` = miles ahead in your direction, negative behind, null without a position; `old` = not current, either the whole list is old or it is a CHP item kept while CHP is not answering; `asOf` = when it was last confirmed, ms); `updated`: ISO string; `sources`: `{chp, caltrans}` |
 | `live:update` | snapshot | live.js: a weather / alerts / chain refresh finished (roadahead.js redraws its forecast chips) |
 
 ### Containers owned by each module (do not touch other markup)
@@ -243,17 +287,17 @@ A module may attach its own public API to `api` (for example `api.live = {weathe
 | listen.js | `#micBtn` (header button, hidden until supported); may append an overlay element to `document.body` |
 | roadahead.js | `#roadAhead` (Ahead, at the top; on Drive until 3.0.2) |
 | feedback.js | `#feedbackRow` (Settings > About), `#feedbackSheet` |
-| share.js | `#shareBtn` (header button; css hides it below 380 px wide, where it wrapped the title), `#shareRow` (Settings > About, right after `#feedbackRow`: a "Share I-5 Buddy" button at every width), `#shareSheet`, buttons it appends to a place sheet's `acts` (via `place:sheet`) |
+| share.js | `#shareBtn` (header button; css hides it below 380 px wide, where it wrapped the title), `#shareRow` (Settings > About, right after `#feedbackRow`: a "Share Vegas Buddy" button at every width), `#shareSheet`, buttons it appends to a place sheet's `acts` (via `place:sheet`) |
 | missions.js | `#missionCard` (Drive, under the next-landmark card), `#missionsPassport` (top of `#view-passport`; trip.js draws the rest under it and never removes it), `#missionSheet`, a "Mission page" button on a mission place's sheet (via `place:sheet`) |
 | ride.js | `#rideSlot` (on the Drive sign, beside the mile), `#rideInvite` (under the sign: the one-time "Pick your ride?"), `#rideRow` (Settings > Display), `#rideSheet` |
 
 ### Traffic, Road ahead, feedback and share (2.5.0)
 
 **Traffic (js/live.js).** While live info is on, the page is visible, the phone is online and the corridor mile is known, the
-module fetches `GET /api/traffic` (relative on i5.dominares.org, else `https://i5.dominares.org/api/traffic`) now and every
+module fetches `GET /api/traffic` (relative on vegas.dominares.org, else `https://vegas.dominares.org/api/traffic`) now and every
 2 minutes, with a 10 s timeout. It is its own fetch path: it never touches `fails`, the 2-minute weather rule or the
 "Live info unavailable" footer, and a failure is silent (the last good copy stays, saved under `live:traffic`, dropped after
-an hour). The request carries no location: the answer is the whole California I-5 list and the phone does the filtering.
+an hour). The request carries no location: the answer is the whole California I-15 list and the phone does the filtering.
 `parseTraffic` normalises it (junk dropped, unknown `kind` becomes `other`, bad `dir` becomes null); `snapTraffic` snaps each
 incident with `geo.locate`, keeps those within 0.5 mi of the line and folds the same event reported twice (same kind,
 direction, words and place) into one entry that remembers every id (`ids`).
@@ -302,11 +346,11 @@ If the sheet is closed and reopened while a send is still on its way, the answer
 run whichever form is showing: a reopened form that still holds the sent message shows the thanks, one the person has started
 changing keeps its new text (saved again as the draft) and gets its Send button back.
 
-**Share (js/share.js).** The header button (below 380 px wide it is hidden, and Settings > About's `#shareRow` button does the same at every width) uses `navigator.share({title: "I-5 Buddy", text, url: "https://i5.dominares.org/get"})` (since 2.5.6 the app is shared as the /get link, which takes an iPhone or iPad straight to the App Store; the invitation and Copy link use it too, in the browser and in the iPhone app);
+**Share (js/share.js).** The header button (below 380 px wide it is hidden, and Settings > About's `#shareRow` button does the same at every width) uses `navigator.share({title: "Vegas Buddy", text, url: "https://vegas.dominares.org/get"})` (since 2.5.6 the app is shared as the /get link, which takes an iPhone or iPad straight to the App Store; the invitation and Copy link use it too, in the browser and in the iPhone app);
 without Web Share, or when it fails for any reason except the user cancelling (AbortError) or a share already being open
 (InvalidStateError, a double tap: nothing more happens), `#shareSheet` opens (copy link, invite message,
 Text message `sms:?&body=`, Email `mailto:`, Copy). A "Share" button is appended to each place sheet's `acts` through the
-`place:sheet` event and shares `{place.name, first sentence, https://i5.dominares.org/#place=<id>}`. The first sentence ends at a period or question mark
+`place:sheet` event and shares `{place.name, first sentence, https://vegas.dominares.org/#place=<id>}`. The first sentence ends at a period or question mark
 that really ends one: not after a lone capital initial ("J. B. Lankershim", "B.F. Sisk Dam") or an abbreviation (Dr, St, Mt, U.S, Gov
 and so on), and the next character must start a sentence (found by looping over matches: no regex lookbehind, which iOS 15.0 to
 15.3 cannot parse); at most about 140 characters. `#place=<id>` deep links
@@ -328,12 +372,12 @@ https://apps.apple.com/us/app/i-5-buddy/id6834991531 (id 6834991531). The websit
   plain link to the App Store page in a new tab. Never when `native.NATIVE`. Settings > Offline still says how to add the page
   to the Home Screen. The badge is Apple's file, unmodified (`icons/app-store-badge.svg`, black, US English, in SHELL so it
   works offline), shown 44 px tall (Apple's minimum is 40) with a quarter of its height clear around it.
-- **i5.dominares.org/get** (`get/index.html`): an inline script in its head sends an iPhone or iPad to the App Store at once
+- **vegas.dominares.org/get** (`get/index.html`): an inline script in its head sends an iPhone or iPad to the App Store at once
   (`location.replace`, not when the phone says it is offline), with the badge as the visible way there; Android gets "coming to
   Google Play, use it in Chrome today" with Open the web app and a call for testers (support@dominares.org); everything else,
   and any browser without JavaScript, gets the badge, Open the web app and a QR code of the link (a static SVG; see the comment
   beside it). Its files are relative to the site root (`../`), so it works at /get/ and at /get (GitHub Pages redirects that
-  to /get/; the Worker keeps the redirect on i5.dominares.org). The share button links here.
+  to /get/; the Worker keeps the redirect on vegas.dominares.org). The share button links here.
 - **manifest.webmanifest** names the iPhone app in `related_applications` with `prefer_related_applications: false` (the
   web app stays the one browsers offer to install), and index.html's JSON-LD holds a `MobileApplication` for it beside the
   `WebApplication` (no ratings or reviews until there are some).
@@ -346,31 +390,31 @@ https://apps.apple.com/us/app/i-5-buddy/id6834991531 (id 6834991531). The websit
 
 ### Missions, turn-offs and the update notice (2.6.0)
 
-**Turn-offs (detours).** A place with `detour` is a few miles off I-5 (the missions near I-5). tools/build.py puts it at its
+**Turn-offs (detours).** A place with `detour` is a few miles off I-15 (the missions near I-15). tools/build.py puts it at its
 exit's mile and never visible from the road. The narrator announces it at the exit: "In about 2 miles, at exit 54, Highway 76
 heads about 5 miles east to Mission San Luis Rey." (`data.detourSentence`), never "on your left/right" (`sideWord` is empty
 for it, so "What's on my left" skips it too). Drive's next card, Up next, Ahead and the place sheet show
 `data.detourShort`: "Detour: 5 mi east at exit 54A". Driving past the exit does not stamp it: `narrator.stampNear` stamps
-it when a GPS fix comes within half a mile (on I-5 or off it), and its sheet has "I went there" (`narrator.stampSelf`). A region badge
-(trip.js) asks only for the landmarks on I-5: a region is complete without its turn-offs.
+it when a GPS fix comes within half a mile (on I-15 or off it), and its sheet has "I went there" (`narrator.stampSelf`). A region badge
+(trip.js) asks only for the landmarks on I-15: a region is complete without its turn-offs.
 
-**Off I-5 near a mission.** main.js sends `fix` for every GPS reading and `mission:near` within 2 miles of a mission. While
-off I-5 near one (`S.nearMission`), the pill says GPS and the status line "Near Mission X" instead of "Not on I-5 right now";
+**Off I-15 near a mission.** main.js sends `fix` for every GPS reading and `mission:near` within 2 miles of a mission. While
+off I-15 near one (`S.nearMission`), the pill says GPS and the status line "Near Mission X" instead of "Not on I-15 right now";
 narration stays paused as usual (only the missions module's welcome speaks).
 
 **js/missions.js** (adapted from the Buddy engine's module; test page `tools/test-missions.html`). Reads `data.MISSIONS`
-and links each mission to its I-5 turn-off place (`mission: n`). Passport at the top of the Passport tab (21 stamps in
+and links each mission to its I-15 turn-off place (`mission: n`). Passport at the top of the Passport tab (21 stamps in
 founding order; GPS within 300 m with accuracy under 400 m, or "I visited" in the mission page, drawn dashed; store keys
 `missionStamps`, `missionWelcome`). The Drive card: "You are at Mission X" (live GPS within 300 m, anywhere in California;
 one spoken welcome per visit, only with narration on, `mission:<n>:visit`, not again at the same mission for 4 hours),
 "Mission X is 1.4 miles away" while driving within 2 miles, else the nearest two missions when one is within 40 miles.
 Directions: maps.apple.com on Apple devices and in the iPhone app, else Google Maps. A mission's "I visited" also stamps its
-I-5 place, and "I went there" on the place stamps the mission. `api.missions` = `{nearest, list, stamps, progress, open,
+I-15 place, and "I went there" on the place stamps the mission. `api.missions` = `{nearest, list, stamps, progress, open,
 visited, fact, directions, state, check}`.
 
-**Update notice.** (a) The new-version bar (`#updateBar`, website only: the service worker) reads "A new version of I-5 Buddy
-is ready. Reload to get it." (b) `store.RETURNING` is true when any `i5b:` key was saved before this launch; main.js then
-shows `#whatsNew` once, above the next card so it is on the first screen (3.0.7: "New in I-5 Buddy 3.0.7: ask about the
+**Update notice.** (a) The new-version bar (`#updateBar`, website only: the service worker) reads "A new version of Vegas Buddy
+is ready. Reload to get it." (b) `store.RETURNING` is true when any `vgb:` key was saved before this launch; main.js then
+shows `#whatsNew` once, above the next card so it is on the first screen (3.0.7: "New in Vegas Buddy 3.0.7: ask about the
 places you pass", main.js `WHATS_NEW`, Got it, stored as `whatsNew` = `"3.0.7-ask-buddy"`; without voice commands the Ask
 Buddy line is left out and the title is "calmer directions and clearer words". Before: 3.0 `"3.0.0-voice-gps"`, 2.6.0
 `"2.6.0-missions"`). A first visit stores it at once, so new users never see it. The iPhone app keeps localStorage through an
@@ -459,7 +503,7 @@ back; `close()` runs `map.remove()` and also happens when you leave the Map tab 
 host is blocked, so the 3D view always lands in that fallback (with or without WebGL).
 
 What it draws: OpenFreeMap's `liberty` style (darkened colour by colour at night, since MapLibre has no dark switch), Terrarium terrain from
-`s3.amazonaws.com/elevation-tiles-prod` (exaggeration 1.4) with a hillshade and sky, the I-5 line from `data.ROUTE` with a glow,
+`s3.amazonaws.com/elevation-tiles-prod` (exaggeration 1.4) with a hillshade and sky, the I-15 line from `data.ROUTE` with a glow,
 landmark pins (a circle layer in four tiers by zoom; the closest-spaced tier only appears when zoomed in; tap one for
 `api.ui.placeSheet`), and the ride as a MapLibre marker standing on a ground marker (`rotationAlignment: "map"`) that points
 the way you are heading. Camera: pitch 60, zoom about 12, following the car with the bearing set to the heading while moving;
@@ -479,7 +523,7 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
   2>&1 | grep -i console
 ```
 
-A test page can load `../index.html` in an iframe, then drive it through `iframe.contentWindow.I5BUDDY.api`
+A test page can load `../index.html` in an iframe, then drive it through `iframe.contentWindow.VBUDDY.api`
 (for example `api.setPosition(740, {dir: "N", speed: 65, jumped: true})`, `api.ui.go("map")`, `api.S.mode = "demo"`).
 `python3 tools/run_tests.py [--quick] [--only NAME]` runs every page in its SUITE list in headless Chrome. `tools/test-ride.html` (scenes art, picker, invite, moving, motion, passport) covers the rides; `tools/test-map.html?scene=ride` and `?scene=threed` cover the ride marker and the 3D button's fallback.
 `tools/test.html` holds the geometry tests: California exit numbers, and places in Oregon and Washington must come out
@@ -494,7 +538,7 @@ hard-coded Oregon mile.
 - `content/ask.json` is the source of `data/ask.js`: `{key: [{q, alts, a, quote, kind}]}` per place id, stretch (`z:<from>`)
   and mission id. Claude Sonnet 5.5 wrote it from each entry's own text only (2026-11-20, claude-power/jobs/i5_ask.py), Claude
   Opus 5.5 checked every answer against that text and failures were dropped, never rewritten. `python3 tools/ask.py` checks
-  each answer again against the current `data/i5.js` (its `quote` must still be in the text, every number in the answer
+  each answer again against the current `data/road.js` (its `quote` must still be in the text, every number in the answer
   must be there, no prices, "free", contact details or left/right) and drops what fails, so a story edit can't leave a
   stale answer behind; it also checks that `data/ask.js` stays out of `sw.js` SHELL and prints the install size.
   Run it after `tools/build.py`; `--check` fails when `data/ask.js` is stale.

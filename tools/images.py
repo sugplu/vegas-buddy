@@ -15,7 +15,7 @@ import html, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tools", "images.json")
 IMG = os.path.join(ROOT, "img")
-UA = {"User-Agent": "I5Buddy/1.0 (road trip guide; photo credits shown in app)"}
+UA = {"User-Agent": "RoadGuideBuild/1.0 (road trip guide; photo credits shown in app)"}
 API = "https://en.wikipedia.org/w/api.php"
 BAD_FILE = re.compile(r"(map|locator|location|_loc_|seal|flag|logo|coat[_ ]of[_ ]arms|signature|diagram|chart|icon|banner|\.svg$|\.gif$|\.tif)", re.I)
 OK_LIC = re.compile(r"^(cc[- ]by|cc0|public domain|pd\b|pd-)", re.I)
@@ -59,7 +59,7 @@ def strip(s):
 
 def main():
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 10 ** 9
-    src = sys.argv[sys.argv.index("--data") + 1] if "--data" in sys.argv else os.path.join(ROOT, "data", "i5.js")
+    src = sys.argv[sys.argv.index("--data") + 1] if "--data" in sys.argv else os.path.join(ROOT, "data", "road.js")
     js = open(src).read()
     data = json.loads(js[js.index("=") + 1: js.rstrip().rindex(";")])
     places = data["places"]
