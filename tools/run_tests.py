@@ -126,17 +126,10 @@ SUITE = [
     ("road findings", "test-roadfindings.html", 90000, "900,960", True),
     # 2026-11-20 code review (claude-power/runs/review-code-i5-command-2026-11-20.md): one check per fix (I01-I17)
     ("review fixes", "test-review.html", 180000, "900,960", True),
-    # 3.1.0: the language layer (js/i18n.js): key coverage, Spanish end to end, Stories for kids (silent; Spanish words are fixtures)
-    ("i18n keys", "test-i18n.html?s=keys", 90000, "500,900", True),
-    ("i18n spanish", "test-i18n.html?s=es", 180000, "500,900", True),
+    # the language layer (js/i18n.js): one English dictionary and its key coverage; Stories for kids (silent)
+    ("i18n keys", "test-i18n.html?s=keys", 120000, "500,900", True),
     ("i18n kids", "test-i18n.html?s=kids", 120000, "500,900", True),
-    # 3.1.0 ship rule (Joseph, 2026-11-21): only a NEW install follows a Spanish phone; a phone with state from before 3.1.0
-    # keeps English until Spanish is picked in Settings; an explicit choice or ?lang= always wins. The browser's language
-    # is set with --accept-lang (navigator.languages), the way a phone set to Spanish reports it.
-    ("i18n default es", "test-i18n.html?s=default&phone=es", 240000, "500,900", True, ["--accept-lang=es-MX,es"]),
-    ("i18n default en", "test-i18n.html?s=default&phone=en", 240000, "500,900", True),
-    # 3.1.0: the Spanish natural voice (Estrella) and the kids clips: which recording each line plays, never Asteria in Spanish
-    ("i18n voice", "test-i18n.html?s=voice", 180000, "500,900", True),
+    # (the Spanish scenes are gone with Spanish: i18n spanish, i18n default es / en, i18n voice. Vegas Buddy is English only)
     ("live unit", "test-live.html?s=unit", 30000, "900,960", True),
     ("live mock", "test-live.html?s=mock", 60000, "900,960", True),
     ("live traffic", "test-live.html?s=traffic", 800000, "900,960", False),

@@ -14,7 +14,7 @@
 //                   list, one spoken heads-up per crash or closure that comes within about 10 miles. Never part of the
 //                   weather/Caltrans refresh below, so it cannot make "Live info unavailable" appear.
 //   Cameras         Live JPEGs from the road data (data.CAMS: Caltrans in California, WSDOT if Washington is in the
-//                   data); a TripCheck link near Oregon, only when Oregon is in data.STATES.
+//                   data).
 // Sources and fine print name only the agencies the road data really has (Caltrans for a California-only build).
 //
 // Opt-in through settings.live (null = ask once, false = off, true = on). Every fetch has a 12 s timeout,
@@ -32,7 +32,6 @@ const CC_RANGE = 150;                 // chain controls this far ahead
 const CMS_RANGE = 40;                 // the next freeway sign within this
 const CMS_SAY = 3;                    // read the sign aloud within this
 const CAM_N = 3, CAM_RANGE = 60;      // cameras in the strip
-const OR_LINK_RANGE = 60;             // show the TripCheck link when Oregon is this close
 const MOVE_MI = 5;                    // refresh after moving this far...
 const MAX_AGE = 10 * 60e3;            // ...or after this long
 const MIN_GAP = 2 * 60e3;             // never more than one network refresh per 2 minutes
@@ -58,7 +57,6 @@ const NEAR_ROAD = 2.5;                // farther than this from the I-15 line is
 const ALERT_RX = /Winter Storm|Blizzard|Ice Storm|High Wind|Dense Fog|Flash Flood|Excessive Heat|Extreme Heat|Extreme Cold|Red Flag|Winter Weather|Wind Advisory|Dust|Freezing Fog|Freezing Rain|Dense Smoke|Snow Squall|Avalanche|Flood Warning/i;
 const NWS = "https://api.weather.gov";
 const CALTRANS = "https://cwwp2.dot.ca.gov/data";
-const TRIPCHECK = "https://tripcheck.com";
 const QUICKMAP = "https://quickmap.dot.ca.gov/";
 const R_LEVELS = {
   1: t("live.r_1_chains_or_traction_devices_on_the"),
@@ -98,7 +96,7 @@ let dom = null, asked = null, sheet = null, sheetCam = null;
 
 /* ---------- small helpers ---------- */
 const now = () => Date.now();
-/** The end of the road in the data (the Oregon line for a California-only build). Without it, nothing is clamped. */
+/** The end of the road in the data (downtown Las Vegas). Without it, nothing is clamped. */
 function maxM() {
   if (Number.isFinite(data.MAX_M)) return data.MAX_M;
   const st = Array.isArray(data.STATES) ? data.STATES[data.STATES.length - 1] : null;
@@ -766,17 +764,6 @@ function camName(c) {
   const n = (cleanLoc(raw, "", true) || raw || t("live.camera")).replace(/(\d)(St|Nd|Rd|Th)\b/g, (_, d, x) => d + x.toLowerCase());
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
-/** Oregon's stretch of the road, when the data covers it (not in a California-only build). */
-function oregon() {
-  const or = Array.isArray(data.STATES) ? data.STATES.find(s => s && s.id === "OR") : null;
-  return or && Number.isFinite(or.from) && Number.isFinite(or.to) ? or : null;
-}
-function oregonAhead() {
-  const or = oregon();
-  if (!or || S.m == null) return false;
-  const lo = S.dir === "N" ? S.m : S.m - OR_LINK_RANGE, hi = S.dir === "N" ? S.m + OR_LINK_RANGE : S.m;
-  return or.from <= hi && or.to >= lo;
-}
 /** Who the road data and camera pictures come from, read from the data: ["Caltrans"] for California, plus "WSDOT"
     when Washington's cameras are in it. Chain controls and freeway signs are Caltrans feeds (data.DISTRICTS). */
 function agencies() {
@@ -1099,7 +1086,7 @@ function renderTraffic(list) {
       : ctDown ? t("live.no_crashes_reported_before_state", { n, state: cov.gap }) : t("live.no_crashes_or_closures_before_state", { n, state: cov.gap });
   }
   if (off && list.length && !chpDown) msg = "";
-  if (cov.gap) msg = (msg ? msg + " " : "") + t(cov.here ? "live.here_state_has_no_traffic_data" : "live.state_has_no_traffic_data", { state: cov.gap });
+  if (cov.gap) msg = (msg ? msg + " " : "") + (cov.here ? t("live.here_state_has_no_traffic_data", { state: cov.gap }) : t("live.state_has_no_traffic_data", { state: cov.gap }));
   src = good ? t("live.traffic_join_updated_ago_x1", { join: names.join(" · "), ago: ago(trT()), x1: old ? t("live.old") : "" }) : "";
   if (off) src = t("live.traffic_needs_a_connection_x1", { x1: good ? t("live.showing_the_list_from_ago", { ago: ago(trT()) }) : "" }).trim();
   if (old && list.length && !off) src += t("live.this_list_may_be_out_of_date");
@@ -1597,8 +1584,8 @@ function buildBlock() {
   dom.camList = el("ul", "lv-cams");
   dom.camList.setAttribute("aria-label", t("live.live_cameras_ahead"));
   dom.camSec.append(dom.camList);
-  dom.tc = null;               // Oregon has no cameras in the data: a link to TripCheck, only when Oregon is covered
-  if (oregon()) { dom.tc = link("lv-link lv-tc", t("live.oregon_road_cameras_on_tripcheck"), TRIPCHECK); dom.tc.hidden = true; dom.camSec.append(dom.tc); }
+  // (The engine linked to Oregon's TripCheck where Oregon had no cameras in the data. I-15 here is California and
+  // Nevada: Nevada has no cameras either, and the traffic block says so; there is no outside page to send people to.)
   // footer
   dom.foot = el("div", "lv-foot");
   dom.footText = el("span", "lv-foot-tx");
@@ -1744,11 +1731,9 @@ function alignWx() {
 }
 function renderCams() {
   const list = camsNow();
-  const orNear = !!dom.tc && oregonAhead();
-  if (!list.length && !orNear) { dom.camSec.hidden = true; return; }
+  if (!list.length) { dom.camSec.hidden = true; return; }
   dom.camSec.hidden = false;
-  dom.camList.hidden = !list.length;
-  if (dom.tc) dom.tc.hidden = !orNear;
+  dom.camList.hidden = false;
   sync(dom.camList, list.map(c => ({ ...c, k: c.img })), makeCam, updateCam);
 }
 function makeCam(c) {
