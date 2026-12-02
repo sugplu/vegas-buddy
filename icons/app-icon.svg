@@ -1,22 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Vegas Buddy logo, "Freeway Stripes" (original art, 2026-11-14): a 5 drawn in red and white stripes on blue,
-       the colors of the road, never the shape of a route shield. The master drawing: a full-bleed square (iOS and
-       Android cut the corners). tools/icons.py makes every icon from it; the iPhone app's App Store icon is the same
-       file (vegas-buddy-ios/assets/app-icon.svg). -->
-    <defs>
-    <linearGradient id="i5-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2A5BD7"/>
-      <stop offset="1" stop-color="#143584"/>
+  <!-- Vegas Buddy logo, "Neon Road" (original art, 2026-12-01): a road drawn in pink neon tube running to an amber
+       neon sun on a desert night sky. No route shield, no casino or city sign artwork. The master drawing: a
+       full-bleed square (iOS and Android cut the corners). tools/icons.py makes every icon from it; the iPhone app's
+       App Store icon is the same file. -->
+  <defs>
+    <radialGradient id="vb-sky" cx="50%" cy="62%" r="75%">
+      <stop offset="0" stop-color="#4a1870"/>
+      <stop offset="0.45" stop-color="#1d1146"/>
+      <stop offset="1" stop-color="#0c0820"/>
+    </radialGradient>
+    <linearGradient id="vb-ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0d3a"/>
+      <stop offset="1" stop-color="#090618"/>
     </linearGradient>
-    <filter id="i5-lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#060F2E" flood-opacity="0.55"/></filter>
+    <filter id="vb-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="vb-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="42"/></filter>
+    <clipPath id="vb-above"><rect x="0" y="0" width="1024" height="598"/></clipPath>
   </defs>
-  <rect width="1024" height="1024" fill="url(#i5-sky)"/>
-  <g transform="translate(512 512) skewX(-9) scale(0.94) translate(-512 -512)">
-    <g filter="url(#i5-lift)">
-    <path d="M772 217L322 217L322 387A80 80 0 0 0 402 467L512 467A170 170 0 0 1 512 807L322 807" fill="none" stroke="#E3313F" stroke-width="160" stroke-linecap="butt" stroke-linejoin="miter"/>
-    <path d="M772 197L302 197L302 387A100 100 0 0 0 402 487L512 487A150 150 0 0 1 512 787L322 787" fill="none" stroke="#FFFFFF" stroke-width="120" stroke-linecap="butt" stroke-linejoin="miter"/>
-    <path d="M772 177L282 177L282 387A120 120 0 0 0 402 507L512 507A130 130 0 0 1 512 767L322 767" fill="none" stroke="#E3313F" stroke-width="80" stroke-linecap="butt" stroke-linejoin="miter"/>
-    <path d="M772 157L262 157L262 387A140 140 0 0 0 402 527L512 527A110 110 0 0 1 512 747L322 747" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <rect width="1024" height="1024" fill="url(#vb-sky)"/>
+  <!-- stars -->
+  <g fill="#ffe9c7">
+    <circle cx="150" cy="170" r="7"/><circle cx="318" cy="96" r="5"/><circle cx="868" cy="150" r="8"/>
+    <circle cx="724" cy="88" r="5"/><circle cx="930" cy="330" r="5"/><circle cx="96" cy="372" r="5"/>
+  </g>
+  <!-- the sun: an amber neon arc with three slats, glowing -->
+  <g clip-path="url(#vb-above)">
+    <circle cx="512" cy="598" r="246" fill="#ff8a1f" opacity="0.38" filter="url(#vb-soft)"/>
+    <g fill="none" stroke="#ffb02e" stroke-linecap="round">
+      <g opacity="0.75" filter="url(#vb-glow)" stroke-width="40">
+        <path d="M266 598A246 246 0 0 1 758 598"/>
+      </g>
+      <path d="M266 598A246 246 0 0 1 758 598" stroke-width="30"/>
+      <path d="M266 598A246 246 0 0 1 758 598" stroke="#fff3cf" stroke-width="9"/>
+      <g stroke-width="22">
+        <path d="M356 500H668"/><path d="M400 428H624"/>
+      </g>
+      <g stroke="#fff3cf" stroke-width="6">
+        <path d="M356 500H668"/><path d="M400 428H624"/>
+      </g>
     </g>
+  </g>
+  <!-- the desert floor -->
+  <rect x="0" y="598" width="1024" height="426" fill="url(#vb-ground)"/>
+  <!-- horizon and road edges in pink neon -->
+  <g fill="none" stroke="#ff4fa3" stroke-linecap="round" stroke-linejoin="round">
+    <g opacity="0.8" filter="url(#vb-glow)" stroke-width="40">
+      <path d="M-40 598H1064"/><path d="M436 598L150 1060"/><path d="M588 598L874 1060"/>
+    </g>
+    <g stroke-width="28">
+      <path d="M-40 598H1064"/><path d="M436 598L150 1060"/><path d="M588 598L874 1060"/>
+    </g>
+    <g stroke="#ffd6ea" stroke-width="8">
+      <path d="M-40 598H1064"/><path d="M436 598L150 1060"/><path d="M588 598L874 1060"/>
+    </g>
+  </g>
+  <!-- the centre line: amber dashes that grow toward you -->
+  <g fill="#ffb02e">
+    <path d="M505 640h14l3 44h-20z"/><path d="M500 724h24l5 70h-34z"/><path d="M492 842h40l8 110h-56z"/>
   </g>
 </svg>

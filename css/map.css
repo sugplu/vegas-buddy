@@ -34,6 +34,7 @@
 .mp-land{fill:var(--surface-2)}
 .mp-tint{fill-opacity:.07;stroke:var(--muted);stroke-opacity:.55;stroke-width:1.1px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .mp-tint.st-ca{fill:var(--st-ca)}
+.mp-tint.st-nv{fill:var(--st-nv)}
 .mp-tint.st-or{fill:var(--st-or)}
 .mp-tint.st-wa{fill:var(--st-wa)}
 .mp-stname text{font-size:11.5px;font-weight:900;letter-spacing:.24em;fill:var(--muted);fill-opacity:.9}

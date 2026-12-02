@@ -1,6 +1,6 @@
-/* Vegas Buddy. Layout: a phone on the dash. Highway-sign board on top, the next landmark as the hero card,
-   big left/right buttons, tabs at the bottom. Night theme = asphalt; day theme = sun-bleached concrete
-   with the same green sign, so it stays readable in direct sunlight.
+/* Vegas Buddy. Layout: a phone on the dash. A sign board on top (a purple marquee with a neon edge), the next
+   landmark as the hero card, big left/right buttons, tabs at the bottom. Night theme = desert night (deep indigo,
+   neon pink and amber); day theme = warm sand with the same sign.
    Module styles live in css/*.css and use only these tokens. */
 @font-face{font-family:"Overpass";src:url(fonts/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Overpass Mono";src:url(fonts/overpass-mono.woff2) format("woff2");font-weight:300 700;font-display:swap}
@@ -8,27 +8,30 @@
 @font-face{font-family:"Overpass";src:local("Helvetica Neue"),local("HelveticaNeue"),local("Roboto"),local("Arial");unicode-range:U+00B7,U+2022;font-weight:100 900}
 
 :root{
-  /* night (default) */
-  --bg:#101412; --surface:#1a201d; --surface-2:#232b27; --line:#313b36;
-  --fg:#eef2ee; --fg-2:#cfd8d2; --muted:#93a198;
-  --sign:#0b6e3f; --sign-fg:#ffffff; --sign-edge:#e9f3ec;
-  --accent:#f2c230; --accent-fg:#1b1a10; --link:#f2c230; --shield:#1f4aa8; --danger:#e2483f; --ok:#5cc46f;
-  --farm:#a9c93c; --hist:#ec9150; --nature:#52bdd0; --town:#d9cfb9; --stop:#b496ec; --odd:#f26fa6;
-  --st-ca:#f2c230; --st-or:#5cc46f; --st-wa:#52bdd0; --on-cat:#111;
-  --shadow:0 1px 0 rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.35);
+  /* night (default): a desert night. Deep indigo sky, a purple marquee for the sign, warm neon amber and pink. */
+  --bg:#0e0a24; --surface:#1a1438; --surface-2:#261d4c; --line:#3b3168;
+  --fg:#f7f1ff; --fg-2:#dcd2f2; --muted:#a99ecb;
+  --sign:#3a1368; --sign-2:#5b2196; --sign-fg:#ffffff; --sign-edge:#ff6fb7;
+  --accent:#ffb02e; --accent-fg:#22120a; --link:#ffb84a; --shield:#ff4fa3; --danger:#ff5a52; --ok:#4fd6a0;
+  --farm:#b7d84a; --hist:#ff9a5c; --nature:#4fd0e0; --town:#e6d7c0; --stop:#b79cff; --odd:#ff6fb7;
+  --st-ca:#ffb02e; --st-nv:#ff4fa3; --st-or:#4fd6a0; --st-wa:#4fd0e0; --on-cat:#150c26;
+  --neon:#ff4fa3; --glow:0 0 0 1px rgba(255,111,183,.55),0 0 22px rgba(255,79,163,.35);
+  --shadow:0 1px 0 rgba(255,255,255,.05),0 10px 26px rgba(4,2,16,.5);
   --display:"Overpass",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Overpass Mono",ui-monospace,Menlo,monospace;
   --radius:14px;
   color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --bg:#eceee8; --surface:#ffffff; --surface-2:#f2f4ef; --line:#d4d9d1;
-  --fg:#111612; --fg-2:#2b332e; --muted:#5d6a62;
-  --sign:#0b6e3f; --sign-fg:#ffffff; --sign-edge:#ffffff;
-  --accent:#f0b419; --accent-fg:#1b1a10; --link:#8a5a00; --shield:#1f4aa8; --danger:#c62f27; --ok:#23853a;
-  --farm:#5f7d0e; --hist:#b5571a; --nature:#127f93; --town:#7a6a48; --stop:#6a4cb8; --odd:#c2306f;
-  --st-ca:#c98a00; --st-or:#23853a; --st-wa:#127f93; --on-cat:#fff;
-  --shadow:0 1px 2px rgba(20,30,25,.08),0 6px 18px rgba(20,30,25,.08);
+  /* day: warm sand and sun, the same purple sign so it stays readable in direct sunlight */
+  --bg:#fbf3ea; --surface:#ffffff; --surface-2:#f7ebdf; --line:#e4d4c5;
+  --fg:#21123a; --fg-2:#3a2a55; --muted:#6c5f84;
+  --sign:#3a1368; --sign-2:#5b2196; --sign-fg:#ffffff; --sign-edge:#ffd9ec;
+  --accent:#ffab1f; --accent-fg:#22120a; --link:#a80f66; --shield:#c2306f; --danger:#c62f27; --ok:#167a52;
+  --farm:#5f7d0e; --hist:#b5571a; --nature:#0f7f93; --town:#7a6a48; --stop:#6a4cb8; --odd:#c2306f;
+  --st-ca:#c97a00; --st-nv:#c2306f; --st-or:#167a52; --st-wa:#0f7f93; --on-cat:#fff;
+  --neon:#c2306f; --glow:0 0 0 1px rgba(194,48,111,.25),0 6px 18px rgba(194,48,111,.14);
+  --shadow:0 1px 2px rgba(40,20,60,.08),0 6px 18px rgba(40,20,60,.09);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -77,10 +80,10 @@ main{flex:1;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:m
 .preview-copy p{margin:0 0 5px;font-size:.83rem;font-weight:700}
 .preview-copy h2{margin:0 0 10px;max-width:15ch;font:800 1.65rem/1.04 var(--display);text-wrap:balance}
 #previewStory{pointer-events:auto;min-height:44px;padding:7px 13px;border:1px solid #fff;border-radius:999px;
-  background:#fff;color:#13392f;font:inherit;font-weight:800}
+  background:#fff;color:var(--sign);font:inherit;font-weight:800}
 .preview-transcript{margin:0;padding:12px 18px;background:var(--surface);color:var(--fg);line-height:1.45}
-.sign-board{background:var(--sign);border-radius:var(--radius);padding:14px 16px 10px;color:var(--sign-fg);
-  box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px var(--sign-edge),var(--shadow);display:grid;gap:6px}
+.sign-board{background:linear-gradient(168deg,var(--sign-2),var(--sign) 58%);border-radius:var(--radius);padding:14px 16px 10px;color:var(--sign-fg);
+  box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px var(--sign-edge),var(--glow),var(--shadow);display:grid;gap:6px}
 .sign-row{display:flex;align-items:center;gap:8px}
 .dir-badge{font-weight:900;letter-spacing:.14em;font-size:1rem;background:#fff;color:var(--sign);padding:3px 10px 1px;border-radius:5px}
 .state-badge{font-weight:900;letter-spacing:.1em;font-size:.82rem;border:2px solid rgba(255,255,255,.85);padding:1px 7px 0;border-radius:5px}
@@ -93,12 +96,12 @@ main{flex:1;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:m
 .near span{font-weight:800;font-size:1.22rem;line-height:1.15;display:block;text-wrap:balance;min-width:0;overflow-wrap:anywhere}
 .sign-foot{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:.74rem;opacity:.85;min-height:1em}
 
-/* route ribbon: one colored stretch per state in the data (California only for now; .seg-or and .seg-wa are for
-   when tools/build.py covers Oregon and Washington again) */
+/* route ribbon: one colored stretch per state in the data (California and Nevada; .seg-or and .seg-wa are the
+   engine's, unused here) */
 .ribbon{position:relative;height:30px;margin-top:2px}
 .ribbon .track{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.18)}
 .ribbon .track>div{position:absolute;top:0;bottom:0;opacity:.45}
-.ribbon .seg-ca{background:var(--st-ca)}.ribbon .seg-or{background:var(--st-or)}.ribbon .seg-wa{background:var(--st-wa)}
+.ribbon .seg-ca{background:var(--st-ca)}.ribbon .seg-nv{background:var(--st-nv)}.ribbon .seg-or{background:var(--st-or)}.ribbon .seg-wa{background:var(--st-wa)}
 .ribbon .done{position:absolute;left:0;top:12px;height:6px;border-radius:3px;background:#fff;opacity:.9}
 .ribbon .tick{position:absolute;top:10px;width:1px;height:10px;background:rgba(255,255,255,.35)}
 .ribbon .tick.got{background:var(--accent);width:2px}
@@ -338,7 +341,7 @@ body.captioned .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
    link, no barcode of landmark ticks on the sign, one row of actions while driving (Where to? / Narration / End), and
    Drive shows only what matters now (the hills chart and the next stops moved to Ahead; index.html). ---------- */
 :root{--radius:18px}
-:root[data-theme="light"]{--bg:#f4f3ef;--surface-2:#f1f0eb;--line:#e4e2dc;--shadow:0 1px 2px rgba(16,24,20,.05),0 12px 28px -14px rgba(16,24,20,.24)}
+:root[data-theme="light"]{--shadow:0 1px 2px rgba(40,20,60,.05),0 12px 28px -14px rgba(40,20,60,.26)}
 main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .sign-board{border-radius:22px;padding:16px 18px 10px}
 .ribbon .tick{display:none}
@@ -452,3 +455,14 @@ main{overflow-x:clip}
 #view-ahead #chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-right:-16px;padding-right:16px}
 #view-ahead #chips::-webkit-scrollbar{display:none}
 #view-ahead #chips>*{flex:none}
+
+/* "Where do you get on?" on the welcome card: San Diego, Los Angeles (where its freeways meet I-15) or Las Vegas */
+.start-from{display:grid;gap:6px;margin-top:2px}
+.start-from b{font-size:.95rem}
+.start-from-row{display:flex;flex-wrap:wrap;gap:8px}
+.start-from .chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-weight:700}
+.start-from .chip.la{border-color:var(--neon);box-shadow:var(--glow)}
+.start-from .hint{color:var(--muted);line-height:1.4}
+
+/* Nevada (the engine only knew CA, OR, WA): state colors for the trip log and passport (css/trip.css uses --c) */
+.trip-st-nv,.pp-st-nv{--c:var(--st-nv)}

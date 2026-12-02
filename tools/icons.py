@@ -14,7 +14,7 @@ app's App Store icon is the same drawing (vegas-buddy-ios/assets/app-icon.svg). 
   icons/icon-maskable-512.png manifest "maskable": full bleed, from icons/app-icon-maskable.svg (the same drawing with
                               the logo shrunk into Android's safe circle, 80% of the side) or else the master itself
 
-The master's ids are prefixed (e.g. "i5-sky"), so the tile can wrap it without clashes. Headless Chrome draws the
+The master's ids are prefixed (e.g. "vb-sky"), so the tile can wrap it without clashes. Headless Chrome draws the
 PNGs; like og_image.py it renders in a taller window and keeps the top rows (rows below the page area come out wrong).
 """
 import base64, os, re, struct, subprocess, sys, tempfile, zlib
