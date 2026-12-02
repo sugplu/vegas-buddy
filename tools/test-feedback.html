@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I-5 Buddy feedback module test</title>
+<title>Vegas Buddy feedback module test</title>
 <!--
   Drives js/feedback.js inside the real app. Results: bottom bar + console "[test-feedback] ...".
   ?s=      all (default) | view (leaves the sheet open for a screenshot; ?view=form|filled|error|done|offline)
@@ -24,7 +24,7 @@
 </style>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy under test"></iframe>
+<iframe id="f" title="Vegas Buddy under test"></iframe>
 <div id="bar">starting…</div>
 <script type="module">
 const Q = new URLSearchParams(location.search), SCEN = Q.get("s") || "all", THEME = Q.get("theme") || "dark";
@@ -50,13 +50,13 @@ const $ = (doc, sel) => doc.querySelector(sel);
 
 async function boot() {
   localStorage.clear();
-  localStorage.setItem("i5b:settings", JSON.stringify({ live: false, theme: THEME, narr: false }));
+  localStorage.setItem("vgb:settings", JSON.stringify({ live: false, theme: THEME, narr: false }));
   const html = await (await fetch("../index.html", { cache: "no-store" })).text();
   const stub = `<base href="${new URL("../", location.href).href}"><script>try{Object.defineProperty(navigator.serviceWorker,"register",{configurable:true,value:function(){return new Promise(function(){})}})}catch(e){}<\/script>`;
   f.srcdoc = html.replace(/<head>/i, "<head>" + stub);
-  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api.feedback, 20000);
+  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api.feedback, 20000);
   await wait(200);
-  const win = f.contentWindow, doc = f.contentDocument, api = win.I5BUDDY.api;
+  const win = f.contentWindow, doc = f.contentDocument, api = win.VBUDDY.api;
   api.settings.theme = THEME; doc.documentElement.dataset.theme = THEME;
   return { win, doc, api };
 }
@@ -162,7 +162,7 @@ const SCENARIOS = {
     type(win, field("#fbEmail"), "ada@example.com");
     type(win, field("#fbMsg"), "I love the Grapevine stories.\nMore, please.");
     await wait(500);
-    const draft = JSON.parse(localStorage.getItem("i5b:feedback:draft") || "null");
+    const draft = JSON.parse(localStorage.getItem("vgb:feedback:draft") || "null");
     check("an unsent draft is kept on the phone", draft && draft.email === "ada@example.com" && /Grapevine/.test(draft.message), JSON.stringify(draft));
     api.ui.closeSheet();
     open0.click();
@@ -205,7 +205,7 @@ const SCENARIOS = {
     field(".fb-send").click();
     await wait(16000);
     check("a request that never answers is given up after 15 seconds", /took too long/.test(txt(field(".fb-status"))) && !field(".fb-send").disabled, txt(field(".fb-status")));
-    check("every try went to the same place, nothing extra", net.calls.length === 5 && net.calls.every(c => c.url === "https://i5.dominares.org/api/feedback" && c.method === "POST"), String(net.calls.length));
+    check("every try went to the same place, nothing extra", net.calls.length === 5 && net.calls.every(c => c.url === "https://vegas.dominares.org/api/feedback" && c.method === "POST"), String(net.calls.length));
     // --- success
     net.mode = "ok";
     const before = net.calls.length;
@@ -215,11 +215,11 @@ const SCENARIOS = {
     const body = JSON.parse(c.body);
     check("the request is JSON with exactly name, email, message, version, website", JSON.stringify(Object.keys(body)) === JSON.stringify(["name", "email", "message", "version", "website"]) && /json/i.test(JSON.stringify(c.headers)), JSON.stringify(Object.keys(body)));
     check("name is trimmed, email as typed, message in full, website empty", body.name === "Ada" && body.email === "ada@example.com" && body.message === "I love the Grapevine stories.\nMore, please." && body.website === "", JSON.stringify(body));
-    const swVersion = ((await (await fetch("../sw.js")).text()).match(/VERSION\s*=\s*"i5b-v([\w.-]+)"/) || [])[1];
+    const swVersion = ((await (await fetch("../sw.js")).text()).match(/VERSION\s*=\s*"vgb-v([\w.-]+)"/) || [])[1];
     // 3.0.1: and where it runs ("web", "pwa", "android" or "ios"), so the owner can tell the apps apart
     check("the version is the service worker's VERSION and where it runs", swVersion && /^\d+\.\d+\.\d+ (web|pwa|android|ios)$/.test(body.version) && body.version.startsWith(swVersion + " "), `${body.version} vs ${swVersion}`);
     check("success: thanks, in plain words", /Thanks\./.test(txt(S())) && /Your message is on its way to the Dominares team\./.test(txt(S())) && !S().querySelector("form"), txt(S()).slice(0, 120));
-    check("name and email are remembered, the draft is gone", (() => { const w = JSON.parse(localStorage.getItem("i5b:feedback:who") || "null"); return w && w.name === "Ada" && w.email === "ada@example.com" && localStorage.getItem("i5b:feedback:draft") == null; })());
+    check("name and email are remembered, the draft is gone", (() => { const w = JSON.parse(localStorage.getItem("vgb:feedback:who") || "null"); return w && w.name === "Ada" && w.email === "ada@example.com" && localStorage.getItem("vgb:feedback:draft") == null; })());
     S().querySelector(".fb-done .primary").click();
     await wait(100);
     check("Done closes the sheet", !open());
@@ -246,7 +246,7 @@ const SCENARIOS = {
     // --- the sheet is closed while a send is in flight, then reopened: the new form must not stay stuck on Sending
     net.mode = "ok"; net.delay = 2000;
     const reopen = async () => { api.ui.closeSheet(); await wait(100); open0.click(); await wait(150); };
-    const draftNow = () => JSON.parse(localStorage.getItem("i5b:feedback:draft") || "null");
+    const draftNow = () => JSON.parse(localStorage.getItem("vgb:feedback:draft") || "null");
     const calls0 = net.calls.length;
     await reopen();
     type(win, field("#fbMsg"), "Sent while the sheet was closed.");
@@ -256,7 +256,7 @@ const SCENARIOS = {
     check("reopened while a send is in flight: the new form says Sending and holds the draft", field(".fb-send").disabled && /Sending/.test(txt(field(".fb-send"))) && field("#fbMsg").value === "Sent while the sheet was closed.", txt(field(".fb-send")));
     await wait(2200);
     check("when it goes through, the reopened sheet shows the thanks, not a form stuck on Sending", /Thanks\./.test(txt(S())) && !S().querySelector("form"), txt(S()).slice(0, 100));
-    check("the sent draft is deleted and the name and email are saved", draftNow() === null && (JSON.parse(localStorage.getItem("i5b:feedback:who") || "null") || {}).email === "ada@example.com");
+    check("the sent draft is deleted and the name and email are saved", draftNow() === null && (JSON.parse(localStorage.getItem("vgb:feedback:who") || "null") || {}).email === "ada@example.com");
     S().querySelector(".fb-done .primary").click();
     await wait(100);
     open0.click();
@@ -297,8 +297,8 @@ const SCENARIOS = {
     const heads = [...pd.querySelectorAll("main h2")].map(h => txt(h));
     const NEED = ["The short version", "What leaves your phone, and why", "What stays on your phone", "Who we share information with",
       "How long we keep it, and your choices", "Do Not Track", "Children", "California, and changes to this notice"];
-    check("privacy.html: its title, effective date and version, who runs I-5 Buddy and the contact address",
-      pd.title === "Privacy · I-5 Buddy" && /Effective November 21, 2026 · Version 2026-11-21\.2/.test(ptxt) && /Made by Dominares/.test(ptxt)
+    check("privacy.html: its title, effective date and version, who runs Vegas Buddy and the contact address",
+      pd.title === "Privacy · Vegas Buddy" && /Effective November 21, 2026 · Version 2026-11-21\.2/.test(ptxt) && /Made by Dominares/.test(ptxt)
         && /Dominares Tools is run by Joseph Linares, a sole proprietor based in San Diego, California/.test(ptxt) && !!pd.querySelector('a[href="mailto:support@dominares.org"]'), pd.title);
     check("privacy.html: every section, in order", JSON.stringify(heads) === JSON.stringify(NEED), heads.join(" | "));
     check("privacy.html: in the theme saved in the app's settings", pde.dataset.theme === THEME, pde.dataset.theme);

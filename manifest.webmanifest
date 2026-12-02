@@ -1,7 +1,7 @@
 {
-  "name": "I-5 Buddy",
-  "short_name": "I-5 Buddy",
-  "description": "A narrated road-trip buddy for all 797 miles of I-5 in California, Mexico to Oregon. Follows you by GPS and tells you about the orchards, history and landmarks you pass. Made by Dominares.",
+  "name": "Vegas Buddy",
+  "short_name": "Vegas Buddy",
+  "description": "A narrated road-trip buddy for all 797 miles of I-15 in California, Mexico to Oregon. Follows you by GPS and tells you about the orchards, history and landmarks you pass. Made by Dominares.",
   "developer": {"name": "Dominares", "url": "https://dominares.org/"},
   "start_url": "./",
   "scope": "./",
@@ -21,6 +21,6 @@
   ],
   "screenshots": [
     {"src": "icons/screenshot-drive.jpg", "sizes": "540x1170", "type": "image/jpeg", "form_factor": "narrow", "label": "Drive: the next landmark, which side of the road it is on and how far to go"},
-    {"src": "icons/screenshot-map.jpg", "sizes": "540x1170", "type": "image/jpeg", "form_factor": "narrow", "label": "Map: the landmarks along I-5 in California, and where you are"}
+    {"src": "icons/screenshot-map.jpg", "sizes": "540x1170", "type": "image/jpeg", "form_factor": "narrow", "label": "Map: the landmarks along I-15 in California, and where you are"}
   ]
 }

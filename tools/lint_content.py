@@ -155,7 +155,7 @@ def main():
                 print(f"WARN  {tag}: spot prompt on a place marked not visible")
                 warns += 1
             if p.get("lat") is not None and not (32 < p["lat"] < 49.1 and -125 < p["lon"] < -116):
-                print(f"ERROR {tag}: coordinates outside the I-5 corridor: {p.get('lat')},{p.get('lon')}")
+                print(f"ERROR {tag}: coordinates outside the I-15 corridor: {p.get('lat')},{p.get('lon')}")
                 errors += 1
             e, w = lint_spanish(tag, p, {"name_es": "name", "text_es": "text", "more_es": "more", "spot_es": "spot"})
             e2, w2 = lint_kids(tag, p)

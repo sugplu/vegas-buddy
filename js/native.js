@@ -1,4 +1,4 @@
-// I-5 Buddy inside the iPhone app (the App Store build: this same web app, bundled into a Capacitor shell).
+// Vegas Buddy inside the iPhone app (the App Store build: this same web app, bundled into a Capacitor shell).
 //
 // Capacitor adds window.Capacitor before any page script runs, with the native plugins the app includes (Geolocation,
 // KeepAwake, StatusBar) under window.Capacitor.Plugins. In a browser there is no window.Capacitor: NATIVE is false and
@@ -34,9 +34,9 @@ const cap = typeof window !== "undefined" ? window.Capacitor : undefined;
 export const NATIVE = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
 export const VOICE = true;
 
-const SITE = "https://i5.dominares.org/";
+const SITE = "https://vegas.dominares.org/";
 export const SAFETY = t("native.set_it_up_before_you_drive_narration");
-export const INDEPENDENT = t("native.i_5_buddy_is_independent_and_not");
+export const INDEPENDENT = t("native.vegas_buddy_is_independent_and_not");
 
 /** The native plugin `name` (its methods return promises), or null: in a browser, or in an app built without it. */
 function plugin(name) {
@@ -93,20 +93,20 @@ export function init(h = {}) {
   document.addEventListener("click", onLinkClick, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && docEl && !docEl.hidden) { e.stopPropagation(); closeDoc(); } }, true);
   adaptAbout();
-  // Universal Links (3.0.1): an i5.dominares.org link that opened the app (a shared place, /get) comes from the native
+  // Universal Links (3.0.1): an vegas.dominares.org link that opened the app (a shared place, /get) comes from the native
   // side, once at start (pendingLink) and as "link" events after
-  const N = plugin("I5Native");
+  const N = plugin("BuddyNative");
   if (N) {
     try { N.addListener("link", e => openLink(e && e.url)); } catch {}
     call(N, "pendingLink").then(r => { if (r && r.url) openLink(r.url); }).catch(() => {});
   }
 }
-/** A link to i5.dominares.org that opened the app: a shared place (#place=<id>) opens its sheet; anything else (the app,
+/** A link to vegas.dominares.org that opened the app: a shared place (#place=<id>) opens its sheet; anything else (the app,
     /get) just shows the app. */
 export function openLink(url) {
   let u;
   try { u = new URL(String(url || "")); } catch { return false; }
-  if (u.hostname !== "i5.dominares.org") return false;
+  if (u.hostname !== "vegas.dominares.org") return false;
   if (/^#place=/.test(u.hash)) {
     try { location.hash = u.hash; } catch {}  // share.js opens it on hashchange
     return true;
@@ -210,7 +210,7 @@ export async function openDoc(file, from, hash = "") {
   buildDoc();
   const seq = ++docSeq;
   if (from && !docEl.contains(from)) docFrom = from;   // the focus goes back there on Done
-  docTitle.textContent = "I-5 Buddy";
+  docTitle.textContent = "Vegas Buddy";
   docBody.replaceChildren(el("p", "nv-doc-wait", i18n.t("native.opening")));
   docEl.hidden = false;
   let doc = null;
@@ -236,7 +236,7 @@ export async function openDoc(file, from, hash = "") {
   // parts of a page for the website only (support.html's "Get the app": the App Store badge and Google Play)
   for (const n of wrap.querySelectorAll("[data-web-only]")) n.remove();
   const h1 = wrap.querySelector("h1");
-  docTitle.textContent = (h1 && h1.textContent.trim()) || (doc.title || "").split(" · ")[0].trim() || "I-5 Buddy";
+  docTitle.textContent = (h1 && h1.textContent.trim()) || (doc.title || "").split(" · ")[0].trim() || "Vegas Buddy";
   docBody.replaceChildren(wrap);
   docBody.scrollTop = 0;
   if (hash && hash.length > 1) {
@@ -257,10 +257,10 @@ export function closeDoc() {
 /* ---------- driving safety ---------- */
 const SAFE_KEY = "safetySeen";
 function seen() {
-  try { return hooks.store ? !!hooks.store.get(SAFE_KEY, false) : localStorage.getItem("i5b:" + SAFE_KEY) === "true"; } catch { return false; }
+  try { return hooks.store ? !!hooks.store.get(SAFE_KEY, false) : localStorage.getItem("vgb:" + SAFE_KEY) === "true"; } catch { return false; }
 }
 function markSeen() {
-  try { if (hooks.store) hooks.store.set(SAFE_KEY, true); else localStorage.setItem("i5b:" + SAFE_KEY, "true"); } catch {}
+  try { if (hooks.store) hooks.store.set(SAFE_KEY, true); else localStorage.setItem("vgb:" + SAFE_KEY, "true"); } catch {}
 }
 let safeSheet = null;
 /** The first Start GPS in the app: the safety line in a sheet, before anything starts. Its Start GPS button runs go()
@@ -280,8 +280,8 @@ export function safetyFirst(go) {
     const yes = el("button", "primary", i18n.t("native.start_gps")); yes.type = "button";
     row.append(yes);
     safeSheet.append(head, el("p", "nv-safety-line", SAFETY),
-      el("p", "hint", i18n.t("native.i_5_buddy_speaks_up_before_each")),
-      el("p", "hint", i18n.t("native.keep_i_5_buddy_open_on_screen_while")), row);
+      el("p", "hint", i18n.t("native.vegas_buddy_speaks_up_before_each")),
+      el("p", "hint", i18n.t("native.keep_vegas_buddy_open_on_screen_while")), row);
     (document.querySelector(".app") || document.body).append(safeSheet);
     yes.addEventListener("click", () => { markSeen(); closeSafety(); safeSheet.__go && safeSheet.__go(); });
   }
@@ -435,7 +435,7 @@ export function locationOffText(err) {
   const r = err && err.reason;
   if (r === "services-off") return t("native.location_services_are_off_on_this");
   if (r === "restricted") return t("native.location_is_restricted_on_this_iphone");
-  return t("native.location_is_off_for_i_5_buddy_in_the");
+  return t("native.location_is_off_for_vegas_buddy_in_the");
 }
 
 /** Words for a blocked microphone or speech recognition inside the app (listen.js error codes). */
@@ -460,10 +460,10 @@ export async function requestReview() {
   if (!R) return false;
   try { await call(R, "requestReview"); return true; } catch { return false; }
 }
-/** While I-5 Buddy talks, other audio (music, a podcast) is turned down, as Apple Maps does, and back up after
-    (the app's own I5Native plugin, ios/App/App/I5Native.swift; a no-op in a browser and in builds without it). */
+/** While Vegas Buddy talks, other audio (music, a podcast) is turned down, as Apple Maps does, and back up after
+    (the app's own BuddyNative plugin, ios/App/App/BuddyNative.swift; a no-op in a browser and in builds without it). */
 export function duck(on) {
-  const D = plugin("I5Native");
+  const D = plugin("BuddyNative");
   if (!D) return;
   call(D, on ? "duckBegin" : "duckEnd").catch(() => {});
 }
@@ -502,8 +502,8 @@ const STORE_URL = "https://apps.apple.com/us/app/i-5-buddy/id" + STORE_ID;
 const LOOKUP = "https://itunes.apple.com/lookup?id=" + STORE_ID;
 const DAY = 24 * 3600e3;
 const ls = {
-  get(k) { try { return JSON.parse(localStorage.getItem("i5b:" + k)); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem("i5b:" + k, JSON.stringify(v)); } catch {} },
+  get(k) { try { return JSON.parse(localStorage.getItem("vgb:" + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("vgb:" + k, JSON.stringify(v)); } catch {} },
 };
 /** "2.10.1" > "2.9" (missing parts count as 0). */
 export function newer(a, b) {
@@ -515,7 +515,7 @@ export function newer(a, b) {
 async function ownVersion() {
   try {
     const r = await fetch("sw.js", { cache: "no-store" });
-    const m = r.ok && /VERSION\s*=\s*"i5b-v([\w.-]{1,30})"/.exec(await r.text());
+    const m = r.ok && /VERSION\s*=\s*"vgb-v([\w.-]{1,30})"/.exec(await r.text());
     if (m) return m[1];
   } catch {}
   return "3.0.0";

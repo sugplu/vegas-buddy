@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where is a point relative to I-5?
+"""Where is a point relative to I-15?
 
   python3 tools/where.py LAT LON [LAT LON ...]
 
@@ -29,4 +29,4 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     for i in range(0, len(a), 2):
         w = where(float(a[i]), float(a[i + 1]))
-        print(f"{a[i]},{a[i+1]} -> corridor mile {w['m']} | {w['state']} exit-mile {w['exit_mile']} | {w['dist_mi']} mi from I-5 | {w['side_nb']} side when driving north ({'LEFT' if w['side_nb']=='RIGHT' else 'RIGHT'} southbound)")
+        print(f"{a[i]},{a[i+1]} -> corridor mile {w['m']} | {w['state']} exit-mile {w['exit_mile']} | {w['dist_mi']} mi from I-15 | {w['side_nb']} side when driving north ({'LEFT' if w['side_nb']=='RIGHT' else 'RIGHT'} southbound)")

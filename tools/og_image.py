@@ -5,7 +5,7 @@ Run:  python3 tools/og_image.py            (then bump VERSION in sw.js)
 
 Headless Chrome's page area is about 90 px shorter than --window-size, and the rows of a screenshot below it come
 out wrong (they repeat the top of the page). So this renders in a taller window and keeps the top 630 rows.
-Serves the repo root itself, like run_tests.py, so ../app.css, the Overpass font and ../data/i5.js load.
+Serves the repo root itself, like run_tests.py, so ../app.css, the Overpass font and ../data/road.js load.
 """
 import functools, http.server, os, struct, subprocess, sys, tempfile, threading, zlib
 

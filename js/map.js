@@ -1,4 +1,4 @@
-// I-5 Buddy: the whole road on one interactive map. Module contract: ARCHITECTURE.md.
+// Vegas Buddy: the whole road on one interactive map. Module contract: ARCHITECTURE.md.
 // Owns #view-map (built the first time the Map tab opens) and exposes api.map for other modules.
 //
 // Why it stays smooth with ~1,000 landmarks on a phone:
@@ -65,7 +65,7 @@ const BOTTOM = 58;
 const prefs = { places: true, cams: false, rest: true, follow: false };
 let sel = null, you = null, destM = null;
 let youShown = null, youAnim = null, lastPosAt = 0, posGap = 500; // where the marker is drawn while it glides to `you`
-let peek = null, youReal = false, nearSeq = 0; // Near me's own reading {lat, lon}; the marker shows a real spot off I-5
+let peek = null, youReal = false, nearSeq = 0; // Near me's own reading {lat, lon}; the marker shows a real spot off I-15
 let youDrawn = null;               // what the marker's DOM shows now, so sub-pixel moves cost nothing
 let rideFace = null;               // which way the ride (ride.js) faces on the map: "right" or "left"
 const three = { on: false, busy: false, host: null, btn: null, mod: null, note: null, noteTimer: 0 }; // the 3D terrain view (map3d.js)
@@ -147,7 +147,7 @@ export function init(a) {
     const on = (evt, fn) => { try { if (api.bus && api.bus.on) api.bus.on(evt, safe(fn)); } catch (e) { warn(e); } };
     on("tab", t => (t === "map" ? show() : hide()));
     on("pos", onPos);
-    on("fix", e => { if (built && e && e.offRoute && !e.fuzzy && !e.sim) onPos(e); });   // off I-5 the marker follows the real spot
+    on("fix", e => { if (built && e && e.offRoute && !e.fuzzy && !e.sim) onPos(e); });   // off I-15 the marker follows the real spot
     on("mode", () => { if (built) { drawYou(); refreshCardBits(); } });
     on("place:stamp", onStamps);
     on("passport:reset", onStamps);
@@ -302,14 +302,14 @@ function shorten(name) {
   const s = String(name || "");
   return s.length > 30 ? s.slice(0, 28).trim() + "…" : s;
 }
-/** The map's name for screen readers, from the data: "Map of I-5 in California, from the Mexico border to the Oregon line". */
+/** The map's name for screen readers, from the data: "Map of I-15 in California, from the Mexico border to the Oregon line". */
 function mapLabel() {
   const d = (api && api.data) || {};
   const states = Array.isArray(d.STATES) ? d.STATES.filter(s => s && s.name) : [];
   const ends = d.ENDS && d.ENDS.S && d.ENDS.N && d.ENDS.S.long && d.ENDS.N.long ? d.ENDS : null;
   const span = ends ? t("map.from_long_to_long2", { long: ends.S.long, long2: ends.N.long }) : "";
-  if (states.length === 1) return t("map.map_of_i_5_in_name_x1", { name: states[0].name, x1: span ? ", " + span : "" });
-  return t("map.map_of_i_5_x1", { x1: span ? " " + span : "" });
+  if (states.length === 1) return t("map.map_of_i_15_in_name_x1", { name: states[0].name, x1: span ? ", " + span : "" });
+  return t("map.map_of_i_15_x1", { x1: span ? " " + span : "" });
 }
 const listFor = type => (type === "place" ? PTS : type === "cam" ? CAMS : type === "rest" ? RESTS : []);
 
@@ -358,8 +358,8 @@ function build() {
   viewEl.classList.add("mp-view");
 
   const head = headEl = el("div", "view-head mp-head");
-  // rounded like the Drive tab's "all 797 miles of I-5 in California"
-  head.append(el("h2", "view-title", MAXM > 0 ? t("map.maxm_miles_of_i_5", { MAXM: Math.round(MAXM).toLocaleString(i18n.loc("en-US")) }) : "I-5"), sumEl = el("p", "mp-sum"));
+  // rounded like the Drive tab's "all 797 miles of I-15 in California"
+  head.append(el("h2", "view-title", MAXM > 0 ? t("map.maxm_miles_of_i_15", { MAXM: Math.round(MAXM).toLocaleString(i18n.loc("en-US")) }) : "I-15"), sumEl = el("p", "mp-sum"));
 
   chipsEl = el("div", "mp-layers");
   chipsEl.setAttribute("role", "group");
@@ -972,8 +972,8 @@ function updateZoomButtons() {
 function updateYou(draw = true) {
   const st = S();
   const m = st.m;
-  // Where you really are, when that is not on I-5 (2026-11-30, a real report: Near me flew to the closest or saved
-  // spot on I-5): the GPS reading while GPS is on and off the road, or the one reading Near me asked for.
+  // Where you really are, when that is not on I-15 (2026-11-30, a real report: Near me flew to the closest or saved
+  // spot on I-15): the GPS reading while GPS is on and off the road, or the one reading Near me asked for.
   let real = null;
   if (st.mode === "gps") { if (st.offRoute && num(st.lat) && num(st.lon)) real = [st.lat, st.lon]; peek = null; }
   else if (st.mode === "demo") peek = null;
@@ -1409,11 +1409,11 @@ function wholeRoad() {
 }
 function nearMe() {
   const st = S();
-  // GPS or a demo drive is running: the marker already is where you are (off I-5 too, see updateYou)
+  // GPS or a demo drive is running: the marker already is where you are (off I-15 too, see updateYou)
   if (st.mode === "gps" || st.mode === "demo") return flyToYou();
   // otherwise ask the phone once where it is, rather than fly to a spot saved on an earlier trip
   let G = null;
-  try { G = window.__I5_FAKE_GEO__ || (api.native && api.native.geolocation && api.native.geolocation()) || navigator.geolocation; } catch {}
+  try { G = window.__VB_FAKE_GEO__ || (api.native && api.native.geolocation && api.native.geolocation()) || navigator.geolocation; } catch {}
   flyToYou();                                  // the spot we know, at once; the real one replaces it when it comes
   if (!G || !G.getCurrentPosition) return;
   const seq = ++nearSeq;                       // a second tap asks again; only the newest answer counts
@@ -1430,7 +1430,7 @@ function nearMe() {
     let hit = null;
     try { hit = api.geo && api.geo.locate ? api.geo.locate(c.latitude, c.longitude) : null; } catch {}
     const d = hit && num(hit.dist) ? hit.dist : null;
-    flyToYou(d != null && d >= 1.5 ? t("map.near_n_mi_from_i5", { n: Math.round(d) }) : d != null && d > 0.3 ? t("map.near_just_off_i5") : "");
+    flyToYou(d != null && d >= 1.5 ? t("map.near_n_mi_from_road", { n: Math.round(d) }) : d != null && d > 0.3 ? t("map.near_just_off_road") : "");
   };
   setTimeout(() => fin(null), 9000);
   try { G.getCurrentPosition(p => fin(p), () => fin(null), { enableHighAccuracy: true, maximumAge: 15000, timeout: 8000 }); } catch { fin(null); }
@@ -1674,7 +1674,7 @@ function placeCard(p) {
   let thumb = null;
   try { thumb = api.ui && api.ui.photo ? api.ui.photo(p, "thumb") : null; } catch { thumb = null; }
   if (thumb) {
-    // Offline and not saved yet (common in I-5 dead zones): main.js drops the photo; show the category icon instead.
+    // Offline and not saved yet (common in I-15 dead zones): main.js drops the photo; show the category icon instead.
     const img = thumb.querySelector ? thumb.querySelector("img") : null, fig = thumb;
     if (img) img.addEventListener("error", safe(() => {
       const top = card.querySelector(".mp-top");

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I-5 Buddy navigation module test</title>
+<title>Vegas Buddy navigation module test</title>
 <!--
   Drives js/nav.js (the "normal GPS") inside the real app. Results: bottom bar + console "[test-nav] ...".
   ?s=      search | route | drive (each has its own page load) | view (leaves one screen up for a screenshot)
@@ -13,10 +13,10 @@
            Not now = local only, the debounce (3 letters, 350 ms), the abort of the old request on a new keystroke, offline,
            category chips, recents, Home and Work.
   route:   the preview with MapLibre blocked (the SVG sketch and the steps list), the summary (time, miles, arrival clock,
-           "Mostly on I-5"), service errors, the notice before the first route request, Start turns GPS on.
-  drive:   a simulated drive along a hand-made route (streets, an on-ramp, real I-5 coordinates, an exit, an arrival): the prompt
+           "Mostly on I-15"), service errors, the notice before the first route request, Start turns GPS on.
+  drive:   a simulated drive along a hand-made route (streets, an on-ramp, real I-15 coordinates, an exit, an arrival): the prompt
            sequence and their units, no duplicates, 8 s apart, the phrase bank, mute and the settings, the status line, the slim
-           banner, one reroute, offline, one arrival, End, landmark narration while on I-5.
+           banner, one reroute, offline, one arrival, End, landmark narration while on I-15.
   The app loads as srcdoc with the service worker stubbed (see test-share.html). The place search and route service are a mock.
 -->
 <style>
@@ -28,7 +28,7 @@
 </style>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy under test"></iframe>
+<iframe id="f" title="Vegas Buddy under test"></iframe>
 <div id="bar">starting…</div>
 <script type="module">
 const Q = new URLSearchParams(location.search), SCEN = Q.get("s") || "search", THEME = Q.get("theme") || "dark";
@@ -56,13 +56,13 @@ const sizeOK = b => { const r = b.getBoundingClientRect(); return r.width >= 43.
 
 async function boot({ narr = false } = {}) {
   localStorage.clear();
-  localStorage.setItem("i5b:settings", JSON.stringify({ live: false, theme: THEME, narr }));
+  localStorage.setItem("vgb:settings", JSON.stringify({ live: false, theme: THEME, narr }));
   const html = await (await fetch("../index.html", { cache: "no-store" })).text();
   const stub = `<base href="${new URL("../", location.href).href}"><script>try{Object.defineProperty(navigator.serviceWorker,"register",{configurable:true,value:function(){return new Promise(function(){})}})}catch(e){}<\/script>`;
   f.srcdoc = html.replace(/<head>/i, "<head>" + stub);
-  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api.nav, 20000);
+  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api.nav, 20000);
   await wait(200);
-  const win = f.contentWindow, doc = f.contentDocument, api = win.I5BUDDY.api;
+  const win = f.contentWindow, doc = f.contentDocument, api = win.VBUDDY.api;
   api.settings.theme = THEME; doc.documentElement.dataset.theme = THEME;
   return { win, doc, api };
 }
@@ -75,7 +75,7 @@ function seg(a, b, step = 0.02) {
   for (let i = 1; i <= n; i++) out.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
   return out;
 }
-/** A hand-made route in the Burbank area: three streets, an on-ramp onto I-5 (its real coordinates for six miles), exit 155,
+/** A hand-made route in the Burbank area: three streets, an on-ramp onto I-15 (its real coordinates for six miles), exit 155,
     two more streets, arrival on the right. Returns {raw, pts, idx}. */
 function makeRoute(api) {
   const at = m => api.geo.coordAt(m);
@@ -92,7 +92,7 @@ function makeRoute(api) {
     st("depart", "A", "B", { text: "Head east on Main Street", street: "Main Street" }),
     st("turn-right", "B", "C", { text: "Turn right onto Oak Street", street: "Oak Street" }),
     st("turn-left", "C", "D", { text: "Turn left onto Olive Avenue", street: "Olive Avenue" }),
-    st("merge", "D", "X", { text: "Merge onto I-5 North", street: "I-5 North", ref: "I-5", speed_limit_mph: 65 }),
+    st("merge", "D", "X", { text: "Merge onto I-15 North", street: "I-15 North", ref: "I-15", speed_limit_mph: 65 }),
     st("exit-right", "X", "Y", { text: "Take exit 155 toward Sunland Boulevard", exit: "155", toward: "Sunland Boulevard", speed_limit_mph: 45 }),
     st("turn-left", "Y", "Z", { text: "Turn left onto Sunland Boulevard", street: "Sunland Boulevard" }),
     st("turn-right", "Z", "W", { text: "Turn right onto Hollywood Way", street: "Hollywood Way" }),
@@ -140,7 +140,7 @@ function mockProvider(api, over = {}) {
 const NEARBY = { lat: 34.19, lon: -118.33 };
 function setConsent(api, v) { api.store.set("nav:consent", v); }
 function fakeGeo(win, here) {
-  win.__I5_FAKE_GEO__ = { watchPosition() { return 1; }, clearWatch() {}, getCurrentPosition(ok) { ok({ coords: { latitude: here.lat, longitude: here.lon, accuracy: 10 } }); } };
+  win.__VB_FAKE_GEO__ = { watchPosition() { return 1; }, clearWatch() {}, getCurrentPosition(ok) { ok({ coords: { latitude: here.lat, longitude: here.lon, accuracy: 10 } }); } };
   win.__calls = [];
 }
 /** Watch what nav hands to the speech queue (the real one still runs, silently). */
@@ -179,13 +179,13 @@ const SCENARIOS = {
       api.setMode("demo"); }
     const names = (q, kind) => nav.search(q).filter(r => !kind || r.kind === kind);
     const sac = names("sacramento", "city")[0];
-    check("local search finds a city on I-5", !!sac && sac.name === "Sacramento" && Math.abs(sac.m - 519) < 1 && /ahead/.test(sac.sub) && Math.abs(sac.lat - 38.6) < 1, JSON.stringify(sac));
+    check("local search finds a city on I-15", !!sac && sac.name === "Sacramento" && Math.abs(sac.m - 519) < 1 && /ahead/.test(sac.sub) && Math.abs(sac.lat - 38.6) < 1, JSON.stringify(sac));
     check("it ranks an exact city first", nav.search("burbank")[0].name === "Burbank" && nav.search("burb")[0].kind === "city");
     const lmk = api.data.PLACES.find(p => p.lat != null && /^[A-Za-z' ]{8,}$/.test(p.name)), noLat = api.data.PLACES.find(p => p.lat == null);
     const land = nav.search(lmk.name).find(r => r.kind === "place" && r.id === "place:" + lmk.id), land2 = nav.search(noLat.name).find(r => r.kind === "place" && r.id === "place:" + noLat.id);
     check("local search finds a landmark (its own coordinates, or the road's where it has none)", !!land && Math.abs(land.lat - lmk.lat) < 1e-9 && !!land2 && Number.isFinite(land2.lat) && Number.isFinite(land2.lon) && land2.m === noLat.m, `${lmk.name} / ${noLat.name}`);
     const kett = nav.search("kettleman").find(r => r.kind === "city");
-    check("and a city on I-5 by a partial name", !!kett && /Kettleman/.test(kett.name) && Number.isFinite(kett.lat), JSON.stringify(kett));
+    check("and a city on I-15 by a partial name", !!kett && /Kettleman/.test(kett.name) && Number.isFinite(kett.lat), JSON.stringify(kett));
     const mis = names("san luis rey", "mission")[0];
     check("local search finds a mission with its own coordinates", !!mis && /San Luis Rey/.test(mis.name) && Math.abs(mis.lat - 33.2) < 0.2, JSON.stringify(mis));
     const inn = names("in-n-out", "brand");
@@ -209,13 +209,13 @@ const SCENARIOS = {
     const spoken = spy(api); void spoken;
     const type = async v => { input.value = v; input.dispatchEvent(new win.Event("input", { bubbles: true })); await wait(10); };
     await type("burbank");
-    check("local results show at once, with no online request yet", $$(doc, ".nav-row").some(b => /Burbank/.test(txt(b)) && /On I-5/.test(txt(b))) && mock.calls.search.length === 0);
+    check("local results show at once, with no online request yet", $$(doc, ".nav-row").some(b => /Burbank/.test(txt(b)) && /On I-15/.test(txt(b))) && mock.calls.search.length === 0);
     check("rows are 44 px or more", $$(doc, ".nav-row").every(b => b.getBoundingClientRect().height >= 43.5) && $$(doc, ".nav-star").every(sizeOK));
     // --- the one-time notice: before the first online search
     check("no consent yet", nav.consent() === null);
     await wait(420);
     const gate = $(doc, "#navConsent");
-    check("the one-time notice shows before the first online search, word for word", !gate.hidden && txt(gate).includes("To search places and plan routes, I-5 Buddy sends what you type and your current location to Dominares' server, which asks our map data provider (Geoapify, built on OpenStreetMap). Neither keeps them."), txt(gate).slice(0, 160));
+    check("the one-time notice shows before the first online search, word for word", !gate.hidden && txt(gate).includes("To search places and plan routes, Vegas Buddy sends what you type and your current location to Dominares' server, which asks our map data provider (Geoapify, built on OpenStreetMap). Neither keeps them."), txt(gate).slice(0, 160));
     check("it offers Continue and Not now (44 px)", $$(doc, "#navConsent button").map(txt).join("|") === "Continue|Not now" && $$(doc, "#navConsent button").every(sizeOK));
     check("the online search is blocked until Continue", mock.calls.search.length === 0);
     $$(doc, "#navConsent button").find(b => /Not now/.test(txt(b))).click();
@@ -316,7 +316,7 @@ const SCENARIOS = {
     const city = nav.search("kettleman")[0];
     nav.preview(city); await wait(150);
     $$(doc, "#navConsent button").find(b => /Not now/.test(txt(b))).click(); await wait(100);
-    check("Not now on a place on I-5 still sets the I-5 countdown", api.S.dest && /Kettleman/.test(api.S.dest.name), JSON.stringify(api.S.dest));
+    check("Not now on a place on I-15 still sets the I-15 countdown", api.S.dest && /Kettleman/.test(api.S.dest.name), JSON.stringify(api.S.dest));
     api.trip && api.trip.clearDest();
     setConsent(api, "yes");
     // --- the preview, with MapLibre blocked (no tiles: the sketch and the list)
@@ -328,7 +328,7 @@ const SCENARIOS = {
     const body = txt($(doc, ".nav-pv-body"));
     const mins = Math.round(route.duration_s / 60);
     check("summary: travel time, distance and the arrival clock", new RegExp(`${mins} min`).test(body) && new RegExp(`${route.distance_mi.toFixed(1)} mi`).test(body) && body.includes("Arrive " + new Date(T + route.duration_s * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })), body);
-    check("summary: Mostly on I-5 (N mi), from snapping the route to the I-5 line", /^.*Mostly on I-5 \((6|7) mi\)/.test(body), body);
+    check("summary: Mostly on I-15 (N mi), from snapping the route to the I-15 line", /^.*Mostly on I-15 \((6|7) mi\)/.test(body), body);
     check("the title shows the destination and its address", /Hollywood Way Diner/.test(txt($(doc, ".nav-pv-who"))) && /300 N Hollywood Way/.test(txt($(doc, ".nav-pv-who"))));
     check("Start, Steps and Close are real buttons of 44 px or more", $$(doc, ".nav-pv-acts button").map(txt).join("|") === "Start|Steps|Close" && $$(doc, ".nav-pv-acts button").every(sizeOK) && sizeOK($(doc, ".nav-pv-x")));
     check("the attribution line is visible", /© OpenStreetMap contributors · OpenFreeMap · Routes: Geoapify/.test(txt($(doc, ".nav-attrib"))) && $(doc, ".nav-attrib").getBoundingClientRect().height > 0);
@@ -342,7 +342,7 @@ const SCENARIOS = {
     // --- steps
     $$(doc, ".nav-pv-acts button").find(b => /Steps/.test(txt(b))).click(); await wait(80);
     const stepRows = $$(doc, ".nav-step");
-    check("Steps lists every maneuver with an icon, words and a distance", !$(doc, ".nav-steps").hidden && stepRows.length === 8 && stepRows.every(r => r.querySelector("svg")) && /Take exit 155 toward Sunland Boulevard/.test(txt(stepRows[4])) && /mi|ft/.test(txt(stepRows[3])) && /Merge onto I-5 North/.test(txt(stepRows[3])) && /Arrive/.test(txt(stepRows[7])), stepRows.map(txt).join(" | "));
+    check("Steps lists every maneuver with an icon, words and a distance", !$(doc, ".nav-steps").hidden && stepRows.length === 8 && stepRows.every(r => r.querySelector("svg")) && /Take exit 155 toward Sunland Boulevard/.test(txt(stepRows[4])) && /mi|ft/.test(txt(stepRows[3])) && /Merge onto I-15 North/.test(txt(stepRows[3])) && /Arrive/.test(txt(stepRows[7])), stepRows.map(txt).join(" | "));
     check("each icon is its own drawing (turn, merge, exit, arrive differ)", new Set(stepRows.map(r => r.querySelector("svg").innerHTML)).size >= 6);
     $(doc, ".nav-steps .nav-iconbtn").click(); await wait(50);
     check("the list closes again", $(doc, ".nav-steps").hidden);
@@ -411,11 +411,11 @@ const SCENARIOS = {
     check("grammar: a turn with a distance", J(T.promptUnits(step("turn-right"), "500ft")) === "In 500 feet, turn right." && T.promptUnits(step("turn-right"), "500ft").length === 2);
     check("grammar: the final prompt starts with a capital", J(T.promptUnits(step("turn-left"), null)) === "Turn left.");
     check("grammar: onto a highway", J(T.promptUnits(step("merge", { ref: "I-405" }), "1mi")) === "In 1 mile, merge onto I-405." && T.promptUnits(step("merge", { ref: "I-405" }), "1mi").join("|") === "In 1 mile,|merge|onto|I-405.");
-    check("grammar: highway names", T.highwayUnit("US-101") === "U.S. 101." && T.highwayUnit("CA-99") === "Highway 99." && T.highwayUnit("I-5") === "I-5." && T.highwayUnit("CA 14") === "Highway 14." && T.highwayUnit("I-999") === null && T.highwayUnit("Main Street") === null);
+    check("grammar: highway names", T.highwayUnit("US-101") === "U.S. 101." && T.highwayUnit("CA-99") === "Highway 99." && T.highwayUnit("I-15") === "I-15." && T.highwayUnit("CA 14") === "Highway 14." && T.highwayUnit("I-999") === null && T.highwayUnit("Main Street") === null);
     check("grammar: an exit says its number, its letter as its own unit", T.promptUnits(step("exit-right", { exit: "45B" }), "half").join("|") === "In half a mile,|take exit|45|B." && T.promptUnits(step("exit-left", { exit: "278" }), null).join("|") === "Take exit|278.");
     check("grammar: an exit onto a highway", T.promptUnits(step("exit-right", { exit: "309", ref: "CA-41" }), "2mi").join("|") === "In 2 miles,|take exit|309|onto|Highway 41." && T.promptUnits(step("exit-right", { exit: "45B", ref: "I-405" }), null).join("|") === "Take exit|45|B|onto|I-405.");
     check("grammar: an exit without a number", T.promptUnits(step("exit-right", { ref: "CA-134" }), "1mi").join("|") === "In 1 mile,|take the exit on the right|onto|Highway 134.");
-    check("grammar: keep left on the highway you are on says no 'onto'", T.promptUnits(step("keep-left", { ref: "I-5", stay: true }), "1mi").join("|") === "In 1 mile,|keep left." && T.promptUnits(step("keep-right", { ref: "I-5" }), null, null, step("keep-left", { ref: "I-5" })).join("|") === "Keep right." && T.promptUnits(step("keep-right", { ref: "I-5" }), null, null, step("turn-right", { ref: null })).join("|") === "Keep right|onto|I-5.");
+    check("grammar: keep left on the highway you are on says no 'onto'", T.promptUnits(step("keep-left", { ref: "I-15", stay: true }), "1mi").join("|") === "In 1 mile,|keep left." && T.promptUnits(step("keep-right", { ref: "I-15" }), null, null, step("keep-left", { ref: "I-15" })).join("|") === "Keep right." && T.promptUnits(step("keep-right", { ref: "I-15" }), null, null, step("turn-right", { ref: null })).join("|") === "Keep right|onto|I-15.");
     check("grammar: roundabout exits 1st to 6th, nothing for others", T.maneuverPhrase(step("roundabout", { roundabout_exit: 2 })) === "at the roundabout, take the 2nd exit" && T.maneuverPhrase(step("roundabout", { roundabout_exit: 6 })) === "at the roundabout, take the 6th exit" && T.maneuverPhrase(step("roundabout", { roundabout_exit: 7 })) === null && T.maneuverPhrase(step("roundabout")) === null);
     check("grammar: then turn left", T.promptUnits(step("turn-right"), null, step("turn-left")).join("|") === "Turn right.|Then|turn left.");
     check("grammar: every step type has at most one fixed phrase and none is empty", ["turn-left", "turn-right", "slight-left", "slight-right", "sharp-left", "sharp-right", "uturn", "keep-left", "keep-right", "exit-left", "exit-right", "merge", "straight"].every(t => !!T.maneuverPhrase(step(t))));
@@ -427,7 +427,7 @@ const SCENARIOS = {
     await wait(100);
     check("Start: GPS on, state navigating, nav:start once", nav.state() === "navigating" && api.S.mode === "gps" && ev["nav:start"].length === 1);
     check("the pill on Drive now says Navigating", /Navigating/.test(txt($(doc, "#navSearch .nav-pill"))) && /Hollywood Way Diner/.test(txt($(doc, "#navSearch .nav-pill"))));
-    check("an I-5 destination also sets the Drive countdown (trip.js)", api.S.dest && api.S.dest.name === "Hollywood Way Diner" && api.S.dest.m === 151, JSON.stringify(api.S.dest));
+    check("an I-15 destination also sets the Drive countdown (trip.js)", api.S.dest && api.S.dest.name === "Hollywood Way Diner" && api.S.dest.m === 151, JSON.stringify(api.S.dest));
     const r0 = nav.simulate({ mph: 65, sync: true, until: 0.3 });
     check("a simulated drive emits synthetic fixes into the engine", r0.fixes >= 10 && nav.guide().stepIdx === 0 && nav.guide().along > 0.25);
     await wait(300);
@@ -442,7 +442,7 @@ const SCENARIOS = {
     check("Back to the app keeps guiding in a slim top banner", $(doc, "#navView").hidden && !slim.hidden && /Oak Street/.test(txt(slim)) && /\d/.test(txt(slim)) && nav.state() === "navigating" && win.getComputedStyle($(doc, ".tabs")).display !== "none" && slim.querySelector("button") && sizeOK(slim.querySelector("button")), txt(slim));
     nav.simulate({ mph: 65, sync: true, until: 0.7 });
     await wait(50);
-    check("the slim banner follows the drive", /Merge onto I-5 North/.test(txt(slim)), txt(slim));
+    check("the slim banner follows the drive", /Merge onto I-15 North/.test(txt(slim)), txt(slim));
     slim.querySelector("button").click(); await wait(100);
     check("tapping it brings the full view back", !$(doc, "#navView").hidden && $(doc, "#navView").dataset.mode === "guide" && slim.hidden);
     // mute, alerts only
@@ -461,7 +461,7 @@ const SCENARIOS = {
     check("freeway exit: 2 miles, 1 mile, then the final", by(4).join() === "far,mid,final", by(4).join());
     const pu = (s, st) => (prompts.find(p => p.id.endsWith(`:${s}:${st}`)) || {}).units;
     check("the units: 1,000 feet before the first turn, and the final adds then turn left", J(pu(1, "mid") || []) === "In 1,000 feet, turn right." && J(pu(1, "final") || []) === "Turn right. Then turn left.", J(pu(1, "mid") || []) + " / " + J(pu(1, "final") || []));
-    check("the merge names the highway as its own unit", J(pu(3, "mid") || []) === "In 1,000 feet, merge onto I-5." && (pu(3, "mid") || []).join("|") === "In 1,000 feet,|merge|onto|I-5.", (pu(3, "mid") || []).join("|"));
+    check("the merge names the highway as its own unit", J(pu(3, "mid") || []) === "In 1,000 feet, merge onto I-15." && (pu(3, "mid") || []).join("|") === "In 1,000 feet,|merge|onto|I-15.", (pu(3, "mid") || []).join("|"));
     check("the exit: 2 miles, then 1 mile, then the final, by its number", J(pu(4, "far") || []) === "In 2 miles, take exit 155." && J(pu(4, "mid") || []) === "In 1 mile, take exit 155." && J(pu(4, "final") || []) === "Take exit 155.", J(pu(4, "far") || []));
     check("no street name or place name is ever spoken", prompts.every(p => !/Oak|Olive|Main|Sunland|Hollywood|toward/i.test(p.text)));
     check("each prompt's units joined with spaces are exactly its words", prompts.every(p => p.units && p.units.join(" ") === p.text));
@@ -476,7 +476,7 @@ const SCENARIOS = {
     check("never two prompts within 8 s", gaps.every(g => g >= 8000), gaps.join(","));
     check("a prompt comes before its maneuver, in order", (() => { let last = 0; for (const id of ids) { const k = +id.split(":")[2]; if (k < last) return false; last = k; } return true; })(), ids.join(" "));
     check("nav:step fired as the car entered each step", ev["nav:step"].length >= 5 && ev["nav:step"].map(e => e.index).every((v, i, a) => !i || v > a[i - 1]) && ev["nav:step"][ev["nav:step"].length - 1].step && true, ev["nav:step"].map(e => e.index).join());
-    check("landmark narration is still the narrator's: none of its lines are nav prompts, and I-5 Buddy keeps its own queue", said.filter(c => !/^nav:/.test(c.id || "")).every(c => (c.prio ?? 1) <= 3));
+    check("landmark narration is still the narrator's: none of its lines are nav prompts, and Vegas Buddy keeps its own queue", said.filter(c => !/^nav:/.test(c.id || "")).every(c => (c.prio ?? 1) <= 3));
     // --- arrival, once
     const arrivedBefore = ev["nav:arrive"].length;
     check("not arrived yet at 0.12 mi out", arrivedBefore === 0 && nav.state() === "navigating");
@@ -575,7 +575,7 @@ const SCENARIOS = {
     check("ending a drive says Navigation ended. (an alert)", T.log().filter(x => x.text === "Navigation ended.").length === 1 && T.log().find(x => x.text === "Navigation ended.").now === true);
     api.stopAll(true);
 
-    // --- a drive from no GPS at all: the demo mode comes on and goes off with the drive; landmark narration plays on I-5
+    // --- a drive from no GPS at all: the demo mode comes on and goes off with the drive; landmark narration plays on I-15
     api.settings.narr = true; api.saveSettings();
     const mock4 = mockProvider(api); nav.setProvider(mock4);
     await nav.preview(dest);
@@ -586,7 +586,7 @@ const SCENARIOS = {
     await wait(150);
     check("a simulated drive turns demo mode on (and the pill says NAV)", api.S.mode === "demo");
     const lm = said.slice(before).filter(c => !/^nav:/.test(c.id || "") && (c.prio === 1));
-    check("on I-5 the landmark narration keeps going (priority 1) while nav guides", ev["place:announce"].length >= 1 && lm.length >= 1, `${ev["place:announce"].length} announced, ${lm.length} said`);
+    check("on I-15 the landmark narration keeps going (priority 1) while nav guides", ev["place:announce"].length >= 1 && lm.length >= 1, `${ev["place:announce"].length} announced, ${lm.length} said`);
     check("and nav prompts outrank it (priority 3, interrupting)", navCalls(said.slice(before)).every(c => c.prio === 3));
     nav.stopSimulate();
     check("stopSimulate ends the demo it started", api.S.mode === "off" && nav.state() === "navigating");
@@ -607,7 +607,7 @@ const SCENARIOS = {
     const mock = mockProvider(api); nav.setProvider(mock);
     const dest = { name: "Hollywood Way Diner", address: "300 N Hollywood Way, Burbank, CA", lat: mock.made.pts.W[0], lon: mock.made.pts.W[1], kind: "poi", m: 151 };
     if (v === "search" || v === "gate") {
-      api.store.set("nav:recent", [{ name: "Costco Burbank", address: "1051 W Burbank Blvd, Burbank", lat: 34.18, lon: -118.33, kind: "poi" }, { name: "Sacramento", address: "On I-5", lat: 38.58, lon: -121.5, kind: "city", m: 519 }]);
+      api.store.set("nav:recent", [{ name: "Costco Burbank", address: "1051 W Burbank Blvd, Burbank", lat: 34.18, lon: -118.33, kind: "poi" }, { name: "Sacramento", address: "On I-15", lat: 38.58, lon: -121.5, kind: "city", m: 519 }]);
       api.store.set("nav:fav", { home: { name: "Home: 12 Oak St", address: "Burbank", lat: 34.2, lon: -118.3, kind: "address" }, work: null });
       nav.openSearch(v === "gate" ? "costco" : "");
       if (v === "gate") await wait(450);

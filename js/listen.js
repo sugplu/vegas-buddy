@@ -1,4 +1,4 @@
-// I-5 Buddy: push-to-talk voice commands. Tap the mic, say "what's on my left", "next gas",
+// Vegas Buddy: push-to-talk voice commands. Tap the mic, say "what's on my left", "next gas",
 // "how far to Redding", "how much time is left", "tell me about Harris Ranch", "what's that castle",
 // "what's growing here", "be quiet"... The microphone is only on while the listening panel is open (never
 // always-on). Replies are spoken and captioned under the header. "That castle" or "those trees" only ever means a
@@ -170,7 +170,7 @@ export function numWords(t) {
 
 // How people say (and recognizers spell) the cities in DESTS. Keys are normText(name). Places past the road the app
 // covers (Seattle, the Canadian border...) stay listed: they find those places in WHOLE_ROAD below, and the real
-// destinations again when tools/build.py covers more of I-5.
+// destinations again when tools/build.py covers more of I-15.
 const DEST_ALIASES = {
   "mexico border": ["mexico", "mexican border", "us mexico border", "tijuana", "san ysidro", "the mexican border"],
   "canadian border": ["canada", "canada border", "us canada border", "blaine", "british columbia", "bc", "b c", "peace arch", "vancouver bc", "vancouver b c", "vancouver canada"],
@@ -201,10 +201,10 @@ const DEST_ALIASES = {
   "rosarito": ["rosarito beach", "playas de rosarito"],
 };
 
-// The rest of I-5, and what lies past its ends, for when the app covers only part of the road (data.STATES, from
+// The rest of I-15, and what lies past its ends, for when the app covers only part of the road (data.STATES, from
 // tools/build.py SCOPE): "how far to Portland" then gets "Portland is past the Oregon line" instead of "I don't know".
 // The first names are the whole road's DESTS, so the same words find the real destination whenever the data has it.
-// [name, where it is: a state on I-5, or "BC" / "MX" past either end of the road]
+// [name, where it is: a state on I-15, or "BC" / "MX" past either end of the road]
 const WHOLE_ROAD = [
   ["Ashland", "OR"], ["Medford", "OR"], ["Grants Pass", "OR"], ["Roseburg", "OR"], ["Eugene", "OR"], ["Albany", "OR"], ["Salem", "OR"],
   ["Portland", "OR"], ["Vancouver, WA", "WA"], ["Longview", "WA"], ["Centralia", "WA"], ["Olympia", "WA"], ["Tacoma", "WA"], ["Seattle", "WA"],
@@ -428,7 +428,7 @@ function stateTarget(q) {
   if (m) return STATE_IDS[m[1]];
   return /^(?:next )?state ?(?:line|border)$|^next state$/.test(s) ? "next" : null;
 }
-// "The end of the road", "the end of I-5": the end of the covered road in the direction of travel.
+// "The end of the road", "the end of I-15": the end of the covered road in the direction of travel.
 const END_Q = /^(?:very )?end(?: of (?:the )?(?:road|line|i 5|interstate|freeway|highway))?$/;
 
 /* =========================================================================================
@@ -501,7 +501,7 @@ const TAB = { map: "map", maps: "map", passport: "passport", stamps: "passport",
  *   place names (for "tell me about X", "how far to X"), travel direction, the places near us (for "what's that
  *   castle"), and Ask Buddy's index with what "it" and "this area" mean (see matchAsk)
  * @returns {{cmd: string, arg: any, q?: string, partial?: boolean, cands?: string[], ask?: boolean, eta?: boolean, st?: string, past?: string, i?: number, a?: string, name?: string}}
- *   For "ask": arg = the I5ASK key, i = the question's index, q / a = its question and answer, name = the place's name.
+ *   For "ask": arg = the ROADASK key, i = the question's index, q / a = its question and answer, name = the place's name.
  *   cmd is "unknown" when nothing fits. For "howfar": ask = only asking (keep the destination), eta = wants a clock time,
  *   st = a state line ("CA" | "OR" | "WA" | "next") or an end of the road ("N" | "S"), past = a WHOLE_ROAD place
  *   that DESTS doesn't have ("Portland" when the app covers California).
@@ -768,9 +768,9 @@ export function chooseCommand(alts, destNames = [], opts = {}) {
 /* =========================================================================================
    Ask Buddy (pure): pre-written answers to the questions passengers ask about a place, a stretch or a mission
    ========================================================================================= */
-// data/ask.js (window.I5ASK, made by tools/ask.py) is loaded on demand, so it is not part of the service worker's
+// data/ask.js (window.ROADASK, made by tools/ask.py) is loaded on demand, so it is not part of the service worker's
 // all-or-nothing install. Each entry: {n: name, k: "p"|"z"|"m", q: [[question, answer, "alt|alt|alt", kind], ...],
-// l?: the mission key of a mission's place on I-5}. askIndex() indexes it once; matchAsk() is the lookup.
+// l?: the mission key of a mission's place on I-15}. askIndex() indexes it once; matchAsk() is the lookup.
 
 // Words that carry no meaning for picking a question ("is it", "can you tell me"), and words that alone only say
 // the kind of question (a "how far" or a "where" is a live question the commands above answer).
@@ -824,9 +824,9 @@ function askNames(e) {
   return [...new Set(out)];
 }
 /**
- * Index I5ASK once: every entry's name words (to find a place named in a question) and every question's word bag
+ * Index ROADASK once: every entry's name words (to find a place named in a question) and every question's word bag
  * (its own words, its other phrasings and its kind) with how rare each word is.
- * @param {{e: Object<string, {n: string, k: string, q: Array}>}} ask window.I5ASK
+ * @param {{e: Object<string, {n: string, k: string, q: Array}>}} ask window.ROADASK
  */
 export function askIndex(ask) {
   if (!ask || !ask.e) return null;
@@ -938,7 +938,7 @@ const ASK_NOT_DEIXIS = /\b(is there|are there|there is|there are|get there|go th
 /**
  * The question asked about a place, stretch or mission, or null. Pure.
  * @param {string} text what was heard
- * @param {object} idx askIndex(window.I5ASK)
+ * @param {object} idx askIndex(window.ROADASK)
  * @param {{here?: string[], zone?: string}} ctx the keys "it" or "this place" means (the place we last talked about),
  *   and the stretch of road we are on ("this area")
  * @returns {null | {key: string, i: number, q: string, a: string, name: string, score: number, named: boolean}}
@@ -1160,7 +1160,7 @@ const ICON = {
 const D = () => (A && A.data) || {};
 const S = () => (A && A.S) || {};
 const N = () => (A && A.narrator) || null;
-/** Off I-5 with GPS on: the narrator's lead ("You're about 12 miles from I-5. Counting from the closest point on it:")
+/** Off I-15 with GPS on: the narrator's lead ("You're about 12 miles from I-15. Counting from the closest point on it:")
     plus a space, else "". Answers measured along the road from S.m get it in front. */
 const offLead = () => { try { const n = N(), l = n && n.offLead ? n.offLead() : ""; return l ? l + " " : ""; } catch { return ""; } };
 let destNamesMemo = null, placeNamesMemo = null;
@@ -1196,7 +1196,7 @@ let askIdx = null, askLoading = null;
 function loadAsk() {
   if (askIdx || askLoading) return askLoading || Promise.resolve(askIdx);
   askLoading = import("../data/ask.js")
-    .then(() => { askIdx = askIndex(window.I5ASK); return askIdx; })
+    .then(() => { askIdx = askIndex(window.ROADASK); return askIdx; })
     .catch(e => { warn(e); return null; })
     .finally(() => { askLoading = null; });
   return askLoading;
@@ -2125,7 +2125,7 @@ function runInner(c, meta) {
       if (c.arg) dest = (Array.isArray(D().DESTS) ? D().DESTS : []).find(x => x && normText(enName(x)) === normText(c.arg)) || null;
       else if (c.q) {
         const ex = exampleDest();
-        reply(`I don't know where ${c.q} is on I-5.${ex ? ` Try a city, like ${shortDest(ex.name)}.` : ""}`, head);
+        reply(`I don't know where ${c.q} is on I-15.${ex ? ` Try a city, like ${shortDest(ex.name)}.` : ""}`, head);
         break;
       }
       if (dest) {
@@ -2145,7 +2145,7 @@ function runInner(c, meta) {
     }
     case "land": {
       if (st.m == null) { reply("Start GPS or a demo drive first, then I can tell you what's out there.", head); break; }
-      // off I-5 "Out here: ..." would describe the closest stretch of the road, not where the car is
+      // off I-15 "Out here: ..." would describe the closest stretch of the road, not where the car is
       if (offLead()) { if (!nar("whereAreWe")) unavailable(); break; }
       if (c.arg === "farm") {
         // a farm landmark right here says it best ("Walnut orchards"); else the landscape of this stretch
@@ -2344,7 +2344,7 @@ function liveLine(fns, head, what) {
 
 /** "What's that": the nearest landmark, things you can see first, told from the side it's on. */
 function aroundHere(head, nar, unavailable) {
-  // not on I-5: the narrator says so (it used to describe the closest point on I-5 as "right there")
+  // not on I-15: the narrator says so (it used to describe the closest point on I-15 as "right there")
   const st0 = S();
   if (st0.m == null || (st0.mode === "gps" && (st0.offRoute || st0.roadDist > 0.3))) { if (!nar("look", "right")) unavailable(); return; }
   const cand = places().filter(p => p && isFinite(p.m)).map(p => ({ p, d: ahead(p.m) })).filter(x => x.d > -2 && x.d < 5)
@@ -2364,7 +2364,7 @@ function landText() {
 }
 const cap = s => String(s || "").replace(/^\w/, ch => ch.toUpperCase());
 const viewShown = id => { const v = document.getElementById(id); return !!v && !v.hidden; };
-/** Miles an hour to plan with: our speed when we're moving, else a typical I-5 pace. */
+/** Miles an hour to plan with: our speed when we're moving, else a typical I-15 pace. */
 const pace = () => { const v = S().speed; return v && v > 25 ? v : 62; };
 /** " Without stops, we'd get there about 9:40 PM." for a drive of hrs hours ("" when that's too far off to say). */
 function clockLine(hrs) {
@@ -2386,7 +2386,7 @@ function etaText(dest) {
 }
 
 /* ---------- the ends of the road the app covers (data.STATES, data.MAX_M, data.ENDS; any of them may be missing) ---------- */
-// I-5 from south to north. The app covers a run of these (data.STATES); data.ENDS names what lies past each end.
+// I-15 from south to north. The app covers a run of these (data.STATES); data.ENDS names what lies past each end.
 const ROAD_ORDER = ["MX", "CA", "OR", "WA", "BC"];
 // What lies past an end of the road when data.ENDS doesn't say (tools/build.py uses the same names).
 const PAST_END = { MX: ["Mexico", "the Mexico border"], CA: ["California", "the California line"], OR: ["Oregon", "the Oregon line"],
@@ -2432,10 +2432,10 @@ function pastEndNow() {
   if (st.lat < first[1] && st.m < endMile("S") + 3) return "S";
   return null;
 }
-/** "I-5 Buddy covers I-5 in California" (or "" when the data doesn't say). */
+/** "Vegas Buddy covers I-15 in California" (or "" when the data doesn't say). */
 function coverWords() {
   const names = statesList().map(s => s.name).filter(Boolean);
-  return names.length ? `I-5 Buddy covers I-5 in ${listJoin(names)}` : "";
+  return names.length ? `Vegas Buddy covers I-15 in ${listJoin(names)}` : "";
 }
 /**
  * How far to an end of the road the app covers: "N" (data.MAX_M, data.ENDS.N: the Oregon line when it covers
@@ -2443,7 +2443,7 @@ function coverWords() {
  */
 function endText(end, o = {}) {
   end = end === "S" ? "S" : "N";
-  const st = S(), name = ends()[end].long, at = endMile(end), tail = "the end of the road for I-5 Buddy";
+  const st = S(), name = ends()[end].long, at = endMile(end), tail = "the end of the road for Vegas Buddy";
   const lead = o.next && !endIsStateLine(end) ? "There are no more state lines this way. " : "";
   if (at == null) return `${lead}${cap(name)} is ${tail}.`;
   if (st.m == null) return `${lead}${cap(name)} is at mile ${Math.round(at)}, ${tail}. Start GPS or a demo drive and I'll count down to it.`;
@@ -2455,7 +2455,7 @@ function endText(end, o = {}) {
   return `${lead}${cap(name)} is about ${Math.round(d)} miles ahead${t ? `, around ${t}` : ""}. That's ${tail}.${o.eta ? clockLine(hrs) : ""}`;
 }
 /**
- * A place past the road the app covers: "Portland is past the Oregon line. I-5 Buddy covers I-5 in California, and the
+ * A place past the road the app covers: "Portland is past the Oregon line. Vegas Buddy covers I-15 in California, and the
  * Oregon line is about 120 miles away." code: where it is (a state id, "BC" or "MX"); WHOLE_ROAD knows the rest.
  */
 function pastText(name, code) {
@@ -2463,7 +2463,7 @@ function pastText(name, code) {
   const it = cap(shortDest(name));
   if (!end) { // on the road the app covers after all, just not one of its destinations (a smaller town)
     const ex = exampleDest();
-    return `I don't know exactly where ${it} is on I-5.${ex ? ` Try a city, like ${shortDest(ex.name)}.` : ""}`;
+    return `I don't know exactly where ${it} is on I-15.${ex ? ` Try a city, like ${shortDest(ex.name)}.` : ""}`;
   }
   const st = S(), E = ends(), line = E[end].long, at = endMile(end), cover = coverWords();
   const lead = `${it} is past ${line}.`;
@@ -2519,8 +2519,8 @@ function elevationText() {
   let ft = null;
   try { ft = D().elevAt ? D().elevAt(st.m) : null; } catch {}
   if (ft == null) return "I don't have elevation for this stretch.";
-  // off I-5 the height is the road's, at its closest point, not the car's
-  let s = offLead() ? `${offLead()}I-5 is at about ${fmtNum(ft)} feet above sea level there.` : `We're at about ${fmtNum(ft)} feet above sea level.`;
+  // off I-15 the height is the road's, at its closest point, not the car's
+  let s = offLead() ? `${offLead()}I-15 is at about ${fmtNum(ft)} feet above sea level there.` : `We're at about ${fmtNum(ft)} feet above sea level.`;
   try {
     const sum = D().summitAhead ? D().summitAhead(st.m, st.dir, 40) : null;
     if (sum) s += ` The road climbs to about ${fmtNum(sum.ft)} feet in the next ${Math.max(1, Math.round(Math.abs(sum.m - st.m)))} miles.`;
@@ -2561,7 +2561,7 @@ const JOKES = [
   "What do you call a sleeping cow? A bulldozer.",
   "Why are rivers always rich? They have two banks.",
   "What has four wheels and flies? A garbage truck.",
-  "Why did the scarecrow win an award? He was outstanding in his field. We pass a lot of fields on I-5.",
+  "Why did the scarecrow win an award? He was outstanding in his field. We pass a lot of fields on I-15.",
   "What do you call a nut that sneezes? A cashew. Don't tell the almond orchards.",
   "Why did the cow cross the road? To get to the udder side.",
   "What did the big flower say to the little flower? Hi, bud.",

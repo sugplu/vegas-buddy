@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I-5 Buddy language layer test</title>
+<title>Vegas Buddy language layer test</title>
 <!--
   The language layer (3.1.0, js/i18n.js). Results: bottom bar + console "[test-i18n] ...".
   ?s=keys   key coverage: every t("key") / data-i18n key the app uses is in i18n/en.json, i18n/es.json has the same keys,
             a filled Spanish value keeps the English {placeholders}, no unused English keys, the files in sw.js SHELL
-            (data/i5.es.js not: it loads on demand), data/i5.es.js from the same build as data/i5.js, and in English every
+            (data/i5.es.js not: it loads on demand), data/i5.es.js from the same build as data/road.js, and in English every
             marked element of index.html shows exactly its en.json words (the English page is unchanged)
   ?s=es     Spanish end to end: English first; Settings > Language > Español restarts the app in Spanish (html lang,
             saved); the tabs, Settings, Drive's next card, the Ahead list, the Missions passport and the Play tab show
@@ -28,7 +28,7 @@
             fetched or heard): Spanish lists and plays voice/estrella/ clips, never Asteria's; a line with a missing clip
             is read by the device's Spanish voice; Stories for kids plays the kids clips, and Save for offline leaves the
             kids-only clips out until it is on; the Spanish turn-by-turn grammar ("tome la salida 309 hacia la Highway
-            41.", "Incorpórese a la I-5.", "Luego,", the roundabouts, no lone "a" or "hacia" clip) and the phrase bank
+            41.", "Incorpórese a la I-15.", "Luego,", the roundabouts, no lone "a" or "hacia" clip) and the phrase bank
   The Spanish words here are test fixtures (window.__BUDDY_I18N__), laid over i18n/es.json: the test does not depend
   on what the content step wrote (except ?s=default and ?s=voice, which use the real Spanish words). Nothing is heard:
   speech goes to the silent engine (js/voice.js).
@@ -40,10 +40,10 @@
   #bar.pass{background:#0b6e3f}
   #bar.fail{background:#9b1d16}
 </style>
-<script src="../data/i5.js"></script>
+<script src="../data/road.js"></script>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy under test"></iframe>
+<iframe id="f" title="Vegas Buddy under test"></iframe>
 <div id="bar">starting…</div>
 <script type="module">
 const Q = new URLSearchParams(location.search), SCEN = Q.get("s") || "keys";
@@ -72,28 +72,28 @@ const holes = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().j
 /** Boot the app in the iframe (a real address, so a language switch can reload it) and wait for its api. */
 async function boot(settings, lang) {
   localStorage.clear();
-  localStorage.setItem("i5b:settings", JSON.stringify({ live: false, theme: "dark", chime: false, ...settings }));
-  if (lang) localStorage.setItem("i5b:lang", JSON.stringify(lang));
+  localStorage.setItem("vgb:settings", JSON.stringify({ live: false, theme: "dark", chime: false, ...settings }));
+  if (lang) localStorage.setItem("vgb:lang", JSON.stringify(lang));
   f.src = "../index.html?silent=1&t=" + Math.random();
-  const ok = await until(() => f.contentWindow && f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api && f.contentWindow.I5BUDDY.api.missions && f.contentWindow.I5BUDDY.api.play !== undefined, 30000);
+  const ok = await until(() => f.contentWindow && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api && f.contentWindow.VBUDDY.api.missions && f.contentWindow.VBUDDY.api.play !== undefined, 30000);
   await wait(300);
-  return ok ? { win: f.contentWindow, doc: f.contentDocument, api: f.contentWindow.I5BUDDY.api } : null;
+  return ok ? { win: f.contentWindow, doc: f.contentDocument, api: f.contentWindow.VBUDDY.api } : null;
 }
 /** The spoken lines since `from` (silent engine: window.__BUDDY_SPOKEN_META__, here in the top window). */
 const spokenSince = from => (window.__BUDDY_SPOKEN_META__ || []).slice(from);
 
-/* A place on I-5 to talk about: visible, on one side, not a turn-off, with a story to tell, mid-road. */
-const PL = (window.I5DATA && window.I5DATA.places) || [];
+/* A place on I-15 to talk about: visible, on one side, not a turn-off, with a story to tell, mid-road. */
+const PL = (window.ROADDATA && window.ROADDATA.places) || [];
 function pickPlace(minM, maxM, needMore) {
   // alone on its stretch: nothing else in the 3 miles before it, so it is the next card and the only heads-up at 1 mile
   return PL.find(p => p.m > minM && p.m < maxM && p.vis && p.side && !p.detour && (!needMore || p.more)
     && !PL.some(q => q !== p && q.m > p.m - 3 && q.m <= p.m + 0.05));
 }
 
-/** Start the app on a profile: exactly these "i5b:" keys (nothing else), the address's extra query (?lang=...). */
+/** Start the app on a profile: exactly these "vgb:" keys (nothing else), the address's extra query (?lang=...). */
 async function startWith(keys, query = "") {
   localStorage.clear();
-  for (const [k, v] of Object.entries(keys || {})) localStorage.setItem("i5b:" + k, JSON.stringify(v));
+  for (const [k, v] of Object.entries(keys || {})) localStorage.setItem("vgb:" + k, JSON.stringify(v));
   return load(query);
 }
 /** Load (or start again) the app in the iframe, keeping what the profile has saved. */
@@ -104,15 +104,15 @@ const fresh = () => { try { return !f.contentWindow.__leaving; } catch { return 
 async function load(query = "") {
   mark();
   f.src = "../index.html?silent=1" + query + "&t=" + Math.random();
-  const ok = await until(() => fresh() && f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api && f.contentWindow.I5BUDDY.api.missions, 30000);
+  const ok = await until(() => fresh() && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api && f.contentWindow.VBUDDY.api.missions, 30000);
   await wait(200);
   return ok ? state() : null;
 }
-/** What the app in the iframe runs in (an app without I5BUDDY.i18n, before this release's ship fixes: its <html lang>). */
+/** What the app in the iframe runs in (an app without VBUDDY.i18n, before this release's ship fixes: its <html lang>). */
 function state() {
-  const w = f.contentWindow, I = w.I5BUDDY.i18n;
-  return { win: w, doc: f.contentDocument, api: w.I5BUDDY.api, lang: I ? I.LANG : f.contentDocument.documentElement.lang, html: f.contentDocument.documentElement.lang,
-    saved: localStorage.getItem("i5b:lang"), voice: w.I5BUDDY.api.voice.id };
+  const w = f.contentWindow, I = w.VBUDDY.i18n;
+  return { win: w, doc: f.contentDocument, api: w.VBUDDY.api, lang: I ? I.LANG : f.contentDocument.documentElement.lang, html: f.contentDocument.documentElement.lang,
+    saved: localStorage.getItem("vgb:lang"), voice: w.VBUDDY.api.voice.id };
 }
 /** Settings > Language > l, and wait for the app to start again in it. */
 async function pickLang(B, l) {
@@ -120,7 +120,7 @@ async function pickLang(B, l) {
   await wait(150);
   mark();
   B.doc.querySelector(`[data-lang-set="${l}"]`).click();
-  const ok = await until(() => fresh() && f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api && f.contentWindow.I5BUDDY.api.missions
+  const ok = await until(() => fresh() && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api && f.contentWindow.VBUDDY.api.missions
     && f.contentDocument.documentElement.lang === l, 30000);
   await wait(200);
   return ok ? state() : null;
@@ -161,20 +161,20 @@ const SCENARIOS = {
     check("a filled Spanish value keeps the English {placeholders}", !badHoles.length, badHoles.slice(0, 10).map(k => `${k}: ${holes(en[k])} vs ${holes(es[k])}`).join("; "));
     const filled = esK.filter(k => typeof es[k] === "string" && es[k].trim()).length;
     log(`Spanish words filled: ${filled} of ${esK.length}`);
-    // the Spanish road data: same build as data/i5.js
+    // the Spanish road data: same build as data/road.js
     const esData = await getText("../data/i5.es.js");
     let X = null;
     try { X = JSON.parse(esData.slice(esData.indexOf("=") + 1).trim().replace(/;$/, "")); } catch {}
-    check("data/i5.es.js is window.I5DATA_ES from the same build as data/i5.js", !!X && /window\.I5DATA_ES=/.test(esData) && X.lang === "es" && X.version === (window.I5DATA && window.I5DATA.version)
-      && X.places && X.zones && X.trivia && X.missions && X.dests, X ? `${X.version} / ${window.I5DATA && window.I5DATA.version}` : "no data");
+    check("data/i5.es.js is window.ROADDATA_ES from the same build as data/road.js", !!X && /window\.ROADDATA_ES=/.test(esData) && X.lang === "es" && X.version === (window.ROADDATA && window.ROADDATA.version)
+      && X.places && X.zones && X.trivia && X.missions && X.dests, X ? `${X.version} / ${window.ROADDATA && window.ROADDATA.version}` : "no data");
     if (X) {
       const ids = new Set(PL.map(p => p.id));
       const stray = Object.keys(X.places).filter(id => !ids.has(id));
-      check("data/i5.es.js names only places that are in data/i5.js", !stray.length, stray.slice(0, 5).join(", "));
+      check("data/i5.es.js names only places that are in data/road.js", !stray.length, stray.slice(0, 5).join(", "));
     }
     // the English app: index.html's marked words are exactly en.json's, and no key shows as text
     const B = await boot({ narr: false });
-    check("the app starts in English on an English phone (html lang en, saved)", B && B.doc.documentElement.lang === "en" && localStorage.getItem("i5b:lang") === '"en"', B && B.doc.documentElement.lang);
+    check("the app starts in English on an English phone (html lang en, saved)", B && B.doc.documentElement.lang === "en" && localStorage.getItem("vgb:lang") === '"en"', B && B.doc.documentElement.lang);
     if (!B) return;
     const { doc, api } = B;
     const wrongText = [], wrongAttr = [], wrongHtml = [];
@@ -212,7 +212,7 @@ const SCENARIOS = {
   /* ---------------------------------------------------------------- es */
   async es() {
     const P = pickPlace(300, 420);
-    check("a test place on I-5", !!P, P && P.id);
+    check("a test place on I-15", !!P, P && P.id);
     if (!P) return;
     const FIX = {
       "html.drive": "Manejar", "html.ahead": "Adelante", "html.map": "Mapa", "html.passport": "Pasaporte", "html.play": "Juegos",
@@ -227,7 +227,7 @@ const SCENARIOS = {
       "data.good_stops": "Buenas paradas", "data.oddities": "Curiosidades",
       "missions.mission_passport": "Pasaporte de misiones",
       "play.road_bingo": "Lotería del camino", "play.trivia": "Preguntas", "play.car_party": "Fiesta en el auto",
-      "listen.button_english": "Hablar con I-5 Buddy (escucha y responde en inglés)",
+      "listen.button_english": "Hablar con Vegas Buddy (escucha y responde en inglés)",
       "main.every_stop_south_to_north": "Cada parada, de sur a norte",
     };
     const NAME = "Lugar de prueba", TEXT = "Texto de prueba en español para este lugar.";
@@ -240,10 +240,10 @@ const SCENARIOS = {
     await wait(200);
     const old = B.win;
     B.doc.querySelector('[data-lang-set="es"]').click();
-    const back = await until(() => f.contentWindow !== old || f.contentDocument.documentElement.lang === "es" ? (f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api && f.contentWindow.I5BUDDY.api.missions && f.contentDocument.documentElement.lang === "es") : false, 30000);
+    const back = await until(() => f.contentWindow !== old || f.contentDocument.documentElement.lang === "es" ? (f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api && f.contentWindow.VBUDDY.api.missions && f.contentDocument.documentElement.lang === "es") : false, 30000);
     await wait(400);
-    const win = f.contentWindow, doc = f.contentDocument, api = back ? win.I5BUDDY.api : null;
-    check("Español restarts the app in Spanish: html lang es, saved in the store", !!api && doc.documentElement.lang === "es" && localStorage.getItem("i5b:lang") === '"es"', doc.documentElement.lang);
+    const win = f.contentWindow, doc = f.contentDocument, api = back ? win.VBUDDY.api : null;
+    check("Español restarts the app in Spanish: html lang es, saved in the store", !!api && doc.documentElement.lang === "es" && localStorage.getItem("vgb:lang") === '"es"', doc.documentElement.lang);
     if (!api) return;
     const tabs = [...doc.querySelectorAll(".tabs button")].map(txt).join(",");
     check("the tabs in Spanish", tabs === "Manejar,Adelante,Mapa,Pasaporte,Juegos", tabs);
@@ -311,11 +311,11 @@ const SCENARIOS = {
     doc.getElementById("openSettings").click(); await wait(200);
     const w2 = f.contentWindow;
     doc.querySelector('[data-lang-set="en"]').click();
-    const enBack = await until(() => (f.contentWindow !== w2 || f.contentDocument.documentElement.lang === "en") && f.contentWindow.I5BUDDY && f.contentDocument.documentElement.lang === "en" && f.contentWindow.I5BUDDY.api.missions, 30000);
+    const enBack = await until(() => (f.contentWindow !== w2 || f.contentDocument.documentElement.lang === "en") && f.contentWindow.VBUDDY && f.contentDocument.documentElement.lang === "en" && f.contentWindow.VBUDDY.api.missions, 30000);
     await wait(300);
     const tabsEn = [...f.contentDocument.querySelectorAll(".tabs button")].map(txt).join(",");
-    check("English again: saved, tabs in English, the English story back", !!enBack && localStorage.getItem("i5b:lang") === '"en"' && tabsEn === "Drive,Ahead,Map,Passport,Play"
-      && f.contentWindow.I5BUDDY.api.data.placeById(P.id).text === P.text, tabsEn);
+    check("English again: saved, tabs in English, the English story back", !!enBack && localStorage.getItem("vgb:lang") === '"en"' && tabsEn === "Drive,Ahead,Map,Passport,Play"
+      && f.contentWindow.VBUDDY.api.data.placeById(P.id).text === P.text, tabsEn);
   },
 
   /* ---------------------------------------------------------------- default (the 3.1.0 ship rule) */
@@ -323,7 +323,7 @@ const SCENARIOS = {
     const want = (Q.get("phone") || "en").slice(0, 2), ES = want === "es";
     const phone = String((navigator.languages && navigator.languages[0]) || navigator.language || "");
     check(`the browser reports ${ES ? "Spanish" : "English"} as its language (navigator.languages)`, phone.toLowerCase().startsWith(want), phone);
-    // what a phone that used I-5 Buddy 3.0.9 has saved (3.0.9 had no language setting, so no "lang")
+    // what a phone that used Vegas Buddy 3.0.9 has saved (3.0.9 had no language setting, so no "lang")
     const OLD = {
       settings: { narr: true, autoStories: true, zoneNarr: true, chat: "normal", lead: 2, rate: 1, voice: "buddy:asteria",
         cats: ["farm", "hist", "nature", "town", "stop", "odd"], kid: false, chime: false, live: false, theme: "dark" },
@@ -347,7 +347,7 @@ const SCENARIOS = {
     B = await load();
     check("and stays English on the next start", B && B.lang === "en" && B.saved === '"en"', said(B));
     check("its own state is untouched (settings, stamps, trip)", B && B.api.settings.voice === "buddy:asteria" && !!B.api.S.stamps["ca204-tejon-pass-summit"]
-      && JSON.parse(localStorage.getItem("i5b:trips") || "[]").length === 1);
+      && JSON.parse(localStorage.getItem("vgb:trips") || "[]").length === 1);
     for (const k of ["settings", "whatsNew", "stamps", "trips", "m", "ride"]) {
       B = await startWith({ [k]: OLD[k] });
       check(`a phone with only "${k}" from before 3.1.0 counts as someone who used the app: English`, B && B.lang === "en" && B.saved === '"en"', said(B));
@@ -381,7 +381,7 @@ const SCENARIOS = {
     // a 3.1.0 first run whose question stayed open (Spanish words not loaded then) is a new install, not someone from before
     B = await startWith({ langAsk: true, whatsNew: "3.0.7-ask-buddy", settings: { chime: false, live: false } });
     check(`an open first-run question ("langAsk") follows the phone: ${ES ? "Spanish" : "English"}, and the question is closed`,
-      B && B.lang === NEW && B.saved === JSON.stringify(NEW) && localStorage.getItem("i5b:langAsk") === null, said(B));
+      B && B.lang === NEW && B.saved === JSON.stringify(NEW) && localStorage.getItem("vgb:langAsk") === null, said(B));
   },
 
   /* ---------------------------------------------------------------- voice (Estrella, kids clips, the Spanish prompts) */
@@ -452,18 +452,18 @@ const SCENARIOS = {
       [U(st("exit-left", { exit: "278" }), null), "Tome la salida|278."],
       [U(st("exit-right", { exit: "45B", ref: "US-101" }), null), "Tome la salida|45|B|hacia la U.S. 101."],
       [U(st("exit-right", { ref: "CA-134" }), "1mi"), "En 1 milla,|tome la salida a la derecha|hacia la Highway 134."],
-      [U(st("keep-left", { ref: "I-5", stay: true }), "1mi"), "En 1 milla,|manténgase a la izquierda."],
+      [U(st("keep-left", { ref: "I-15", stay: true }), "1mi"), "En 1 milla,|manténgase a la izquierda."],
       [U(st("turn-right"), null, st("turn-left")), "Gire a la derecha.|Luego,|gire a la izquierda."],
       [U(st("roundabout", { roundabout_exit: 2 }), "quarter"), "En un cuarto de milla,|en la glorieta, tome la 2.ª salida."],
       [U(st("uturn"), "1000ft"), "En 1,000 pies,|dé vuelta en U."],
-      [U(st("straight", { ref: "I-5" }), null), "Siga derecho|hacia la I-5."],
+      [U(st("straight", { ref: "I-15" }), null), "Siga derecho|hacia la I-15."],
     ];
     const bad = cases.filter(([got, w]) => got !== w);
     check("the Spanish prompts: exits, highways with their article, merge, Luego, roundabouts, U-turn", !bad.length, bad.map(([g, w]) => `${g} (want ${w})`).join(" ; "));
     const bank = B.api.nav.phraseBank();
     const all = cases.flatMap(([, w]) => w.split("|"));
     check("every unit of those prompts is in the Spanish phrase bank, and no lone \"a\" or \"hacia\" clip", all.every(u => bank.units.includes(u))
-      && !bank.units.includes("a") && !bank.units.includes("hacia") && bank.units.includes("a la Highway 99.") && bank.units.includes("hacia la I-5."),
+      && !bank.units.includes("a") && !bank.units.includes("hacia") && bank.units.includes("a la Highway 99.") && bank.units.includes("hacia la I-15."),
       all.filter(u => !bank.units.includes(u)).join(" | "));
     check("say street names, in Spanish: the Spanish prompt with the street, for the phone's voice (never the provider's English)",
       U(st("turn-right", { street: "Oak Street", text: "Turn right onto Oak Street" }), "2mi", null, null, true) === "En 2 millas,|gire a la derecha|hacia|Oak Street."
@@ -493,7 +493,7 @@ const SCENARIOS = {
     doc.getElementById("openSettings").click(); await wait(150);
     box.click(); await wait(100);
     doc.getElementById("closeSettings").click();
-    const saved = JSON.parse(localStorage.getItem("i5b:settings") || "{}");
+    const saved = JSON.parse(localStorage.getItem("vgb:settings") || "{}");
     check("on: saved in the settings", api.settings.kidStories === true && saved.kidStories === true);
     check("on: the kids text replaces the story; no long story after it", api.narrator.storyOf(p) === KIDS && api.narrator.moreOf(p) === "");
     check("a place without kids text keeps its story and its long story", api.narrator.storyOf(r) === r.text && api.narrator.moreOf(r) === (r.more || ""));
@@ -535,7 +535,7 @@ const SCENARIOS = {
     doc.getElementById("closeSettings").click();
     check("off again: the story is back", api.settings.kidStories === false && api.narrator.storyOf(p) === p.text && !api.narrator.announceText(p, 1, "N").includes(KIDS));
     // Spanish: the Spanish kids text, never the English one (js/i18n.js localizeData, in this page's own copy of the module)
-    localStorage.setItem("i5b:lang", JSON.stringify("es"));
+    localStorage.setItem("vgb:lang", JSON.stringify("es"));
     window.__BUDDY_I18N__ = { data: { places: { k1: { text: "T1 es", kids: "K1 es" }, k2: { text: "T2 es" } } } };
     const i18n = await import("../js/i18n.js");
     const D = { version: "test", places: [{ id: "k1", text: "T1", kids: "K1" }, { id: "k2", text: "T2", kids: "K2" }, { id: "k3", text: "T3", kids: "K3" }] };

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Photos for places: freely licensed Wikimedia images with credits.
 
-Reads data/i5.js (run tools/build.py first), finds each place's Wikipedia article (place.wiki, or the
+Reads data/road.js (run tools/build.py first), finds each place's Wikipedia article (place.wiki, or the
 Wikipedia URL in src/src2), asks Wikipedia for the article's free lead image, checks its license on
 Commons, downloads a 640px-wide JPEG to img/<id>.jpg and records the credit in tools/images.json.
 Then run tools/build.py again to attach the photos.

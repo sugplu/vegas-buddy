@@ -1,4 +1,4 @@
-// I-5 Buddy "Road ahead" (module). Owns #roadAhead on the Ahead tab (Drive until 3.0.2): an elevation profile of the road in front of you with
+// Vegas Buddy "Road ahead" (module). Owns #roadAhead on the Ahead tab (Drive until 3.0.2): an elevation profile of the road in front of you with
 // the hills tinted by steepness, the highest point, the steepest climb and descent (grade %), forecast points and traffic.
 //
 //   The chart   data.ELEV (feet at every whole corridor mile), read in your direction of travel: the next 50 miles, or
@@ -342,7 +342,7 @@ function render(force) {
   const plotBot = H - 6;
   let lo = Math.min(...pr.s), hi = Math.max(...pr.s);
   if (hi - lo < 700) { const mid = (hi + lo) / 2; lo = mid - 350; hi = mid + 350; }
-  if (lo < 0) { hi -= lo; lo = 0; }                      // nothing on I-5 is below sea level: no negative feet on the scale
+  if (lo < 0) { hi -= lo; lo = 0; }                      // nothing on I-15 is below sea level: no negative feet on the scale
   const yOf = v => plotBot - 16 - (v - lo) / (hi - lo) * (plotBot - 16 - plotTop);
   const xOf = x => XL + clamp(x, 0, L) / L * (XR - XL);
   const k = Math.max(1, Math.ceil(pr.L / MAX_PTS));

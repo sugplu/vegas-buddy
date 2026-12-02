@@ -27,9 +27,9 @@
 </style>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy"></iframe>
+<iframe id="f" title="Vegas Buddy"></iframe>
 <pre id="log"></pre>
-<script src="../data/i5.js"></script>
+<script src="../data/road.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
 const SCEN = P.get("s") || "check";
@@ -44,7 +44,7 @@ f.style.width = WIDTH + "px"; f.style.height = HEIGHT + "px";
 
 function seed() {
   try { localStorage.clear(); } catch (e) {}
-  localStorage.setItem("i5b:settings", JSON.stringify({ theme: THEME, kid: false, narr: true, chime: true }));
+  localStorage.setItem("vgb:settings", JSON.stringify({ theme: THEME, kid: false, narr: true, chime: true }));
 }
 seed();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -82,9 +82,9 @@ async function ready() {
     const w = f.contentWindow;
     let cur = false;
     try { cur = new URLSearchParams(w.location.search).get("nav") === String(navId); } catch (e) {}
-    if (cur && loads && w.I5BUDDY && w.I5BUDDY.api && w.I5BUDDY.api.play && w.I5BUDDY.api.play.phrases) { await sleep(60); return w.I5BUDDY.api; }
+    if (cur && loads && w.VBUDDY && w.VBUDDY.api && w.VBUDDY.api.play && w.VBUDDY.api.play.phrases) { await sleep(60); return w.VBUDDY.api; }
     if (loads > seen) { seen = loads; since = performance.now(); }
-    if (cur && w.document.readyState === "complete" && !(w.I5BUDDY && w.I5BUDDY.api && w.I5BUDDY.api.play) && performance.now() - since > 2500 && tries < 3) { tries++; since = Infinity; log("note: the app did not boot; loading it again"); navigate(true); }
+    if (cur && w.document.readyState === "complete" && !(w.VBUDDY && w.VBUDDY.api && w.VBUDDY.api.play) && performance.now() - since > 2500 && tries < 3) { tries++; since = Infinity; log("note: the app did not boot; loading it again"); navigate(true); }
     await sleep(25);
   }
   throw new Error("app or play module did not load");
@@ -132,7 +132,7 @@ async function check() {
   let pass = 0, fail = 0;
   const ok = (cond, name, extra = "") => { cond ? pass++ : fail++; log(cond ? "PASS" : "FAIL", name, extra); };
   const section = async (name, fn) => { try { await fn(); } catch (e) { fail++; log("FAIL", name, "threw", e && (e.stack || e.message || e)); } };
-  const store = k => { try { return JSON.parse(W.localStorage.getItem("i5b:" + k)); } catch (e) { return null; } };
+  const store = k => { try { return JSON.parse(W.localStorage.getItem("vgb:" + k)); } catch (e) { return null; } };
   const PL = api.data.PLACES;
   const party = () => api.play.party();
 

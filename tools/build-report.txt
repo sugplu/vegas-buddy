@@ -1,3 +1,1 @@
-mission turn-off merged into the existing place 'Mission San Juan Capistrano' (ca2.json)
-mission turn-off merged into the existing place 'Mission San Fernando' (ca3.json)
-mission turn-off merged into the existing place 'Mission San Luis Rey' (ca1.json)
+duplicate dropped: 'Devore' (kept 'Devore')

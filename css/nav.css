@@ -108,7 +108,7 @@ body.glance .nav-pill small{display:none}
 .nav-sum-time{font-size:2rem;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
 .nav-sum-mi{color:var(--fg-2);font-family:var(--mono);font-weight:700;font-size:1.05rem}
 .nav-sum-arr{margin:0;font-weight:800;color:var(--fg-2)}
-.nav-sum-i5{margin:2px 0 0;font-weight:800;color:var(--link)}
+.nav-sum-road{margin:2px 0 0;font-weight:800;color:var(--link)}
 .nav-pv-wait,.nav-pv-err{margin:0;font-weight:700;color:var(--fg-2);line-height:1.4}
 .nav-pv-err{color:var(--fg)}
 .nav-pv-body .secondary{justify-self:start;margin-top:6px;min-height:48px}

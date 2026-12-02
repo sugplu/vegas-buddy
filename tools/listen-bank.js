@@ -2,7 +2,7 @@
 // with the command the app should run. Pure: tools/test-listen.html runs it in the browser, tools/listen_bank.mjs in
 // node (quick runs while tuning listen.js rules). Nothing here is heard.
 //
-// Rows: {t: text, cmd, arg, g: group, s: style, key?, i?} where an "ask" row names the I5ASK entry (key) and question
+// Rows: {t: text, cmd, arg, g: group, s: style, key?, i?} where an "ask" row names the ROADASK entry (key) and question
 // (i) it means; a row that says "it" or "this place" (named: false) runs with that entry as the place in front of us.
 // Every other row runs with a typical moment of a drive: near mile 309 (Kettleman City), heading north, the landmark
 // on the Drive card as "it". So the bank also catches Ask Buddy taking over a question another command should answer.

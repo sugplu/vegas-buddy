@@ -1,5 +1,5 @@
 // Saved settings, live trip state and a tiny event bus. Everything stays on the phone.
-const PREFIX = "i5b:";
+const PREFIX = "vgb:";
 
 export const store = {
   get(key, fallback) {
@@ -15,7 +15,7 @@ export const store = {
 };
 
 /** Did this phone use the app before this launch (any saved setting, stamp, trip...)? Read once, when this file first
-    runs, before anything is saved. main.js shows "New in I-5 Buddy" only to these returning users. */
+    runs, before anything is saved. main.js shows "New in Vegas Buddy" only to these returning users. */
 export const RETURNING = (() => {
   try {
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(PREFIX)) return true; }
@@ -62,13 +62,13 @@ export function saveSettings() {
 // Live state of the trip. Mutated by main.js / narrator.js; everyone else reads it.
 export const S = {
   mode: "off",                 // "off" | "gps" | "demo" | "manual"
-  m: store.get("m", null),     // corridor mile (miles from the Mexico border along I-5), or null
+  m: store.get("m", null),     // corridor mile (miles from the Mexico border along I-15), or null
   dir: store.get("dir", "N"),  // "N" = toward Canada, "S" = toward Mexico
   speed: null,                 // mph
   heading: null,               // degrees from GPS, if any
   lat: null, lon: null,        // last GPS fix
   offRoute: false,
-  nearMission: null,           // off I-5 within 2 miles of a mission: {place, dist} (main.js), else null
+  nearMission: null,           // off I-15 within 2 miles of a mission: {place, dist} (main.js), else null
   accuracy: null,              // GPS accuracy in meters
   stamps: store.get("stamps", {}), // place id -> first time collected (ms)
   dest: store.get("dest", null),   // {name, m} or null

@@ -7,7 +7,7 @@
 const W=f=>document.getElementById(f).contentWindow, Dc=f=>document.getElementById(f).contentDocument;
 onload=()=>{
   try{W("a").localStorage.clear()}catch(e){}
-  setTimeout(()=>{ const s={}; W("b").I5DATA.places.filter(p=>p.mi<480).forEach(p=>s[p.id]=1); W("b").localStorage.setItem("i5b:stamps",JSON.stringify(s)); W("b").localStorage.setItem("i5b:mile","480"); W("b").location.reload(); },200);
+  setTimeout(()=>{ const s={}; W("b").ROADDATA.places.filter(p=>p.mi<480).forEach(p=>s[p.id]=1); W("b").localStorage.setItem("vgb:stamps",JSON.stringify(s)); W("b").localStorage.setItem("vgb:mile","480"); W("b").location.reload(); },200);
   setTimeout(()=>{ Dc("b").querySelector('[data-go="map"]').click(); const d=Dc("b").querySelectorAll("#map .dot")[150]; d && d.dispatchEvent(new Event("click")); Dc("b").querySelector("[data-z=\"3\"]").click(); Dc("c").getElementById("startDemo").click(); },1500);
 };
 </script>

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Map module test</title>
 <!--
-  Test bench for js/map.js. Loads the app in a phone-sized iframe, drives it through I5BUDDY.api and checks the result.
+  Test bench for js/map.js. Loads the app in a phone-sized iframe, drives it through VBUDDY.api and checks the result.
 
   Query: ?scene=whole|zoom|place|cam|camlive|rest|road|follow|hint|gesture|perf|battery|height|card|follow2|camcancel|stamps|ride|threed|fake
          &theme=dark|light   &w=430&h=932   &scroll=card   &variant=nothing|empty|routeonly|nobus (fake only)   &log (show the log)
@@ -58,7 +58,7 @@ else boot();
 
 function boot() {
   const f = document.createElement("iframe");
-  f.id = "f"; f.title = "I-5 Buddy"; f.src = "../index.html?silent=1";
+  f.id = "f"; f.title = "Vegas Buddy"; f.src = "../index.html?silent=1";
   f.style.width = W + "px"; f.style.height = H + "px";
   document.body.prepend(f);
   let started = false;
@@ -76,7 +76,7 @@ function boot() {
       // Since v2.0 the app only reloads when the user taps "Reload" for an update, so carry on with this page.
       await new Promise(r => setTimeout(r, 0));
     }
-    if (w.I5BUDDY) start(); // otherwise the page is still on its way; the next load event takes over
+    if (w.VBUDDY) start(); // otherwise the page is still on its way; the next load event takes over
   });
 }
 // A zero-delay yield that does not advance headless virtual time.
@@ -109,8 +109,8 @@ async function run(f) {
   w.addEventListener("unhandledrejection", e => check("no unhandled rejection in the app", false, e.reason && e.reason.message));
   const realMM = w.matchMedia.bind(w);
   w.matchMedia = query => /prefers-reduced-motion:\s*reduce/.test(query) ? { matches: reduce, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : realMM(query);
-  const api = w.I5BUDDY && w.I5BUDDY.api;
-  if (!api) throw new Error("I5BUDDY.api missing");
+  const api = w.VBUDDY && w.VBUDDY.api;
+  if (!api) throw new Error("VBUDDY.api missing");
   await mapReady(api);
   try { api.voice.say = () => Promise.resolve(false); api.voice.unlock = () => {}; } catch {} // quiet
   api.settings.theme = theme;
@@ -161,11 +161,11 @@ async function run(f) {
     const near = P.reduce((b, p) => (Math.abs(p.m - 309) < Math.abs(b.m - 309) ? p : b), P[0]);
     map.select("place", near);
     check("near me zooms in on you", map.view.z >= 12, "z=" + map.view.z);
-    // 2026-11-30, a real report: Near me flew to the spot saved on I-5, not to where the phone is
-    w.__I5_FAKE_GEO__ = { getCurrentPosition: ok => ok({ coords: { latitude: 33.6681, longitude: -117.3273, accuracy: 10 } }) }; // Lake Elsinore, off I-5
+    // 2026-11-30, a real report: Near me flew to the spot saved on I-15, not to where the phone is
+    w.__VB_FAKE_GEO__ = { getCurrentPosition: ok => ok({ coords: { latitude: 33.6681, longitude: -117.3273, accuracy: 10 } }) }; // Lake Elsinore, off I-15
     map.nearMe();
-    check("near me goes to where the phone really is, off I-5", doc.querySelector(".mp-you").classList.contains("lost"), doc.querySelector(".mp-you").getAttribute("class"));
-    delete w.__I5_FAKE_GEO__;
+    check("near me goes to where the phone really is, off I-15", doc.querySelector(".mp-you").classList.contains("lost"), doc.querySelector(".mp-you").getAttribute("class"));
+    delete w.__VB_FAKE_GEO__;
   } else if (scene === "place") {
     const p = P.find(x => new RegExp(q.get("name") || "sacramento", "i").test(x.name)) || P[Math.floor(P.length / 2)];
     map.showPlace(p);
@@ -749,7 +749,7 @@ function labelChecks(w, doc, api) {
   // the words come from the data too: the road's length (rounded, as on the Drive tab) and what lies past each end
   const E = api.data.ENDS, label = doc.querySelector(".mp-map").getAttribute("aria-label") || "", title = doc.querySelector("#view-map .view-title").textContent;
   check("the map's name for screen readers says where the road runs, from data.ENDS", label.includes(`from ${E.S.long} to ${E.N.long}`) && (covered.length !== 1 || label.includes(`in ${covered[0].name}`)), label);
-  check("the title is the road's length, rounded like the Drive tab", title === `${Math.round(api.data.MAX_M).toLocaleString("en-US")} miles of I-5`, title);
+  check("the title is the road's length, rounded like the Drive tab", title === `${Math.round(api.data.MAX_M).toLocaleString("en-US")} miles of I-15`, title);
   const cities = shown(".mp-city text").map(box);
   const sea = shown(".mp-seaname");
   if (sea.length) {

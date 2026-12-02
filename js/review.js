@@ -1,12 +1,12 @@
 // The App Store rating prompt (3.0.1). iPhone app only. It owns no markup.
 //
 // Apple's own prompt (native.requestReview: SKStoreReviewController / AppStore.requestReview) is asked for at a quiet,
-// happy moment, never from a button (the button is Settings > About > Rate I-5 Buddy, which opens the App Store page)
+// happy moment, never from a button (the button is Settings > About > Rate Vegas Buddy, which opens the App Store page)
 // and never with an app-made "Enjoying it?" question first (guideline 5.6.1). Apple decides whether the sheet shows (at
 // most 3 times in 365 days) and never says.
 //
 // When (every rule must hold):
-// - Earned: a real GPS trip with 20+ miles on I-5 and 5+ landmarks actually spoken, with no location trouble this
+// - Earned: a real GPS trip with 20+ miles on I-15 and 5+ landmarks actually spoken, with no location trouble this
 //   session (location refused or off, Precise Location off, GPS lost for a while) and Send feedback not opened; or a
 //   demo drive of 3+ minutes with 4+ landmarks spoken, on a later day than the app's first use.
 // - The moment: just after End trip (the car stopped: last speed under 5 mph), or the end of that demo, after 2 quiet

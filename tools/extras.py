@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Travel data along I-5: live cameras, services by exit, rest areas, Caltrans districts, map outline, elevation.
+"""Travel data along I-15: live cameras, services by exit, rest areas, Caltrans districts, map outline, elevation.
 
 Inputs (downloaded once, kept in the repo):
-  tools/live/cctv-XX.json, cms-XX.json   Caltrans CWWP2 feeds (districts on I-5)
-  tools/live/wsdot-cameras.json          WSDOT public camera list
-  tools/osm/poi-{ca,or,wa}.json          OpenStreetMap gas / EV / food / lodging / rest areas near I-5
-  tools/osm/passes.json                  OpenStreetMap named passes and summits near I-5 (optional)
+  tools/live/cctv-XX.json, cms-XX.json   Caltrans CWWP2 feeds (districts on I-15)
+  tools/osm/poi-{ca,nv}.json             OpenStreetMap gas / EV / food / lodging / rest areas near I-15
+  tools/osm/passes.json                  OpenStreetMap named passes and summits near I-15 (optional)
   tools/geo/states.geojson               Natural Earth admin-1 (optional; for the map outline)
   tools/geo/elev.json                    elevation every mile (optional; made by --elevation)
 Output:
@@ -13,7 +12,7 @@ Output:
 
 Run: python3 tools/extras.py [--elevation]
 """
-import glob, json, math, os, re, sys, time, urllib.request
+import glob, json, math, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -52,7 +51,7 @@ def clean_cam_name(s):
     s = s or ""
     s = re.sub(r"\([A-Z]?\d+\)", "", s)                       # (C214)
     s = re.sub(r"^[A-Z]{2,3}-\d+-?", "", s.strip())             # KER-5-
-    s = re.sub(r"^\s*(I-?5|[NS]/?B\s*5|[NS]B\s*5)\s*:?\s*", "", s, flags=re.I)
+    s = re.sub(r"^\s*(I-?15|[NS]/?B\s*15|[NS]B\s*15)\s*:?\s*", "", s, flags=re.I)
     s = re.sub(r"\s+", " ", s).strip(" -:")
     s = s.title()
     for a, b in (("Sr-", "SR "), ("Sr ", "SR "), ("Us-", "US "), ("I-", "I-"), ("At ", "at "), (" Of ", " of "), (" And ", " and ")):
@@ -66,7 +65,7 @@ def cameras():
         for row in (loadj(f) or {}).get("data", []):
             c = row["cctv"]
             loc = c["location"]
-            if loc.get("route") != "I-5" or c.get("inService") != "true":
+            if loc.get("route") != "I-15" or c.get("inService") != "true":
                 continue
             img = c["imageData"]["static"].get("currentImageURL")
             if not img:
@@ -76,15 +75,6 @@ def cameras():
                 continue
             cams.append({"m": round(pr["val"], 2), "name": clean_cam_name(loc.get("locationName")) or loc.get("nearbyPlace", ""),
                          "near": loc.get("nearbyPlace", ""), "img": img, "by": "Caltrans", "d": loc.get("district")})
-    w = loadj(os.path.join(HERE, "live", "wsdot-cameras.json"))["cameras"]["items"]
-    for c in w:
-        if c.get("roadName") != "I-5" or not c.get("url"):
-            continue
-        pr = P.project(c["lat"], c["lon"])
-        if pr["dist"] > 0.5:
-            continue
-        name = re.sub(r"^I-5 at MP [\d.]+:?\s*", "", c.get("title", "")).strip() or c.get("title", "")
-        cams.append({"m": round(pr["val"], 2), "name": name[:60], "near": "", "img": c["url"], "by": "WSDOT"})
     cams.sort(key=lambda c: c["m"])
     # thin out: at most one camera per 0.4 mile
     out = []
@@ -96,14 +86,14 @@ def cameras():
 
 
 def districts():
-    """Corridor-mile range of each Caltrans district on I-5 (for fetching live signs and chain controls)."""
+    """Corridor-mile range of each Caltrans district on I-15 (for fetching live signs and chain controls)."""
     rng = {}
     for f in sorted(glob.glob(os.path.join(HERE, "live", "c*-*.json"))):
         d = loadj(f)
         for row in (d or {}).get("data", []):
             c = row.get("cctv") or row.get("cms") or row.get("cc")
             loc = c["location"]
-            if loc.get("route") != "I-5":
+            if loc.get("route") != "I-15":
                 continue
             pr = P.project(float(loc["latitude"]), float(loc["longitude"]))
             if pr["dist"] > 1:
@@ -130,7 +120,7 @@ def services():
     by_exit = {}
     rest = []
     ex = [e for e in EXITS]
-    for st in ("ca", "or", "wa"):
+    for st in ("ca", "nv"):
         p = os.path.join(HERE, "osm", f"poi-{st}.json")
         try:
             els = loadj(p)["elements"]
@@ -204,7 +194,7 @@ def outline():
     if not os.path.exists(p):
         return None
     g = loadj(p)
-    keep = {"California": "CA", "Oregon": "OR", "Washington": "WA", "Nevada": "NV", "Idaho": "ID", "British Columbia": "BC", "Baja California": "BN", "Arizona": "AZ"}
+    keep = {"California": "CA", "Nevada": "NV", "Arizona": "AZ", "Utah": "UT", "Baja California": "BN"}
     out = []
 
     def simplify(pts, tol):
@@ -235,7 +225,7 @@ def outline():
         polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
         for poly in polys:
             ring = poly[0]
-            if len(ring) < 20 and keep[nm] not in ("CA", "OR", "WA"):
+            if len(ring) < 20 and keep[nm] not in ("CA", "NV"):
                 continue
             s = simplify([(round(x, 4), round(y, 4)) for x, y in ring], 0.02)
             if len(s) >= 4:
@@ -252,14 +242,17 @@ def elevation(fetch):
         for i in range(0, len(pts), 100):
             chunk = pts[i:i + 100]
             locs = "|".join(f"{a:.5f},{o:.5f}" for a, o in chunk)
-            req = urllib.request.Request("https://api.opentopodata.org/v1/srtm90m?locations=" + locs, headers={"User-Agent": "I5Buddy/1.0"})
+            url = "https://api.opentopodata.org/v1/srtm90m?locations=" + locs
+            r = None
             for attempt in range(4):
                 try:
-                    r = json.load(urllib.request.urlopen(req, timeout=60))
-                    break
+                    out = subprocess.run(["curl", "-sS", "-m", "60", "-A", "RoadGuideBuild/1.0", url], capture_output=True).stdout
+                    r = json.loads(out)
+                    if r.get("results"):
+                        break
                 except Exception as ex:
                     print("  elevation retry", i, ex, file=sys.stderr)
-                    time.sleep(3 + attempt * 3)
+                time.sleep(3 + attempt * 3)
             elev += [round((x["elevation"] or 0) * 3.28084) for x in r["results"]]
             time.sleep(1.2)
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -304,7 +297,7 @@ def main():
         "passes": passes(),
     }
     json.dump(data, open(os.path.join(HERE, "extras.json"), "w"), ensure_ascii=False, separators=(",", ":"))
-    print(f"cams {len(cams)} (CA {sum(c['by']=='Caltrans' for c in cams)}, WA {sum(c['by']=='WSDOT' for c in cams)}), districts {len(data['districts'])}, "
+    print(f"cams {len(cams)} (all Caltrans; Nevada has none), districts {len(data['districts'])}, "
           f"exits w/ services {len(svc)}, rest areas {len(rest)}, exits {len(data['exits'])}, outline {len(data['outline'] or [])} rings, "
           f"elev {len(data['elev'] or [])}, passes {len(data['passes'])}")
 

@@ -10,9 +10,9 @@
 // far that there is no road anywhere near. With SCOPE = ["CA", "OR", "WA"] the same page checks the whole road.
 document.getElementById("f").onload = async () => {
   const win = document.getElementById("f").contentWindow;
-  for (let i = 0; i < 300 && !win.I5BUDDY; i++) await new Promise(r => setTimeout(r, 100));
-  const { locate, coordAt } = win.I5BUDDY;
-  const D = win.I5DATA, STATES = D.states, R = D.route, MAX_M = STATES[STATES.length - 1].to;
+  for (let i = 0; i < 300 && !win.VBUDDY; i++) await new Promise(r => setTimeout(r, 100));
+  const { locate, coordAt } = win.VBUDDY;
+  const D = win.ROADDATA, STATES = D.states, R = D.route, MAX_M = STATES[STATES.length - 1].to;
   const ST = Object.fromEntries(STATES.map(s => [s.id, s.from]));
   const lines = [];
   let fails = 0;
@@ -72,9 +72,9 @@ document.getElementById("f").onload = async () => {
     check(r.m == null || r.dist > 2.5, `${n} is off route (${off(r)})`);
   }
 
-  // Each state's stretch of I-5 against the state DOT lengths, and the whole corridor.
+  // Each state's stretch of I-15 against the state DOT lengths, and the whole corridor.
   const LEN = { CA: 796.95, OR: 308.14, WA: 276.62 };
-  for (const s of STATES) check(Math.abs(s.to - s.from - LEN[s.id]) < 2, `${s.name}: ${(s.to - s.from).toFixed(1)} mi of I-5 (want ${LEN[s.id]})`);
+  for (const s of STATES) check(Math.abs(s.to - s.from - LEN[s.id]) < 2, `${s.name}: ${(s.to - s.from).toFixed(1)} mi of I-15 (want ${LEN[s.id]})`);
   const total = STATES.reduce((a, s) => a + LEN[s.id], 0);
   check(Math.abs(MAX_M - total) < 2, `corridor length ${MAX_M.toFixed(1)} mi (want ${total.toFixed(1)}, ${STATES.map(s => s.id).join(" + ")})`);
 

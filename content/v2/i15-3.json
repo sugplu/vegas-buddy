@@ -1,0 +1,421 @@
+{
+ "segment": "i15-3",
+ "places": [
+  {
+   "state": "CA",
+   "exit": 88,
+   "lat": 33.71056,
+   "lon": -117.53417,
+   "name": "Santa Ana Mountains",
+   "cat": "nature",
+   "visible": false,
+   "text": "The Santa Ana Mountains rise west of the freeway through Temescal Valley and Corona. Their highest summit, Santiago Peak, is 5,689 feet. Together with Modjeska Peak it forms Saddleback Ridge, a landmark seen from much of Southern California.",
+   "more": "Much of the range lies in the Trabuco Ranger District of the Cleveland National Forest. Water from the northeast side of the range drains into Temescal Creek or into Lake Elsinore. Highway 91, State Route 241 and State Route 74 are the roads that connect across the range.",
+   "spot": null,
+   "months": null,
+   "wiki": "Santa Ana Mountains",
+   "src": "https://en.wikipedia.org/wiki/Santa_Ana_Mountains",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 88,
+   "lat": 33.7578,
+   "lon": -117.4675,
+   "name": "Temescal Valley",
+   "cat": "hist",
+   "visible": false,
+   "text": "Temescal Valley lies along this part of the freeway. Temescal is Spanish for sweat lodge. Leandro Serrano set up Rancho Temescal around 1818 or 1819, under a grant from the governor. In 1857 a Temescal Station of the Butterfield Overland Mail opened at the foot of the hills.",
+   "more": "Abel Stearns bought an interest in the rancho in 1856, believing it held tin ore, and sold it in 1864. The mine made tin by 1869, but title fights delayed work until an 1888 ruling. It closed in 1892 after about two years of operation. The Serrano family lost its title to the rancho in a court case in 1866.",
+   "spot": null,
+   "months": null,
+   "wiki": "Temescal Valley, California",
+   "src": "https://en.wikipedia.org/wiki/Temescal_Valley,_California",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 91,
+   "lat": 33.8403,
+   "lon": -117.4352,
+   "name": "Lake Mathews",
+   "cat": "nature",
+   "visible": false,
+   "text": "Lake Mathews is the western end of the Colorado River Aqueduct. The Metropolitan Water District built it and first called it Cajalco Reservoir. It was renamed for W.B. Mathews, an attorney and a key architect of the district. The first Colorado River water arrived in February 1940.",
+   "more": "Construction began in 1933. A 1961 expansion nearly doubled its capacity, to 182,000 acre-feet. About 4,000 acres around the lake became a state ecological reserve in 1982, and about 9,000 more were added in the early 1990s after an endangered kangaroo rat was found there. Cajalco Road runs along its south side.",
+   "spot": null,
+   "months": null,
+   "wiki": "Lake Mathews",
+   "src": "https://en.wikipedia.org/wiki/Lake_Mathews",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 96,
+   "lat": 33.867,
+   "lon": -117.567,
+   "name": "Corona",
+   "cat": "town",
+   "visible": false,
+   "text": "Corona is called the Circle City, for Grand Boulevard, a street that circles the old downtown. The Tongva and Payómkawichum lived here, with the village of Paxauxa on Temescal Creek. The South Riverside Land and Water Company founded the town in 1886, and it took the name Corona in 1896.",
+   "more": "Corona began in the citrus boom and was once called the Lemon Capital of the World. Citrus orchards dominated the local economy before the 1980s. Grand Boulevard hosted three international automobile races, in 1913, 1914 and 1916. The town was part of San Bernardino County until 1893, when it joined Riverside County.",
+   "spot": null,
+   "months": null,
+   "wiki": "Corona, California",
+   "src": "https://en.wikipedia.org/wiki/Corona,_California",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 96,
+   "lat": 33.8902,
+   "lon": -117.6408,
+   "name": "Prado Dam",
+   "cat": "stop",
+   "visible": false,
+   "text": "Prado Dam, finished in 1941, holds back floodwater from the Santa Ana River west of Corona. It is 162 feet high and 2,280 feet long. Its basin covers 6,600 acres and can hold 314,400 acre-feet. The dam also stores water so it can soak into the ground.",
+   "more": "Prado Dam sits about 30 miles upstream of the river's mouth. The basin was designed for a 70 year flood. The Santa Ana River Trail runs about 30 miles to the dam. In January 2005 the gym at Corona High School served as a Red Cross shelter during an evacuation.",
+   "spot": null,
+   "months": null,
+   "wiki": "Prado Dam",
+   "src": "https://en.wikipedia.org/wiki/Prado_Dam",
+   "src2": "https://en.wikipedia.org/wiki/Santa_Ana_River"
+  },
+  {
+   "state": "CA",
+   "exit": 98,
+   "lat": 33.93111,
+   "lon": -117.54861,
+   "name": "Norco",
+   "cat": "town",
+   "visible": false,
+   "text": "Norco calls itself Horsetown USA. The name combines North and Corona, after the North Corona Land Company. Norco had its grand opening on May 13, 1923, and became a city on December 28, 1964. It has few sidewalks. Riders use horse trails and can tie their horses at hitching rails near businesses.",
+   "more": "The city began promoting the Horsetown name in 2006 and received a federal trademark for it. Interstate 15 runs through Norco and crosses the Santa Ana River here, as does Hamner Avenue.",
+   "spot": null,
+   "months": null,
+   "wiki": "Norco, California",
+   "src": "https://en.wikipedia.org/wiki/Norco,_California",
+   "src2": "https://en.wikipedia.org/wiki/Santa_Ana_River"
+  },
+  {
+   "state": "CA",
+   "exit": 98,
+   "lat": null,
+   "lon": null,
+   "name": "Santa Ana River",
+   "cat": "nature",
+   "visible": false,
+   "text": "The freeway crosses the Santa Ana River at Norco. The river is 96 miles long, from the San Bernardino Mountains to the Pacific at Huntington Beach. The Yuhaviatam, linked to the Serrano people, lived in its upper basin. The Tongva and the Acjachemem called the river Wanaawna.",
+   "more": "The river rises at about 6,991 feet, where Heart Bar Creek and Coon Creek meet. Its drainage basin covers 2,650 square miles. In the Los Angeles flood of 1938 it burst its banks and flooded Anaheim and Orange under up to 4 feet of water, and about 68,400 acres went under.",
+   "spot": null,
+   "months": null,
+   "wiki": "Santa Ana River",
+   "src": "https://en.wikipedia.org/wiki/Santa_Ana_River",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 105,
+   "lat": 33.98472,
+   "lon": -117.51528,
+   "name": "Mira Loma",
+   "cat": "hist",
+   "visible": false,
+   "text": "Mira Loma is Spanish for Look Hill. Until 1930 the community was called Wineville. It changed the name largely because of bad publicity from a notorious crime case. The area was once part of Rancho Jurupa, granted to Juan Bandini in 1838.",
+   "more": "In 2010 parts of Mira Loma became the new city of Eastvale. In March 2011 voters approved Measure A, which joined Mira Loma, Pedley, Rubidoux, Glen Avon and Sunnyslope into the city of Jurupa Valley. It took effect on July 1, 2011.",
+   "spot": null,
+   "months": null,
+   "wiki": "Mira Loma, California",
+   "src": "https://en.wikipedia.org/wiki/Mira_Loma,_California",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 109,
+   "lat": 34.05278,
+   "lon": -117.62778,
+   "name": "Ontario",
+   "cat": "town",
+   "visible": false,
+   "text": "Ontario was founded in 1882 by brothers George and William Chaffey as a Model Colony. They named it for their home province in Canada. They laid out Euclid Avenue as the main street, which is also State Route 83. Ontario became a city in 1891. Interstate 15 runs along its eastern side.",
+   "more": "The Chaffeys bought land from Hellman's Rancho Cucamonga in 1881. Etiwanda was the first town they planned. In 1929 the city founded Ontario Municipal Airport, which is now Ontario International Airport and the city's largest employer.",
+   "spot": null,
+   "months": null,
+   "wiki": "Ontario, California",
+   "src": "https://en.wikipedia.org/wiki/Ontario,_California",
+   "src2": "https://en.wikipedia.org/wiki/Etiwanda,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 110,
+   "lat": 34.05611,
+   "lon": -117.60111,
+   "name": "Ontario International Airport",
+   "cat": "stop",
+   "visible": false,
+   "text": "Ontario International Airport began as a landing field called Latimer Field in 1923. In 1929 the city bought 30 acres and founded Ontario Municipal Airport. It became Ontario International in 1946. It covers about 1,741 acres and is the West Coast air and truck hub for UPS Airlines.",
+   "more": "Its two runways are 12,197 feet and 10,200 feet long. The airport is about 2 miles east of downtown Ontario. Drivers reach it from Interstate 15, Interstate 10 or State Route 60. It ranked eighth among US airports for cargo in 2024, and Amazon Air uses it as a focus city.",
+   "spot": null,
+   "months": null,
+   "wiki": "Ontario International Airport",
+   "src": "https://en.wikipedia.org/wiki/Ontario_International_Airport",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 112,
+   "lat": 34.12333,
+   "lon": -117.57944,
+   "name": "Rancho Cucamonga",
+   "cat": "hist",
+   "visible": false,
+   "text": "Rancho Cucamonga takes its name from a Tongva word, Kukamonga, said to mean sandy place. In 1839 Governor Juan Bautista Alvarado granted the 13,000 acre Rancho Cucamonga to Tiburcio Tapia. Historic Route 66 runs through the city as Foothill Boulevard.",
+   "more": "Tapia is credited with starting the first winery in California on this land, and vineyards became one of the town's best known farm industries. John Rains bought the rancho in 1858. Alta Loma, Cucamonga and Etiwanda voted to join as one city in 1977. Interstate 15 curves through the southeast part of the city on a raised berm.",
+   "spot": null,
+   "months": null,
+   "wiki": "Rancho Cucamonga, California",
+   "src": "https://en.wikipedia.org/wiki/Rancho_Cucamonga,_California",
+   "src2": "https://en.wikipedia.org/wiki/Tiburcio_Tapia"
+  },
+  {
+   "state": "CA",
+   "exit": 113,
+   "lat": 34.11111,
+   "lon": -117.61,
+   "name": "Casa de Rancho Cucamonga",
+   "cat": "hist",
+   "visible": false,
+   "text": "The Casa de Rancho Cucamonga was built in 1860 and 1861 for John Rains, who bought the rancho in 1858. He is described as a businessman who opened California's first commercial winery. After business failures he mortgaged the house, and in 1862 he was murdered.",
+   "more": "His wife, María Merced Williams, tried to regain the property but lost it in the 1870s. The house is now a historic house museum and a branch of the San Bernardino County Museum. In June 2022 the county renamed it the María Merced Williams and John Rains House. Tiburcio Tapia's earlier adobe, abandoned in 1858, is California Historical Landmark 360.",
+   "spot": null,
+   "months": null,
+   "wiki": "Casa de Rancho Cucamonga",
+   "src": "https://en.wikipedia.org/wiki/Casa_de_Rancho_Cucamonga",
+   "src2": "https://en.wikipedia.org/wiki/Tiburcio_Tapia"
+  },
+  {
+   "state": "CA",
+   "exit": 116,
+   "lat": 34.22289,
+   "lon": -117.58517,
+   "name": "Cucamonga Peak",
+   "cat": "nature",
+   "visible": true,
+   "text": "Cucamonga Peak rises 8,862 feet in the San Gabriel Mountains. It lies inside the Cucamonga Wilderness of the San Bernardino National Forest. The peak towers over Rancho Cucamonga, Ontario and Fontana, and it is visible from Interstate 15 west of Cajon Pass.",
+   "more": "The peak takes its name from the old Rancho Cucamonga land grant, which lay below it. That grant was made to Tiburcio Tapia in 1839. The name Cucamonga comes from a Tongva word said to mean sandy place.",
+   "spot": "Look for a tall, rugged peak in the mountains above the valley.",
+   "months": null,
+   "wiki": "Cucamonga Peak",
+   "src": "https://en.wikipedia.org/wiki/Cucamonga_Peak",
+   "src2": "https://en.wikipedia.org/wiki/Rancho_Cucamonga,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 116,
+   "lat": 34.124127,
+   "lon": -117.524199,
+   "name": "Etiwanda",
+   "cat": "hist",
+   "visible": false,
+   "text": "Etiwanda was the first town planned by the Chaffey brothers, who bought the land from Joseph Garcia, a retired Portuguese sea captain, in November 1881. It was their test bed. The name honors a Native American tribe that lived on the shores of Lake Michigan.",
+   "more": "George Chaffey designed the Etiwanda Water Company, a pipe irrigation system that became a standard for water systems in Southern California. The Pacific Electric Railway's Big Red Cars reached Etiwanda in 1914, and regular passenger service ended on November 1, 1941.",
+   "spot": null,
+   "months": null,
+   "wiki": "Etiwanda, California",
+   "src": "https://en.wikipedia.org/wiki/Etiwanda,_California",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 123,
+   "lat": 34.21639,
+   "lon": -117.40139,
+   "name": "Devore",
+   "cat": "town",
+   "visible": false,
+   "text": "Devore is the last town before the Cajon Pass route to Hesperia. It sits just north of the junction of Interstate 15 and Interstate 215. It is named for John A. Devore, an official of the Kenwood Corporation who came to Southern California in 1901 and bought the land.",
+   "more": "The area was part of Rancho Muscupiabe, granted to Michael White in 1842. The Devore Depot, a two story station on the Cajon Pass rail line, ran from 1908 to 1930 and was torn down around 1958. The Old Fire began in Waterman Canyon on October 25, 2003, burned 91,281 acres and destroyed 940 homes. It forced more than 70,000 people to evacuate.",
+   "spot": null,
+   "months": null,
+   "wiki": "Devore, California",
+   "src": "https://en.wikipedia.org/wiki/Devore,_California",
+   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_California"
+  },
+  {
+   "state": "CA",
+   "exit": 123,
+   "lat": 34.25917,
+   "lon": -117.49917,
+   "name": "Lytle Creek",
+   "cat": "nature",
+   "visible": false,
+   "text": "Lytle Creek lies northwest of Devore. Latter-day Saint settlers arrived in the valley in 1851 and camped at the mouth of the canyon. The settlers of San Bernardino named the stream for their leader, Captain Andrew Lytle.",
+   "more": "The canyon has been used for gold mining and farming, and it has been a recreation area since the early 1870s. Cajon Pass lies just beyond Devore.",
+   "spot": null,
+   "months": null,
+   "wiki": "Lytle Creek, California",
+   "src": "https://en.wikipedia.org/wiki/Lytle_Creek,_California",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 123,
+   "lat": null,
+   "lon": null,
+   "name": "Serrano homeland",
+   "cat": "hist",
+   "visible": false,
+   "text": "This end of the Inland Empire lies near Serrano homeland. The Serrano lived mainly in the San Bernardino Mountains and the San Bernardino Valley. Serrano is a Spanish word for highlander. They call themselves Taaqtam, meaning people, and one band, the Yuhaaviatam, means people of the pines.",
+   "more": "Their territory later reached the Mojave River and west toward the San Gabriel Mountains. Mission San Gabriel was founded in 1771, and in 1834 many Serrano were forced to missions. In 1867 settlers killed members of the Yuhaviatam band in a 32 day campaign at Chimney Rock. Leader Santos Manuel led survivors to the valley near present day Highland. The San Manuel Reservation was set up in 1891.",
+   "spot": null,
+   "months": null,
+   "wiki": null,
+   "src": "https://en.wikipedia.org/wiki/Serrano_people",
+   "src2": null
+  }
+ ],
+ "zones": [
+  {
+   "state": "CA",
+   "from": 85,
+   "to": 91,
+   "label": "Temescal Valley",
+   "text": "The freeway runs through Temescal Valley, with the Santa Ana Mountains to the west. Lake Mathews, the end of the Colorado River Aqueduct, is near the Cajalco Road exit.",
+   "seasons": null
+  },
+  {
+   "state": "CA",
+   "from": 91,
+   "to": 98,
+   "label": "Corona and Norco",
+   "text": "Interstate 15 meets State Route 91 in Corona, the Circle City, then crosses the Santa Ana River at Norco, known as Horsetown USA. Prado Dam holds back the river west of Corona.",
+   "seasons": null
+  },
+  {
+   "state": "CA",
+   "from": 98,
+   "to": 109,
+   "label": "Mira Loma and Ontario",
+   "text": "This is the old Wineville area, now Mira Loma, then the Model Colony that the Chaffey brothers founded at Ontario in 1882. State Route 60 and Interstate 10 both meet the freeway here.",
+   "seasons": null
+  },
+  {
+   "state": "CA",
+   "from": 109,
+   "to": 116,
+   "label": "Rancho Cucamonga",
+   "text": "Rancho Cucamonga was once rancho and vineyard land, and Foothill Boulevard here is Historic Route 66. Cucamonga Peak is the tall mountain above town. State Route 210 meets the freeway at exit 115.",
+   "seasons": null
+  },
+  {
+   "state": "CA",
+   "from": 116,
+   "to": 123,
+   "label": "Etiwanda to Devore",
+   "text": "The freeway runs past Etiwanda and reaches Devore, where Interstate 215 rejoins it. Beyond Devore the road climbs into Cajon Pass.",
+   "seasons": {
+    "fall": "The Old Fire began in Waterman Canyon near Devore on October 25, 2003, and burned 91,281 acres."
+   }
+  }
+ ],
+ "trivia": [
+  {
+   "state": "CA",
+   "exit": 96,
+   "q": "Corona is nicknamed the Circle City because of what?",
+   "choices": [
+    "A round lake",
+    "A circular street around downtown",
+    "A ring of hills",
+    "A giant roundabout"
+   ],
+   "answer": 1,
+   "why": "Grand Boulevard circles the old downtown grid, which gave Corona its Circle City nickname.",
+   "src": "https://en.wikipedia.org/wiki/Corona,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 98,
+   "q": "Norco's name comes from which two words?",
+   "choices": [
+    "Northern Corral",
+    "New Orchard",
+    "North Corona",
+    "Nine Corrals"
+   ],
+   "answer": 2,
+   "why": "The name combines North and Corona, after the North Corona Land Company.",
+   "src": "https://en.wikipedia.org/wiki/Norco,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 98,
+   "q": "About how long is the Santa Ana River, which the freeway crosses at Norco?",
+   "choices": [
+    "26 miles",
+    "56 miles",
+    "96 miles",
+    "196 miles"
+   ],
+   "answer": 2,
+   "why": "The river runs about 96 miles from the San Bernardino Mountains to the Pacific.",
+   "src": "https://en.wikipedia.org/wiki/Santa_Ana_River"
+  },
+  {
+   "state": "CA",
+   "exit": 105,
+   "q": "What was Mira Loma called until 1930?",
+   "choices": [
+    "Wineville",
+    "Orange Grove",
+    "Dairyland",
+    "Jurupa"
+   ],
+   "answer": 0,
+   "why": "The community was called Wineville until it changed its name in 1930.",
+   "src": "https://en.wikipedia.org/wiki/Mira_Loma,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 109,
+   "q": "The Chaffey brothers named Ontario for their home in which place?",
+   "choices": [
+    "Ontario, Oregon",
+    "Ontario, Canada",
+    "Lake Ontario, New York",
+    "Ontario, Ohio"
+   ],
+   "answer": 1,
+   "why": "They named it for Ontario, Canada, the province they were from.",
+   "src": "https://en.wikipedia.org/wiki/Ontario,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 112,
+   "q": "What does the Tongva word Kukamonga, the root of Cucamonga, mean?",
+   "choices": [
+    "Place of springs",
+    "Sandy place",
+    "Land of vines",
+    "Windy pass"
+   ],
+   "answer": 1,
+   "why": "Kukamonga is said to mean sandy place.",
+   "src": "https://en.wikipedia.org/wiki/Rancho_Cucamonga,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 96,
+   "q": "In what year was Prado Dam finished?",
+   "choices": [
+    "1911",
+    "1928",
+    "1941",
+    "1965"
+   ],
+   "answer": 2,
+   "why": "Prado Dam was completed in 1941 to control floods on the Santa Ana River.",
+   "src": "https://en.wikipedia.org/wiki/Prado_Dam"
+  }
+ ]
+}

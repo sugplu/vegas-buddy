@@ -7,7 +7,7 @@
 <title>Ride module test</title>
 <!--
   Test bench for js/ride.js (the rides: vehicles, picker, Drive sign slot, Settings row, first-run invitation).
-  Loads the app in a phone-sized iframe and drives it through I5BUDDY.api.
+  Loads the app in a phone-sized iframe and drives it through VBUDDY.api.
 
   Query: ?scene=art|picker|invite|moving|motion|passport|glance   &theme=dark|light   &w=390&h=844   &log (show the log)
     art      every vehicle in every colour is valid SVG; facing, rotation, badge and name handling
@@ -50,7 +50,7 @@ boot();
 
 function boot() {
   const f = document.createElement("iframe");
-  f.id = "f"; f.title = "I-5 Buddy"; f.src = "../index.html?silent=1";
+  f.id = "f"; f.title = "Vegas Buddy"; f.src = "../index.html?silent=1";
   f.style.width = W + "px"; f.style.height = H + "px";
   // a fresh profile: the first-run invitation must be able to show
   document.body.prepend(f);
@@ -66,7 +66,7 @@ function boot() {
       for (let i = 0; !changed && !started && i < 4e6 && (i < 4e5 || performance.now() - t0 < 6000); i++) await yieldTask();
       await new Promise(r => setTimeout(r, 0));
     }
-    if (w.I5BUDDY) start();
+    if (w.VBUDDY) start();
   });
 }
 const chan = new MessageChannel(), yields = [];
@@ -86,8 +86,8 @@ async function run(f) {
   const w = f.contentWindow, doc = f.contentDocument;
   w.addEventListener("error", e => check("no uncaught error in the app", false, e.message));
   w.addEventListener("unhandledrejection", e => check("no unhandled rejection in the app", false, e.reason && e.reason.message));
-  const api = w.I5BUDDY && w.I5BUDDY.api;
-  if (!api) throw new Error("I5BUDDY.api missing");
+  const api = w.VBUDDY && w.VBUDDY.api;
+  if (!api) throw new Error("VBUDDY.api missing");
   // the invitation checks start from a clean slate, before the module's first-run timer fires
   const first = scene === "invite" || scene === "moving";
   if (first) { api.store.del("ride"); api.store.del("rideInvited"); }

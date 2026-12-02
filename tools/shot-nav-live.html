@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>I-5 Buddy: live route check</title>
+<!doctype html><meta charset="utf-8"><title>Vegas Buddy: live route check</title>
 <!-- Manual check against the LIVE /api/geo endpoints (needs the network; not in the suite, which blocks outside hosts).
      Silent. Run: python3 tools/voice/collect.py --page "tools/shot-nav-live.html" --out /tmp/x.json
      ?from=lat,lon&to=lat,lon&name=... -->
@@ -10,10 +10,10 @@ const q = new URLSearchParams(location.search), sleep = ms => new Promise(r => s
 const [fla, flo] = (q.get("from") || "34.1808,-118.3090").split(",").map(Number);
 const [tla, tlo] = (q.get("to") || "35.986162,-119.959258").split(",").map(Number);
 const rows = [], fr = document.getElementById("app");
-let api = null; for (let i = 0; i < 300 && !(api && api.nav); i++) { await sleep(100); api = fr.contentWindow?.I5BUDDY?.api; }
+let api = null; for (let i = 0; i < 300 && !(api && api.nav); i++) { await sleep(100); api = fr.contentWindow?.VBUDDY?.api; }
 const W = fr.contentWindow, nav = api.nav;
 api.store.set("nav:consent", "yes");
-W.__I5_FAKE_GEO__ = { watchPosition() { return 1; }, clearWatch() {}, getCurrentPosition(ok) { ok({ coords: { latitude: fla, longitude: flo, accuracy: 10 } }); } };
+W.__VB_FAKE_GEO__ = { watchPosition() { return 1; }, clearWatch() {}, getCurrentPosition(ok) { ok({ coords: { latitude: fla, longitude: flo, accuracy: 10 } }); } };
 api.S.lat = fla; api.S.lon = flo;
 const t0 = Date.now();
 const res = await nav.preview({ name: q.get("name") || "In-N-Out Burger", lat: tla, lon: tlo, kind: "poi" });

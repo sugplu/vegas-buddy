@@ -1,12 +1,12 @@
-// I-5 Buddy, trip module: where you're headed, the trip log, badges, the Passport screen and a share card.
+// Vegas Buddy, trip module: where you're headed, the trip log, badges, the Passport screen and a share card.
 //
 // Owns #destStrip (Drive), #view-passport, two sheets appended to .app ("Where to?" and "Share my trip")
 // and a few rows in #settingsExtra. Public API: api.trip (bottom of this file).
 //
-// Store keys (store.js adds the "i5b:" prefix):
+// Store keys (store.js adds the "vgb:" prefix):
 //   dest       the destination {name, m}, mirrored in S.dest (store.js reads it at boot)
 //   trips      finished trips, newest first, at most 30
-//   badges     {badgeId: time unlocked} (badges this road doesn't offer, earned when the app covered more of I-5, are kept)
+//   badges     {badgeId: time unlocked} (badges this road doesn't offer, earned when the app covered more of I-15, are kept)
 //   coverage   miles of road ever driven with GPS (bit k = corridor mile k to k + 1), as a base64 bitset (about 140
 //              characters for California; bits past the end of this road, from a version that covered more, are kept)
 //   tripCur    the trip in progress, saved every few seconds so a closed tab can pick it up again
@@ -17,9 +17,9 @@
 
 import { t } from "./i18n.js";
 import * as i18n from "./i18n.js";
-const APP_URL = "https://i5.dominares.org/";
+const APP_URL = "https://vegas.dominares.org/";
 // shared trip text links to /get (3.0.1): iPhone people go to the App Store, Android people to the app, others to the site
-const SHARE_URL = "https://i5.dominares.org/get";
+const SHARE_URL = "https://vegas.dominares.org/get";
 const KEEP = 30;               // trips kept in the log
 const RESUME_MS = 45 * 60e3;   // a trip cut off by a closed tab resumes if you start again within this long
 const STEP = 0.05;             // miles: smaller moves are GPS jitter, not driving
@@ -122,13 +122,13 @@ const fmtLong = t => new Date(t).toLocaleDateString(i18n.loc("en-US"), { weekday
 const andList = xs => (xs.length < 2 ? xs.join("") : t("trip.join_and_x1", { join: xs.slice(0, -1).join(", "), x1: xs[xs.length - 1] }));
 
 /* ---------- road data, with fallbacks so missing pieces never throw ---------- */
-/** On the road this version covers? Miles saved by a version that covered more of I-5 (a trip in Washington) are not. */
+/** On the road this version covers? Miles saved by a version that covered more of I-15 (a trip in Washington) are not. */
 const onRoad = m => typeof m === "number" && isFinite(m) && m >= -1 && m <= MAX_M + 1;
 /** Where we are, or null (no position yet, or a stale mile past the end of the road). */
 const posM = () => (onRoad(S.m) ? S.m : null);
 const stName = st => String(st.name || st.id);
-/** "I-5 in California" on a one-state road, "I-5" on the whole road. */
-const roadName = () => (STATES.length === 1 ? t("trip.i_5_in_x1", { x1: stName(STATES[0]) }) : "I-5");
+/** "I-15 in California" on a one-state road, "I-15" on the whole road. */
+const roadName = () => (STATES.length === 1 ? t("trip.i_5_in_x1", { x1: stName(STATES[0]) }) : "I-15");
 /** "Mexico to Oregon": end to end. */
 const endToEnd = () => t("trip.short_to_short2", { short: ENDS.S.short, short2: ENDS.N.short });
 /** Does state st cover corridor miles a to b? (A badge for a stretch of road only shows when the road has it.) */
@@ -185,7 +185,7 @@ function landmarksTo(m, destM) {
 /* ---------- whole miles driven: a tiny bitset ---------- */
 const bitsNew = () => new Uint8Array(Math.ceil(NBITS / 8));
 /** keepAll: also keep the bytes for miles past the end of this road (coverage saved when the app covered more of
-    I-5), so they are written back unchanged and count again if the road is ever extended. */
+    I-15), so they are written back unchanged and count again if the road is ever extended. */
 function bitsFrom(str, keepAll) {
   let bin = "";
   try { bin = atob(String(str || "")); } catch {}
@@ -247,7 +247,7 @@ function buildDefs() {
   if (reaches("OR", SUMMIT[0], SUMMIT[1])) {
     let ft = null;
     try { const E = D.ELEV || []; ft = Math.max(...E.slice(SUMMIT[0], SUMMIT[1] + 1).filter(x => typeof x === "number")); if (!isFinite(ft)) ft = null; } catch {}
-    road.push({ id: "summit", group: "road", icon: "⛰️", name: t("trip.highest_point_on_i_5"), hint: t("trip.cross_siskiyou_summit_x1_or_miles_3_to", { x1: ft ? t("trip.ft_ft", { ft: ft.toLocaleString(i18n.loc("en-US")) }) : "" }) });
+    road.push({ id: "summit", group: "road", icon: "⛰️", name: t("trip.highest_point_on_i_15"), hint: t("trip.cross_siskiyou_summit_x1_or_miles_3_to", { x1: ft ? t("trip.ft_ft", { ft: ft.toLocaleString(i18n.loc("en-US")) }) : "" }) });
   }
   if (STATES.length >= 2) road.push({ id: "state-line", group: "road", icon: "🪧", name: t("trip.state_line"), hint: t("trip.drive_across_a_state_line") });
   road.push({ id: "halfway", group: "road", glyph: "½", name: t("trip.halfway_there"), hint: t("trip.cross_the_middle_of_roadname_half", { roadName: roadName(), half: mileWords(half) }) });
@@ -279,7 +279,7 @@ function buildDefs() {
   for (const d of list) DEF.set(d.id, d);
 }
 const pct = x => { const p = clamp(x, 0, 1) * 100; return (p > 0 && p < 1 ? p.toFixed(1) : Math.round(p)) + "%"; };
-// A region badge asks for the landmarks you pass on I-5. Turn-offs (p.detour: the missions a few miles off) still stamp
+// A region badge asks for the landmarks you pass on I-15. Turn-offs (p.detour: the missions a few miles off) still stamp
 // the passport when you go there, but a region is complete without them.
 const regionRoad = id => (regionPlaces.get(id) || []).filter(p => !p.detour);
 const regionGot = id => { const s = stamps(); return regionRoad(id).filter(p => s[p.id]).length; };
@@ -482,7 +482,7 @@ function onMode(mode) {
 function onPos(e) {
   if (!cur || !e || typeof e.m !== "number" || !isFinite(e.m)) return queueStrip();
   const m = e.m, t = now();
-  if (e.offRoute) { anchor = null; return queueStrip(); }   // not on I-5: count nothing until we're back
+  if (e.offRoute) { anchor = null; return queueStrip(); }   // not on I-15: count nothing until we're back
   if (cur.startM == null) cur.startM = m;
   cur.lastM = m;
   const st = stateOf(m).id;
@@ -666,7 +666,7 @@ function renderStrip() {
   syncDest();
   const state = stripState(), dest = validDest(S.dest);
   // With Where to? directions (nav.js, 3.0) the Drive screen has one way to pick a destination: its search pill. This strip
-  // then shows only the countdown to an I-5 destination (and its arrival), never a second "Where to?" button.
+  // then shows only the countdown to an I-15 destination (and its arrival), never a second "Where to?" button.
   const navOn = !!(A && A.nav && typeof A.nav.openSearch === "function");
   box.hidden = state === "none" && navOn;
   if (box.hidden) { stripKey = "nav"; box.textContent = ""; return; }
@@ -733,7 +733,7 @@ function updateGo(box, dest) {
   const sec = q(".trip-dest");
   if (m == null) {
     n.textContent = "--";
-    eta.textContent = t("trip.m_of_i_5", { m: mileWords(dest.m) });
+    eta.textContent = t("trip.m_of_i_15", { m: mileWords(dest.m) });
     lm.textContent = t("trip.start_gps_or_a_demo_drive_to_count");
     warnRow.hidden = true; prog.hidden = true;
     sec.classList.remove("behind");
@@ -773,7 +773,7 @@ function onYet() {
   try { if (A.narrator && A.narrator.howFar) { A.narrator.howFar(); spoken = voice.available !== false && typeof voice.say === "function"; } } catch (err) { warn("howFar", err); }
   if (!spoken && dest) {
     const d = posM() == null ? null : Math.abs(dest.m - posM());
-    toast(d == null ? t("trip.name_is_at_m_of_i_5", { name: dest.name, m: mileWords(dest.m) }) : d < 1 ? t("trip.were_there_this_is_name", { name: dest.name }) : t("trip.name_is_about_d_miles_away", { name: dest.name, d: fmtInt(d) }), 3500);
+    toast(d == null ? t("trip.name_is_at_m_of_i_15", { name: dest.name, m: mileWords(dest.m) }) : d < 1 ? t("trip.were_there_this_is_name", { name: dest.name }) : t("trip.name_is_about_d_miles_away", { name: dest.name, d: fmtInt(d) }), 3500);
   }
   const box = $id("destStrip");
   const card = box && box.querySelector(".trip-dest");
@@ -887,19 +887,19 @@ function fillDestSheet() {
   box.textContent = "";
   const list = DESTS.slice().sort((a, b) => a.m - b.m);
   if (!list.length) { box.append(el("p", "trip-empty", t("trip.no_destinations_in_this_version_of_the"))); return; }
-  // Where are you? On I-5: your mile. Off I-5 with GPS on: the closest point on I-5 to where you really are (never "You're
+  // Where are you? On I-15: your mile. Off I-15 with GPS on: the closest point on I-15 to where you really are (never "You're
   // here", which once told someone on I-15 near Lake Elsinore she was at the Grapevine). GPS off: only your last spot.
   let here = posM(), off = null;
   if (S.mode === "gps" && S.offRoute && S.lat != null && S.lon != null && A.geo && typeof A.geo.locate === "function") {
     const h = A.geo.locate(S.lat, S.lon);
     if (h && h.m != null && isFinite(h.dist)) { here = onRoad(h.m) ? h.m : null; off = { dist: h.dist }; } else here = null;
   }
-  const hereWord = off ? t("trip.closest_point_on_i_5") : S.mode === "gps" || S.mode === "demo" || S.mode === "manual" ? t("trip.youre_here") : t("trip.your_last_spot");
+  const hereWord = off ? t("trip.closest_point_on_i_15") : S.mode === "gps" || S.mode === "demo" || S.mode === "manual" ? t("trip.youre_here") : t("trip.your_last_spot");
   const lede = destSheet.querySelector(".trip-lede");
   if (lede) {
     const near = off && here != null ? DESTS.slice().sort((a, b) => Math.abs(a.m - here) - Math.abs(b.m - here))[0] : null;
     lede.textContent = off
-      ? t("trip.youre_not_on_i_5_right_now_x1_miles", { x1: off.dist >= 2 ? t("trip.about_dist_miles_from_it", { dist: fmtInt(off.dist) }) : "", x2: near ? t("trip.near_name", { name: near.name }) : "" })
+      ? t("trip.youre_not_on_i_15_right_now_x1_miles", { x1: off.dist >= 2 ? t("trip.about_dist_miles_from_it", { dist: fmtInt(off.dist) }) : "", x2: near ? t("trip.near_name", { name: near.name }) : "" })
       : S.mode === "gps" || S.mode === "demo" || S.mode === "manual" ? t("trip.pick_a_stop_ill_count_down_the_miles")
       : t("trip.pick_a_stop_miles_count_from_your_last");
   }
@@ -1328,7 +1328,7 @@ function tripRow(t) {
     date.append(el("small", null, d.toLocaleDateString(i18n.loc("en-US"), { month: "short" }).toUpperCase()), el("b", null, String(d.getDate())));
   }
   const body = el("div", "pp-tbody");
-  // (a trip saved when the app covered more of I-5 can start or end past this road: it has no region there)
+  // (a trip saved when the app covered more of I-15 can start or end past this road: it has no region there)
   const from = regionOf(t.startM), to = regionOf(t.lastM);
   const route = el("p", "pp-troute");
   route.append(sr(t.live ? i18n.t("trip.trip_in_progress") : `${fmtLong(t.start)}. `));
@@ -1336,7 +1336,7 @@ function tripRow(t) {
     route.append(el("span", null, from.name));
     const arr = el("span", "pp-arrow", " → "); arr.setAttribute("aria-hidden", "true");
     route.append(arr, sr(i18n.t("trip.to_2")), el("span", null, to.name));
-  } else route.append(el("span", null, (from || to) ? (from || to).name : i18n.t("trip.on_i_5")));
+  } else route.append(el("span", null, (from || to) ? (from || to).name : i18n.t("trip.on_i_15")));
   const parts = [i18n.t("trip.fmtmi_mi", { fmtMi: fmtMi(num(t.miles)) })];
   const end = t.live ? now() : num(t.end, t.start);
   const time = dur((end - t.start) / 3.6e6);
@@ -1380,7 +1380,7 @@ function cardData(kind) {
     const dest = t.dest || (t.arrived && t.arrivedName) || null;
     const demo = t.mode === "demo" || !!t.demo;
     const showNew = fresh.length > 0;   // no new badges on this trip: show the collection instead of a zero
-    return { kind: "trip", demo, kicker: demo ? i18n.t("trip.my_i_5_demo_drive") : dest ? i18n.t("trip.my_i_5_trip_to_dest", { dest: dest.toUpperCase() }) : i18n.t("trip.my_i_5_trip"),
+    return { kind: "trip", demo, kicker: demo ? i18n.t("trip.my_i_15_demo_drive") : dest ? i18n.t("trip.my_i_15_trip_to_dest", { dest: dest.toUpperCase() }) : i18n.t("trip.my_i_15_trip"),
       title, date: t.start, miles: num(t.miles), stamps: (t.stamps || []).length, dest, arrived: !!t.arrived,
       badges: showNew ? fresh.length : earned.length, newBadges: fresh.length,
       labels: [i18n.t("trip.miles"), i18n.t("trip.stamps_2"), showNew ? (fresh.length === 1 ? i18n.t("trip.new_badge") : i18n.t("trip.new_badges")) : earned.length === 1 ? i18n.t("trip.badge") : i18n.t("trip.badges_2")],
@@ -1390,7 +1390,7 @@ function cardData(kind) {
   }
   const s = stamps();
   const ids = PLACES.filter(p => s[p.id]).map(p => p.id);
-  return { kind: "all", kicker: i18n.t("trip.my_i_5_passport"), title: [endToEnd()], date: now(), miles: milesDriven(), stamps: ids.length,
+  return { kind: "all", kicker: i18n.t("trip.my_i_15_passport"), title: [endToEnd()], date: now(), miles: milesDriven(), stamps: ids.length,
     badges: earned.length, labels: [i18n.t("trip.miles"), i18n.t("trip.stamps_2"), earned.length === 1 ? i18n.t("trip.badge") : i18n.t("trip.badges_2")], subs: ["driven", i18n.t("trip.of_length", { length: fmtInt(PLACES.length) }), i18n.t("trip.of_length", { length: DEFS.length })],
     top: topRegions(ids), runs: runs(coverage), ticks: PLACES.filter(p => s[p.id]).map(p => p.m), at: posM(), medals: earned };
 }
@@ -1415,11 +1415,11 @@ function summaryText(kind) {
   const top = c.top.length ? t("trip.top_regions_join", { join: c.top.map(x => `${x.r.name} (${x.n})`).join(", ") }) : "";
   const hl = headline(c);
   if (c.kind === "trip") {
-    const what = c.demo ? t("trip.my_i_5_buddy_demo_drive") : t("trip.my_i_5_trip_2");
-    const route = c.title.length > 1 ? `, ${c.title[0]} ${c.title[1]}` : c.title[0] !== "Interstate 5" ? `, ${c.title[0]}` : "";
+    const what = c.demo ? t("trip.my_vegas_buddy_demo_drive") : t("trip.my_i_15_trip_2");
+    const route = c.title.length > 1 ? `, ${c.title[0]} ${c.title[1]}` : c.title[0] !== "Interstate 15" ? `, ${c.title[0]}` : "";
     return t("trip.x1_what_on_date_miles_miles_route", { x1: hl ? hl + " " : "", what, date: fmtDay(c.date, true), miles: fmtMi(c.miles), route, stamps: plural(c.stamps, t("trip.landmark_stamp"), t("trip.landmark_stamps")), x2: c.newBadges ? t("trip.and_newbadges", { newBadges: plural(c.newBadges, t("trip.new_badge_2"), t("trip.new_badges_2")) }) : "", top, SHARE_URL });
   }
-  return t("trip.x1_miles_miles_driven_stamps_of_length", { x1: hl ? hl + " " : t("trip.my_i_5_passport_2"), miles: fmtInt(c.miles), stamps: fmtInt(c.stamps), length: fmtInt(PLACES.length), badges: plural(c.badges, i18n.t("trip.badge_word"), i18n.t("trip.badges_word")), top, SHARE_URL });
+  return t("trip.x1_miles_miles_driven_stamps_of_length", { x1: hl ? hl + " " : t("trip.my_i_15_passport_2"), miles: fmtInt(c.miles), stamps: fmtInt(c.stamps), length: fmtInt(PLACES.length), badges: plural(c.badges, i18n.t("trip.badge_word"), i18n.t("trip.badges_word")), top, SHARE_URL });
 }
 
 function tokens() {
@@ -1608,7 +1608,7 @@ function drawCard(kind) {
     });
   } else {
     g.fillStyle = T.fg; g.font = `800 42px ${F}`;
-    const msg = C.kind === "trip" ? t("trip.every_landmark_you_pass_on_i_5_earns_a") : t("trip.length_landmarks_and_stories_endtoend", { length: fmtInt(PLACES.length), endToEnd: endToEnd() });
+    const msg = C.kind === "trip" ? t("trip.every_landmark_you_pass_on_i_15_earns_a") : t("trip.length_landmarks_and_stories_endtoend", { length: fmtInt(PLACES.length), endToEnd: endToEnd() });
     wrapLines(g, msg, rw - 88).slice(0, 2).forEach((l, i) => g.fillText(l, rx + 44, py + 124 + i * 54));
   }
 
@@ -1640,7 +1640,7 @@ function drawCard(kind) {
   g.font = `700 ${us}px ${MONO}`;
   g.fillText(APP_URL, rx, fy);
   g.textAlign = "right"; g.fillStyle = T.fg; g.font = `900 36px ${F}`;
-  g.fillText("I-5 Buddy", rx + rw, fy);
+  g.fillText("Vegas Buddy", rx + rw, fy);
   return cv;
 }
 /** The ride sits in the bottom right corner of the card's green sign, nickname beside it. The art is an SVG: it loads
@@ -1732,7 +1732,7 @@ async function renderShare() {
   if (!blob) { go.lastChild.textContent = t("trip.cant_save_picture"); return; }
   if (shareUrl) try { URL.revokeObjectURL(shareUrl); } catch {}
   shareBlob = blob; shareUrl = URL.createObjectURL(blob);
-  const name = `i5-buddy-${shareKind === "trip" ? "trip" : "passport"}-${new Date(now()).toISOString().slice(0, 10)}.png`;
+  const name = `vegas-buddy-${shareKind === "trip" ? "trip" : "passport"}-${new Date(now()).toISOString().slice(0, 10)}.png`;
   try { shareFile = new File([blob], name, { type: "image/png" }); } catch { shareFile = null; }
   let canFiles = false;
   try { canFiles = !!(shareFile && navigator.share && navigator.canShare && navigator.canShare({ files: [shareFile] })); } catch {}
@@ -1750,7 +1750,7 @@ function doShare() {
   if (shareSheet.querySelector(".trip-share-go").dataset.mode === "share") {
     try {
       const tok = sharing = ++shareTok;
-      Promise.resolve(navigator.share({ files: [shareFile], title: t("trip.my_i_5_trip_2"), text }))
+      Promise.resolve(navigator.share({ files: [shareFile], title: t("trip.my_i_15_trip_2"), text }))
         // AbortError: the person closed the share sheet. InvalidStateError: a share was already open.
         // Anything else means this browser could not share the file, so save it instead.
         .catch(e => { if (!e || (e.name !== "AbortError" && e.name !== "InvalidStateError")) download(); })
@@ -1765,7 +1765,7 @@ function download() {
   if (A && A.native && A.native.NATIVE) { toast(t("trip.couldnt_share_the_picture_copy_the")); return; } // no downloads in the iPhone app
   const a = el("a");
   a.href = shareUrl;
-  a.download = shareFile ? shareFile.name : "i5-buddy.png";
+  a.download = shareFile ? shareFile.name : "vegas-buddy.png";
   a.rel = "noopener";
   a.hidden = true;
   (shareSheet || document.body).append(a);

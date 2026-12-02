@@ -1,0 +1,357 @@
+{
+ "segment": "i15-5",
+ "places": [
+  {
+   "state": "CA",
+   "exit": 184,
+   "lat": 34.90472,
+   "lon": -117.02472,
+   "name": "Casa del Desierto",
+   "cat": "hist",
+   "visible": false,
+   "text": "Casa del Desierto opened on February 22, 1911, as a Harvey House hotel and Santa Fe Railroad depot. It replaced an 1885 station that burned in 1908. The Santa Fe closed it in 1973. Barstow bought the empty building in 1990 and spent more than 8 million dollars on repairs. Today it houses the Western America Railroad Museum and a Route 66 museum.",
+   "more": "The building was designed by Francis W. Wilson, and it suffered heavy damage in the 1992 Landers earthquake before the city finished its restoration. It is also an Amtrak station and has city offices and the visitor center. It was added to the National Register of Historic Places in 1975 and became California Historical Landmark number 892 in 1976. Routes 66 and 91 once met in downtown Barstow.",
+   "spot": null,
+   "months": null,
+   "wiki": "Casa del Desierto",
+   "src": "https://en.wikipedia.org/wiki/Casa_del_Desierto",
+   "src2": "https://en.wikipedia.org/wiki/Barstow,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 191,
+   "lat": 34.94889,
+   "lon": -116.86417,
+   "name": "Calico Ghost Town",
+   "cat": "hist",
+   "visible": false,
+   "text": "Calico was founded in 1881 as a silver mining town in the Calico Mountains. Prospectors called a nearby peak calico-colored, and the peak, the mountains and the town all took the name. At its peak in the 1880s there were over 500 mines. When silver prices fell, the post office closed in 1898, and the town was mostly abandoned after borax mining ended in 1907.",
+   "more": "About 1,200 people lived here when silver production was highest. Walter Knott bought the town in the early 1950s and restored it. It became California Historical Landmark number 782 in November 1962, and Knott gave it to San Bernardino County in 1966. It is now a county regional park. The Ghost Town Road exit serves it, about 3 miles from both Barstow and Yermo.",
+   "spot": null,
+   "months": null,
+   "wiki": "Calico, California",
+   "src": "https://en.wikipedia.org/wiki/Calico,_California",
+   "src2": "https://en.wikipedia.org/wiki/Yermo,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 196,
+   "lat": 34.90667,
+   "lon": -116.82333,
+   "name": "Yermo",
+   "cat": "town",
+   "visible": false,
+   "text": "Yermo is Spanish for wilderness or wasteland. The town was founded in 1902 as Otis, at a division point of the Los Angeles and Salt Lake Railroad. It grew to serve motorists on the Arrowhead Trail, later U.S. Route 91. When Interstate 15 opened in 1968, traffic bypassed the town. The Del Taco chain was founded here in 1964.",
+   "more": "Yermo had 623 residents in 2020, about 13 miles east of Barstow. At its busiest it had 27 gas stations, seven bars and three motels. By 2009 there was one grocery store, one bar, four gas stations and one motel. The Marine Corps Logistics Base Barstow has a 1,859-acre storage and industrial annex in Yermo. Yermo lies about 3 miles from the Calico Mountains and Calico Ghost Town.",
+   "spot": null,
+   "months": null,
+   "wiki": "Yermo, California",
+   "src": "https://en.wikipedia.org/wiki/Yermo,_California",
+   "src2": "https://en.wikipedia.org/wiki/Marine_Corps_Logistics_Base_Barstow"
+  },
+  {
+   "state": "CA",
+   "exit": 198,
+   "lat": 34.94806,
+   "lon": -116.76139,
+   "name": "Calico Early Man Site",
+   "cat": "odd",
+   "visible": false,
+   "text": "In the Calico Hills, archaeologists once argued that stone tools here were far older than any other human traces in the Americas. In 1959 Ruth DeEtte Simpson showed Louis Leakey stone scrapers she had found. Excavations began in 1963. Most scientists now think the stones were broken by nature, not made by people.",
+   "more": "Leakey and Simpson believed some stones were at least 100,000 years old, and that is far older than the next oldest American date, about 30,000 years. In 1973 geologist Vance Haynes argued that natural fracturing produced them. The site was added to the National Register of Historic Places on March 30, 1973. The Bureau of Land Management took it over, and it reopened in 2023. The sediments also hold bones of mammoths, saber-toothed cats and dire wolves.",
+   "spot": null,
+   "months": null,
+   "wiki": "Calico Early Man Site",
+   "src": "https://en.wikipedia.org/wiki/Calico_Early_Man_Site",
+   "src2": "https://en.wikipedia.org/wiki/Lake_Manix"
+  },
+  {
+   "state": "CA",
+   "exit": 213,
+   "lat": 35.0,
+   "lon": -116.583,
+   "name": "Ancient Lake Manix",
+   "cat": "nature",
+   "visible": false,
+   "text": "Long ago, a large lake covered this basin. Lake Manix was fed by the Mojave River, and it was about 91 square miles in area and up to 200 feet deep. It began about 500,000 years ago. Then the river cut through Afton Canyon and drained it east, toward Soda Lake and eventually Death Valley.",
+   "more": "The lake had a cloverleaf shape made of four basins, including the Afton Basin. The article dates the draining to between about 25,000 and 13,800 years ago, with 13,800 the more commonly cited estimate. Its deposits hold fossils of mammoth, bison, horse and camel, and of the Mojave tui chub, a small fish. A geologist named the lake in 1913, after a nearby railroad siding called Manix.",
+   "spot": null,
+   "months": null,
+   "wiki": "Lake Manix",
+   "src": "https://en.wikipedia.org/wiki/Lake_Manix",
+   "src2": "https://en.wikipedia.org/wiki/Calico_Early_Man_Site"
+  },
+  {
+   "state": "CA",
+   "exit": 221,
+   "lat": 35.0257,
+   "lon": -116.3603,
+   "name": "Afton Canyon",
+   "cat": "nature",
+   "visible": false,
+   "text": "Afton Canyon is a deep, steep-walled gorge cut by the Mojave River, and locals call it the Grand Canyon of the East Mojave. The river here flows above ground year round, which is rare in the desert. It lies in Mojave Trails National Monument, managed by the Bureau of Land Management. Restoration work is removing invasive saltcedar.",
+   "more": "The Afton Canyon Natural Area covers about 41,500 acres, and it is protected as an Area of Critical Environmental Concern. It is reached from the Afton Road exit, about 35 miles east of Barstow, by a graded dirt road of about 3 miles. The river water has supported people and wildlife since prehistoric times. The canyon was cut when Lake Manix drained out through here, between about 13,800 and 25,000 years ago.",
+   "spot": null,
+   "months": null,
+   "wiki": "Afton Canyon",
+   "src": "https://www.blm.gov/visit/afton-canyon",
+   "src2": "https://en.wikipedia.org/wiki/Mojave_Trails_National_Monument"
+  },
+  {
+   "state": "CA",
+   "exit": 221,
+   "lat": null,
+   "lon": null,
+   "name": "Mojave Trails National Monument",
+   "cat": "nature",
+   "visible": false,
+   "text": "Mojave Trails National Monument lies between Interstates 15 and 40. President Barack Obama created it on February 12, 2016, and the Bureau of Land Management runs it. It covers 1.6 million acres and is almost entirely undeveloped. It includes Afton Canyon, Cadiz Dunes, Amboy Crater and 105 miles of historic Route 66.",
+   "more": "The name refers to several old trails, including the Old Spanish Trail, the World War II Desert Training Center and Route 66. The monument partly surrounds Mojave National Preserve. The Cadiz Dunes are a remote field of orange-pink sand formed from dry lake beds, and Amboy Crater is a dormant cinder cone volcano that is the monument's most visited area. The 105 miles of Route 66 between Needles and Ludlow is the longest remaining undeveloped stretch of the road.",
+   "spot": null,
+   "months": null,
+   "wiki": "Mojave Trails National Monument",
+   "src": "https://en.wikipedia.org/wiki/Mojave_Trails_National_Monument",
+   "src2": "https://www.blm.gov/visit/afton-canyon"
+  },
+  {
+   "state": "CA",
+   "exit": 239,
+   "lat": null,
+   "lon": null,
+   "name": "Mojave Road",
+   "cat": "hist",
+   "visible": false,
+   "text": "The Mojave Road began as a trail used by the Mojave people, linking water sources about 60 to 70 miles apart across the desert. Mojave guides helped Father Francisco Garces cross it in the 1770s. In 1858 it became a wagon road. The historic route ran 147 miles from the Colorado River to the Fork of the Road on the Mojave River.",
+   "more": "The Mohave War led the Army to build posts, including Camp Cady in 1860 and Fort Piute in 1867, and soldiers protected travelers until 1871. The road carried traffic during the Colorado River gold rush from 1862. It became California Historical Landmark number 963 in 1985 and was listed on the National Register of Historic Places in 2021. Today about 133 miles of it are a dirt road.",
+   "spot": null,
+   "months": null,
+   "wiki": "Mojave Road",
+   "src": "https://en.wikipedia.org/wiki/Mojave_Road",
+   "src2": "https://en.wikipedia.org/wiki/Mojave_River"
+  },
+  {
+   "state": "CA",
+   "exit": 239,
+   "lat": null,
+   "lon": null,
+   "name": "Old Spanish Trail",
+   "cat": "hist",
+   "visible": false,
+   "text": "The Old Spanish Trail was a trade route of about 700 miles between Santa Fe and Los Angeles. Antonio Armijo's expedition of 1829 and 1830 established a usable route, and pack trains ran it from about 1830 until the mid-1850s. The trail followed the Mojave River and passed through Cajon Pass.",
+   "more": "Traders brought hand-woven blankets west and returned with California horses and mules, at about two blankets per horse. Pack trains had 20 to 200 men. The trail also had a dark side, as raiders took horses and captives, and Paiute women and children were sold into service. Freight wagons and new roads ended its use, and Congress made it a National Historic Trail in 2002.",
+   "spot": null,
+   "months": null,
+   "wiki": "Old Spanish Trail (trade route)",
+   "src": "https://en.wikipedia.org/wiki/Old_Spanish_Trail_(trade_route)",
+   "src2": "https://en.wikipedia.org/wiki/Mojave_River"
+  },
+  {
+   "state": "CA",
+   "exit": 239,
+   "lat": null,
+   "lon": null,
+   "name": "Jedediah Smith on the Mojave River",
+   "cat": "hist",
+   "visible": false,
+   "text": "In 1826, fur trapper Jedediah Smith led a party of 15 to California by the Mojave Desert. Two refugees from the Spanish missions guided them west. He called the Mojave River the Inconstant River, and he was the first non-Native American to cross overland to California by this route. They reached San Gabriel Mission on November 27, 1826.",
+   "more": "Smith left the Bear River on August 7, 1826, and rested at a friendly Mojave village near present-day Needles. The Spanish governor in San Diego suspected him of being a spy and held him for about two weeks, until a sea captain spoke for him. Smith left California in February 1827, and the route he opened became the western part of the Old Spanish Trail. He died in 1831, at age 32.",
+   "spot": null,
+   "months": null,
+   "wiki": "Jedediah Smith",
+   "src": "https://en.wikipedia.org/wiki/Jedediah_Smith",
+   "src2": "https://en.wikipedia.org/wiki/Mojave_River"
+  },
+  {
+   "state": "CA",
+   "exit": 239,
+   "lat": 35.10556,
+   "lon": -116.06472,
+   "name": "Soda Lake",
+   "cat": "nature",
+   "visible": false,
+   "text": "Soda Lake, near Baker, is where the Mojave River ends. The lake is usually dry, since the river runs mostly underground. In heavy rain the river can reach it. After the wet winter of 2004 and 2005, water filled Soda Lake and Silver Lake several feet deep. The lake lies at the western edge of Mojave National Preserve.",
+   "more": "When Lake Manix drained long ago, its water flowed east toward Soda Lake and Silver Lake. The Mojave people's trail led from the Colorado River to Soda Lake, and it later became the Mojave Road. Before the river reaches the lake, its water spreads across an inland delta called the Mojave River Wash. The spa community of Zzyzx sits beside Soda Dry Lake.",
+   "spot": null,
+   "months": null,
+   "wiki": "Mojave River",
+   "src": "https://en.wikipedia.org/wiki/Mojave_River",
+   "src2": "https://en.wikipedia.org/wiki/Lake_Manix"
+  },
+  {
+   "state": "CA",
+   "exit": 239,
+   "lat": 35.14278,
+   "lon": -116.10472,
+   "name": "Zzyzx",
+   "cat": "odd",
+   "visible": false,
+   "text": "Zzyzx, once called Soda Springs, got its name in 1944 from Curtis Springer, who claimed it was the last word in the English language. He ran a health spa here until 1974, bottling spring water and drawing travelers. The Mohave and Chemehuevi peoples used the springs for generations before him. Zzyzx Road runs about 4.5 miles from the freeway.",
+   "more": "Springer filed mining claims on about 12,000 acres around the springs, and his radio show aired on more than 300 stations. California State University took over the site in 1976, and it is now the Desert Studies Center. Lake Tuendae, once part of the spa, is a refuge for the endangered Mohave tui chub. The U.S. Board on Geographic Names approved the name in 1984, and it is the last place name alphabetically in its database.",
+   "spot": null,
+   "months": null,
+   "wiki": "Zzyzx, California",
+   "src": "https://en.wikipedia.org/wiki/Zzyzx,_California",
+   "src2": "https://www.nps.gov/moja/learn/historyculture/zzyzx.htm"
+  },
+  {
+   "state": "CA",
+   "exit": 239,
+   "lat": null,
+   "lon": null,
+   "name": "Mojave National Preserve",
+   "cat": "nature",
+   "visible": false,
+   "text": "Mojave National Preserve lies between Interstates 15 and 40. Congress created it on October 31, 1994, through the California Desert Protection Act. It covers about 1.5 million acres and is the third largest unit of the National Park System in the lower 48 states. It includes Kelso Dunes, Cima Dome and the community of Zzyzx.",
+   "more": "The forest of Joshua trees on Cima Dome and in Shadow Valley is described as the largest and densest in the world. The preserve also holds the ghost town of Kelso and volcanic formations at Hole-in-the-Wall. Its highest point is Clark Mountain, at 7,930 feet. The Mojave Trails National Monument partly surrounds it.",
+   "spot": null,
+   "months": null,
+   "wiki": "Mojave National Preserve",
+   "src": "https://en.wikipedia.org/wiki/Mojave_National_Preserve",
+   "src2": "https://en.wikipedia.org/wiki/Zzyzx,_California"
+  }
+ ],
+ "zones": [
+  {
+   "state": "CA",
+   "from": 184,
+   "to": 191,
+   "label": "Barstow and the Mojave River",
+   "text": "Barstow grew up where the Southern Pacific and Santa Fe railroads came through in the 1880s. Interstate 40 starts here, and the freeway follows the Mojave River into open desert.",
+   "seasons": null
+  },
+  {
+   "state": "CA",
+   "from": 191,
+   "to": 198,
+   "label": "Calico and Yermo",
+   "text": "These are the Calico Mountains, named in 1881 for their calico colors. Calico Ghost Town and Yermo lie within about 3 miles of each other here.",
+   "seasons": null
+  },
+  {
+   "state": "CA",
+   "from": 198,
+   "to": 221,
+   "label": "Lake Manix basin",
+   "text": "This basin once held Lake Manix, about 91 square miles in area. The Mojave River ran into it until Afton Canyon cut through and drained it.",
+   "seasons": null
+  },
+  {
+   "state": "CA",
+   "from": 221,
+   "to": 239,
+   "label": "Afton Canyon to Soda Lake",
+   "text": "The freeway runs through Mojave Trails National Monument, which lies between Interstates 15 and 40. The Mojave River is mostly underground here, with water at the surface in places such as Afton Canyon.",
+   "seasons": {
+    "winter": "In the wet winter of 2004 and 2005, the Mojave River carried enough water to fill Soda Lake and Silver Lake several feet deep."
+   }
+  },
+  {
+   "state": "CA",
+   "from": 239,
+   "to": 246,
+   "label": "Soda Lake and Mojave National Preserve",
+   "text": "Soda Lake, where the Mojave River ends, is at the western edge of Mojave National Preserve. The freeway reaches Baker, with State Route 127 leading toward Death Valley.",
+   "seasons": null
+  }
+ ],
+ "trivia": [
+  {
+   "state": "CA",
+   "exit": 191,
+   "q": "At its silver peak, about how many mines did Calico have?",
+   "choices": [
+    "About 50",
+    "About 150",
+    "More than 500",
+    "More than 1,500"
+   ],
+   "answer": 2,
+   "why": "Production peaked around 1883 to 1885, when Calico had over 500 mines.",
+   "src": "https://en.wikipedia.org/wiki/Calico,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 196,
+   "q": "Which fast-food chain was founded in Yermo in 1964?",
+   "choices": [
+    "Taco Bell",
+    "Del Taco",
+    "In-N-Out",
+    "Carl's Jr."
+   ],
+   "answer": 1,
+   "why": "Del Taco was founded in Yermo in 1964.",
+   "src": "https://en.wikipedia.org/wiki/Yermo,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 196,
+   "q": "Yermo is Spanish for what?",
+   "choices": [
+    "Silver hill",
+    "Desert wind",
+    "Salt flat",
+    "Wilderness or wasteland"
+   ],
+   "answer": 3,
+   "why": "Yermo means wilderness or wasteland in Spanish.",
+   "src": "https://en.wikipedia.org/wiki/Yermo,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 239,
+   "q": "Who claimed Zzyzx was the last word in the English language?",
+   "choices": [
+    "Walter Knott",
+    "Jedediah Smith",
+    "Curtis Springer",
+    "Louis Leakey"
+   ],
+   "answer": 2,
+   "why": "Curtis Springer coined the name in 1944 for his health spa at Soda Springs.",
+   "src": "https://en.wikipedia.org/wiki/Zzyzx,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 239,
+   "q": "Where does the Mojave River end?",
+   "choices": [
+    "Soda Lake",
+    "Death Valley",
+    "Lake Mead",
+    "Salton Sea"
+   ],
+   "answer": 0,
+   "why": "The Mojave River ends at Soda Lake near Baker, at the western edge of Mojave National Preserve.",
+   "src": "https://en.wikipedia.org/wiki/Mojave_River"
+  },
+  {
+   "state": "CA",
+   "exit": 239,
+   "q": "Who was the first non-Native American to cross overland to California by the Mojave route, in 1826?",
+   "choices": [
+    "Kit Carson",
+    "John Fremont",
+    "Jedediah Smith",
+    "Antonio Armijo"
+   ],
+   "answer": 2,
+   "why": "Jedediah Smith crossed in 1826, and Armijo's 1829 expedition later established the Old Spanish Trail.",
+   "src": "https://en.wikipedia.org/wiki/Mojave_River"
+  },
+  {
+   "state": "CA",
+   "exit": 221,
+   "q": "In which year was Mojave Trails National Monument created?",
+   "choices": [
+    "2006",
+    "2011",
+    "2016",
+    "2021"
+   ],
+   "answer": 2,
+   "why": "President Barack Obama designated it on February 12, 2016.",
+   "src": "https://en.wikipedia.org/wiki/Mojave_Trails_National_Monument"
+  }
+ ]
+}

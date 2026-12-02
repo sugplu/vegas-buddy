@@ -70,7 +70,7 @@ function turnBody(p) {
 export function announceText(p, d, dir = S.dir) {
   const turn = detourSentence(p);
   if (turn) {
-    // a turn-off (a mission a few miles off I-5): said at its exit, never "on your left/right"
+    // a turn-off (a mission a few miles off I-15): said at its exit, never "on your left/right"
     const body = turnBody(p);
     const s = d < 0.4 ? `${turn} ${body}` : t("nar.in_about_dist_turn", { dist: aboutDist(d), turn: turn[0].toLowerCase() + turn.slice(1), body });
     return settings.kid && p.spot && p.vis ? `${s} ${t("nar.i_spy_challenge", { spot: p.spot })}` : s;
@@ -112,7 +112,7 @@ function stampBetween(prev, m) {
 }
 
 const DETOUR_STAMP_MI = 0.5;   // a turn-off place is stamped when GPS comes this close to it
-/** Every GPS fix (main.js, on I-5 or off it): stamp the turn-off places (missions off I-5) you have reached. */
+/** Every GPS fix (main.js, on I-15 or off it): stamp the turn-off places (missions off I-15) you have reached. */
 export function stampNear(lat, lon, accuracy) {
   if (!isFinite(lat) || !isFinite(lon) || (accuracy && accuracy > 800)) return [];
   const fresh = [];
@@ -246,7 +246,7 @@ export function tellMore(p) {
 }
 export function hear(p) { if (p) voice.say(t("nar.name_text", { name: p.name, text: storyOf(p) }), { now: true, id: "hear:" + p.id }); }
 
-/** The words for a question asked through Siri in the iPhone app (I5Native.swift): "left", "right", "where", or a
+/** The words for a question asked through Siri in the iPhone app (BuddyNative.swift): "left", "right", "where", or a
     service ("fuel", "food", "ev", "sleep", "rest"). The same answers the buttons speak; Siri says them, so nothing is
     queued here. answer("ask", "how old is the mission") gives Ask Buddy's pre-written answer (data/ask.js, through
     js/listen.js's setAsker) for a free-form question, for the next iPhone build's Siri intent. */
@@ -269,23 +269,23 @@ export function answer(kind, text) {
   return said.join(" ") || t("nar.no_answer_yet");
 }
 
-/** Not on I-5 right now (GPS on): miles to the road, else null. A reported bug (2026-11-30): "what's around me" asked
-    off I-5 answered "right there on your left" about the closest point on I-5, as if the car stood on the road. */
-function awayFromI5() {
+/** Not on I-15 right now (GPS on): miles to the road, else null. A reported bug (2026-11-30): "what's around me" asked
+    off I-15 answered "right there on your left" about the closest point on I-15, as if the car stood on the road. */
+function awayFromRoad() {
   if (S.mode !== "gps") return null;
   if (S.offRoute) return S.offDist != null && isFinite(S.offDist) ? S.offDist : 0;
   return S.roadDist != null && S.roadDist > 0.3 ? S.roadDist : null;
 }
-/** "" on I-5; off it (GPS on), the words that go in front of an answer counted along the road: "You're about 12 miles
-    from I-5. Counting from the closest point on it:" (services, how far, a place's distance: all measured from S.m). */
+/** "" on I-15; off it (GPS on), the words that go in front of an answer counted along the road: "You're about 12 miles
+    from I-15. Counting from the closest point on it:" (services, how far, a place's distance: all measured from S.m). */
 export function offLead() {
-  const d = awayFromI5();
+  const d = awayFromRoad();
   if (d == null) return "";
   return d >= 1.5 ? t("nar.off_lead_n", { n: Math.round(d) }) : t("nar.off_lead_close");
 }
 const led = text => { const l = offLead(); return l ? l + " " + text : text; };
-/** The honest answer off I-5: how far the road is, where its closest point is, and the nearest landmark there. */
-function sayOffI5(d) {
+/** The honest answer off I-15: how far the road is, where its closest point is, and the nearest landmark there. */
+function sayOffRoad(d) {
   const r = regionAt(S.m), near = PLACES.filter(p => p && isFinite(p.m)).sort((a, b) => Math.abs(a.m - S.m) - Math.abs(b.m - S.m))[0];
   const parts = [d >= 1.5 ? t("nar.off_n_miles", { n: Math.round(d), name: r.name }) : t("nar.off_close", { name: r.name })];
   if (near && Math.abs(near.m - S.m) < 15) parts.push(t("nar.off_nearest", { name: near.name }));
@@ -294,8 +294,8 @@ function sayOffI5(d) {
 
 export function look(side) {
   if (S.m == null) return voice.say(t("nar.look_start_first"), { now: true });
-  const away = awayFromI5();
-  if (away != null) return sayOffI5(away);
+  const away = awayFromRoad();
+  if (away != null) return sayOffRoad(away);
   const cands = PLACES.filter(p => sideWord(p, S.dir) === side)
     .map(p => ({ p, d: aheadOf(S.m, S.dir, p.m) }))
     .filter(x => x.d > -3 && x.d < 8)
@@ -313,10 +313,10 @@ export function look(side) {
 
 export function whereAreWe() {
   if (S.m == null) return voice.say(t("nar.where_unknown"), { now: true });
-  const away = awayFromI5();
-  if (away != null) return sayOffI5(away);
+  const away = awayFromRoad();
+  if (away != null) return sayOffRoad(away);
   const st = stateAt(S.m), lm = localMile(S.m), z = zoneAt(S.m), r = regionAt(S.m), ft = elevAt(S.m);
-  const parts = [t("nar.where_on_i5", { state: st.name, mile: Math.round(lm.mi), heading: S.dir === "N" ? t("nar.north") : t("nar.south") })];
+  const parts = [t("nar.where_on_road", { state: st.name, mile: Math.round(lm.mi), heading: S.dir === "N" ? t("nar.north") : t("nar.south") })];
   if (z) parts.push(t("nar.where_stretch", { label: z.label })); else parts.push(t("nar.where_region", { name: r.name }));
   if (ft != null) parts.push(t("nar.where_elevation", { ft: ft.toLocaleString(loc(undefined)) }));
   const toEnd = S.dir === "N" ? MAX_M - S.m : S.m;
@@ -333,7 +333,7 @@ export function howFar(dest = S.dest) {
   const mph = S.cruise && S.cruise > 25 ? S.cruise : S.speed && S.speed > 25 ? S.speed : 62;
   const n = upcoming(S.m, dest.m >= S.m ? "N" : "S", settings.cats, d).length;
   // the time in words (3.0.7 road test: "around 9 h 30 min" was read as letters or clipped)
-  // off I-5 the miles are counted from the closest point on it, and "we're at X" would be wrong
+  // off I-15 the miles are counted from the closest point on it, and "we're at X" would be wrong
   voice.say(d < 1 ? (offLead() ? t("nar.off_howfar_there", { name }) : t("nar.howfar_there", { name })) : led(t("nar.howfar_away", { name: Name, miles: Math.round(d), time: fmtDurationSpoken(d / mph), n })), { now: true, id: "howfar" });
 }
 
@@ -369,8 +369,8 @@ export function tellServices(kind = "fuel") {
 }
 
 export function nextOne() {
-  const away = awayFromI5();
-  if (away != null) return sayOffI5(away);   // off I-5 nothing is "just ahead on your left"
+  const away = awayFromRoad();
+  if (away != null) return sayOffRoad(away);   // off I-15 nothing is "just ahead on your left"
   const list = upcoming().filter(x => !heard.has(hk(x.p.id)) || x.d > 0.5);
   const x = list.find(x => voice.currentId() !== x.p.id) || list[0];
   if (x) { heard.add(hk(x.p.id)); voice.say(announceText(x.p, Math.max(0, x.d)), { now: true, id: x.p.id }); }

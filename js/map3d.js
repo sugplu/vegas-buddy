@@ -1,4 +1,4 @@
-// I-5 Buddy: the 3D terrain map. map.js imports this lazily and only when the user taps "3D" on the Map tab; nothing
+// Vegas Buddy: the 3D terrain map. map.js imports this lazily and only when the user taps "3D" on the Map tab; nothing
 // here (and none of MapLibre, vendor/maplibre/) is loaded at start-up or cached with the app shell.
 //
 //   open(api, host, {onExit, onFail}) -> Promise<boolean>   true once the first map picture has arrived; false when 3D cannot
@@ -8,7 +8,7 @@
 //   close()                                         remove the MapLibre map (map.remove()) and everything around it
 //
 // What it draws: OpenFreeMap's "liberty" basemap, Mapzen/AWS Terrarium terrain (exaggeration 1.4) with a hillshade, the
-// I-5 line with a glow, landmark pins (thinned out when zoomed far out; tap one for its details), and the ride (ride.js)
+// I-15 line with a glow, landmark pins (thinned out when zoomed far out; tap one for its details), and the ride (ride.js)
 // standing on a ground marker that points the way you are heading. The camera tilts 60 degrees and follows the car; a drag
 // stops following ("Follow me" brings it back). "Fly the road" glides the camera along the next 30 miles.
 //
@@ -355,9 +355,9 @@ function addScene(map, T, api, ses) {
   if (route.length > 1) {
     map.addSource("i5", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: route } } });
     const line = { "line-cap": "round", "line-join": "round" };
-    map.addLayer({ id: "i5-glow", type: "line", source: "i5", layout: line, paint: { "line-color": T.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 7, 12, 22], "line-blur": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 12], "line-opacity": 0.5 } }, firstSymbol);
-    map.addLayer({ id: "i5-casing", type: "line", source: "i5", layout: line, paint: { "line-color": T.light ? "#3a2f0a" : "#1a1405", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 9] } }, firstSymbol);
-    map.addLayer({ id: "i5-line", type: "line", source: "i5", layout: line, paint: { "line-color": T.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.4, 12, 5.4] } }, firstSymbol);
+    map.addLayer({ id: "road-glow", type: "line", source: "i5", layout: line, paint: { "line-color": T.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 7, 12, 22], "line-blur": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 12], "line-opacity": 0.5 } }, firstSymbol);
+    map.addLayer({ id: "road-casing", type: "line", source: "i5", layout: line, paint: { "line-color": T.light ? "#3a2f0a" : "#1a1405", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 9] } }, firstSymbol);
+    map.addLayer({ id: "road-line", type: "line", source: "i5", layout: line, paint: { "line-color": T.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.4, 12, 5.4] } }, firstSymbol);
   }
 
   // landmark pins
@@ -542,7 +542,7 @@ function stopFly(ses, ui, back) {
 /* ================================================================ 3.0: more to do in 3D ================================================================
    3D buildings, live traffic, mission bells and the real sun on the scene; photo pins near the middle of the view; a
    landmark card (Hear it, Orbit, Details, Navigate here, Previous and Next); a narrated landmark tour that flies from stop
-   to stop and circles each one while I-5 Buddy tells its story; the chase camera; and the Mountains button. */
+   to stop and circles each one while Vegas Buddy tells its story; the chase camera; and the Mountains button. */
 
 function placeCoord(api, p) {
   if (num(p.lat) && num(p.lon)) return [p.lat, p.lon];
@@ -608,14 +608,14 @@ function addBells(map, api, ses) {
     b.innerHTML = BELL;
     b.setAttribute("aria-label", `${m.name}${got ? t("map3d.stamped_in_your_passport") : ""}`);
     b.addEventListener("click", e => { e.stopPropagation(); try { if (api.missions && api.missions.open) api.missions.open(m.n); } catch (er) { warn(er); } });
-    try { const mk = new ses.lib.Marker({ element: b, anchor: "bottom" }).setLngLat([m.lon, m.lat]).addTo(map); mk._i5 = [m.lat, m.lon]; ses.bells.push(mk); } catch (e) { warn(e); }
+    try { const mk = new ses.lib.Marker({ element: b, anchor: "bottom" }).setLngLat([m.lon, m.lat]).addTo(map); mk._road = [m.lat, m.lon]; ses.bells.push(mk); } catch (e) { warn(e); }
   }
   // only the bells near the middle of the view: in a tilted view the far ones would line up along the horizon
   const near = () => {
     let c;
     try { c = map.getCenter(); } catch { return; }
     for (const mk of ses.bells) {
-      const [la, lo] = mk._i5, dy = (la - c.lat) * 69, dx = (lo - c.lng) * 69 * Math.cos(c.lat * Math.PI / 180);
+      const [la, lo] = mk._road, dy = (la - c.lat) * 69, dx = (lo - c.lng) * 69 * Math.cos(c.lat * Math.PI / 180);
       try { mk.getElement().hidden = Math.hypot(dx, dy) > 30; } catch {}
     }
   };

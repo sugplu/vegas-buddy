@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the I-5 corridor line (Mexico -> Canada) from OpenStreetMap data in tools/osm/.
+"""Build the I-15 corridor line (San Diego -> Las Vegas) from OpenStreetMap data in tools/osm/ (tools/fetch_osm.py).
 
-"Corridor mile" (m) = miles from the Mexico border along northbound I-5, calibrated so that inside each
-state it matches that state's exit numbers (CA exits count from Mexico, OR exits from the California line,
-WA exits from the Columbia River). So m = CA exit number in California, 797.x + OR exit in Oregon, and
-797.x + 308.x + WA exit in Washington.
+"Corridor mile" (m) = miles along northbound I-15, calibrated so that inside each state it matches that state's
+exit numbers. California's count from the south end of Route 15 at I-5 in San Diego (I-15 itself begins at I-8,
+near exit 6), Nevada's from the California line. So m = the exit number in California, and the mile of the
+state line + the Nevada exit number in Nevada.
 
 Outputs:
   tools/route-full.json   {"states": [...], "line": [[m, lat, lon], ...]}   full resolution
@@ -25,21 +25,9 @@ def hv(a, b):
     return 2 * R * math.asin(math.sqrt(h))
 
 
-def chain_ordered(st):
-    """CA and OR relations list their ways in order; join them end to end."""
-    r = json.load(open(os.path.join(OSM, f"rel-{st}.json")))["elements"][0]
-    ways = [m for m in r["members"] if m["type"] == "way" and m.get("geometry")]
-    chain = [(g["lat"], g["lon"]) for g in ways[0]["geometry"]]
-    for w in ways[1:]:
-        g = [(p["lat"], p["lon"]) for p in w["geometry"]]
-        if hv(chain[-1], g[-1]) < hv(chain[-1], g[0]):
-            g = g[::-1]
-        chain += g[1:] if hv(chain[-1], g[0]) < 1e-6 else g
-    return chain
-
-
-def chain_shortest(st, start, goal_fn):
-    """WA's relation is out of order with express lanes mixed in; take the shortest path through it."""
+def chain_path(st, start_fn, goal_fn):
+    """The northbound relation's ways as one line: the shortest path through them from start to goal (the ways are not
+    always listed in order, and a relation can carry a short spur or a doubled way)."""
     r = json.load(open(os.path.join(OSM, f"rel-{st}.json")))["elements"][0]
     ways = [m for m in r["members"] if m["type"] == "way" and m.get("geometry")]
     K = lambda p: (round(p[0], 6), round(p[1], 6))
@@ -58,7 +46,7 @@ def chain_shortest(st, start, goal_fn):
             if 0 < d < 0.3:
                 adj[a].append((b, d * 3))
                 adj[b].append((a, d * 3))
-    s = min(adj, key=lambda p: hv(p, start))
+    s = start_fn(adj)
     goal = goal_fn(adj)
     dist, prev, pq = {s: 0}, {}, [(0, s)]
     while pq:
@@ -72,6 +60,8 @@ def chain_shortest(st, start, goal_fn):
             if nd < dist.get(v, 1e18):
                 dist[v], prev[v] = nd, u
                 heapq.heappush(pq, (nd, v))
+    if goal not in prev and goal != s:
+        raise SystemExit(f"{st}: the relation's ways do not connect from {s} to {goal}")
     path = [goal]
     while path[-1] != s:
         path.append(prev[path[-1]])
@@ -119,7 +109,7 @@ class Projector:
                 # side: cross product of travel direction (northbound) with vector to the point
                 cross = dx * (-py) - dy * (-px)
                 best = (d, i, t, -1 if cross > 0 else 1)
-        if best is None:  # nowhere near I-5
+        if best is None:  # nowhere near I-15
             return {"val": None, "dist": 1e9, "side": 0, "i": None}
         d, i, t, side = best
         val = self.vals[i] + t * (self.vals[i + 1] - self.vals[i])
@@ -155,7 +145,7 @@ def load_exits(st, chain, proj):
                         dests.append(lt[k].replace(";", ", "))
             pr = proj.project(n["lat"], n["lon"])
             if pr["dist"] > 0.6:
-                continue  # junction belongs to another freeway's I-5 overlap or a mismatch
+                continue  # junction belongs to another freeway's I-15 overlap or a mismatch
             key = ref.upper()
             e = out.setdefault(key, {"st": st.upper(), "ref": key, "n": num, "raw": [], "lat": n["lat"], "lon": n["lon"], "dest": []})
             e["raw"].append(pr["val"])
@@ -202,44 +192,66 @@ def calibrate(exits, total_raw):
     return f, len(keep), len(pts)
 
 
+# Where the app's road ends in Las Vegas: I-15 at the US-95 / I-11 interchange (the "Spaghetti Bowl"), just north of
+# downtown. The Nevada relation runs on to Arizona; the line is cut at the point of I-15 nearest to this.
+NORTH_END = (36.1722, -115.1568)
+CUT_AFTER = 1.0   # miles of road kept past NORTH_END while calibrating, so the last exits have their numbers
+
+
 def main():
-    chains = {
-        "ca": chain_ordered("ca"),
-        "or": chain_ordered("or"),
-        "wa": chain_shortest("wa", (45.6180681, -122.6750744), lambda adj: max(adj, key=lambda p: p[0])),
-    }
-    names = {"ca": "California", "or": "Oregon", "wa": "Washington"}
+    ca = chain_path("ca", lambda adj: min(adj, key=lambda p: p[0]), lambda adj: max(adj, key=lambda p: p[0]))
+    nv_all = chain_path("nv", lambda adj: min(adj, key=lambda p: hv(p, ca[-1])), lambda adj: max(adj, key=lambda p: p[0]))
+    raw_all = cumulative(nv_all)
+    k_end = min(range(len(nv_all)), key=lambda i: hv(nv_all[i], NORTH_END))
+    if hv(nv_all[k_end], NORTH_END) > 0.5:
+        raise SystemExit(f"NORTH_END is {hv(nv_all[k_end], NORTH_END):.2f} mi from I-15: check its coordinates")
+    k_cal = max(i for i in range(len(nv_all)) if raw_all[i] <= raw_all[k_end] + CUT_AFTER)
+    chains = {"ca": ca, "nv": nv_all[: k_cal + 1]}
+    cut_raw = {"nv": raw_all[k_end]}
+    names = {"ca": "California", "nv": "Nevada"}
     line, states, all_exits, offset = [], [], [], 0.0
-    for st in ("ca", "or", "wa"):
+    for st in ("ca", "nv"):
         chain = chains[st]
         raw = cumulative(chain)
         proj = Projector(chain, raw)
         exits = load_exits(st, chain, proj)
         f, used, total = calibrate(exits, raw[-1])
         local = [f(r) for r in raw]
-        # force strictly increasing
-        for k in range(1, len(local)):
+        for k in range(1, len(local)):   # force increasing
             if local[k] < local[k - 1]:
                 local[k] = local[k - 1]
-        end_local = local[-1]
-        start_m = offset
-        for (lat, lon), lm in zip(chain, local):
+        end_raw = cut_raw.get(st, raw[-1])
+        end_local = f(end_raw)
+        start_m = offset + local[0]
+        for (lat, lon), lm, r in zip(chain, local, raw):
+            if r > end_raw + 1e-9:
+                break
             m = offset + lm
             if line and abs(line[-1][1] - lat) < 1e-7 and abs(line[-1][2] - lon) < 1e-7:
                 continue
             line.append([round(m, 3), round(lat, 6), round(lon, 6)])
+        kept = []
         for e in exits:
+            if e["raw"] > end_raw + 0.05:
+                continue   # past the end of the app's road
             e["m"] = round(offset + f(e["raw"]), 2)
             e["local"] = round(f(e["raw"]), 2)
             del e["raw"]
-            all_exits.append(e)
-        states.append({"id": st.upper(), "name": names[st], "from": round(start_m, 3), "to": round(offset + end_local, 3), "exitMax": max(e["n"] for e in exits)})
-        print(f"{st}: {len(chain)} pts, {raw[-1]:.1f} geo mi, local end {end_local:.1f}, exits {len(exits)} ({used}/{total} used as anchors)")
+            kept.append(e)
+        all_exits += kept
+        states.append({"id": st.upper(), "name": names[st], "from": round(offset if st != "ca" else start_m, 3),
+                       "to": round(offset + end_local, 3), "exitMax": max(e["n"] for e in kept)})
+        print(f"{st}: {len(chain)} pts, {raw[-1]:.1f} geo mi, local {local[0]:.2f} to {end_local:.2f}, exits {len(kept)} ({used}/{total} used as anchors)")
         offset += end_local
+    # California's exit numbers count from the south end of State Route 15 at I-5; I-15 itself starts at I-8, a few
+    # miles up, so the line's first mile is not 0. "from" of the first state stays 0 for the exit arithmetic
+    # (corridor mile = California exit number); "start" is where the road really begins.
+    states[0]["start"] = states[0]["from"]
+    states[0]["from"] = 0.0
     json.dump({"states": states, "line": line}, open(os.path.join(HERE, "route-full.json"), "w"), separators=(",", ":"))
     json.dump(all_exits, open(os.path.join(HERE, "exits.json"), "w"), ensure_ascii=False, indent=0)
     print("states", states)
-    print("total corridor miles", round(offset, 1), "line pts", len(line), "exits", len(all_exits))
+    print("first point", line[0], "last point", line[-1], "line pts", len(line), "exits", len(all_exits))
 
 
 if __name__ == "__main__":

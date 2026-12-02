@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I-5 Buddy get-the-app test</title>
+<title>Vegas Buddy get-the-app test</title>
 <!--
-  "Get the iPhone app" and i5.dominares.org/get. Results: bottom bar + console "[test-getapp] ...".
+  "Get the iPhone app" and vegas.dominares.org/get. Results: bottom bar + console "[test-getapp] ...".
   ?s=  app (default) | get | site
    app   The real app in an iframe (srcdoc with the service worker stubbed, as in test-share.html), set up as each kind of
          browser before the app starts: the welcome card and Settings > About show Apple's App Store badge and "Get the
@@ -34,7 +34,7 @@
 </style>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy under test"></iframe>
+<iframe id="f" title="Vegas Buddy under test"></iframe>
 <div id="bar">starting…</div>
 <script type="module">
 const Q = new URLSearchParams(location.search), SCEN = Q.get("s") || "app", THEME = Q.get("theme") || "dark";
@@ -92,13 +92,13 @@ function stubScript(b, opts = {}) {
 let appHtml = null;
 async function bootApp(b, opts = {}, size = [390, 844]) {
   localStorage.clear();
-  localStorage.setItem("i5b:settings", JSON.stringify({ live: false, theme: THEME, narr: false }));
+  localStorage.setItem("vgb:settings", JSON.stringify({ live: false, theme: THEME, narr: false }));
   appHtml = appHtml || await (await fetch("../index.html", { cache: "no-store" })).text();
   f.style.width = size[0] + "px"; f.style.height = size[1] + "px";
   f.srcdoc = appHtml.replace(/<head>/i, "<head>" + `<base href="${ROOT}">` + stubScript(b, Object.assign({ sw: true }, opts)));
-  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api.share, 20000);
+  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api.share, 20000);
   await wait(250);
-  const win = f.contentWindow, doc = f.contentDocument, api = win.I5BUDDY.api;
+  const win = f.contentWindow, doc = f.contentDocument, api = win.VBUDDY.api;
   await until(() => doc.querySelector("#nextCard.welcome"), 4000).catch(() => {});
   return { win, doc, api };
 }
@@ -211,13 +211,13 @@ const SCENARIOS = {
       await wait(250);
       const welcome = doc.querySelector("#nextCard.welcome"), slot = welcome && welcome.querySelector(".welcome-install");
       check("the iPhone app: it really runs as the app (NATIVE, its own styles, About without outside links)", api.native.NATIVE === true && doc.documentElement.classList.contains("ios-app") && !doc.querySelector("#settings .also-from"));
-      // (3.0.1: About has one App Store link in the app, "Rate I-5 Buddy", to the app's own review page, Apple's pattern
+      // (3.0.1: About has one App Store link in the app, "Rate Vegas Buddy", to the app's own review page, Apple's pattern
       // for a rating button; it is not a badge and never a download link)
       const storeLinks = visibleStoreLinks(doc).filter(a => !/[?&]action=write-review\b/.test(a.href));
       const rate = doc.querySelector("#rateRow a.rate-open");
       check("the iPhone app: no App Store badge in the welcome card or in About, no install row", !!welcome && (!slot || slot.hidden) && doc.getElementById("appRow").hidden
         && !storeLinks.length && !doc.querySelector("a.get-app") && doc.getElementById("installRow").hidden, `${storeLinks.length} links`);
-      check("the iPhone app: About has Rate I-5 Buddy, opening the App Store's review page for this app", !!rate && !doc.getElementById("rateRow").hidden
+      check("the iPhone app: About has Rate Vegas Buddy, opening the App Store's review page for this app", !!rate && !doc.getElementById("rateRow").hidden
         && rate.href === "https://apps.apple.com/app/id6834991531?action=write-review", rate && rate.href);
       check("the iPhone app: the App Store banner tag is there but Safari's alone (no code reads it)", !!doc.querySelector('meta[name="apple-itunes-app"]') && !/apple-itunes-app/.test(await (await fetch("../js/main.js")).text()));
       // support.html shown inside the app (native.js openDoc; the iPhone project's smoke test opens it): its "Get the app"
@@ -269,7 +269,7 @@ const SCENARIOS = {
       const an = sec(doc, "gt-android"), t = txt(an);
       check(`get/ on ${name}: stays on the page`, Array.isArray(win.__nav) && win.__nav.length === 0 && doc.documentElement.dataset.os === "android", JSON.stringify(win.__nav));
       check(`get/ on ${name}: says Google Play is coming and how to use it in Chrome today`, shownEl(an) && !shownEl(sec(doc, "gt-ios")) && !shownEl(sec(doc, "gt-other"))
-        && t.includes("I-5 Buddy for Android is coming to Google Play. You can use it today in Chrome: open i5.dominares.org, then the menu > Install app (or Add to Home screen).")
+        && t.includes("Vegas Buddy for Android is coming to Google Play. You can use it today in Chrome: open vegas.dominares.org, then the menu > Install app (or Add to Home screen).")
         && t.includes("Want to help test the Android app? Write to support@dominares.org"), t);
       const open = [...an.querySelectorAll("a")].find(x => txt(x) === "Open the web app"), mail = an.querySelector('a[href^="mailto:support@dominares.org"]');
       check(`get/ on ${name}: an Open the web app button (the app's root) and the support address`, !!open && open.href === ROOT && open.getBoundingClientRect().height >= 44 && !!mail, open && open.href);
@@ -287,7 +287,7 @@ const SCENARIOS = {
       const open = [...ot.querySelectorAll("a")].find(x => txt(x) === "Open the web app");
       check(`get/ on ${name}: an Open the web app button`, shownEl(open) && open.href === ROOT && open.getBoundingClientRect().height >= 44, open && open.href);
       const qr = ot.querySelector(".gt-qr svg"), qb = qr && qr.getBoundingClientRect();
-      check(`get/ on ${name}: the QR code is shown, 185 px, labelled`, shownEl(qr) && Math.round(qb.width) === 185 && qr.getAttribute("aria-label") === "QR code for i5.dominares.org/get", qb && `${qb.width}x${qb.height}`);
+      check(`get/ on ${name}: the QR code is shown, 185 px, labelled`, shownEl(qr) && Math.round(qb.width) === 185 && qr.getAttribute("aria-label") === "QR code for vegas.dominares.org/get", qb && `${qb.width}x${qb.height}`);
     }
     // the QR code's shape: 29 x 29 modules in a 4-module quiet zone, the three finder squares and the timing lines
     {
@@ -321,7 +321,7 @@ const SCENARIOS = {
     {
       const doc = new DOMParser().parseFromString(src, "text/html");
       const meta = sel => (doc.querySelector(sel) || {}).content || (doc.querySelector(sel) || {}).href || "";
-      check("get/ head: canonical and og:url are https://i5.dominares.org/get/", meta('link[rel="canonical"]') === "https://i5.dominares.org/get/" && meta('meta[property="og:url"]') === "https://i5.dominares.org/get/");
+      check("get/ head: canonical and og:url are https://vegas.dominares.org/get/", meta('link[rel="canonical"]') === "https://vegas.dominares.org/get/" && meta('meta[property="og:url"]') === "https://vegas.dominares.org/get/");
       check("get/ head: link preview with an absolute picture, title, description and its words", /^https:\/\/i5\.dominares\.org\/icons\/og-1200x630\.png$/.test(meta('meta[property="og:image"]')) && meta('meta[name="twitter:image"]') === meta('meta[property="og:image"]')
         && !!meta('meta[property="og:title"]') && !!meta('meta[property="og:description"]') && !!meta('meta[property="og:image:alt"]') && meta('meta[name="twitter:card"]') === "summary_large_image");
       check("get/ head: theme color, author, description, App Store banner, the app's stylesheet and icons", meta('meta[name="theme-color"]') === "#0b6e3f" && meta('meta[name="author"]') === "Dominares" && meta('meta[name="description"]').length > 60
@@ -329,7 +329,7 @@ const SCENARIOS = {
       const body = txt(doc.body);
       check("get/: Made by Dominares (linked), the safety line, Apple's and Google's trademark lines", !!doc.querySelector('footer a.made-by[href="https://dominares.org/"]') && /Made by Dominares/.test(body)
         && body.includes("Set it up before you drive. Narration is hands-free; leave the screen to passengers.") && /App Store is a service mark of Apple Inc\./.test(body) && /Google Play and Android are trademarks of Google LLC\./.test(body));
-      check("get/: only true facts (797 miles, free, no ads, no account, no tracking), no em dashes or exclamation marks, no prices", /797 miles of I-5 in California/.test(body) && /No ads, no account, no tracking\./.test(body) && !/[—!]|\$\s?\d/.test(body), (body.match(/[—!]|\$\s?\d/g) || []).join(" "));
+      check("get/: only true facts (797 miles, free, no ads, no account, no tracking), no em dashes or exclamation marks, no prices", /797 miles of I-15 in California/.test(body) && /No ads, no account, no tracking\./.test(body) && !/[—!]|\$\s?\d/.test(body), (body.match(/[—!]|\$\s?\d/g) || []).join(" "));
       const scriptsOk = [...doc.scripts].every(s => !s.src);
       check("get/: no script files and no outside requests (the badge and the QR code are its own)", scriptsOk && [...doc.querySelectorAll("[src]")].every(e => !/^https?:/.test(e.getAttribute("src"))));
     }
@@ -347,13 +347,13 @@ const SCENARIOS = {
     // JSON-LD: the web app as before, and the iPhone app
     const idx = parse((await get("../index.html")).text), raw = idx.querySelector('script[type="application/ld+json"]').textContent, ld = JSON.parse(raw);
     const graph = ld["@graph"] || [], web = graph.find(x => x["@type"] === "WebApplication"), ios = graph.find(x => x["@type"] === "MobileApplication");
-    check("JSON-LD: the web app is still there, unchanged", ld["@context"] === "https://schema.org" && !!web && web.url === "https://i5.dominares.org/" && web.name === "I-5 Buddy" && web.applicationCategory === "TravelApplication"
+    check("JSON-LD: the web app is still there, unchanged", ld["@context"] === "https://schema.org" && !!web && web.url === "https://vegas.dominares.org/" && web.name === "Vegas Buddy" && web.applicationCategory === "TravelApplication"
       && web.operatingSystem === "Any (web app for iPhone, Android and desktop)" && web.offers.price === "0" && web.publisher.name === "Dominares" && web.author.name === "Dominares", JSON.stringify(web).slice(0, 160));
-    check("JSON-LD: the iPhone app (iOS 15.4 or later, TravelApplication, free, App Store links, Dominares)", !!ios && ios.name === "I-5 Buddy" && ios.operatingSystem === "iOS 15.4 or later" && ios.applicationCategory === "TravelApplication"
+    check("JSON-LD: the iPhone app (iOS 15.4 or later, TravelApplication, free, App Store links, Dominares)", !!ios && ios.name === "Vegas Buddy" && ios.operatingSystem === "iOS 15.4 or later" && ios.applicationCategory === "TravelApplication"
       && ios.offers && ios.offers.price === "0" && ios.offers.priceCurrency === "USD" && ios.installUrl === STORE && ios.downloadUrl === STORE && ios.publisher && ios.publisher.name === "Dominares", JSON.stringify(ios));
     check("JSON-LD: no ratings or reviews (there are none yet)", !/aggregateRating|ratingValue|ratingCount|"review/i.test(raw));
     const sm = (await get("../sitemap.xml")).text;
-    check("sitemap: the get page, plus the app, privacy and support", ["https://i5.dominares.org/", "https://i5.dominares.org/get/", "https://i5.dominares.org/privacy.html", "https://i5.dominares.org/support.html"].every(u => sm.includes(`<loc>${u}</loc>`)));
+    check("sitemap: the get page, plus the app, privacy and support", ["https://vegas.dominares.org/", "https://vegas.dominares.org/get/", "https://vegas.dominares.org/privacy.html", "https://vegas.dominares.org/support.html"].every(u => sm.includes(`<loc>${u}</loc>`)));
     // support.html: Get the app
     const sup = parse((await get("../support.html")).text), h = sup.getElementById("get");
     let s = "", n = h && h.nextElementSibling;
@@ -372,8 +372,8 @@ const SCENARIOS = {
     // Digital Asset Links (2.6.1): the Android app from Google Play opens without Chrome's address bar only if this file
     // names its package and the certificate that signed it: Google Play's app-signing key, or our upload key for test installs
     const alr = await get("../.well-known/assetlinks.json"), al = (() => { try { return alr.ok ? JSON.parse(alr.text) : null; } catch { return null; } })(), alt = al?.[0]?.target;
-    check(".well-known/assetlinks.json: org.dominares.i5buddy with Google Play's app-signing key and the upload key",
-      !!alt && al.length === 1 && alt.namespace === "android_app" && alt.package_name === "org.dominares.i5buddy"
+    check(".well-known/assetlinks.json: org.dominares.vegasbuddy with Google Play's app-signing key and the upload key",
+      !!alt && al.length === 1 && alt.namespace === "android_app" && alt.package_name === "org.dominares.vegasbuddy"
         && JSON.stringify(al[0].relation) === '["delegate_permission/common.handle_all_urls"]'
         && JSON.stringify(alt.sha256_cert_fingerprints) === JSON.stringify(["BE:EB:26:31:48:75:03:C7:A1:D7:A3:1F:53:26:B6:EA:69:B9:AF:BA:A6:D8:2C:B6:82:13:B0:BE:05:CD:7E:D5",
           "72:53:49:1C:49:74:B8:63:E9:93:A2:25:AF:2F:60:C9:4A:9D:0B:6F:E7:3A:BE:A9:35:A3:A9:B4:81:BB:52:4B"]), JSON.stringify(al).slice(0, 160));
@@ -423,32 +423,32 @@ const SCENARIOS = {
       return { net, store, go };
     }
     {
-      const { net, store, go } = await sw("https://i5.dominares.org/sw.js");
+      const { net, store, go } = await sw("https://vegas.dominares.org/sw.js");
       const saved = [...[...store.values()][0].keys()];
-      check("sw.js install saves the app, the badge, privacy.html, support.html and get/ (each asked for fresh, ?v=)", ["https://i5.dominares.org/", "https://i5.dominares.org/index.html", "https://i5.dominares.org/icons/app-store-badge.svg",
-        "https://i5.dominares.org/privacy.html", "https://i5.dominares.org/support.html", "https://i5.dominares.org/get/"].every(u => saved.includes(u)) && net.log.includes("/get/?v=i5b-v" + /VERSION = "i5b-v([^"]+)"/.exec(swSrc)[1]), saved.length + " saved");
+      check("sw.js install saves the app, the badge, privacy.html, support.html and get/ (each asked for fresh, ?v=)", ["https://vegas.dominares.org/", "https://vegas.dominares.org/index.html", "https://vegas.dominares.org/icons/app-store-badge.svg",
+        "https://vegas.dominares.org/privacy.html", "https://vegas.dominares.org/support.html", "https://vegas.dominares.org/get/"].every(u => saved.includes(u)) && net.log.includes("/get/?v=vgb-v" + /VERSION = "vgb-v([^"]+)"/.exec(swSrc)[1]), saved.length + " saved");
       net.online = false;
       const off = {};
       for (const pth of ["/get/", "/get", "/get/?ref=qr", "/support.html", "/privacy.html", "/", "/index.html", "/?utm_source=x", "/no-such-page.html"]) off[pth] = await go(pth);
       off["/tools/x.css (not a page)"] = await go("/tools/x.css", "no-cors");
       log("offline answers", off);
       check("sw.js offline: get/ opens as itself, never as the app shell", off["/get/"] === "page:/get/" && off["/get/?ref=qr"] === "page:/get/", off["/get/"]);
-      check("sw.js offline: get (no slash) goes to the saved get/", off["/get"] === "redirect https://i5.dominares.org/get/", off["/get"]);
+      check("sw.js offline: get (no slash) goes to the saved get/", off["/get"] === "redirect https://vegas.dominares.org/get/", off["/get"]);
       check("sw.js offline: support.html and privacy.html open as themselves", off["/support.html"] === "page:/support.html" && off["/privacy.html"] === "page:/privacy.html", `${off["/support.html"]} ${off["/privacy.html"]}`);
       check("sw.js offline: the app's own address still gets the app", off["/"] === "page:/" && off["/index.html"] === "page:/index.html" && off["/?utm_source=x"] === "page:/", `${off["/"]} ${off["/index.html"]}`);
-      check("sw.js offline: a page that was never saved goes to the app at its own address (not the shell at the wrong one)", off["/no-such-page.html"] === "redirect https://i5.dominares.org/", off["/no-such-page.html"]);
+      check("sw.js offline: a page that was never saved goes to the app at its own address (not the shell at the wrong one)", off["/no-such-page.html"] === "redirect https://vegas.dominares.org/", off["/no-such-page.html"]);
       check("sw.js offline: a missing file is still a quiet 504", off["/tools/x.css (not a page)"] === "status 504");
       // a page that did not get saved (its download failed at install) is still not answered with the app shell
-      [...store.values()][0].delete("https://i5.dominares.org/get/");
+      [...store.values()][0].delete("https://vegas.dominares.org/get/");
       const lost = await go("/get/");
-      check("sw.js offline: get/ not saved: the app at its own address, not index.html at get/ (whose files would load from get/)", lost === "redirect https://i5.dominares.org/", lost);
+      check("sw.js offline: get/ not saved: the app at its own address, not index.html at get/ (whose files would load from get/)", lost === "redirect https://vegas.dominares.org/", lost);
       net.online = true; net.prefix = "net:";
       // 3.0.1: saved first. On one bar of signal the installed app used to wait 25 s for the network before showing anything.
       const asked = net.log.length;
       check("sw.js online: saved pages open from this version's copy without asking the network (support.html, the app)", await go("/support.html") === "page:/support.html" && await go("/") === "page:/" && net.log.length === asked, `${net.log.length - asked} asked`);
-      check("sw.js online: a page that isn't saved comes from the network, and is kept", await go("/get/") === "net:/get/" && [...store.values()][0].has("https://i5.dominares.org/get/"));
+      check("sw.js online: a page that isn't saved comes from the network, and is kept", await go("/get/") === "net:/get/" && [...store.values()][0].has("https://vegas.dominares.org/get/"));
       net.status = 503;
-      check("sw.js: a server error never replaces something saved; an unsaved page goes to the app", await go("/") === "page:/" && await go("/never.html") === "redirect https://i5.dominares.org/", "");
+      check("sw.js: a server error never replaces something saved; an unsaved page goes to the app", await go("/") === "page:/" && await go("/never.html") === "redirect https://vegas.dominares.org/", "");
       net.status = 404;
       check("sw.js: a real not-found stays one", await go("/never.html") === "status 404");
       net.status = 0;
@@ -458,20 +458,20 @@ const SCENARIOS = {
       // install is all or nothing for the app's own files: one that fails keeps the old version in charge
       sw.before = net => { net.fail = /\/data\/i5\.js$/; };
       let failed = false;
-      try { await sw("https://i5.dominares.org/sw.js"); } catch { failed = true; }
+      try { await sw("https://vegas.dominares.org/sw.js"); } catch { failed = true; }
       sw.before = null;
       check("sw.js install: a missing app file fails the install (the old worker and its complete copy stay)", failed);
       sw.before = net => { net.fail = /\/get\/$/; };
       let okInstall = true;
-      try { await sw("https://i5.dominares.org/sw.js"); } catch { okInstall = false; }
+      try { await sw("https://vegas.dominares.org/sw.js"); } catch { okInstall = false; }
       sw.before = null;
       check("sw.js install: a missing extra page (get/) is skipped, the install goes on", okInstall);
     }
     {
-      const { net, go } = await sw("https://sugplu.github.io/i5-buddy/sw.js");
+      const { net, go } = await sw("https://sugplu.github.io/vegas-buddy/sw.js");
       net.online = false;
-      const a = await go("/i5-buddy/"), b = await go("/i5-buddy/get"), c = await go("/i5-buddy/nope.html");
-      check("sw.js at the old github.io address: same rules under /i5-buddy/", a === "page:/i5-buddy/" && b === "redirect https://sugplu.github.io/i5-buddy/get/" && c === "redirect https://sugplu.github.io/i5-buddy/", `${a} | ${b} | ${c}`);
+      const a = await go("/vegas-buddy/"), b = await go("/vegas-buddy/get"), c = await go("/vegas-buddy/nope.html");
+      check("sw.js at the old github.io address: same rules under /vegas-buddy/", a === "page:/vegas-buddy/" && b === "redirect https://sugplu.github.io/vegas-buddy/get/" && c === "redirect https://sugplu.github.io/vegas-buddy/", `${a} | ${b} | ${c}`);
     }
   },
 };

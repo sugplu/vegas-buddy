@@ -1,4 +1,4 @@
-// Scavenger Hunt: a list of things to spot, picked for the stretch of I-5 you are on (the app's passport regions), plus a
+// Scavenger Hunt: a list of things to spot, picked for the stretch of I-15 you are on (the app's passport regions), plus a
 // few that work anywhere. Tap to check. Finish a list for a celebration and a stamp for that stretch.
 // Everything regional is backed by the app's own data: an item is only offered in a region when its `proof` matches the
 // text of the landmarks (or the stretch notes) that lie there. Items with no proof come from the app's bingo squares
@@ -39,7 +39,7 @@ export const ITEMS = [
   ["wildflowers", "\u{1F33C}", t("games.hunt.wildflowers_beside_the_road"), ["la"], /wildflowers/i, ["spring"]],
   ["grapevine", "\u{1F69B}", t("games.hunt.a_big_rig_crawling_up_the_grapevine"), ["la"], /Grapevine grade/],
   ["fort-tejon", "\u{1F3DA}️", t("games.hunt.the_old_adobe_buildings_of_fort_tejon"), ["la"], /Fort Tejon/],
-  ["snow-tejon", "❄️", t("games.hunt.snow_on_the_pass"), ["la"], /Snow and ice close I-5/, ["winter"]],
+  ["snow-tejon", "❄️", t("games.hunt.snow_on_the_pass"), ["la"], /Snow and ice close I-15/, ["winter"]],
   ["olive-la", "\u{1F33F}", t("games.hunt.olive_trees"), ["la"], /olives/i],
   // the Westside
   ["almond", "\u{1F333}", t("games.hunt.almond_trees_in_neat_rows"), ["ws"], /almond/i],

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I-5 Buddy Road ahead module test</title>
+<title>Vegas Buddy Road ahead module test</title>
 <!--
   Drives js/roadahead.js inside the real app. Results: bottom bar + console "[test-roadahead] ...".
   ?s=      all (default) | view (leaves the chart for a screenshot; ?view=pre|north|south|trip|wx|selected, ?m= ?dir=)
@@ -24,7 +24,7 @@
 </style>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy under test"></iframe>
+<iframe id="f" title="Vegas Buddy under test"></iframe>
 <div id="bar">starting…</div>
 <script type="module">
 const Q = new URLSearchParams(location.search), SCEN = Q.get("s") || "all", THEME = Q.get("theme") || "dark";
@@ -50,13 +50,13 @@ const $ = (doc, sel) => doc.querySelector(sel);
 
 async function boot() {
   localStorage.clear();
-  localStorage.setItem("i5b:settings", JSON.stringify({ live: false, theme: THEME, narr: false }));
+  localStorage.setItem("vgb:settings", JSON.stringify({ live: false, theme: THEME, narr: false }));
   const html = await (await fetch("../index.html", { cache: "no-store" })).text();
   const stub = `<base href="${new URL("../", location.href).href}"><script>try{Object.defineProperty(navigator.serviceWorker,"register",{configurable:true,value:function(){return new Promise(function(){})}})}catch(e){}<\/script>`;
   f.srcdoc = html.replace(/<head>/i, "<head>" + stub);
-  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api.roadahead, 20000);
+  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api.roadahead, 20000);
   await wait(200);
-  const win = f.contentWindow, doc = f.contentDocument, api = win.I5BUDDY.api;
+  const win = f.contentWindow, doc = f.contentDocument, api = win.VBUDDY.api;
   api.settings.theme = THEME; doc.documentElement.dataset.theme = THEME;
   return { win, doc, api };
 }
@@ -186,7 +186,7 @@ const SCENARIOS = {
     bTrip.click();
     await wait(100);
     check("the whole trip: from your mile to the destination", st().mode === "trip" && Math.abs(st().L - (677 - 188)) < 0.01 && /Redding/.test(txt(R().querySelector(".ra-axis"))) && [...seg.querySelectorAll("button")][1].getAttribute("aria-pressed") === "true", JSON.stringify([st().mode, st().L]));
-    check("and the choice is remembered", JSON.parse(localStorage.getItem("i5b:roadahead:mode")) === "trip");
+    check("and the choice is remembered", JSON.parse(localStorage.getItem("vgb:roadahead:mode")) === "trip");
     check("the whole trip still names its summit", st().flags.some(f => /Tejon/.test(f.name || "")));
     [...seg.querySelectorAll("button")][0].click();
     await wait(100);

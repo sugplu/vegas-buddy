@@ -1,4 +1,4 @@
-// I-5 Buddy: "Pick your ride". Eight original, hand-drawn-looking vehicles that ride along on the Drive sign, the map and
+// Vegas Buddy: "Pick your ride". Eight original, hand-drawn-looking vehicles that ride along on the Drive sign, the map and
 // the passport. Module contract: ARCHITECTURE.md. Owns #rideSlot (Drive sign), #rideRow (Settings > Display), #rideSheet.
 //
 //   api.ride.get()   -> {kind, color, badge, name}          the saved ride

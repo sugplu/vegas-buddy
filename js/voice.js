@@ -1,4 +1,4 @@
-// Speech: a priority queue in front of I-5 Buddy's own recorded voice (clips) and speechSynthesis, plus a soft chime
+// Speech: a priority queue in front of Vegas Buddy's own recorded voice (clips) and speechSynthesis, plus a soft chime
 // made with Web Audio.
 //
 // Rules:
@@ -167,9 +167,9 @@ export function unitKey(unit) { return cyrb53(norm(unit)).toString(16).padStart(
 /* ---------- the natural voice ---------- */
 
 const VOICE_ID = IS_ES ? ES_VOICE_ID : "asteria";
-const VOICE_CACHE = "i5b-voice-" + VOICE_ID;   // sw.js keeps this cache across versions
+const VOICE_CACHE = "vgb-voice-" + VOICE_ID;   // sw.js keeps this cache across versions
 export const NATURAL_URI = "buddy:" + VOICE_ID;
-const NATURAL = { name: t("voice.i_5_buddy_voice"), voiceURI: NATURAL_URI, lang: IS_ES ? "es-US" : "en-US", localService: true, default: true, natural: true };
+const NATURAL = { name: t("voice.vegas_buddy_voice"), voiceURI: NATURAL_URI, lang: IS_ES ? "es-US" : "en-US", localService: true, default: true, natural: true };
 let VBASE = null;
 try { if (VOICE_ID) VBASE = new URL("../voice/" + VOICE_ID + "/", import.meta.url); } catch {}
 const CLIPTEST = () => { try { return window.top.__BUDDY_CLIPTEST__ || null; } catch { return null; } };
@@ -210,7 +210,7 @@ function loadManifest() {
 const naturalPicked = () => !!VBASE && (!settings[VKEY] || settings[VKEY] === NATURAL_URI);
 // The iPhone app carries the clips for everything except the long stories ("Tell me more"); those come from the website
 // the first time and are kept by the web view's cache, so they still play when the app's own copy is missing.
-const VREMOTE = (() => { try { return VOICE_ID && location.protocol === "capacitor:" ? new URL("https://i5.dominares.org/voice/" + VOICE_ID + "/") : null; } catch { return null; } })();
+const VREMOTE = (() => { try { return VOICE_ID && location.protocol === "capacitor:" ? new URL("https://vegas.dominares.org/voice/" + VOICE_ID + "/") : null; } catch { return null; } })();
 function clipUrl(k, base = VBASE) { return new URL(k.slice(0, 2) + "/" + k + ".m4a", base).href; }
 function fetchClip(k) {
   let p = raw.get(k);
@@ -391,7 +391,7 @@ function rankVoiceEs(v) {
 const isOnline = v => !!v && !v.natural && v.localService === false;
 /** Joke and robot voices that phones and Macs list next to the real ones (Apple's Albert, Bad News, Bahh, Zarvox and
     the like, its old MacinTalk voices, and the Eloquence set: Eddy, Flo, Grandma...). Picked by mistake they made
-    I-5 Buddy sound "freaky" (Joseph, 2026-11-18), so Settings and narration leave them out (3.0.2). */
+    Vegas Buddy sound "freaky" (Joseph, 2026-11-18), so Settings and narration leave them out (3.0.2). */
 const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|princess|pipe organ|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
 const isNovelty = v => NOVELTY.test(String(v.name || "").trim()) || /eloquence/i.test(String(v.voiceURI || ""));
 /** How many device voices Settings offers (the best ones by rankVoice); a long list of near-identical voices was a wall. */
@@ -630,7 +630,7 @@ export const voice = {
   get available() { return !!synth || !!manifest; },
   /** The natural voice of this language: "asteria" (English) or "estrella" (Spanish); its clips are in voice/<id>/. */
   id: VOICE_ID,
-  /** This language's voices (English, or Spanish in Spanish): I-5 Buddy's own voice first (English: Asteria; Spanish:
+  /** This language's voices (English, or Spanish in Spanish): Vegas Buddy's own voice first (English: Asteria; Spanish:
       Estrella), then the device's own, then online ones. */
   list: () => (VBASE && !(SILENT && !CLIPTEST()) ? [NATURAL, ...voices] : voices),
   /** The settings field for the device voice picked in this language ("voice" in English, "voiceEs" in Spanish). */

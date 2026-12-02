@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I-5 Buddy share module test</title>
+<title>Vegas Buddy share module test</title>
 <!--
   Drives js/share.js inside the real app. Results: bottom bar + console "[test-share] ...".
   ?s=      all (default) | view (leaves the share sheet open for a screenshot; ?view=app|place|place-sheet)
   ?theme=  dark | light       ?w= ?h=  iframe size (default 390 x 844)
   Checks: the header button, Web Share (called with the exact data, a cancelled share does nothing, a failed or missing
   one opens the sheet), the sheet (copy link, the invite message, Text message and Email links, copy fallback), sharing
-  the app uses the i5.dominares.org/get link (in the browser and in the iPhone app's invitation),
+  the app uses the vegas.dominares.org/get link (in the browser and in the iPhone app's invitation),
   the Share button on a place sheet and what it shares, #place=<id> deep links (opens once, hash removed, unknown ids
   and junk ignored), and the old-address redirect keeping the hash.
   The app loads as srcdoc with service-worker registration stubbed (see test-live.html).
@@ -25,7 +25,7 @@
 </style>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy under test"></iframe>
+<iframe id="f" title="Vegas Buddy under test"></iframe>
 <div id="bar">starting…</div>
 <script type="module">
 const Q = new URLSearchParams(location.search), SCEN = Q.get("s") || "all", THEME = Q.get("theme") || "dark";
@@ -51,13 +51,13 @@ const $ = (doc, sel) => doc.querySelector(sel);
 
 async function boot() {
   localStorage.clear();
-  localStorage.setItem("i5b:settings", JSON.stringify({ live: false, theme: THEME, narr: false }));
+  localStorage.setItem("vgb:settings", JSON.stringify({ live: false, theme: THEME, narr: false }));
   const html = await (await fetch("../index.html", { cache: "no-store" })).text();
   const stub = `<base href="${new URL("../", location.href).href}"><script>try{Object.defineProperty(navigator.serviceWorker,"register",{configurable:true,value:function(){return new Promise(function(){})}})}catch(e){}<\/script>`;
   f.srcdoc = html.replace(/<head>/i, "<head>" + stub);
-  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api.share, 20000);
+  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api.share, 20000);
   await wait(200);
-  const win = f.contentWindow, doc = f.contentDocument, api = win.I5BUDDY.api;
+  const win = f.contentWindow, doc = f.contentDocument, api = win.VBUDDY.api;
   api.settings.theme = THEME; doc.documentElement.dataset.theme = THEME;
   return { win, doc, api };
 }
@@ -68,10 +68,10 @@ const SCENARIOS = {
     const sheet = () => $(doc, "#shareSheet");
     const open = () => sheet() && !sheet().hidden;
     // sharing the app: the /get link (an iPhone or iPad goes straight to the App Store; see get/index.html)
-    const APP = { title: "I-5 Buddy", text: "I-5 Buddy: a free narrated guide to I-5 in California.", url: "https://i5.dominares.org/get" };
-    const INVITE = "I'm using I-5 Buddy on my drive. It tells you about the places you pass on I-5. It's free: https://i5.dominares.org/get";
+    const APP = { title: "Vegas Buddy", text: "Vegas Buddy: a free narrated guide to I-15 in California.", url: "https://vegas.dominares.org/get" };
+    const INVITE = "I'm using Vegas Buddy on my drive. It tells you about the places you pass on I-15. It's free: https://vegas.dominares.org/get";
     const mod = await import("../js/share.js");
-    check("the iPhone app's invitation uses the same /get link", mod._test.INVITE_APP === "I'm using I-5 Buddy on our road trip. It tells you about the places you pass on I-5. It's free: https://i5.dominares.org/get" && mod._test.GET === APP.url, mod._test.INVITE_APP);
+    check("the iPhone app's invitation uses the same /get link", mod._test.INVITE_APP === "I'm using Vegas Buddy on our road trip. It tells you about the places you pass on I-15. It's free: https://vegas.dominares.org/get" && mod._test.GET === APP.url, mod._test.INVITE_APP);
     // nothing shared states a price (3.0.9: 'free' is back by Joseph's call, 2026-11-20)
     const shared = [APP.text, INVITE, mod._test.INVITE_APP, mod._test.TEXT, mod._test.INVITE, (mod._test.appSheet ? mod._test.appSheet() : {}).subject].filter(x => x != null);
     check("no price in the share texts", shared.length >= 4 && !shared.some(t => /\$\s?\d|\bprice\b/i.test(String(t))), shared.join(" | "));
@@ -91,12 +91,12 @@ const SCENARIOS = {
     }
     log("header by width", widths);
     check("the header Share button shows at 380 px and wider, and hides below that", widths[390].shown && widths[380].shown && !widths[379].shown && !widths[360].shown, JSON.stringify(widths));
-    check("at 360 px the I-5 Buddy title stays on one line and the status line has room", widths[360].title === 1 && widths[360].status >= 110, JSON.stringify(widths[360]));
+    check("at 360 px the Vegas Buddy title stays on one line and the status line has room", widths[360].title === 1 && widths[360].status >= 110, JSON.stringify(widths[360]));
     f.style.width = "390px";
     await wait(120);
     // --- Settings > About has the same button, at every width
     const shareRow = $(doc, "#shareRow");
-    check("Settings > About has a Share I-5 Buddy button right after Send feedback", !!shareRow && $(doc, "#feedbackRow").nextElementSibling === shareRow && /^Share I-5 Buddy$/.test(txt(shareRow.querySelector("button"))) && !!shareRow.querySelector("button svg"), txt(shareRow));
+    check("Settings > About has a Share Vegas Buddy button right after Send feedback", !!shareRow && $(doc, "#feedbackRow").nextElementSibling === shareRow && /^Share Vegas Buddy$/.test(txt(shareRow.querySelector("button"))) && !!shareRow.querySelector("button svg"), txt(shareRow));
     $(doc, "#openSettings").click();
     await wait(300);
     const rb = shareRow.querySelector("button"), rr = rb.getBoundingClientRect();
@@ -155,7 +155,7 @@ const SCENARIOS = {
     const shText = txt(sh);
     log("sheet", shText);
     check("the sheet has Copy link, an invite message and three actions", /Copy link/.test(shText) && txt($(doc, "#shareMsg")) === INVITE && /Text message/.test(shText) && /Email/.test(shText) && /Copy message/.test(shText), shText);
-    check("the link shown is i5.dominares.org/get", txt($(doc, ".sh-url")) === "i5.dominares.org/get", txt($(doc, ".sh-url")));
+    check("the link shown is vegas.dominares.org/get", txt($(doc, ".sh-url")) === "vegas.dominares.org/get", txt($(doc, ".sh-url")));
     const links = [...sh.querySelectorAll("a")];
     const sms = links.find(a => /^sms:/.test(a.getAttribute("href"))), mail = links.find(a => /^mailto:/.test(a.getAttribute("href")));
     check("Text message link is sms:?&body= with the invite", sms && sms.getAttribute("href") === "sms:?&body=" + encodeURIComponent(INVITE), sms && sms.getAttribute("href"));
@@ -166,7 +166,7 @@ const SCENARIOS = {
     NAV(win, "clipboard", { writeText: async t => { copied.push(t); } });
     [...sh.querySelectorAll("button")].find(b => /Copy link/.test(b.textContent)).click();
     await wait(200);
-    check("Copy link copies the address and says so", copied[0] === "https://i5.dominares.org/get" && /Link copied/.test(txt($(doc, "#toast"))) && !$(doc, "#toast").hidden, `${copied[0]} · ${txt($(doc, "#toast"))}`);
+    check("Copy link copies the address and says so", copied[0] === "https://vegas.dominares.org/get" && /Link copied/.test(txt($(doc, "#toast"))) && !$(doc, "#toast").hidden, `${copied[0]} · ${txt($(doc, "#toast"))}`);
     [...sh.querySelectorAll("button")].find(b => /Copy message/.test(b.textContent)).click();
     await wait(200);
     check("Copy message copies the invite and says so", copied[1] === INVITE && /Message copied/.test(txt($(doc, "#toast"))), `${copied[1]} · ${txt($(doc, "#toast"))}`);
@@ -205,7 +205,7 @@ const SCENARIOS = {
     NAV(win, "share", async d => { calls2.push(d); });
     act.click();
     await wait(150);
-    const want = { title: p.name, text: api.share.shareLine(p), url: "https://i5.dominares.org/#place=" + encodeURIComponent(p.id) };
+    const want = { title: p.name, text: api.share.shareLine(p), url: "https://vegas.dominares.org/#place=" + encodeURIComponent(p.id) };
     check("it shares the place name, one short line and its #place link", calls2.length === 1 && JSON.stringify(calls2[0]) === JSON.stringify(want), JSON.stringify(calls2[0]));
     check("the line is the place's postcard line, or else one short sentence from its own text", p.pc ? want.text === p.pc : (want.text.length <= 142 && p.text.startsWith(want.text.replace(/…$/, "").slice(0, 30)) && !/[—!]/.test(want.text)), want.text);
     // --- postcard lines (3.0.7, tools/postcards.json): at most 60 characters, plain, and used only when there
@@ -218,7 +218,7 @@ const SCENARIOS = {
     await wait(250);
     check("without Web Share the place's own sheet opens", open() && new RegExp("Share " + p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(txt($(doc, "#shareSheet .sheet-head"))) && txt($(doc, "#shareMsg")).includes("#place=" + p.id), txt($(doc, "#shareSheet")).slice(0, 200));
     const smsP = [...sheet().querySelectorAll("a")].find(a => /^sms:/.test(a.getAttribute("href")));
-    check("its message has the name, the line and the link", decodeURIComponent(smsP.getAttribute("href")).includes(p.name) && decodeURIComponent(smsP.getAttribute("href")).includes("https://i5.dominares.org/#place=" + p.id));
+    check("its message has the name, the line and the link", decodeURIComponent(smsP.getAttribute("href")).includes(p.name) && decodeURIComponent(smsP.getAttribute("href")).includes("https://vegas.dominares.org/#place=" + p.id));
     api.ui.closeSheet();
     // --- deep links: every place id survives the link and the parser
     const badIds = api.data.PLACES.filter(q => api.share.placeIdFromHash(new URL(api.share.placeLink(q)).hash) !== q.id);
@@ -227,7 +227,7 @@ const SCENARIOS = {
     // --- the one line about a place ends at a real sentence end, not at an initial or an abbreviation
     const line = text => api.share.placeLine({ text });
     check("an initial is not a sentence end ('J. B. Lankershim', 'William S. Hart')", line("In 1874, J. B. Lankershim and Isaac Van Nuys began farming. Then came more.") === "In 1874, J. B. Lankershim and Isaac Van Nuys began farming." && line("The ranch of William S. Hart is a park. It has trails.") === "The ranch of William S. Hart is a park.");
-    check("neither are dotted initials or titles ('B.F. Sisk Dam', 'Dr. James Fulton', 'the St. Francis Dam', 'U.S. 99')", line("West of the freeway, B.F. Sisk Dam holds back a lake. More.") === "West of the freeway, B.F. Sisk Dam holds back a lake." && line("Dr. James Fulton built a spa. It closed.") === "Dr. James Fulton built a spa." && line("In 1928 the St. Francis Dam failed. Many died.") === "In 1928 the St. Francis Dam failed." && line("Once it was U.S. 99. Now it is I-5.") === "Once it was U.S. 99.");
+    check("neither are dotted initials or titles ('B.F. Sisk Dam', 'Dr. James Fulton', 'the St. Francis Dam', 'U.S. 99')", line("West of the freeway, B.F. Sisk Dam holds back a lake. More.") === "West of the freeway, B.F. Sisk Dam holds back a lake." && line("Dr. James Fulton built a spa. It closed.") === "Dr. James Fulton built a spa." && line("In 1928 the St. Francis Dam failed. Many died.") === "In 1928 the St. Francis Dam failed." && line("Once it was U.S. 99. Now it is I-15.") === "Once it was U.S. 99.");
     check("a period before a lowercase word is not a sentence end; a question mark is", line("The sign says Calif. is big. Next.") === "The sign says Calif. is big." && line("Why is it dry? Because of the hills. More.") === "Why is it dry?");
     check("with no real end the whole text is used, and the 140-character cap still applies", line("Built by Dr. Smith and Sr.") === "Built by Dr. Smith and Sr." && line("A".repeat(10) + " " + "word ".repeat(40)).length <= 141 && /…$/.test(line("word ".repeat(60))));
     const ABB = "Dr|St|Mt|Ft|Jr|Sr|Mr|Mrs|Ms|No|U\\.S|Gov";

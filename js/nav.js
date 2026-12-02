@@ -1,5 +1,5 @@
-// I-5 Buddy: the "normal GPS". Search for a place (or a stop along I-5), see the route, then get real turn-by-turn
-// guidance with spoken prompts, rerouting and an arrival. I-5 Buddy's landmark narration keeps going underneath.
+// Vegas Buddy: the "normal GPS". Search for a place (or a stop along I-15), see the route, then get real turn-by-turn
+// guidance with spoken prompts, rerouting and an arrival. Vegas Buddy's landmark narration keeps going underneath.
 //
 //   api.nav = {
 //     state()            "idle" | "searching" | "previewing" | "navigating" | "arrived"
@@ -17,7 +17,7 @@
 // Events on api.bus: nav:route {route}, nav:start {route, dest}, nav:step {index, step} (the car entered step `index`),
 // nav:reroute {route}, nav:arrive {dest}, nav:end {}.
 //
-// The server (Cloudflare Worker, i5.dominares.org): GET /api/geo/search and GET /api/geo/route (see defaultProvider).
+// The server (Cloudflare Worker, vegas.dominares.org): GET /api/geo/search and GET /api/geo/route (see defaultProvider).
 // Privacy: nothing is sent until the person says Continue to the one-time notice (store key nav:consent). The notice, the
 // search words and the position all go only to that server; a failure is always quiet and every request times out at 10 s.
 //
@@ -43,8 +43,8 @@ let A = null, S = null, settings = null, bus = null, store = null, voice = null,
 // A prompt is: [distance] + maneuver [+ "onto" + highway] [+ "Take exit" + number [+ letter]] [+ "Then" + next maneuver].
 // Units keep their exact text (capitalization and punctuation) forever: a recorded voice is rendered from them.
 // Spanish (3.1.0, recorded in the voice Estrella): the same order with Spanish units, a highway with its article as the
-// stories say it ("la I-5.", "la U.S. 101.", "la Highway 99."), "hacia" before it ("a" after "incorpórese") and "Luego,"
-// before the next maneuver: "En 2 millas, tome la salida 309 hacia la Highway 41."  "Incorpórese a la I-5."
+// stories say it ("la I-15.", "la U.S. 101.", "la Highway 99."), "hacia" before it ("a" after "incorpórese") and "Luego,"
+// before the next maneuver: "En 2 millas, tome la salida 309 hacia la Highway 41."  "Incorpórese a la I-15."
 // "Gire a la derecha. Luego, gire a la izquierda."  "En la glorieta, tome la 1.ª salida." tools/voice/make.py --lang es
 // says the numbers, the ordinals and the exit letters in Spanish words ("doscientos quince", "primera", "be").
 export const DIST = { "2mi": t("nav.in_2_miles"), "1mi": t("nav.in_1_mile"), "half": t("nav.in_half_a_mile"), "quarter": t("nav.in_a_quarter_mile"), "1000ft": t("nav.in_1_000_feet"), "500ft": t("nav.in_500_feet") };
@@ -71,7 +71,7 @@ export function maneuverPhrase(step) {
 const HWY_I = [5, 8, 10, 15, 40, 80, 105, 110, 205, 210, 215, 238, 280, 380, 405, 505, 580, 605, 680, 710, 780, 805, 880, 980];
 const HWY_US = [6, 40, 50, 60, 66, 70, 89, 95, 97, 101, 199, 395];
 const HWY_CA_MAX = 330;
-/** "I-5." / "U.S. 101." / "Highway 99." from a provider ref like "I-5", "US-101", "CA-99" (Spanish: "la I-5.", "la U.S. 101.",
+/** "I-15." / "U.S. 101." / "Highway 99." from a provider ref like "I-15", "US-101", "CA-99" (Spanish: "la I-15.", "la U.S. 101.",
     "la Highway 99."); null for anything else (so no wrong name is ever spoken). */
 export function highwayUnit(ref) {
   const m = /^\s*(I|US|CA|SR)[\s-]*(\d{1,3})\b/i.exec(String(ref == null ? "" : ref));
@@ -83,7 +83,7 @@ export function highwayUnit(ref) {
 }
 /** The word before a highway: "onto" (Spanish: "hacia", and "a" after "incorpórese"). */
 const ontoWord = step => (step && step.type === "merge" ? t("nav.onto_merge") : t("nav.onto"));
-/** The units for "onto" + a highway: two in English ("onto", "I-5."); one in Spanish ("hacia la I-5.", "a la I-5."), so no
+/** The units for "onto" + a highway: two in English ("onto", "I-15."); one in Spanish ("hacia la I-15.", "a la I-15."), so no
     clip is a lone "a" or "hacia" (the 2026-11-21 pilot: a one-word take came back as silence or with a word too many). */
 const ontoUnits = (step, hwy) => (i18n.IS_ES ? [`${ontoWord(step)} ${hwy}`] : [ontoWord(step), hwy]);
 /** ["Take exit", "278."] or ["Take exit", "45", "B."] from a provider exit like "278" or "45B"; null otherwise. */
@@ -108,7 +108,7 @@ function exitParts(exit) {
 }
 /** The units of one maneuver prompt, the way a GPS says it. `dist`: a DIST key or null (the final prompt); `then`: the next
     maneuver step to add, or null; `prev`: the step before (a "keep" on the highway you are already on gets no "onto").
-      "In 2 miles, take exit 309 onto Highway 41."   "Take exit 45 B."   "In 1 mile, keep left."   "Turn right onto I-5."
+      "In 2 miles, take exit 309 onto Highway 41."   "Take exit 45 B."   "In 1 mile, keep left."   "Turn right onto I-15."
     `named` (Spanish with Say street names on): the step's street or sign words after a maneuver that has no highway, for
     the phone's own voice ("Gire a la derecha hacia Oak Street."); the result is then text for that voice, not clip units. */
 export function promptUnits(step, dist, then, prev, named = false) {
@@ -184,7 +184,7 @@ const fmtMi = mi => (mi < 10 ? (Math.round(mi * 10) / 10).toString() : Math.roun
 function apiBase() {
   let host = "";
   try { host = location.hostname; } catch {}
-  return host === "i5.dominares.org" ? "" : "https://i5.dominares.org";
+  return host === "vegas.dominares.org" ? "" : "https://vegas.dominares.org";
 }
 const FETCH_MS = 10000;
 /** GET json with a 10 s timeout; `signal` (the caller's abort) cancels it. Rejects with Error (.words = the server's own words, .aborted, .timeout, .offline). */
@@ -379,8 +379,8 @@ function secondsLeft(route, along, curIdx) {
   }
   return route.total > 0 ? route.duration_s * clamp(1 - along / route.total, 0, 1) : 0;
 }
-/** Miles of the route within 0.15 mile of the I-5 line (and the share of the route). Pure but for geo.locate. */
-function miles_on_i5(route, locate) {
+/** Miles of the route within 0.15 mile of the I-15 line (and the share of the route). Pure but for geo.locate. */
+function miles_on_road(route, locate) {
   const g = route.geometry, step = Math.max(1, Math.ceil(g.length / 1500));
   let on = 0, prev = null, prevNear = false, prevAlong = 0;
   for (let i = 0; i < g.length; i += step) {
@@ -438,10 +438,10 @@ function brands() {
 }
 const coordOfM = m => { try { const c = geo.coordAt(m); return c && num(c[0]) && num(c[1]) ? c : null; } catch { return null; } };
 const dirNow = () => (S && S.dir === "S" ? "S" : "N");
-/** Signed miles ahead of the car on I-5 (positive = ahead), or null without a position. */
+/** Signed miles ahead of the car on I-15 (positive = ahead), or null without a position. */
 function aheadMi(m) { return S && S.m != null && num(m) ? data.aheadOf(S.m, dirNow(), m) : null; }
 function aheadWords(m) {
-  // Off I-5, or with GPS off, the car's mile is not where you are (it can be a spot saved on an earlier trip): say how
+  // Off I-15, or with GPS off, the car's mile is not where you are (it can be a spot saved on an earlier trip): say how
   // far the place is from where the phone is, or nothing.
   if (S && (S.offRoute || S.mode === "off")) {
     const c = coordOfM(m);
@@ -472,12 +472,12 @@ export function localSearch(q, max = 10) {
     const list = (data.EXITS || []).filter(e => String(e[2]).toLowerCase() === ref || (!/[a-z]$/.test(ref) && String(e[2]).toLowerCase().startsWith(ref) && /^[a-z]$/.test(String(e[2]).toLowerCase().slice(ref.length))));
     for (const e of list.slice(0, 4)) {
       const c = coordOfM(e[0]);
-      if (c) push("exit", "exit:" + e[2], `I-5 ${exitLine(e[1], e[2])}`, [String(e[3] || "").split(";")[0], aheadWords(e[0])].filter(Boolean).join(" · "), c[0], c[1], e[0], 96);
+      if (c) push("exit", "exit:" + e[2], `I-15 ${exitLine(e[1], e[2])}`, [String(e[3] || "").split(";")[0], aheadWords(e[0])].filter(Boolean).join(" · "), c[0], c[1], e[0], 96);
     }
   }
   for (const d of data.DESTS || []) {
     const s = matchScore(nq, d.name);
-    if (s) { const c = coordOfM(d.m); if (c) push("city", "city:" + d.name, d.name, [t("nav.on_i_5"), aheadWords(d.m)].filter(Boolean).join(" · "), c[0], c[1], d.m, s + 6); }
+    if (s) { const c = coordOfM(d.m); if (c) push("city", "city:" + d.name, d.name, [t("nav.on_i_15"), aheadWords(d.m)].filter(Boolean).join(" · "), c[0], c[1], d.m, s + 6); }
   }
   for (const p of data.PLACES || []) {
     const s = matchScore(nq, p.name);
@@ -499,7 +499,7 @@ export function localSearch(q, max = 10) {
     for (const e of data.EXITS || []) {
       if (n >= 3) break;
       const s = matchScore(nq, String(e[3] || "").split(";").join(" "));
-      if (s >= 70) { const c = coordOfM(e[0]); if (c) { n++; push("exit", "exit:" + e[2], `I-5 ${exitLine(e[1], e[2])}`, [String(e[3] || "").split(";")[0], aheadWords(e[0])].filter(Boolean).join(" · "), c[0], c[1], e[0], 50); } }
+      if (s >= 70) { const c = coordOfM(e[0]); if (c) { n++; push("exit", "exit:" + e[2], `I-15 ${exitLine(e[1], e[2])}`, [String(e[3] || "").split(";")[0], aheadWords(e[0])].filter(Boolean).join(" · "), c[0], c[1], e[0], 50); } }
     }
   }
   // service brands at exits: "In-N-Out" -> the next exits that have one
@@ -522,7 +522,7 @@ export function localSearch(q, max = 10) {
   out.sort((a, b) => b.score - a.score);
   return out.slice(0, max);
 }
-/** Gas, EV, food, coffee, rest areas and hotels along I-5 ahead of the car: [{id, name, sub, kind, lat, lon, m}] (nearest first). */
+/** Gas, EV, food, coffee, rest areas and hotels along I-15 ahead of the car: [{id, name, sub, kind, lat, lon, m}] (nearest first). */
 export function categoryAhead(cat, max = 6) {
   const c = typeof cat === "string" ? CATEGORIES.find(x => x.id === cat) : cat;
   if (!c || !data || !S || S.m == null) return [];
@@ -621,7 +621,7 @@ const stored = (k, f) => { try { return store.get("nav:" + k, f); } catch { retu
 const keep = (k, v) => { try { store.set("nav:" + k, v); } catch {} };
 
 /* ---------- what the person has allowed (the one-time notice), recents, Home and Work ---------- */
-export const CONSENT_TEXT = t("nav.to_search_places_and_plan_routes_i_5");
+export const CONSENT_TEXT = t("nav.to_search_places_and_plan_routes_i_15");
 const consent = () => stored("consent", null);
 const recents = () => { const r = stored("recent", []); return Array.isArray(r) ? r.filter(d => d && num(d.lat) && num(d.lon) && d.name).slice(0, 8) : []; };
 function addRecent(d) {
@@ -644,7 +644,7 @@ function positionNow() {
   if (S && S.m != null) { const c = coordOfM(S.m); if (c) return { lat: c[0], lon: c[1], acc: null, onRoad: true }; }
   return null;
 }
-const geoSource = () => window.__I5_FAKE_GEO__ || (native && native.geolocation && native.geolocation()) || navigator.geolocation;
+const geoSource = () => window.__VB_FAKE_GEO__ || (native && native.geolocation && native.geolocation()) || navigator.geolocation;
 /** One position for planning a route when GPS has not given one: the browser's own location (asks the person), 9 s at most. */
 function askPosition() {
   return new Promise(resolve => {
@@ -918,7 +918,7 @@ function end() {
   queueRender();
 }
 
-/* ---------- the I-5 countdown (trip.js) when the destination is on the road ---------- */
+/* ---------- the I-15 countdown (trip.js) when the destination is on the road ---------- */
 function applyTripDest() {
   N.setDest = null;
   const d = N.dest;
@@ -1216,7 +1216,7 @@ function renderSheet() {
         const sr = section(i18n.t("nav.recent")), ul = el("ul", "nav-list");
         for (const d of rec) ul.append(rowFor({ ...d, sub: d.address, icon: KIND_ICON[d.kind] || "🕘" }, { noStar: false }));
         sr.append(ul); body.append(sr);
-      } else body.append(el("p", "nav-note", i18n.t("nav.try_a_city_on_i_5_a_landmark_an_exit")));
+      } else body.append(el("p", "nav-note", i18n.t("nav.try_a_city_on_i_15_a_landmark_an_exit")));
       if (consent() === "no") {
         const t = section(null, i18n.t("nav.online_search_is_off_so_you_only_see"));
         const on = el("button", "link", i18n.t("nav.turn_on_online_search")); on.type = "button";
@@ -1229,7 +1229,7 @@ function renderSheet() {
     if (cat && S.m == null) body.append(el("p", "nav-note", i18n.t("nav.turn_on_gps_to_see_what_is_coming_up")));
     if (local.length) {
       any = true;
-      const s = section(cat ? i18n.t("nav.label_on_i_5_ahead", { label: cat.label }) : i18n.t("nav.from_i_5_buddy")), ul = el("ul", "nav-list");
+      const s = section(cat ? i18n.t("nav.label_on_i_15_ahead", { label: cat.label }) : i18n.t("nav.from_vegas_buddy")), ul = el("ul", "nav-list");
       for (const r of local) ul.append(rowFor(r, { noDist: true }));
       s.append(ul); body.append(s);
     }
@@ -1463,7 +1463,7 @@ function renderPreview() {
   sum.append(el("b", "nav-sum-time", fmtDur(r.duration_s)), el("span", "nav-sum-mi", fmtMi(r.distance_mi)));
   body.append(sum, el("p", "nav-sum-arr", t("nav.arrive_fmtclock", { fmtClock: fmtClock(now() + r.duration_s * 1000) })));
   const i5 = N.i5;
-  if (i5 && i5.mi >= 3) body.append(el("p", "nav-sum-i5", t("nav.x1_i_5_mi_mi", { x1: i5.mi >= r.total * 0.5 ? t("nav.mostly_on") : t("nav.includes"), mi: Math.round(i5.mi) })));
+  if (i5 && i5.mi >= 3) body.append(el("p", "nav-sum-road", t("nav.x1_i_15_mi_mi", { x1: i5.mi >= r.total * 0.5 ? t("nav.mostly_on") : t("nav.includes"), mi: Math.round(i5.mi) })));
   renderSteps();
   drawSketch();
   mapRoute(true);
@@ -1820,7 +1820,7 @@ async function preview(dest) {
   openView("loading"); renderPreview(); renderSearchPill();
   emit("nav:preview", { dest: d });
   const fail = msg => { if (my !== N.token) return null; N.loading = false; N.error = msg; renderPreview(); return null; };
-  // where from: GPS if it has one, else the browser's own location (asks), else the last place on I-5
+  // where from: GPS if it has one, else the browser's own location (asks), else the last place on I-15
   let from = positionNow();
   if (!from || from.onRoad) {
     const asked = await askPosition();
@@ -1832,7 +1832,7 @@ async function preview(dest) {
   if (consent() !== "yes") {
     const ok = await askConsent();
     if (my !== N.token) return null;
-    if (!ok) {                                         // Not now: no route, but a place on I-5 still gets its countdown
+    if (!ok) {                                         // Not now: no route, but a place on I-15 still gets its countdown
       N.state = "idle"; N.dest = null; N.loading = false; closeView(); renderSearchPill();
       if (d.m != null && A.trip && A.trip.setDest && A.trip.setDest({ name: d.name, m: d.m })) toastMsg(t("nav.heading_to_name_turn_by_turn_needs_the", { name: d.name }));
       else toastMsg(t("nav.turn_by_turn_needs_the_route_service"));
@@ -1851,7 +1851,7 @@ async function preview(dest) {
     const route = buildRoute(raw, geo.miles);
     if (!route) return fail(t("nav.i_couldnt_plan_that_route"));
     N.route = route; N.loading = false; N.error = null;
-    const on = miles_on_i5(route, (la, lo) => geo.locate(la, lo));
+    const on = miles_on_road(route, (la, lo) => geo.locate(la, lo));
     N.i5 = { mi: on, share: route.total > 0 ? on / route.total : 0 };
     emit("nav:route", { route });
     renderPreview();
@@ -1884,7 +1884,7 @@ function simStep() {
     S.lat = p.lat; S.lon = p.lon; S.accuracy = 6; S.speed = mph; S.heading = p.bearing;
     sim.count++;
     emit("fix", { lat: p.lat, lon: p.lon, accuracy: 6, m: hit.m, dist: hit.dist, offRoute: far, speed: mph, heading: p.bearing, t: sim.t, sim: true });
-    // I-5 Buddy's own position, so the landmark narration plays while the simulated car is near the road (what main.js does for GPS)
+    // Vegas Buddy's own position, so the landmark narration plays while the simulated car is near the road (what main.js does for GPS)
     if (A.setPosition && A.S.mode !== "off") {
       if (!far) { sim.farN = 0; A.setPosition(hit.m, { speed: mph, dir: geo.dirFromHeading(p.bearing, hit.m), offRoute: false, jumped: !sim.placed }); sim.placed = true; }
       else { sim.farN = (sim.farN || 0) + 1; if (sim.farN >= 2 && !A.S.offRoute) A.setPosition(A.S.m ?? hit.m ?? 0, { offRoute: true, jumped: true }); }

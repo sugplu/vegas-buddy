@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
-<title>I-5 Buddy road-test findings</title>
+<title>Vegas Buddy road-test findings</title>
 <style>body{font:13px/1.4 ui-monospace,Menlo,monospace;margin:12px}iframe{width:430px;height:900px;border:1px solid #888;float:right}.pass{color:#090}.fail{color:#c00;font-weight:bold}.skip{color:#888}</style>
 <iframe id="f" src="../index.html?silent=1"></iframe>
 <pre id="out">running…</pre>
@@ -21,8 +21,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function run() {
   const win = document.getElementById("f").contentWindow;
-  for (let i = 0; i < 100 && !win.I5BUDDY; i++) await sleep(100);
-  const api = win.I5BUDDY.api;
+  for (let i = 0; i < 100 && !win.VBUDDY; i++) await sleep(100);
+  const api = win.VBUDDY.api;
   await sleep(800);
   const { PLACES, ROUTE } = api.data;
   api.settings.narr = true; api.settings.chime = false; api.settings.live = false;
@@ -31,7 +31,7 @@ async function run() {
   const spy = () => { said.length = 0; api.voice.say = (text, o = {}) => { said.push({ text, o }); return Promise.resolve(true); }; };
   const unspy = () => { api.voice.say = realSay; };
 
-  // R1. Which side of I-5 a place is on matches where the place is: 197 landmarks more than 0.2 miles from the road.
+  // R1. Which side of I-15 a place is on matches where the place is: 197 landmarks more than 0.2 miles from the road.
   //     (Claude suspected wrong sides at Midway Substation and the Agua Hedionda desalination plant; the data agrees with the
   //     coordinates, so those lines are about the record's own point, not a bug in the app.)
   {

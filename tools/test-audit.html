@@ -1,12 +1,12 @@
 <!doctype html>
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
-<title>I-5 Buddy 3.0.1: strength-audit fixes</title>
+<title>Vegas Buddy 3.0.1: strength-audit fixes</title>
 <!--
-  The fixes from the 2026-11-15 strength audit (i5-buddy-quality/2026-11-15-strength-audit/), one section each:
+  The fixes from the 2026-11-15 strength audit (vegas-buddy-quality/2026-11-15-strength-audit/), one section each:
   the speech watchdog (voice.js with a speech engine that loses an "end"), made-up speeds and the look-ahead cap,
   coarse fixes, the drive back after turning around, a parked start (direction unknown), the Tijuana border line,
-  "not on I-5 yet", Precise Location off, location refused, GPS lost (no live-looking speed), End trip at the top,
+  "not on I-15 yet", Precise Location off, location refused, GPS lost (no live-looking speed), End trip at the top,
   captions with Stop and Repeat, the demo that ends by itself and stamps nothing, Trip saved, the rating rules
   (review.js), and resuming a drive after a restart. Silent: speech is recorded, never made.
   Prints PASS/FAIL lines; the title says ALL PASS or FAILED n.
@@ -77,12 +77,12 @@ function fakeGeo() {
 const frame = document.getElementById("f");
 async function boot() {
   const win = frame.contentWindow;
-  for (let i = 0; i < 100 && !(win.I5BUDDY && win.document.readyState === "complete"); i++) await sleep(100);
+  for (let i = 0; i < 100 && !(win.VBUDDY && win.document.readyState === "complete"); i++) await sleep(100);
   await sleep(800);
   return win;
 }
 let win = await boot();
-let api = win.I5BUDDY.api, doc = win.document;
+let api = win.VBUDDY.api, doc = win.document;
 const said = [], announced = [], stamped = [];
 function spy() {
   said.length = 0; announced.length = 0; stamped.length = 0;
@@ -96,7 +96,7 @@ function spy() {
 }
 spy();
 const G = fakeGeo();
-win.__I5_FAKE_GEO__ = G;
+win.__VB_FAKE_GEO__ = G;
 const txt = id => (doc.getElementById(id) || {}).textContent || "";
 const at = m => api.geo.coordAt(m);
 async function drive(from, to, { mph = 65, step = 0.25, heading = true, speed = true } = {}) {
@@ -167,22 +167,22 @@ const { MAX_M, ROUTE, PLACES } = api.data;
   announced.length = 0; said.length = 0;
   const [lat0, lon0] = [ROUTE[0][1], ROUTE[0][2]];
   for (let i = 0; i < 4; i++) { G.fix(lat0 - 0.0081, lon0 + 0.0003, { speed: 1, heading: 0, t: tick(60) }); await sleep(5); }
-  ok(api.S.offRoute && !announced.length && !Object.keys(api.S.stamps).some(id => (PLACES.find(p => p.id === id) || {}).m < 1), `900 m south of the port: off I-5, nothing announced or stamped (${announced.map(a => a.id).join(", ") || "none"})`);
+  ok(api.S.offRoute && !announced.length && !Object.keys(api.S.stamps).some(id => (PLACES.find(p => p.id === id) || {}).m < 1), `900 m south of the port: off I-15, nothing announced or stamped (${announced.map(a => a.id).join(", ") || "none"})`);
   api.stopAll(false);
 }
 
-/* ---------- 7. not on I-5 yet: a card that says so, and no made-up mile is saved ---------- */
+/* ---------- 7. not on I-15 yet: a card that says so, and no made-up mile is saved ---------- */
 {
   api.stopAll(false);
   api.S.m = null; api.store.del("m"); api.ui.queueRender(); await sleep(50);
   api.startGps();
-  for (let i = 0; i < 3; i++) { G.fix(36.7378, -119.7871, { speed: 0, t: tick(5) }); await sleep(5); }   // Fresno, ~40 mi from I-5
+  for (let i = 0; i < 3; i++) { G.fix(36.7378, -119.7871, { speed: 0, t: tick(5) }); await sleep(5); }   // Fresno, ~40 mi from I-15
   await sleep(300);
   const card = doc.querySelector("#nextCard");
-  ok(/NOT ON I-5 YET/.test(card.textContent) && /about \d+ miles from I-5/.test(card.textContent), `the next card says so: "${card.textContent.slice(0, 90)}"`);
+  ok(/NOT ON I-15 YET/.test(card.textContent) && /about \d+ miles from I-15/.test(card.textContent), `the next card says so: "${card.textContent.slice(0, 90)}"`);
   ok([...card.querySelectorAll("button")].map(b => b.textContent).join() === "Take a demo drive,Stop GPS", "with Take a demo drive and Stop GPS");
   ok(api.store.get("m", null) == null, `the closest point is shown, not saved (${api.store.get("m", null)})`);
-  ok(/^Not on I-5 · \d+ mi away$/.test(txt("statusText")), `short status line: ${txt("statusText")}`);
+  ok(/^Not on I-15 · \d+ mi away$/.test(txt("statusText")), `short status line: ${txt("statusText")}`);
   [...card.querySelectorAll("button")].find(b => b.textContent === "Stop GPS").click();
   await sleep(100);
   ok(api.S.mode === "off", "Stop GPS stops");
@@ -287,7 +287,7 @@ const { MAX_M, ROUTE, PLACES } = api.data;
   ok(api.store.get("drive", null) && Date.now() - api.store.get("drive").t < 60e3, "a drive in progress is noted");
   frame.contentWindow.location.reload();
   await sleep(300);
-  win = await boot(); api = win.I5BUDDY.api; doc = win.document; spy(); win.__I5_FAKE_GEO__ = G;
+  win = await boot(); api = win.VBUDDY.api; doc = win.document; spy(); win.__VB_FAKE_GEO__ = G;
   ok(api.S.mode === "off" && txt("startGps") === "Resume drive" && /Pick up where you left off/.test(txt("driveNotice")), `after the reload: Resume drive (${txt("startGps")})`);
   said.length = 0;
   doc.getElementById("startGps").click();
@@ -304,9 +304,9 @@ const { MAX_M, ROUTE, PLACES } = api.data;
   said.length = 0;
   const left = api.narrator.answer("left"), where = api.narrator.answer("where"), gas = api.narrator.answer("fuel");
   ok(typeof left === "string" && /on your left|left/i.test(left) && !said.length, `"What's on my left": words for Siri, nothing queued (${left.slice(0, 70)})`);
-  ok(/We're on I-5 in California, near mile/.test(where), `"Where are we": ${where.slice(0, 70)}`);
+  ok(/We're on I-15 in California, near mile/.test(where), `"Where are we": ${where.slice(0, 70)}`);
   ok(/Next gas|gas/i.test(gas), `"Next gas": ${gas.slice(0, 70)}`);
-  ok(api.native.openLink("https://i5.dominares.org/get") === true && api.native.openLink("https://evil.example/#place=x") === false, "only i5.dominares.org links are taken");
+  ok(api.native.openLink("https://vegas.dominares.org/get") === true && api.native.openLink("https://evil.example/#place=x") === false, "only vegas.dominares.org links are taken");
 }
 
 out.textContent = lines.join("\n") + `\n\n${fails ? "FAILED " + fails : "ALL PASS"} (${lines.length} checks)`;

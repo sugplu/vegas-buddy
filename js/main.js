@@ -1,5 +1,5 @@
-// I-5 Buddy: boot, GPS/demo/manual position, Drive and Ahead screens, settings, offline.
-import { t, loc, LANG, IS_ES, applyDom, setLang } from "./i18n.js";
+// Vegas Buddy: boot, GPS/demo/manual position, Drive and Ahead screens, settings, offline.
+import { t, loc, applyDom } from "./i18n.js";
 import * as i18n from "./i18n.js";
 import { S, settings, saveSettings, bus, store, saveStamps, RETURNING } from "./store.js";
 import * as data from "./data.js";
@@ -9,13 +9,13 @@ import { narrator, upcoming, announceText, tellMore, hear, look, resetTrip, mark
 import * as native from "./native.js";
 
 const {
-  PLACES, CATS, MAX_M, STATES, DESTS, ENDS, SCOPE, zoneAt, stateAt, localMile, regionAt, sideWord, aheadOf, elevAt,
+  PLACES, CATS, MAX_M, MIN_M, LEN_M, JOINS, STATES, DESTS, ENDS, SCOPE, zoneAt, stateAt, localMile, regionAt, sideWord, aheadOf, elevAt,
   servicesAhead, restAhead, restName, exitName, fmtMiles, fmtDuration, placeById, detourShort, MISSIONS, sideSaid,
 } = data;
 // Spanish (3.1.0): index.html's own words (data-i18n) in Spanish; in English the page stays exactly as written.
 applyDom(document);
-// A mile saved by a version that covered more road (Oregon, Washington) is past the end now: forget it.
-if (S.m != null && !(S.m >= 0 && S.m <= MAX_M + 1)) { S.m = null; store.del("m"); }
+// A saved mile that is not on the road (data from another build): forget it.
+if (S.m != null && !(S.m >= MIN_M - 1 && S.m <= MAX_M + 1)) { S.m = null; store.del("m"); }
 
 /* ---------- small UI helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -54,7 +54,7 @@ function drawNotices() {
   box.hidden = !notices.size;
 }
 
-/* ---------- captions (3.0.1): what I-5 Buddy says, on screen on every tab, with Stop and Repeat ---------- */
+/* ---------- captions (3.0.1): what Vegas Buddy says, on screen on every tab, with Stop and Repeat ---------- */
 let capHide = 0;
 bus.on("speaking", s => {
   const box = $("caption");
@@ -63,7 +63,7 @@ bus.on("speaking", s => {
   if (s && s.text) { $("captionText").textContent = s.text; box.hidden = false; document.body.classList.add("captioned"); }
   else capHide = setTimeout(() => { box.hidden = true; document.body.classList.remove("captioned"); }, 2500);
 });
-// the iPhone app turns other audio down while I-5 Buddy talks, and back up a moment after (not between two lines)
+// the iPhone app turns other audio down while Vegas Buddy talks, and back up a moment after (not between two lines)
 let duckT = 0;
 bus.on("speaking", s => { clearTimeout(duckT); if (s) native.duck(true); else duckT = setTimeout(() => { if (!voice.isSpeaking()) native.duck(false); }, 1200); });
 $("captionStop").onclick = () => { voice.stop(); clearTimeout(capHide); $("caption").hidden = true; document.body.classList.remove("captioned"); };
@@ -162,11 +162,11 @@ function photo(p, size = "hero") {
 function applyTheme() {
   let t = settings.theme;
   if (t === "auto") {
-    const [lat, lon] = S.lat != null ? [S.lat, S.lon] : S.m != null ? geo.coordAt(S.m) : [38.58, -121.49];
+    const [lat, lon] = S.lat != null ? [S.lat, S.lon] : S.m != null ? geo.coordAt(S.m) : [34.9, -117.02];
     t = geo.sunAltitude(lat, lon) > -4 ? "light" : "dark";
   }
   document.documentElement.dataset.theme = t;
-  try { localStorage.setItem("i5theme", t); } catch {} // index.html puts it on before the first paint next time (3.1.2)
+  try { localStorage.setItem("vgbtheme", t); } catch {} // index.html puts it on before the first paint next time (3.1.2)
   document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#0b6e3f" : "#111513";
   native.statusBar(t); // the iPhone app: status bar text that stays readable on this theme (no-op in a browser)
 }
@@ -194,9 +194,9 @@ function setPosition(m, { speed = null, dir = null, offRoute = false, jumped = f
     cruiseN++;
     S.cruise = S.cruise == null ? speed : S.cruise + (speed - S.cruise) * Math.max(1 / 120, 1 / cruiseN);
   }
-  S.m = Math.max(0, Math.min(MAX_M, m));
+  S.m = Math.max(MIN_M, Math.min(MAX_M, m));
   S.offRoute = offRoute;
-  // save: false = the closest point on I-5 to someone who hasn't been on it yet (GPS started at home): shown, not kept,
+  // save: false = the closest point on I-15 to someone who hasn't been on it yet (GPS started at home): shown, not kept,
   // so the next launch doesn't open at a made-up spot on the road
   if (save) { store.set("m", S.m); store.set("dir", S.dir); }
   bus.emit("pos", { m: S.m, prevM, dir: S.dir, speed: S.speed, offRoute, jumped: jumped || prevM == null });
@@ -227,11 +227,11 @@ let watchId = null, dirVotes = [], anchorM = null, lastFix = null, offCount = 0;
 const MAX_MPH = 100;          // the fastest a car is assumed to go (jump check, speeds worked out from two positions)
 const COARSE_M = 250;         // a fix less accurate than this places you, but stamps nothing and votes no direction
 const STALE_MS = 15e3;        // no usable fix for this long: the sign stops showing a live-looking speed
-const NOT_ON_I5_MS = 10 * 60e3; // GPS on and never on I-5 for this long: the screen may sleep again
+const NOT_ON_ROAD_MS = 10 * 60e3; // GPS on and never on I-15 for this long: the screen may sleep again
 const STILL_MS = 20 * 60e3;   // stopped this long with GPS on: the screen may sleep again
 const NEW_TRIP_MS = 3 * 3600e3; // a gap this long between fixes starts the narration over
-// Off I-5 this long after the last fix on it, the drive is over: a gas stop or a meal keeps the last mile on the road;
-// a day somewhere else does not (3.0.2, a real report: the card said "3.2 mi, Wheeler Ridge" all day, off I-5).
+// Off I-15 this long after the last fix on it, the drive is over: a gas stop or a meal keeps the last mile on the road;
+// a day somewhere else does not (3.0.2, a real report: the card said "3.2 mi, Wheeler Ridge" all day, off I-15).
 const DETOUR_MS = 45 * 60e3;
 const RESUME_MS = 45 * 60e3;  // a drive cut off by a reload (the page or web view restarted) can be resumed this long
 let lastGoodT = 0, fuzzyN = 0, gpsStartT = 0, lastAnyFixT = 0, stillSince = 0, driveSavedT = 0;
@@ -240,7 +240,7 @@ let lastGoodT = 0, fuzzyN = 0, gpsStartT = 0, lastAnyFixT = 0, stillSince = 0, d
 // next card show it). endSaid: the end we said goodbye at. drove: this GPS session has had a fix on the road.
 let offEnd = null, endSaid = null, drove = false, lastOnRouteFixT = 0;
 /** Off the road past either end of the covered stretch (into Oregon, or into Mexico)? Returns ENDS.N, ENDS.S or null.
- *  Both ends are state or national borders that run east-west where I-5 crosses them, so "past" = beyond the latitude
+ *  Both ends are state or national borders that run east-west where I-15 crosses them, so "past" = beyond the latitude
  *  of the road's last point, with the last mile we had on the road within 3 miles of that end. */
 function pastEnd() {
   const R = data.ROUTE;
@@ -252,7 +252,7 @@ function pastEnd() {
 /** The end of the road we are past right now, or null (only while GPS has us off the road). */
 const atEnd = () => (S.mode === "gps" && S.offRoute ? offEnd : null);
 // Tests can inject a fake GPS; the iPhone app uses the phone's own location service (native.js), else the browser's.
-const geoSource = () => window.__I5_FAKE_GEO__ || native.geolocation() || navigator.geolocation;
+const geoSource = () => window.__VB_FAKE_GEO__ || native.geolocation() || navigator.geolocation;
 function startGps() {
   if (native.safetyFirst(startGps)) return; // the iPhone app's first Start GPS: the safety line in a sheet first
   voice.unlock();
@@ -307,7 +307,7 @@ function showDenied(err) {
   acts.push([t("main.take_a_demo_drive"), () => { hideNotice("denied"); startDemo(); }]);
   if (api.feedback && api.feedback.open) acts.push([t("main.send_feedback"), () => api.feedback.open()]);
   showNotice("denied", {
-    title: native.NATIVE ? t("main.location_is_off_for_i_5_buddy") : t("main.location_is_blocked"),
+    title: native.NATIVE ? t("main.location_is_off_for_vegas_buddy") : t("main.location_is_blocked"),
     text: native.NATIVE ? native.locationOffText(err) : t("main.allow_location_for_this_site_in_your"),
     acts,
   });
@@ -329,35 +329,35 @@ function onFix(pos) {
   lastAnyFixT = pos.timestamp;
   S.lat = c.latitude; S.lon = c.longitude; S.accuracy = c.accuracy;
   const hit = geo.locate(c.latitude, c.longitude, S.m);
-  // Far from I-5: don't move the marker. Two far fixes in a row = off route (one could be a GPS glitch). Past either end
+  // Far from I-15: don't move the marker. Two far fixes in a row = off route (one could be a GPS glitch). Past either end
   // of the road by more than about 200 m counts as off it too (3.0.1): in the border line at San Ysidro the car is
   // still in Mexico, though within the on-road radius of the road's first point.
   const R = data.ROUTE, LAT_200M = 0.0018;
   const pastLine = R.length > 1 && (c.latitude < R[0][1] - LAT_200M || c.latitude > R[R.length - 1][1] + LAT_200M);
   const far = hit.m == null || pastLine || hit.dist > Math.max(1.2, (c.accuracy || 0) / 1609 * 1.5);
-  // A turn-off place (a mission a few miles off I-5) is stamped when GPS really gets there, on I-5 or off it.
+  // A turn-off place (a mission a few miles off I-15) is stamped when GPS really gets there, on I-15 or off it.
   stampNear(c.latitude, c.longitude, c.accuracy);
-  // Every fix goes to the modules, also off I-5 (js/missions.js: the visit card at a mission far from the road).
+  // Every fix goes to the modules, also off I-15 (js/missions.js: the visit card at a mission far from the road).
   const mis = nearMission(c.latitude, c.longitude);
   const wasNear = S.nearMission;
   S.nearMission = mis;
   bus.emit("fix", { lat: c.latitude, lon: c.longitude, accuracy: c.accuracy ?? null, m: hit.m, dist: hit.dist, offRoute: far,
     speed: c.speed != null && c.speed >= 0 ? c.speed * 2.23694 : null, heading: c.heading != null && !isNaN(c.heading) ? c.heading : null, t: pos.timestamp }); // speed (mph) and heading (deg) are for js/nav.js
   if (mis) bus.emit("mission:near", { place: mis.place, n: mis.place.n, dist: mis.dist, offRoute: far });
-  S.roadDist = hit.m != null && isFinite(hit.dist) ? hit.dist : null;         // miles from the I-5 line on every fix (voice answers)
-  S.offDist = far && hit.m != null && isFinite(hit.dist) ? hit.dist : null;   // miles from I-5 while off it (status line, Where to?)
+  S.roadDist = hit.m != null && isFinite(hit.dist) ? hit.dist : null;         // miles from the I-15 line on every fix (voice answers)
+  S.offDist = far && hit.m != null && isFinite(hit.dist) ? hit.dist : null;   // miles from I-15 while off it (status line, Where to?)
   if (far) {
     offCount++;
-    // the drive on I-5 is over after DETOUR_MS off it: from here on it is "not on I-5", with the closest point
+    // the drive on I-15 is over after DETOUR_MS off it: from here on it is "not on I-15", with the closest point
     if (drove && pos.timestamp - lastOnRouteFixT > DETOUR_MS) drove = false;
     lastFix = null; anchorM = null; dirVotes = [];
-    // GPS on, never on I-5 for 10 minutes, and no directions running: let the screen sleep (it can be left at home)
-    if (!drove && S.mode === "gps" && Date.now() - gpsStartT > NOT_ON_I5_MS && !(api.nav && api.nav.statusText && api.nav.statusText())) releaseWake();
+    // GPS on, never on I-15 for 10 minutes, and no directions running: let the screen sleep (it can be left at home)
+    if (!drove && S.mode === "gps" && Date.now() - gpsStartT > NOT_ON_ROAD_MS && !(api.nav && api.nav.statusText && api.nav.statusText())) releaseWake();
     if (offCount >= 2 && !S.offRoute) {
-      // Off I-5 after driving on it this session: keep the last mile on the road (a detour, a gas stop). Off I-5 since
+      // Off I-15 after driving on it this session: keep the last mile on the road (a detour, a gas stop). Off I-15 since
       // the app opened: the saved spot is from an earlier trip (2026-11-17: someone on I-15 near Lake Elsinore was told
-      // she was at the Grapevine, where she had left I-5 the day before), so use the closest point on I-5 instead,
-      // shown but not saved (3.0.1). Nowhere near I-5 (no road within about 170 miles): no spot at all, never mile 0.
+      // she was at the Grapevine, where she had left I-15 the day before), so use the closest point on I-15 instead,
+      // shown but not saved (3.0.1). Nowhere near I-15 (no road within about 170 miles): no spot at all, never mile 0.
       // past an end of the road: the marker sits on that end (the border line, the Oregon line)
       const endM = pastLine ? (c.latitude < R[0][1] ? R[0][0] : MAX_M) : null;
       if (drove) setPosition(endM ?? S.m ?? hit.m ?? 0, { offRoute: true, jumped: true });
@@ -367,17 +367,17 @@ function onFix(pos) {
       // Say goodbye once, and only after driving there (not when GPS starts up already past the end).
       if (offEnd && drove && endSaid !== offEnd && settings.narr) {
         endSaid = offEnd;
-        voice.say(t("main.thats_long_the_end_of_the_road_for_i_5", { long: offEnd.long }), { id: "end-of-road", prio: 2, chime: "success" });
+        voice.say(t("main.thats_long_the_end_of_the_road_for_i_15", { long: offEnd.long }), { id: "end-of-road", prio: 2, chime: "success" });
       }
     } else if (S.offRoute && !drove && !pastLine && hit.m != null && (S.m == null || Math.abs(hit.m - S.m) > 1)) {
-      // off I-5 and not on a detour: the closest point follows you (it was set once and then stood still)
+      // off I-15 and not on a detour: the closest point follows you (it was set once and then stood still)
       setPosition(hit.m, { offRoute: true, jumped: true, save: false });
       if (mis) offEnd = null;
     } else if (S.offRoute && (mis || wasNear)) { if (mis) offEnd = null; queueRender(); } // "Near Mission ..." follows you
     else if (S.offRoute) queueRender();
     return;
   }
-  if (!drove) requestWake(); // back on: the screen stays on again (it may have been let go while far from I-5)
+  if (!drove) requestWake(); // back on: the screen stays on again (it may have been let go while far from I-15)
   drove = true; offEnd = null; lastOnRouteFixT = pos.timestamp;
   // A fix that bounces back near the line (GPS noise) must not set up a second goodbye: forget it only once we are
   // back on the road more than 3 miles from that end.
@@ -459,15 +459,53 @@ function showPrecise(accuracy) {
 
 /* Demo drive */
 // 3.0.1 (first-run audit): the demo ends by itself after about 4 minutes or 6 landmarks, and at the end of the road
-// (it used to turn around without a word and talk until the battery ran out); while I-5 Buddy talks, or has more to say,
+// (it used to turn around without a word and talk until the battery ran out); while Vegas Buddy talks, or has more to say,
 // the pretend car slows to real speed, so "in about 2 miles" is still true when it is said.
 const DEMO_MS = 4 * 60e3, DEMO_PLACES = 6;
 let demoTimer = null, demoX = 10, demoStartT = 0, demoHeard = new Set();
+/** Where a demo drive starts when there is no position yet: northbound at the foot of the road's biggest climb
+    (on I-15, Cajon Pass), southbound a few miles from the north end. Read from the data, never a fixed mile. */
+function demoStart(dir) {
+  if (dir !== "N") return Math.max(MIN_M + 1, MAX_M - 6);
+  const E = data.ELEV || [];
+  let best = null;
+  for (let k = Math.ceil(MIN_M); k + 12 < E.length && k + 12 <= MAX_M; k++) {
+    const gain = E[k + 12] - E[k];
+    if (best == null || gain > best.gain) best = { k, gain };
+  }
+  return best ? Math.max(MIN_M + 1, best.k - 4) : MIN_M + 1;
+}
+/** "Look ahead from": San Diego, each Los Angeles-area freeway that joins the road, or Las Vegas heading south. It puts
+    the position there by hand (no GPS), so Ahead and the map show the drive from where this car really gets on. */
+function lookFrom(m, dir) {
+  if (S.mode === "gps" || S.mode === "demo") stopAll(true);
+  if (S.mode !== "manual") setMode("manual");
+  S.speed = null; S.dir = dir; store.set("dir", dir); resetTrip(); voice.stop(); shownNext = null;
+  setPosition(m, { jumped: true, dir });
+  syncSettingsUI();
+}
+function startFrom() {
+  const box = el("div", "start-from");
+  box.append(el("b", null, t("main.where_do_you_get_on")));
+  const row = el("div", "start-from-row");
+  const add = (label, m, dir, cls) => {
+    const b = el("button", "chip" + (cls ? " " + cls : ""), label); b.type = "button";
+    b.onclick = () => lookFrom(m, dir);
+    row.append(b);
+  };
+  add(ENDS.S.short, MIN_M + 0.2, "N");
+  const la = JOINS.find(j => j.short === "I-10") || JOINS[0];
+  if (la) add(t("main.from_los_angeles_via", { road: la.short }), la.m, "N", "la");
+  add(ENDS.N.short, MAX_M - 0.2, "S");
+  box.append(row);
+  if (JOINS.length) box.append(el("small", "hint", t("main.la_joins_hint", { roads: JOINS.filter(j => /I-10|CA-60|CA-210/.test(j.short)).map(j => j.short).join(", ") })));
+  return box;
+}
 function startDemo() {
   voice.unlock();
   stopAll(true);
   S.resumable = false; hideNotice("resume"); $("startGps").textContent = t("main.start_gps");
-  if (S.m == null || S.m < 1 || S.m > MAX_M - 1) S.m = S.dir === "N" ? 205 : Math.min(815, MAX_M - 7);
+  if (S.m == null || S.m < MIN_M + 1 || S.m > MAX_M - 1) S.m = demoStart(S.dir);
   setMode("demo");
   greet(t("main.this_is_a_demo_drive_ill_pretend_were"));
   let m = S.m;
@@ -478,7 +516,7 @@ function startDemo() {
     if (!busy && (Date.now() - demoStartT > DEMO_MS || demoHeard.size >= DEMO_PLACES)) return endDemo();
     const f = busy ? Math.min(demoX, 1) : demoX;
     m += (S.dir === "N" ? 1 : -1) * 65 * f / 3600 * 0.5;
-    if (m >= MAX_M || m <= 0) { m = Math.max(0, Math.min(MAX_M, m)); setPosition(m, { speed: 65, save: false }); return endDemo(); }
+    if (m >= MAX_M || m <= MIN_M) { m = Math.max(MIN_M, Math.min(MAX_M, m)); setPosition(m, { speed: 65, save: false }); return endDemo(); }
     setPosition(m, { speed: 65, save: false });
   }, 500);
 }
@@ -494,7 +532,7 @@ function endDemo() {
 }
 
 /* A mission within 2 miles of a GPS fix ({place: the data.MISSIONS entry, dist in miles}, nearest first), else null.
-   Off I-5 near a mission the status line says "Near Mission ..." instead of "Not on I-5 right now". */
+   Off I-15 near a mission the status line says "Near Mission ..." instead of "Not on I-15 right now". */
 function nearMission(lat, lon) {
   let best = null;
   for (const x of MISSIONS) {
@@ -506,7 +544,7 @@ function nearMission(lat, lon) {
 }
 
 function greet(extra = "") {
-  voice.say(t("main.hi_im_your_i_5_buddy_ill_tell_you", { extra }), { now: true, id: "greet", prio: 3 });
+  voice.say(t("main.hi_im_your_vegas_buddy_ill_tell_you", { extra }), { now: true, id: "greet", prio: 3 });
 }
 
 function stopAll(silent = false) {
@@ -556,7 +594,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
   if (wakeWanted && (S.mode === "gps" || S.mode === "demo")) requestWake();
   // back after a minute or more away during a drive: say why it went quiet (it can't talk in the background)
-  if (S.mode === "gps" && hiddenAt && Date.now() - hiddenAt > 60e3) toast(t("main.i_was_quiet_while_i_5_buddy_wasnt_on"), 6000);
+  if (S.mode === "gps" && hiddenAt && Date.now() - hiddenAt > 60e3) toast(t("main.i_was_quiet_while_vegas_buddy_wasnt_on"), 6000);
   hiddenAt = 0;
 });
 // GPS on, but no usable fix for 15 s: the sign stops showing a speed and an ETA that look live (3.0.1)
@@ -619,7 +657,7 @@ function render() {
     $("nearText").textContent = z ? z.label : regionAt(S.m).name;
     const ft = elevAt(S.m);
     $("elevText").textContent = ft != null ? t("main.ft_ft", { ft: ft.toLocaleString(loc(undefined)) }) : "";
-    const toEnd = S.dir === "N" ? MAX_M - S.m : S.m;
+    const toEnd = S.dir === "N" ? MAX_M - S.m : S.m - MIN_M;
     const sun = sunInfo();
     $("toEndText").textContent = t("main.x1_toend_mi_to_x2", { x1: sun ? sun + " · " : "", toEnd: Math.round(toEnd).toLocaleString(loc(undefined)), x2: S.dir === "N" ? ENDS.N.short : ENDS.S.short });
   } else {
@@ -631,17 +669,17 @@ function render() {
     if (S.offRoute && S.nearMission) { setPill("gps", t("main.gps")); $("statusText").textContent = t("main.near_name", { name: S.nearMission.place.name }); }
     else if (S.offRoute) {
       const end = atEnd();
-      setPill("off-route", end ? t("main.the_end") : t("main.off_i_5"));
-      // short enough for the header on a small phone (3.0.1: the longer line was cut to "Not on I-5 ri…")
+      setPill("off-route", end ? t("main.the_end") : t("main.off_i_15"));
+      // short enough for the header on a small phone (3.0.1: the longer line was cut to "Not on I-15 ri…")
       $("statusText").textContent = end ? t("main.past_long", { long: end.long })
-        : S.offDist != null && S.offDist >= 2 ? t("main.not_on_i_5_offdist_mi_away", { offDist: Math.round(S.offDist) }) : t("main.not_on_i_5_right_now");
+        : S.offDist != null && S.offDist >= 2 ? t("main.not_on_i_15_offdist_mi_away", { offDist: Math.round(S.offDist) }) : t("main.not_on_i_15_right_now");
     }
     else if (has) { setPill("gps", t("main.gps")); $("statusText").textContent = regionAt(S.m).name; }
     if (S.gpsStale && !S.offRoute) { setPill("wait", t("main.gps_2")); $("statusText").textContent = t("main.waiting_for_a_gps_signal"); }
   } else if (S.mode === "demo") { setPill("demo", t("main.demo")); $("statusText").textContent = has ? regionAt(S.m).name : t("main.demo_drive"); } // the DEMO pill says it (3.0.2)
   else if (S.mode === "manual") { setPill("manual", t("main.manual")); $("statusText").textContent = t("main.milepost_set_by_hand"); }
   else { setPill("off", t("main.off")); $("statusText").textContent = has ? t("main.paused_name", { name: regionAt(S.m).name }) : t("main.short_to_short2", { short: ENDS.S.short, short2: ENDS.N.short }); }
-  // js/nav.js: while it guides, the status line says where to and the next turn (also off I-5, where narration is paused)
+  // js/nav.js: while it guides, the status line says where to and the next turn (also off I-15, where narration is paused)
   const navLine = S.mode !== "off" && api.nav && api.nav.statusText ? api.nav.statusText() : "";
   if (navLine) { setPill("gps", t("main.nav")); $("statusText").textContent = navLine; }
 
@@ -685,6 +723,8 @@ function setGlance(on) {
   $("glanceBtn").title = on ? t("main.show_everything") : t("main.glance_mode_big_text_only");
 }
 
+/** A corridor mile as a percent of the road's length (the road starts at MIN_M, not 0). */
+const ribbonPct = m => Math.max(0, Math.min(100, (m - MIN_M) / Math.max(1, LEN_M) * 100));
 let ribbonBuilt = false;
 function renderRibbon() {
   const r = $("ribbon");
@@ -693,20 +733,20 @@ function renderRibbon() {
     const track = el("div", "track");
     for (const s of STATES) {
       const seg = el("div", "seg-" + s.id.toLowerCase());
-      seg.style.left = (s.from / MAX_M * 100) + "%"; seg.style.width = ((s.to - s.from) / MAX_M * 100) + "%";
+      seg.style.left = (ribbonPct(Math.max(s.from, MIN_M))) + "%"; seg.style.width = ((s.to - Math.max(s.from, MIN_M)) / LEN_M * 100) + "%";
       track.append(seg);
     }
     r.append(track, el("div", "done"));
     const frag = document.createDocumentFragment();
-    for (const p of PLACES) { const t = el("i", "tick"); t.style.left = (p.m / MAX_M * 100) + "%"; t.dataset.id = p.id; frag.append(t); }
+    for (const p of PLACES) { const t = el("i", "tick"); t.style.left = ribbonPct(p.m) + "%"; t.dataset.id = p.id; frag.append(t); }
     r.append(frag);
     for (const s of STATES) {
-      const l = el("span", "lbl", s.id); l.style.left = ((s.from + s.to) / 2 / MAX_M * 100) + "%"; r.append(l);
+      const l = el("span", "lbl", s.id); l.style.left = ribbonPct((Math.max(s.from, MIN_M) + s.to) / 2) + "%"; r.append(l);
     }
     r.append(el("div", "you"));
     ribbonBuilt = true;
   }
-  const pct = S.m == null ? 0 : S.m / MAX_M * 100;
+  const pct = S.m == null ? 0 : ribbonPct(S.m);
   const you = r.querySelector(".you");
   you.hidden = S.m == null; you.style.left = pct + "%";
   r.querySelector(".done").style.width = pct + "%";
@@ -717,17 +757,17 @@ function renderRibbon() {
 }
 
 let shownNext = null;
-/** GPS is on, but this session has never been on I-5 (started at home, in town): say so plainly, with the way to a demo
+/** GPS is on, but this session has never been on I-15 (started at home, in town): say so plainly, with the way to a demo
     and the way out (3.0.1; before, the sign showed a made-up mile, or mile 0, and the app went quiet). */
-function notOnI5Card(card) {
+function notOnRoadCard(card) {
   const mi = S.offDist != null && isFinite(S.offDist) ? Math.round(S.offDist) : null;
   const key = "noti5:" + (mi == null ? "far" : mi >= 2 ? mi : "near");
   if (shownNext === key) return;
   shownNext = key;
-  card.className = "next not-on-i5"; card.innerHTML = "";
+  card.className = "next not-on-road"; card.innerHTML = "";
   const body = el("div", "next-body");
-  body.append(el("div", "meta", t("main.not_on_i_5_yet")), el("h2", null, t("main.ill_start_talking_on_i_5")),
-    el("p", null, t("main.x1_once_youre_on_it_between_long_and", { x1: mi == null ? t("main.youre_far_from_i_5_in_california") : mi >= 2 ? t("main.youre_about_mi_miles_from_i_5", { mi }) : t("main.youre_close_to_i_5"), long: ENDS.S.long, long2: ENDS.N.long })));
+  body.append(el("div", "meta", t("main.not_on_i_15_yet")), el("h2", null, t("main.ill_start_talking_on_i_15")),
+    el("p", null, t("main.x1_once_youre_on_it_between_long_and", { x1: mi == null ? t("main.youre_far_from_i_15_in_california") : mi >= 2 ? t("main.youre_about_mi_miles_from_i_15", { mi }) : t("main.youre_close_to_i_15"), long: ENDS.S.long, long2: ENDS.N.long })));
   const acts = el("div", "acts");
   const demo = el("button", "secondary", t("main.take_a_demo_drive")); demo.type = "button"; demo.onclick = startDemo;
   const stop = el("button", "secondary", t("main.stop_gps")); stop.type = "button"; stop.onclick = () => stopAll(false);
@@ -735,16 +775,16 @@ function notOnI5Card(card) {
   body.append(acts);
   card.append(body);
 }
-/** Off I-5 on a short detour (a gas stop, a meal): narration waits at the mile where you left the road. */
-function offI5Card(card) {
+/** Off I-15 on a short detour (a gas stop, a meal): narration waits at the mile where you left the road. */
+function offRoadCard(card) {
   const left = S.m != null ? Math.round(S.m) : null;
   const key = "offi5:" + left;
   if (shownNext === key) return;
   shownNext = key;
-  card.className = "next not-on-i5"; card.innerHTML = "";
+  card.className = "next not-on-road"; card.innerHTML = "";
   const body = el("div", "next-body");
-  const where = left != null ? t("main.you_left_i_5_near_name_around_mile", { name: regionAt(S.m).name, left }) : t("main.you_left_i_5");
-  body.append(el("div", "meta", t("main.off_i_5_for_now")), el("h2", null, t("main.paused_until_youre_back_on_i_5")),
+  const where = left != null ? t("main.you_left_i_15_near_name_around_mile", { name: regionAt(S.m).name, left }) : t("main.you_left_i_15");
+  body.append(el("div", "meta", t("main.off_i_15_for_now")), el("h2", null, t("main.paused_until_youre_back_on_i_15")),
     el("p", null, t("main.where_when_youre_back_on_it_ill_pick", { where })));
   const acts = el("div", "acts");
   const stop = el("button", "secondary", t("main.end_trip")); stop.type = "button"; stop.onclick = () => stopAll(false);
@@ -754,24 +794,24 @@ function offI5Card(card) {
 }
 function renderNext() {
   const card = $("nextCard");
-  // Off I-5 with GPS on, the card never counts down to a landmark from the last spot on the road (3.0.2): on a short
-  // detour it says it is paused there; otherwise it is the Not on I-5 card with the closest point.
-  if (S.mode === "gps" && S.offRoute && !S.nearMission && !atEnd()) return drove ? offI5Card(card) : notOnI5Card(card);
+  // Off I-15 with GPS on, the card never counts down to a landmark from the last spot on the road (3.0.2): on a short
+  // detour it says it is paused there; otherwise it is the Not on I-15 card with the closest point.
+  if (S.mode === "gps" && S.offRoute && !S.nearMission && !atEnd()) return drove ? offRoadCard(card) : notOnRoadCard(card);
   if (S.m == null) {
     if (shownNext === "welcome") return;
     shownNext = "welcome";
     card.className = "next welcome"; card.innerHTML = "";
-    const h2 = el("h2", null, t("main.your_guide_to_all_max_m_miles_of_i_5", { MAX_M: Math.round(MAX_M).toLocaleString(loc(undefined)), x1: SCOPE.length === 1 ? t("main.in_name", { name: STATES[0].name }) : "" }));
+    const h2 = el("h2", null, t("main.your_guide_to_all_max_m_miles_of_i_15", { MAX_M: Math.round(LEN_M).toLocaleString(loc(undefined)), x1: SCOPE.length === 1 ? t("main.in_name", { name: STATES[0].name }) : "" }));
     h2.tabIndex = -1; // takes the focus when the Install app button under it goes away (updateInstall)
     // Install app, or on an iPhone or iPad "Get the iPhone app" (updateInstall), right under the headline: in a phone's
     // browser tab, which is shorter than the screen, that keeps it above the tab bar.
     const inst = el("div", "welcome-install"); inst.hidden = true;
     card.append(el("div", "meta", t("main.short_to_short2", { short: ENDS.S.short, short2: ENDS.N.short }).toLocaleUpperCase(loc(undefined))), h2, inst,
-      el("p", null, t("main.welcome_drive_tip")));
+      el("p", null, t("main.welcome_drive_tip")), startFrom());
     // the byline, and beside it a link that says Privacy on the first screen (privacy.html in a new tab, as in About);
     // short enough that both stay on one line on a 360 px phone
     // in the iPhone app the byline is plain words: dominares.org sells developer tools, nothing to do with the app
-    const by = native.NATIVE ? el("span", "byline", t("main.made_by_dominares")) : el("a", "byline", t("main.made_by_dominares_i5_dominares_org"));
+    const by = native.NATIVE ? el("span", "byline", t("main.made_by_dominares")) : el("a", "byline", t("main.made_by_dominares_road_dominares_org"));
     if (!native.NATIVE) { by.href = "https://dominares.org/"; by.target = "_blank"; by.rel = "noopener"; }
     const pv = el("a", "byline", t("main.privacy"));
     pv.href = "privacy.html"; pv.target = "_blank"; pv.rel = "noopener";
@@ -959,7 +999,7 @@ function chipRow(container, set, onChange) {
 }
 function renderAhead() {
   const ol = $("aheadList");
-  const m = S.m ?? (S.dir === "N" ? 0 : MAX_M);
+  const m = S.m ?? (S.dir === "N" ? MIN_M : MAX_M);
   $("chips").hidden = aheadMode !== "places";
   $("view-ahead").dataset.mode = aheadMode; // the Next stops boxes hide while the list itself is Gas & food (css)
   if (aheadMode === "stops") return renderStops(ol, m);
@@ -1028,7 +1068,7 @@ function renderStops(ol, m) {
     ol.append(li);
   }
   if (!all.length) {
-    const left = dir === "N" ? MAX_M - m : m; // the data stops at the end of the road
+    const left = dir === "N" ? MAX_M - m : m - MIN_M; // the data stops at the end of the road
     ol.append(el("li", "empty", left < 200 ? t("main.no_services_listed_between_here_and", { long: (dir === "N" ? ENDS.N : ENDS.S).long }) : t("main.no_services_listed_in_the_next_200")));
   }
   $("aheadMore").hidden = true;
@@ -1085,7 +1125,7 @@ function syncSettingsUI() {
   const vs = voice.list();
   if (!vs.length) { const o = el("option", null, t("main.default_voice")); o.value = ""; sel.append(o); }
   // an online voice says so: its words go to Google or Microsoft (privacy.html, Spoken narration)
-  for (const v of vs) { const o = el("option", null, v.natural ? t("main.i_5_buddy_natural_voice") : `${v.name} (${v.lang})${voice.online(v) ? " " + t("main.online_tag") : ""}`); o.value = v.voiceURI; sel.append(o); }
+  for (const v of vs) { const o = el("option", null, v.natural ? t("main.vegas_buddy_natural_voice") : `${v.name} (${v.lang})${voice.online(v) ? " " + t("main.online_tag") : ""}`); o.value = v.voiceURI; sel.append(o); }
   sel.value = settings[voice.settingKey] || (vs[0]?.voiceURI ?? "");
   $("rate").value = settings.rate; $("rateOut").textContent = (+settings.rate).toFixed(2).replace(/0$/, "") + "×";
   $("lead").value = settings.lead; $("leadOut").textContent = t("main.lead_mi", { lead: settings.lead });
@@ -1094,12 +1134,10 @@ function syncSettingsUI() {
   $("autoStories").checked = settings.autoStories;
   $("zoneNarr").checked = settings.zoneNarr; $("chimeOn").checked = settings.chime; $("kidMode").checked = settings.kid;
   $("kidStories").checked = !!settings.kidStories;
-  document.querySelectorAll("[data-lang-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.langSet === LANG));
-  $("langHint").hidden = !IS_ES;
   $("liveOn").checked = !!settings.live;
   document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeSet === settings.theme));
-  $("manual").max = Math.round(MAX_M);
-  $("manual").value = Math.round(S.m ?? 300); $("manualOut").textContent = S.m != null ? Math.round(S.m) : "--";
+  $("manual").min = Math.ceil(MIN_M); $("manual").max = Math.floor(MAX_M);
+  $("manual").value = Math.round(S.m ?? (MIN_M + MAX_M) / 2); $("manualOut").textContent = S.m != null ? Math.round(S.m) : "--";
   $("manN").setAttribute("aria-pressed", S.dir === "N"); $("manS").setAttribute("aria-pressed", S.dir === "S");
 }
 bus.on("voices", () => { if (!$("settings").hidden) syncSettingsUI(); });
@@ -1116,11 +1154,6 @@ $("kidMode").onchange = e => { settings.kid = e.target.checked; saveSettings(); 
 // Stories for kids (3.1.0): a place's kids text instead of its story, where it has one (narrator.storyOf)
 $("kidStories").onchange = e => { settings.kidStories = e.target.checked; saveSettings(); shownNext = null; queueRender(); };
 // Language (3.1.0): saved, then the app starts again in it; a drive that was running is picked back up after the restart
-document.querySelectorAll("[data-lang-set]").forEach(b => b.onclick = () => {
-  if (b.dataset.langSet === LANG) return;
-  voice.stop();
-  setLang(b.dataset.langSet);
-});
 $("liveOn").onchange = e => { settings.live = e.target.checked; saveSettings(); };
 document.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { settings.theme = b.dataset.themeSet; saveSettings(); applyTheme(); syncSettingsUI(); });
 chipRow($("narrChips"), settings.cats, saveSettings);
@@ -1131,7 +1164,7 @@ $("manual").oninput = e => {
   $("manualOut").textContent = e.target.value;
   setPosition(+e.target.value, { jumped: true });
 };
-const setDir = d => { S.dir = d; store.set("dir", d); resetTrip(); shownNext = null; syncSettingsUI(); setPosition(S.m ?? (d === "N" ? 0 : MAX_M), { jumped: true }); };
+const setDir = d => { S.dir = d; store.set("dir", d); resetTrip(); shownNext = null; syncSettingsUI(); setPosition(S.m ?? (d === "N" ? MIN_M : MAX_M), { jumped: true }); };
 $("manN").onclick = () => setDir("N"); $("manS").onclick = () => setDir("S");
 $("resetPassport").onclick = () => { $("resetConfirm").hidden = false; };
 $("resetNo").onclick = () => { $("resetConfirm").hidden = true; };
@@ -1143,16 +1176,16 @@ $("dataVersion").textContent = t("main.data_version_version", { version: data.D.
 // Settings > About: the app's own version (3.0.1), and in the iPhone app a Rate row that opens the App Store's review
 // page when tapped (Apple's way for a button; the automatic ask is review.js, through Apple's own prompt).
 export const APP_VERSION = "3.1.7";
-$("appVersion").textContent = t("main.i_5_buddy_app_version_x1", { APP_VERSION, x1: native.NATIVE ? t("main.for_iphone") : "" });
+$("appVersion").textContent = t("main.vegas_buddy_app_version_x1", { APP_VERSION, x1: native.NATIVE ? t("main.for_iphone") : "" });
 if (native.NATIVE) {
-  const a = el("a", "secondary rate-open", t("main.rate_i_5_buddy"));
+  const a = el("a", "secondary rate-open", t("main.rate_vegas_buddy"));
   a.href = "https://apps.apple.com/app/id6834991531?action=write-review"; a.target = "_blank"; a.rel = "noopener";
   $("rateRow").append(a, el("small", "hint", t("main.a_rating_in_the_app_store_helps_other")));
   $("rateRow").hidden = false;
 }
 
 /* ---------- install, and the iPhone app ---------- */
-// Chrome and Edge offer to install the app with a beforeinstallprompt event; index.html keeps it in window.__i5Install
+// Chrome and Edge offer to install the app with a beforeinstallprompt event; index.html keeps it in window.__vbInstall
 // (it can come before this module runs). While there is one, an Install app button shows in the welcome card and in
 // Settings. iPhone and iPad have no such offer: there the welcome card offers the iPhone app instead (below), and
 // Settings says how to add the page to the Home Screen (in an app's own browser, such as Instagram's, Share has no Add
@@ -1204,7 +1237,7 @@ function updateInstall() {
     return;
   }
   const installed = installedHere || runningInstalled();
-  const offer = installed ? null : window.__i5Install || null;
+  const offer = installed ? null : window.__vbInstall || null;
   const busy = asking && !installed;
   const iphone = onIOS(), ios = !installed && iphone, inApp = ios && inAppBrowser();
   updateAppRow(iphone);
@@ -1241,20 +1274,20 @@ function updateInstall() {
   }
 }
 async function installApp() {
-  const offer = window.__i5Install;
+  const offer = window.__vbInstall;
   if (!offer || asking) return;
-  window.__i5Install = null; // each offer opens the browser's install dialog once
+  window.__vbInstall = null; // each offer opens the browser's install dialog once
   asking = true; updateInstall(); // the button stays (busy) while the dialog is open, so the focus stays on it
   try {
     await offer.prompt();
     if ((await offer.userChoice)?.outcome === "accepted") installedHere = true;
   } catch {}
   asking = false;
-  updateInstall(); // if they said no, the browser may offer again later (i5:install)
+  updateInstall(); // if they said no, the browser may offer again later (vb:install)
 }
 $("installApp").onclick = installApp;
-addEventListener("i5:install", updateInstall);
-addEventListener("appinstalled", () => { installedHere = true; window.__i5Install = null; updateInstall(); toast(t("main.i_5_buddy_is_installed")); });
+addEventListener("vb:install", updateInstall);
+addEventListener("appinstalled", () => { installedHere = true; window.__vbInstall = null; updateInstall(); toast(t("main.vegas_buddy_is_installed")); });
 for (const m of APP_MODES) { try { matchMedia(`(display-mode: ${m})`).addEventListener("change", updateInstall); } catch {} }
 updateInstall();
 
@@ -1275,7 +1308,7 @@ $("savePhotos").onclick = async () => {
 async function savePhotos(urls, onProgress) {
   let done = 0, ok = 0, failed = 0;
   try {
-    const cache = await caches.open("i5b-photos");
+    const cache = await caches.open("vgb-photos");
     for (let i = 0; i < urls.length; i += 8) {
       await Promise.all(urls.slice(i, i + 8).map(async u => {
         try {
@@ -1344,8 +1377,8 @@ if (native.NATIVE) { // the iPhone app carries every file, photos and the voice 
 // need voice commands (speech recognition, and not turned off in the iPhone app: the same test as listen.js init).
 const NEW_ID = "3.0.7-ask-buddy";
 export const WHATS_NEW = {
-  title: t("main.new_in_i_5_buddy_3_0_7_ask_about_the"),
-  titleNoMic: t("main.new_in_i_5_buddy_3_0_7_calmer"),
+  title: t("main.new_in_vegas_buddy_3_0_7_ask_about_the"),
+  titleNoMic: t("main.new_in_vegas_buddy_3_0_7_calmer"),
   ask: t("main.ask_about_the_places_you_pass_tap_the"),
   items: [
     t("main.calmer_turn_by_turn_directions"),
@@ -1442,7 +1475,7 @@ export const api = {
   ui: { $, el, toast, go, openSheet, closeSheet, photo, placeSheet, queueRender },
   setPosition, setMode, startDemo, startGps, stopAll,
 };
-window.I5BUDDY = { api, locate: geo.locate, coordAt: geo.coordAt, i18n }; // for tools/test.html, the E2E harness and tools/voice/units.html (i18n: t() in this page's language)
+window.VBUDDY = { api, locate: geo.locate, coordAt: geo.coordAt, i18n }; // for tools/test.html, the E2E harness and tools/voice/units.html (i18n: t() in this page's language)
 
 /* ---------- a drive cut off by a restart (3.0.1) ---------- */
 // The page reloading (a discarded tab, iOS restarting the app's web view, Reload for an update) used to end the drive
@@ -1454,7 +1487,7 @@ window.I5BUDDY = { api, locate: geo.locate, coordAt: geo.coordAt, i18n }; // for
   if (!(Date.now() - d.t < RESUME_MS) || S.m == null) { store.del("drive"); return; }
   S.resumable = true;
   $("startGps").textContent = t("main.resume_drive");
-  showNotice("resume", { title: t("main.pick_up_where_you_left_off"), text: t("main.your_drive_stopped_when_i_5_buddy"), acts: [] });
+  showNotice("resume", { title: t("main.pick_up_where_you_left_off"), text: t("main.your_drive_stopped_when_vegas_buddy"), acts: [] });
   autoResume();
 })();
 // 3.0.6: when location is already allowed, GPS picks the drive back up by itself after a restart instead of sitting at
@@ -1472,8 +1505,8 @@ async function autoResume() {
 applyTheme();
 render();
 // The first screen is drawn: the launch screen (index.html) fades away. It also leaves by itself after 1.5 s.
-requestAnimationFrame(() => { try { window.__i5Ready && window.__i5Ready(); } catch {} });
-for (const name of ["live", "map", "play", "trip", "listen", "roadahead", "feedback", "share", "ride", "missions", "nav", "review"]) {
+requestAnimationFrame(() => { try { window.__vbReady && window.__vbReady(); } catch {} });
+for (const name of ["live", "map", "play", "trip", "listen", "roadahead", "feedback", "share", "ride", "nav", "review"]) {
   import(`./${name}.js`).then(mod => {
     try { mod.init(api); } catch (e) { console.error(`[${name}] init failed`, e); }
   }).catch(e => console.warn(`[${name}] not loaded`, e?.message || e));

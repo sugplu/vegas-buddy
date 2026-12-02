@@ -1,16 +1,22 @@
-// Read-only road data (window.I5DATA from data/i5.js) plus helpers about the road.
-// "m" everywhere = corridor mile: miles from the Mexico border along I-5 (0 to MAX_M).
-// The app covers the states in D.scope (California only since 2026-11-11: MAX_M is about 797, the Oregon line);
-// the code still handles more states if tools/build.py is told to include them.
+// Read-only road data (window.ROADDATA from data/road.js) plus helpers about the road.
+// "m" everywhere = corridor mile along northbound I-15. In California it is the exit number (California's exit
+// numbers count from the south end of Route 15 at I-5, so I-15 itself, which begins at I-8, starts near mile 6:
+// MIN_M); in Nevada it is the mile of the state line plus the Nevada exit number. The road runs MIN_M to MAX_M.
+// The app covers the states in D.scope; code reads the road from here and never hard-codes its ends or length.
 import { t, localizeData } from "./i18n.js";
-export const D = window.I5DATA;
-// Spanish (3.1.0): the Spanish names and stories of data/i5.es.js laid over the road data, before anything reads it
-// (js/i18n.js; nothing changes in English). Each changed item keeps its English in `en`.
+export const D = window.ROADDATA;
 localizeData(D);
 export const MAX_M = D.states[D.states.length - 1].to;
+/** The road's first corridor mile (the line's first point): not 0 on I-15. */
+export const MIN_M = Number.isFinite(D.start) ? D.start : (D.route && D.route.length ? D.route[0][0] : 0);
+/** How long the covered road is, in miles. */
+export const LEN_M = MAX_M - MIN_M;
+/** Where other freeways bring drivers onto the road (the Los Angeles area joins I-15 between Corona and Devore):
+    [{name, short, m, st, ref}], south to north. */
+export const JOINS = Array.isArray(D.joins) ? D.joins : [];
 export const SCOPE = D.scope || D.states.map(s => s.id);
-/** What lies past each end of the covered road: ENDS.N.short = "Oregon", ENDS.N.long = "the Oregon line". */
-export const ENDS = D.ends || { S: { short: "Mexico", long: "the Mexico border" }, N: { short: "Canada", long: "the Canadian border" } };
+/** What lies at each end of the covered road: ENDS.N.short = "Las Vegas", ENDS.N.long = "downtown Las Vegas". */
+export const ENDS = D.ends || { S: { short: "the south end", long: "the south end of the road" }, N: { short: "the north end", long: "the north end of the road" } };
 export const PLACES = [...D.places].sort((a, b) => a.m - b.m);
 export const ZONES = D.zones;
 export const TRIVIA = D.trivia;
@@ -27,10 +33,8 @@ export const DISTRICTS = D.districts;  // Caltrans districts [{d, from, to}]
 export const ELEV = D.elev;            // feet at each whole corridor mile
 export const OUTLINE = D.outline;      // [{st, pts: [[lat, lon], ...]}]
 export const ROUTE = D.route;          // [[m, lat, lon], ...]
-/** The 21 California missions in founding order: [{n, id, name, name_es, lat, lon, founded, founder, people, status,
-    site, hours, wiki, text, more, visit, src, src2}] (empty with data built before 2.6.0). Places on I-5 that lead to
-    one carry `mission: n`. */
-export const MISSIONS = Array.isArray(D.missions) ? D.missions : [];
+/** The engine's missions list (I-5 Buddy's California missions). Vegas Buddy has none: always empty. */
+export const MISSIONS = [];
 
 export const CATS = { farm: t("data.orchards_farms"), hist: t("data.history"), nature: t("data.land_water"), town: t("data.towns"), stop: t("data.good_stops"), odd: t("data.oddities") };
 export const CAT_ICON = { farm: "🌱", hist: "🏛", nature: "⛰", town: "🏘", stop: "☕", odd: "✨" };
@@ -38,23 +42,17 @@ export const CAT_ICON = { farm: "🌱", hist: "🏛", nature: "⛰", town: "🏘
 // Regions for the passport. They follow the road, not county lines. Miles count from the start of each
 // state's own exit numbers (null = to the end of that state); only states in the data are used.
 const REGION_LIST = [
-  ["sd", t("data.san_diego_orange_county"), "CA", 0, 130],
-  ["la", t("data.los_angeles_the_grapevine"), "CA", 130, 215],
-  ["ws", t("data.the_westside"), "CA", 215, 460],
-  ["dc", t("data.delta_capital"), "CA", 460, 560],
-  ["sv", t("data.sacramento_valley"), "CA", 560, 665],
-  ["sh", t("data.shasta_country"), "CA", 665, null],
-  ["rv", t("data.siskiyous_rogue_valley"), "OR", 0, 100],
-  ["um", t("data.umpqua_the_calapooyas"), "OR", 100, 200],
-  ["wv", t("data.willamette_valley"), "OR", 200, null],
-  ["sw", t("data.southwest_washington"), "WA", 0, 100],
-  ["ps", t("data.puget_sound"), "WA", 100, 190],
-  ["ns", t("data.north_sound_skagit"), "WA", 190, null],
+  ["sd", t("data.region_sd"), "CA", 0, 54],
+  ["ie", t("data.region_ie"), "CA", 54, 123],
+  ["hd", t("data.region_hd"), "CA", 123, 184],
+  ["mj", t("data.region_mj"), "CA", 184, null],
+  ["lv", t("data.region_lv"), "NV", 0, null],
 ];
 export const REGIONS = REGION_LIST.filter(r => STATES.some(s => s.id === r[2])).map(([id, name, st, a, b]) => {
   const s = STATES.find(x => x.id === st);
   return { id, name, st, from: s.from + a, to: b == null ? s.to : Math.min(s.from + b, s.to) };
 });
+REGIONS[0].from = Math.min(REGIONS[0].from, MIN_M);
 REGIONS[REGIONS.length - 1].to = MAX_M + 0.01;  // the last region runs to the very end of the road
 
 const byId = new Map(PLACES.map(p => [p.id, p]));

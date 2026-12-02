@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""I-5 Buddy GPS bank: turn scenario specs into fixtures.
+"""Vegas Buddy GPS bank: turn scenario specs into fixtures.
 
     python3 tools/gps_expand.py            reads tools/fixtures/gps/specs/*.json, writes tools/fixtures/gps/<name>.json
                                            and tools/fixtures/gps/index.json (the list tools/gps-bank.js runs)

@@ -1,4 +1,4 @@
-// Position along I-5: snap a GPS fix to the corridor line and read off the corridor mile.
+// Position along I-15: snap a GPS fix to the corridor line and read off the corridor mile.
 import { ROUTE } from "./data.js";
 
 const CELL = 0.1; // degrees
@@ -25,7 +25,7 @@ function segInfo(i, lat, lon) {
 }
 
 /**
- * Nearest point on I-5. Returns {m, dist (miles from the line), bearing (northbound direction there)}.
+ * Nearest point on I-15. Returns {m, dist (miles from the line), bearing (northbound direction there)}.
  * hint: previous corridor mile; when two stretches of road are equally close (switchbacks), prefer the one near the hint.
  */
 export function locate(lat, lon, hint = null) {
@@ -59,14 +59,14 @@ export function coordAt(m) {
   return [a0 + t * (a1 - a0), o0 + t * (o1 - o0)];
 }
 
-/** Compass bearing of northbound I-5 at mile m. */
+/** Compass bearing of northbound I-15 at mile m. */
 export function bearingAt(m) {
   const [a0, o0] = coordAt(Math.max(0, m - 0.3)), [a1, o1] = coordAt(m + 0.3);
   const kx = Math.cos(a0 * Math.PI / 180);
   return (Math.atan2((o1 - o0) * kx, a1 - a0) * 180 / Math.PI + 360) % 360;
 }
 
-/** Direction of travel from a GPS heading: "N" if heading roughly matches northbound I-5 there, "S" if opposite. */
+/** Direction of travel from a GPS heading: "N" if heading roughly matches northbound I-15 there, "S" if opposite. */
 export function dirFromHeading(heading, m) {
   if (heading == null || isNaN(heading) || m == null) return null;
   const diff = Math.abs(((heading - bearingAt(m)) % 360 + 540) % 360 - 180); // 0..180

@@ -1,4 +1,4 @@
-// I-5 Buddy GPS bank: runs the fixtures in tools/fixtures/gps/ (made by tools/gps_expand.py from the specs next to them)
+// Vegas Buddy GPS bank: runs the fixtures in tools/fixtures/gps/ (made by tools/gps_expand.py from the specs next to them)
 // against the real app, each in its own hidden iframe, on simulated time (tools/simclock.js), silently.
 //
 // window.runGpsBank({ base: "fixtures/gps/", onResult(fx, res) }) -> [{name, family, pass, known, lines: [...]}]
@@ -11,7 +11,7 @@
 // A checkpoint state can ask (every key optional; all must hold):
 //   mode: "off"|"gps"|"demo"           off_route: bool              mile: [mile, tolerance]    mile_null: true
 //   dir: "N"|"S"                       dir_sure: bool               stale: bool (GPS signal lost)
-//   pill: "GPS"|"GPS?"|"OFF I-5"|"THE END"|"OFF"|"NAV"             start_button: "Start GPS"|"Resume drive"
+//   pill: "GPS"|"GPS?"|"OFF I-15"|"THE END"|"OFF"|"NAV"             start_button: "Start GPS"|"Resume drive"
 //   notices_include: [keys]            notices_exclude: [keys]      (keys: denied, precise, resume, demo-done, trip-saved)
 //   status_re / card_re / card_not_re: case-insensitive regex on #statusText / #nextCard
 //   said_re: [regex]                   something said since the last checkpoint matches each      (said = asked of voice.say)
@@ -39,12 +39,12 @@
   /** Wire a freshly booted app window: a fake GPS, quiet settings, the say() log. */
   async function wire(frame, ctx, n, resumeMode) {
     const win = frame.contentWindow;
-    for (let i = 0; i < 400 && !(win.__simBootN === n && win.I5BUDDY); i++) await realSleep(25);
-    if (!(win.__simBootN === n && win.I5BUDDY)) throw new Error("the app did not start");
-    const api = win.I5BUDDY.api;
-    win.__i5Errors = [];
-    win.addEventListener("error", e => win.__i5Errors.push(String(e.message)));
-    win.addEventListener("unhandledrejection", e => win.__i5Errors.push("rejection: " + String(e.reason && e.reason.message || e.reason)));
+    for (let i = 0; i < 400 && !(win.__simBootN === n && win.VBUDDY); i++) await realSleep(25);
+    if (!(win.__simBootN === n && win.VBUDDY)) throw new Error("the app did not start");
+    const api = win.VBUDDY.api;
+    win.__vbErrors = [];
+    win.addEventListener("error", e => win.__vbErrors.push(String(e.message)));
+    win.addEventListener("unhandledrejection", e => win.__vbErrors.push("rejection: " + String(e.reason && e.reason.message || e.reason)));
     const clk = window.I5Sim.last.clk;
     ctx.clk = clk; ctx.win = win; ctx.api = api;
     ctx.t0 = ctx.t0 == null ? clk.now : ctx.t0;
@@ -69,7 +69,7 @@
     };
     if (ctx.geo) { G.denied = ctx.geo.denied; }
     ctx.geo = G;
-    win.__I5_FAKE_GEO__ = G;
+    win.__VB_FAKE_GEO__ = G;
     await clk.advance(resumeMode === "auto" ? 2500 : 600); // module start-up timers (main.js autoResume waits 1.5 s)
   }
 
@@ -152,7 +152,7 @@
         }
       }
       await ctx.clk.advance(Math.max(0, (fx.end_t || 0) * 1000 - (ctx.clk.now - ctx.t0)));
-      const errs = ctx.win.__i5Errors || [];
+      const errs = ctx.win.__vbErrors || [];
       if (errs.length) { res.pass = false; res.lines.push("script errors: " + errs.slice(0, 2).join(" | ")); }
     } catch (e) {
       res.pass = false;

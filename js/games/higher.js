@@ -1,7 +1,7 @@
 // Higher or Lower: a streak game built only from numbers already in the app's data.
-//   Elevation        ELEV at a landmark's corridor mile ("how high is I-5 near here")
+//   Elevation        ELEV at a landmark's corridor mile ("how high is I-15 near here")
 //   Road order       corridor miles of landmarks (which is farther north)
-//   Distance         miles apart on I-5 between two cities in DESTS
+//   Distance         miles apart on I-15 between two cities in DESTS
 //   Missions         the founding year of each of the 21 missions (MISSIONS.founded)
 // Store key "higher": {best, bests: {mode: n}, mode, games}.
 // A pair is never a tie and never so close that the answer is a coin flip (see OK below).
@@ -9,7 +9,7 @@
 import { t } from "../i18n.js";
 import * as i18n from "../i18n.js";
 const MODES = [["mix", t("games.higher.mix")], ["elev", t("games.higher.elevation")], ["north", t("games.higher.road_order")], ["dist", t("games.higher.distance")], ["mission", t("games.higher.missions")]];
-const CAT_LABEL = { elev: t("games.higher.i_5_near"), north: t("games.higher.on_i_5"), dist: t("games.higher.between"), mission: t("games.higher.founded") };
+const CAT_LABEL = { elev: t("games.higher.i_5_near"), north: t("games.higher.on_i_15"), dist: t("games.higher.between"), mission: t("games.higher.founded") };
 const OK = {   // the smallest difference that makes a fair question
   elev: (a, b) => Math.abs(a.v - b.v) >= 60 && Math.abs(a.m - b.m) >= 6,
   north: (a, b) => Math.abs(a.v - b.v) >= 8,
@@ -67,7 +67,7 @@ export function create(ctx) {
       const a = pick(d), b = pick(d);
       if (a.name === b.name || Math.abs(a.m - b.m) < 10) continue;
       const lo = a.m < b.m ? a : b, hi = a.m < b.m ? b : a;
-      return { cat: "dist", id: `${lo.name}|${hi.name}`, key: `${lo.name}|${hi.name}`, name: i18n.t("games.higher.name_to_name2", { name: lo.name, name2: hi.name }), m: Math.round(hi.m - lo.m), v: Math.round(hi.m - lo.m), sub: i18n.t("games.higher.along_i_5"), pair: [lo.name, hi.name] };
+      return { cat: "dist", id: `${lo.name}|${hi.name}`, key: `${lo.name}|${hi.name}`, name: i18n.t("games.higher.name_to_name2", { name: lo.name, name2: hi.name }), m: Math.round(hi.m - lo.m), v: Math.round(hi.m - lo.m), sub: i18n.t("games.higher.along_i_15"), pair: [lo.name, hi.name] };
     }
     return null;
   }
@@ -83,7 +83,7 @@ export function create(ctx) {
   const unitOf = it => (it.cat === "elev" ? t("games.higher.feet_about") : it.cat === "north" ? t("games.higher.from_the_mexico_border") : it.cat === "dist" ? t("games.higher.miles_apart") : t("games.higher.year_founded"));
   const andName = it => (it.pair ? it.pair.join(t("games.higher.and")) : it.name);
   const askOf = (a, b) => ({
-    elev: [t("games.higher.is_i_5_higher_or_lower_near_name_than", { name: b.name, name2: a.name }), t("games.higher.higher"), t("games.higher.lower")],
+    elev: [t("games.higher.is_i_15_higher_or_lower_near_name_than", { name: b.name, name2: a.name }), t("games.higher.higher"), t("games.higher.lower")],
     north: [t("games.higher.is_name_farther_north_or_farther_south", { name: b.name, name2: a.name }), t("games.higher.farther_north"), t("games.higher.farther_south")],
     dist: [t("games.higher.are_b_farther_apart_or_closer_together", { b: andName(b), a: andName(a) }), t("games.higher.farther_apart"), t("games.higher.closer_together")],
     mission: [t("games.higher.was_name_founded_later_or_earlier_than", { name: b.name, name2: a.name }), t("games.higher.later"), t("games.higher.earlier")],
@@ -92,9 +92,9 @@ export function create(ctx) {
   const fullSentence = (c, b) => {
     const up = b.v > c.v;
     switch (b.cat) {
-      case "elev": return t("games.higher.near_name_i_5_is_about_v_feet_up_x1", { name: b.name, v: thousands(b.v), x1: up ? t("games.higher.higher_2") : t("games.higher.lower_2"), name2: c.name });
+      case "elev": return t("games.higher.near_name_i_15_is_about_v_feet_up_x1", { name: b.name, v: thousands(b.v), x1: up ? t("games.higher.higher_2") : t("games.higher.lower_2"), name2: c.name });
       case "north": return t("games.higher.name_is_at_mile_v_x1_than_name2", { name: b.name, v: thousands(b.v), x1: up ? t("games.higher.farther_north_2") : t("games.higher.farther_south_2"), name2: c.name });
-      case "dist": return t("games.higher.name_is_v_miles_on_i_5_x1_than_name2", { name: b.name, v: thousands(b.v), x1: up ? t("games.higher.longer") : t("games.higher.shorter"), name2: c.name });
+      case "dist": return t("games.higher.name_is_v_miles_on_i_15_x1_than_name2", { name: b.name, v: thousands(b.v), x1: up ? t("games.higher.longer") : t("games.higher.shorter"), name2: c.name });
       default: return t("games.higher.name_was_founded_in_v_x1_than_name2", { name: b.name, v: b.v, x1: up ? t("games.higher.later_2") : t("games.higher.earlier_2"), name2: c.name });
     }
   };

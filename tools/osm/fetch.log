@@ -1,0 +1,36 @@
+  retry 1: # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry your request using exponential backoff: wait a
+got  osm/poi-ca.json (1036 KB)
+  retry 1: # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry your request using exponential backoff: wait a
+  retry 2: <html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.30.7</center>
+</body>
+</html>
+  retry 3: <?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:
+got  osm/poi-nv.json (515 KB)
+have live/cctv-08.json
+have live/cms-08.json
+have live/cc-08.json
+have live/cctv-11.json
+have live/cms-11.json
+have live/cc-11.json
+have geo/states.geojson

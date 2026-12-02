@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>trip module tests</title>
 <!--
-  Trip module test page. Loads the real app in a phone-sized iframe and drives it through I5BUDDY.api.
+  Trip module test page. Loads the real app in a phone-sized iframe and drives it through VBUDDY.api.
   ?s=<scenario>  drive-none | drive-nopos | drive-dest | drive-behind | drive-party | drive-done | sheet | settings |
                  passport | passport-empty | passport-filter | share | share-fit (the share sheet at 8 phone sizes, then open) |
                  demo-live (the app's real demo drive and voice) |
@@ -18,7 +18,7 @@
                  that need more than one state
   &theme=dark|light   &y=<scroll px inside the app>   &w=<iframe width, default 430>   &h=<iframe height, default 932>
   Screenshot: Chrome --headless=new --window-size=460,960 --virtual-time-budget=8000 --screenshot=... "<this page>?s=passport"
-  The page clears the app's "i5b:" storage first, runs a fake clock (api.trip.setClock) and stubs speech, except in demo-live.
+  The page clears the app's "vgb:" storage first, runs a fake clock (api.trip.setClock) and stubs speech, except in demo-live.
 -->
 <style>
   html,body{margin:0;background:#3a3f3c;color:#e8ece9;font:12px/1.45 ui-monospace,Menlo,monospace}
@@ -31,7 +31,7 @@
 </style>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy under test"></iframe>
+<iframe id="f" title="Vegas Buddy under test"></iframe>
 <pre id="log"></pre>
 <img id="card" alt="share card">
 <script type="module">
@@ -62,8 +62,8 @@ function log(line, fail) {
 }
 
 // fresh state for every run (the iframe shares this origin's localStorage)
-for (const k of Object.keys(localStorage)) if (k.startsWith("i5b:")) localStorage.removeItem(k);
-localStorage.setItem("i5b:settings", JSON.stringify({ theme, narr: false, chime: false, zoneNarr: false, live: false }));
+for (const k of Object.keys(localStorage)) if (k.startsWith("vgb:")) localStorage.removeItem(k);
+localStorage.setItem("vgb:settings", JSON.stringify({ theme, narr: false, chime: false, zoneNarr: false, live: false }));
 
 let T = new Date(2026, 10, 3, 6, 5).getTime(); // the fake clock: Nov 3 2026, 6:05 am
 let W, api, doc;
@@ -87,9 +87,9 @@ async function boot() {
   if (W) W.location.reload(); else frame.src = "../index.html?silent=1";
   await loaded;
   W = frame.contentWindow; doc = frame.contentDocument;
-  for (let i = 0; i < 200 && !(W.I5BUDDY && W.I5BUDDY.api && W.I5BUDDY.api.trip); i++) await sleep(50);
-  if (!(W.I5BUDDY && W.I5BUDDY.api)) throw new Error(`app did not boot (readyState ${doc.readyState})`);
-  api = W.I5BUDDY.api;
+  for (let i = 0; i < 200 && !(W.VBUDDY && W.VBUDDY.api && W.VBUDDY.api.trip); i++) await sleep(50);
+  if (!(W.VBUDDY && W.VBUDDY.api)) throw new Error(`app did not boot (readyState ${doc.readyState})`);
+  api = W.VBUDDY.api;
   if (!api.trip) throw new Error("trip module did not load");
   api.trip.setClock(() => T);
   api.settings.theme = theme;
@@ -134,17 +134,17 @@ function drive(from, to, { mph = 62, step = 0.4 } = {}) {
 }
 function gpsTrip(from, to, opts) { api.setMode("gps"); drive(from, to, opts); }
 function endTrip() { api.stopAll(); }
-/** A fake GPS (main.js reads window.__I5_FAKE_GEO__), so fixes go through the app's own pipeline: jump detection,
+/** A fake GPS (main.js reads window.__VB_FAKE_GEO__), so fixes go through the app's own pipeline: jump detection,
     direction votes, off-route and end-of-road handling, then the "pos" event. Returns fix(m): one GPS fix at corridor
     mile m, stamped with the fake clock; fix.at(lat, lon) is a fix anywhere (off the road, past the Oregon line). */
 function fakeGps() {
   let cb = null;
-  W.__I5_FAKE_GEO__ = { watchPosition(okFn) { cb = okFn; return 7; }, clearWatch() { cb = null; } };
+  W.__VB_FAKE_GEO__ = { watchPosition(okFn) { cb = okFn; return 7; }, clearWatch() { cb = null; } };
   api.startGps();
   const at = (lat, lon, mph = 62) => {
     if (cb) cb({ coords: { latitude: lat, longitude: lon, accuracy: 8, speed: mph / 2.23694, heading: null }, timestamp: T });
   };
-  const fix = (m, mph = 62) => { const [lat, lon] = W.I5BUDDY.coordAt(m); at(lat, lon, mph); };
+  const fix = (m, mph = 62) => { const [lat, lon] = W.VBUDDY.coordAt(m); at(lat, lon, mph); };
   fix.at = at;
   return fix;
 }
@@ -364,7 +364,7 @@ async function auto() {
 
   // the road in the data: California only since 2026-11-11, Mexico to the Oregon line (data.ENDS, data.STATES)
   const ENDS = api.data.ENDS, MAXM = api.data.MAX_M, STS = api.data.STATES, oneState = STS.length === 1;
-  const endToEnd = `${ENDS.S.short} to ${ENDS.N.short}`, roadName = oneState ? `I-5 in ${STS[0].name}` : "I-5";
+  const endToEnd = `${ENDS.S.short} to ${ENDS.N.short}`, roadName = oneState ? `I-15 in ${STS[0].name}` : "I-15";
   api.ui.go("passport"); await nextFrame();
   const since0 = (doc.querySelector("#view-passport .pp-since") || {}).textContent || "";
   ok(since0 === `${endToEnd}, one stamp at a time`, `a new passport reads "${since0}"`);
@@ -437,7 +437,7 @@ async function auto() {
     const gps = fakeGps();
     for (let m = MAXM - 10; m <= MAXM - 0.2; m += 0.4) { T += 0.4 / 62 * 3.6e6; gps(m); }
     const atLine = api.trip.current().miles;
-    const [elat, elon] = W.I5BUDDY.coordAt(MAXM);
+    const [elat, elon] = W.VBUDDY.coordAt(MAXM);
     for (let k = 1; k <= 8; k++) { T += 80e3; gps.at(elat + k * 0.02, elon + k * 0.002); }   // about 1.4 miles a fix, on north into Oregon
     await nextFrame(); await sleep(300);
     const status = doc.getElementById("statusText").textContent, pill = doc.getElementById("statusPill").textContent;
@@ -446,12 +446,12 @@ async function auto() {
     const bye = said.filter(s => s.text.includes(ENDS.N.long) && /end of the road/i.test(s.text));
     ok(bye.length === 1, `...and says goodbye once: ${bye.map(s => `"${s.text}"`).join(" / ") || "nothing"}`);
     ok(api.trip.current().states.join() === STS[0].id && !badges()["state-line"], `...this trip is still in one state (${api.trip.current().states.join()}), and no badge for leaving it`);
-    T += 5 * 60e3; gps(MAXM - 0.5);                            // turned around: back on I-5 at the line, then south
+    T += 5 * 60e3; gps(MAXM - 0.5);                            // turned around: back on I-15 at the line, then south
     for (let m = MAXM - 1; m >= MAXM - 6.01; m -= 0.5) { T += 0.5 / 62 * 3.6e6; gps(m); }
     const back = api.trip.current().miles - atLine;
-    ok(!api.S.offRoute && Math.abs(back - 5.5) < 0.6, `back on I-5 heading south: the trip goes on, the detour into Oregon counts nothing (+${back.toFixed(2)} mi, want about 5.5)`);
+    ok(!api.S.offRoute && Math.abs(back - 5.5) < 0.6, `back on I-15 heading south: the trip goes on, the detour into Oregon counts nothing (+${back.toFixed(2)} mi, want about 5.5)`);
     endTrip();
-    delete W.__I5_FAKE_GEO__;
+    delete W.__VB_FAKE_GEO__;
     api.settings.narr = false;
   }
 
@@ -512,7 +512,7 @@ async function auto() {
   fix(472.6); T += 5 * 60e3; fix(478.5);
   ok(!said.some(s => /We made it/.test(s.text)) && !api.trip.current().arrived, "leaving the destination during a gap is not an arrival");
   endTrip();
-  delete W.__I5_FAKE_GEO__;
+  delete W.__VB_FAKE_GEO__;
   api.settings.narr = false;
 
   // wrong direction
@@ -617,7 +617,7 @@ async function auto() {
 
   // summary text and the card
   const text = api.trip.summary("all");
-  ok(/miles driven/.test(text) && text.includes("https://i5.dominares.org/"), "summary text has numbers and the app URL (i5.dominares.org)");
+  ok(/miles driven/.test(text) && text.includes("https://vegas.dominares.org/"), "summary text has numbers and the app URL (vegas.dominares.org)");
   ok(!/—/.test(text) && !/!/.test(text), "summary has no em dash and no exclamation mark");
   // 3.0.7: a headline from data.POSTCARDS starts the summary, the same one every time for the same card
   {
@@ -633,7 +633,7 @@ async function auto() {
   const ct = await cardTexts(W, () => api.trip.card("all"));
   ok(ct.whole.includes(endToEnd) && (!oneState || (ct.spaced.includes((ENDS.S.short + STS[0].name + ENDS.N.short).toUpperCase()) && !/canada/i.test(ct.all))),
     `the all-time card is titled "${endToEnd}", its road labelled ${oneState ? "by its ends" : "by state"} (${ct.spaced.filter(s => /^[A-Z]{4,}$/.test(s)).join(" | ")})`);
-  ok(ct.whole.includes("https://i5.dominares.org/"), "the card's footer prints the app's address, https://i5.dominares.org/");
+  ok(ct.whole.includes("https://vegas.dominares.org/"), "the card's footer prints the app's address, https://vegas.dominares.org/");
 
   // the share sheet: the card preview at once, then a share/save button once the PNG is made
   api.trip.share("all");
@@ -809,13 +809,13 @@ async function auto() {
       `old version: no stamp tiles for places that are gone (${pv.querySelectorAll(".pp-stamp.got").length} stamped tile)`);
     const seen = el => [...el.childNodes].filter(n => !(n.classList && n.classList.contains("trip-sr"))).map(n => n.textContent).join("");
     const routes = [...pv.querySelectorAll(".pp-trip .pp-troute")].map(seen);
-    ok(routes.join(" | ") === "On I-5 | Shasta Country", `old version: trips past the Oregon line get no made-up region (${routes.join(" | ")})`);
+    ok(routes.join(" | ") === "On I-15 | Shasta Country", `old version: trips past the Oregon line get no made-up region (${routes.join(" | ")})`);
     const cov = api.trip.coverage(), covTxt = (pv.querySelector(".pp-cov-txt") || {}).textContent || "";
     ok(cov.miles === 17 && cov.of === Math.ceil(MAXM) && covTxt.includes(`17 of ${Math.ceil(MAXM)} miles`) && covTxt.includes(`of ${roadName} driven`),
       `old version: coverage counts this road's miles only (${cov.miles} of ${cov.of}: "${covTxt}")`);
     const lt = await cardTexts(W, () => api.trip.card("trip"));
     const summ = api.trip.summary("trip");
-    ok(!!lt.blob && lt.whole.includes("Interstate 5") && !api.data.REGIONS.some(r => lt.whole.includes(r.name) || summ.includes(r.name)) && /150 miles/.test(summ),
+    ok(!!lt.blob && lt.whole.includes("Interstate 15") && !api.data.REGIONS.some(r => lt.whole.includes(r.name) || summ.includes(r.name)) && /150 miles/.test(summ),
       `old version: a share card for the Washington trip draws, without a California region on it ("${summ.slice(0, 70)}")`);
     api.trip.openDest(); await nextFrame();
     ok(api.S.m <= MAXM + 1 || !doc.querySelector("#tripDestSheet .trip-here"), `old version: "Where to?" doesn't place you at the stale mile ${api.S.m}`);
@@ -855,8 +855,8 @@ async function auto() {
     const wl = wt.badgeList(), wh = id => (wl.find(b => b.id === id) || {}).hint;
     ok(["three-states", "state-line", "summit", "grapevine", "region-rv", "region-ns"].every(id => wh(id)),
       `whole road: Three-state run, State line, Highest point and the Oregon and Washington regions are offered again (${wl.length} badges)`);
-    ok(wh("three-states") === "Drive in California, Oregon and Washington" && wh("border-to-border") === "Drive 95% of I-5, Mexico to Canada" &&
-      wh("summit") === "Cross Siskiyou Summit, 4,310 ft, OR miles 3 to 7" && wh("halfway") === "Cross the middle of I-5, mile 691",
+    ok(wh("three-states") === "Drive in California, Oregon and Washington" && wh("border-to-border") === "Drive 95% of I-15, Mexico to Canada" &&
+      wh("summit") === "Cross Siskiyou Summit, 4,310 ft, OR miles 3 to 7" && wh("halfway") === "Cross the middle of I-15, mile 691",
       `whole road wording: "${wh("three-states")}" · "${wh("border-to-border")}" · "${wh("summit")}" · "${wh("halfway")}"`);
     const driveW = (a, b, step = 0.5) => {
       const dir = b >= a ? "N" : "S";

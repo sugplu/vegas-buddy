@@ -1,4 +1,4 @@
-// I-5 Buddy play module: the Play tab. A picker of game cards, then road bingo, trivia (classic and a speed round), I spy,
+// Vegas Buddy play module: the Play tab. A picker of game cards, then road bingo, trivia (classic and a speed round), I spy,
 // and the games in js/games/: Plate Hunt, Higher or Lower, Where Is This?, Would You Rather, Scavenger Hunt, the Alphabet
 // Game, Cow Count, and the Car Party scoreboard they share. Each of those loads when it is first opened (and is cached
 // for offline play with the rest of the app).
@@ -64,7 +64,7 @@ function roadEnd() {
   const st = Array.isArray(D().STATES) ? D().STATES : [];
   return num(D().MAX_M, num(st.length && st[st.length - 1] ? st[st.length - 1].to : NaN, Infinity));
 }
-/** A position on this road. (A mile saved when the app covered more of I-5, say 1300 in Washington, is none.) */
+/** A position on this road. (A mile saved when the app covered more of I-15, say 1300 in Washington, is none.) */
 const hasPos = () => S().m != null && isFinite(S().m) && S().m >= -1 && S().m <= roadEnd() + 1;
 
 /* ---------- speech: the games never trample the guide ----------
@@ -1171,7 +1171,7 @@ function cheer(o = {}) {
   winEl = h("div", { class: "pl-win" + size, role: "alert", onclick: closeWin },
     confettiEl(o.pieces || 44),
     h("div", { class: "pl-win-sign" },
-      h("div", { class: "pl-win-top" }, logo("pl-win-logo"), h("span", null, o.top || t("play.i_5_buddy"))),
+      h("div", { class: "pl-win-top" }, logo("pl-win-logo"), h("span", null, o.top || t("play.vegas_buddy"))),
       h("b", { class: "pl-win-t" }, title),
       o.sub ? h("span", { class: "pl-win-s" }, o.sub) : null));
   host.append(winEl);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I-5 Buddy: voice tests</title>
+<title>Vegas Buddy: voice tests</title>
 <!--
   The natural voice (3.0): speechUnits and unitKey, and the clip player in js/voice.js driven through
   window.__BUDDY_CLIPTEST__, a fake clip list, fake clips and a fake decoder, so nothing is fetched, decoded or heard.
@@ -20,7 +20,7 @@
 </head>
 <body>
 <h1 id="sum">Running…</h1>
-<iframe id="app" title="I-5 Buddy"></iframe>
+<iframe id="app" title="Vegas Buddy"></iframe>
 <table id="t"></table>
 <script type="module">
 const rows = [];
@@ -54,7 +54,7 @@ row(V.unitKey("Hello there.") === "18affd941f45cb" && V.unitKey("  Hello   there
 // The fake clip list: every unit below has a clip except the one in MISSING; story units are long (20 s each).
 const A = "In about 2 miles, on your right: Kettleman City. Kettleman City is a truck stop town.";
 const B = "This sentence has a clip. This one does not.";
-const C = { text: "In half a mile, turn right onto I-5.", units: ["In half a mile,", "turn right", "onto", "I-5."] };
+const C = { text: "In half a mile, turn right onto I-15.", units: ["In half a mile,", "turn right", "onto", "I-15."] };
 const D = "Story one is long. Story two is long. Story three is long.";
 const E = "Fetching this clip breaks.";
 const MISSING = "This one does not.";
@@ -72,7 +72,7 @@ if (new URLSearchParams(location.search).get("real") === "1") {
   window.__BUDDY_CLIPTEST__ = { played(info) { played.push(info); } };
   const fr = document.getElementById("app");
   fr.src = `../index.html?silent=1&lang=${LANG}`;
-  const api = await (async () => { for (let i = 0; i < 300; i++) { await sleep(100); const a = fr.contentWindow?.I5BUDDY?.api; if (a && a.voice && a.narrator) return a; } return null; })();
+  const api = await (async () => { for (let i = 0; i < 300; i++) { await sleep(100); const a = fr.contentWindow?.VBUDDY?.api; if (a && a.voice && a.narrator) return a; } return null; })();
   for (let i = 0; i < 100 && api && !api.voice.natural(); i++) await sleep(100);
   const VID = LANG === "es" ? "estrella" : "asteria";
   row(!!api && api.voice.natural() && api.voice.id === VID, `the real ${VID} clip list loads`, api ? { id: api.voice.id, ...api.voice.offline.info() } : null);
@@ -82,7 +82,7 @@ if (new URLSearchParams(location.search).get("real") === "1") {
     W.fetch = (u, o) => { try { const s = String(u && u.url || u); if (/\/voice\//.test(s)) fetched.push(s); } catch {} return real(u, o); };
   } catch {}
   if (KIDS) api.settings.kidStories = true;
-  const T = fr.contentWindow.I5BUDDY.i18n.t;
+  const T = fr.contentWindow.VBUDDY.i18n.t;
   const P = api.data.PLACES;
   const pool = KIDS ? P.filter(p => p.kids) : P;
   const picks = ALL ? pool : [pool[10], pool[150], pool[300], pool.find(p => p.detour)].filter(Boolean);
@@ -131,12 +131,12 @@ window.__BUDDY_CLIPTEST__ = {
 
 const fr = document.getElementById("app");
 fr.src = "../index.html?silent=1";
-const api = await (async () => { for (let i = 0; i < 300; i++) { await sleep(100); const a = fr.contentWindow?.I5BUDDY?.api; if (a && a.voice) return a; } return null; })();
+const api = await (async () => { for (let i = 0; i < 300; i++) { await sleep(100); const a = fr.contentWindow?.VBUDDY?.api; if (a && a.voice) return a; } return null; })();
 if (!api) { row(false, "the app started"); finish(); }
 const voice = api.voice;
 await sleep(300);
 
-row(voice.list()[0]?.natural === true && voice.list()[0].voiceURI === "buddy:asteria", "Settings lists I-5 Buddy's natural voice first", voice.list().slice(0, 2).map(v => v.voiceURI));
+row(voice.list()[0]?.natural === true && voice.list()[0].voiceURI === "buddy:asteria", "Settings lists Vegas Buddy's natural voice first", voice.list().slice(0, 2).map(v => v.voiceURI));
 row(voice.natural() === true, "the natural voice is on by default once its clip list is loaded");
 
 // 1. every unit has a clip -> the recording plays, once, with the whole text

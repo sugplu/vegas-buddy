@@ -32,15 +32,15 @@ MIN_CLEAR = 6  # pixels between the map's "you are here" marker and the nearest 
 
 # Runs in every page before its own scripts: a fresh start in the dark theme, narration and live data off.
 PRESET = """try {
-  for (const k of Object.keys(localStorage)) if (k.startsWith("i5b:")) localStorage.removeItem(k);
-  localStorage.setItem("i5b:settings", JSON.stringify({ theme: "dark", narr: false, live: false }));
+  for (const k of Object.keys(localStorage)) if (k.startsWith("vgb:")) localStorage.removeItem(k);
+  localStorage.setItem("vgb:settings", JSON.stringify({ theme: "dark", narr: false, live: false }));
 } catch (e) {}"""
 
 # Sets the scene, waits for photos and fonts, and reports the checks.
 SETUP = """async (mile, way, zoom) => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  for (let i = 0; i < 200 && !(window.I5BUDDY && document.querySelector("#nextCard h2")); i++) await wait(100);
-  const api = window.I5BUDDY.api;
+  for (let i = 0; i < 200 && !(window.VBUDDY && document.querySelector("#nextCard h2")); i++) await wait(100);
+  const api = window.VBUDDY.api;
   api.voice.say = () => Promise.resolve(false);
   api.S.m = mile; api.S.dir = way;
   api.startDemo();

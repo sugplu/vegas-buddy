@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>I-5 Buddy: 3D screenshots</title>
+<title>Vegas Buddy: 3D screenshots</title>
 <!-- Manual screenshots of the 3D map with real tiles (needs the network and WebGL; not in the test suite, which blocks
      outside hosts). Silent: the app runs with ?silent=1.
        chrome --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --mute-audio --disable-audio-output
@@ -14,7 +14,7 @@ const q = new URLSearchParams(location.search), scene = q.get("scene") || "overv
 const fr = document.getElementById("app");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let api = null;
-for (let i = 0; i < 300 && !api; i++) { await sleep(100); api = fr.contentWindow?.I5BUDDY?.api; }
+for (let i = 0; i < 300 && !api; i++) { await sleep(100); api = fr.contentWindow?.VBUDDY?.api; }
 const doc = fr.contentDocument;
 if (q.get("theme") === "light") { api.settings.theme = "light"; api.saveSettings(); doc.documentElement.dataset.theme = "light"; }
 for (const b of doc.querySelectorAll(".welcome button, #welcome button")) { if (/later|close|not now/i.test(b.textContent)) b.click(); }

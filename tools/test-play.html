@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Play module tests</title>
 <!--
-  Test page for js/play.js. Loads the app in a phone-sized iframe and drives it through I5BUDDY.api.
+  Test page for js/play.js. Loads the app in a phone-sized iframe and drives it through VBUDDY.api.
   URL params:
     s      scenario:
              check          logic tests for bingo, trivia, I spy, speech politeness, accessibility (ALL PASS at the end),
@@ -34,9 +34,9 @@
 </style>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy"></iframe>
+<iframe id="f" title="Vegas Buddy"></iframe>
 <pre id="log"></pre>
-<script src="../data/i5.js"></script>
+<script src="../data/road.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
 const SCEN = P.get("s") || "check";
@@ -47,30 +47,30 @@ const logEl = document.getElementById("log");
 function log(...a) { const s = a.join(" "); logEl.textContent += s + "\n"; console.log("PLAYTEST " + s); }
 
 // Fresh state for every run (the app shares this origin's localStorage). Seeded again if the app reloads itself.
-const SPOTS = (window.I5DATA ? I5DATA.places : []).filter(p => p.spot && p.vis).sort((a, b) => a.m - b.m);
+const SPOTS = (window.ROADDATA ? ROADDATA.places : []).filter(p => p.spot && p.vis).sort((a, b) => a.m - b.m);
 const kid = /^(spy-on|spy-quick|spy-live|spy-cards|drive-spot|cluster)/.test(SCEN) || SCEN === "check" || SCEN === "speech";
 const narr = ["check", "speech", "cluster"].includes(SCEN);
 function seed() {
   try { localStorage.clear(); } catch (e) {}
-  localStorage.setItem("i5b:settings", JSON.stringify({ theme: THEME, kid, narr, chime: true }));
+  localStorage.setItem("vgb:settings", JSON.stringify({ theme: THEME, kid, narr, chime: true }));
   if (SCEN === "legacy") {   // what the old app (v1) left behind, plus junk: the module must cope
-    localStorage.setItem("i5b:bingo", JSON.stringify({ cells: ["Oil pumpjack", "Almond orchard", "FREE: I-5 shield"], on: [true, false, true] }));
-    localStorage.setItem("i5b:trivia", JSON.stringify({ right: 3, asked: 5 }));
-    localStorage.setItem("i5b:spy", JSON.stringify({ points: "lots", found: "nope", missed: [1, 2, "x"] }));
-    localStorage.setItem("i5b:playGame", JSON.stringify("chess"));
+    localStorage.setItem("vgb:bingo", JSON.stringify({ cells: ["Oil pumpjack", "Almond orchard", "FREE: I-15 shield"], on: [true, false, true] }));
+    localStorage.setItem("vgb:trivia", JSON.stringify({ right: 3, asked: 5 }));
+    localStorage.setItem("vgb:spy", JSON.stringify({ points: "lots", found: "nope", missed: [1, 2, "x"] }));
+    localStorage.setItem("vgb:playGame", JSON.stringify("chess"));
   }
   if (SCEN.startsWith("spy")) {
     const ids = SPOTS.slice(0, 6).map(p => p.id);
-    localStorage.setItem("i5b:spy", JSON.stringify({ points: 45, found: SCEN === "spy-off" ? [] : ids.slice(0, 4), missed: ids.slice(4, 5) }));
+    localStorage.setItem("vgb:spy", JSON.stringify({ points: 45, found: SCEN === "spy-off" ? [] : ids.slice(0, 4), missed: ids.slice(4, 5) }));
   }
   if (SCEN === "trivia-stale") {   // the reviewer's case: Trivia was the last game, the phone last knew mile 790 (near the Oregon line)
-    localStorage.setItem("i5b:playGame", JSON.stringify("trivia"));
-    localStorage.setItem("i5b:m", "790");
-    localStorage.setItem("i5b:dir", JSON.stringify("N"));
+    localStorage.setItem("vgb:playGame", JSON.stringify("trivia"));
+    localStorage.setItem("vgb:m", "790");
+    localStorage.setItem("vgb:dir", JSON.stringify("N"));
   }
   if (SCEN === "drive-spot-again" || SCEN === "cluster") {   // found on an earlier trip: still gets a card (and points once per trip)
     const shasta = SPOTS.find(p => /mount-shasta/.test(p.id));
-    localStorage.setItem("i5b:spy", JSON.stringify({ points: 120, found: shasta ? [shasta.id] : [], missed: [] }));
+    localStorage.setItem("vgb:spy", JSON.stringify({ points: 120, found: shasta ? [shasta.id] : [], missed: [] }));
   }
 }
 seed();
@@ -132,7 +132,7 @@ const at = (ms, fn) => { const g = runGen; setTimeout(() => { if (g === runGen) 
 // The app registers a service worker, and main.js reloads the page when that worker first takes control. On a fresh
 // browser profile that lands in the middle of a test. Headless virtual time also races ahead of the worker's install,
 // so waiting for it is unreliable. Instead, stub navigator.serviceWorker.register in the app's window as soon as the
-// window exists (main.js runs much later, after data/i5.js and its imports load). If the stub ever misses and the app
+// window exists (main.js runs much later, after data/road.js and its imports load). If the stub ever misses and the app
 // reloads anyway, the scenario runs again on the new page.
 let loads = 0, started = false, synthIn = false;
 function hookServiceWorker() {
@@ -144,8 +144,8 @@ function hookServiceWorker() {
         w.__i5test = true;
         if (w.navigator.serviceWorker) w.navigator.serviceWorker.register = () => new Promise(() => {});
         // errors while the app boots (a failed module fetch only shows up in the capture phase)
-        w.addEventListener("error", e => { if (!w.I5BUDDY && P.get("debug")) log("BOOT ERROR", e.message || (e.target && (e.target.src || e.target.href)) || "?", e.filename || "", e.lineno || ""); }, true);
-        w.addEventListener("unhandledrejection", e => { if (!w.I5BUDDY) log("BOOT ERROR (promise)", String(e.reason && (e.reason.stack || e.reason))); });
+        w.addEventListener("error", e => { if (!w.VBUDDY && P.get("debug")) log("BOOT ERROR", e.message || (e.target && (e.target.src || e.target.href)) || "?", e.filename || "", e.lineno || ""); }, true);
+        w.addEventListener("unhandledrejection", e => { if (!w.VBUDDY) log("BOOT ERROR (promise)", String(e.reason && (e.reason.stack || e.reason))); });
         if (P.get("debug")) log("service worker stubbed at", Math.round(performance.now()) + "ms");
         return;
       }
@@ -197,16 +197,16 @@ async function ready() {
   for (let i = 0; i < 1600 && g === runGen; i++) {
     const w = f.contentWindow;
     if (!isCurrent(w)) { await sleep(25); continue; }
-    if (loads && w && w.I5BUDDY && w.I5BUDDY.api && w.I5BUDDY.api.play) {
+    if (loads && w && w.VBUDDY && w.VBUDDY.api && w.VBUDDY.api.play) {
       await sleep(50);   // let the other modules finish loading
       if (SYNTH) installSynth(w);
-      return f.contentWindow.I5BUDDY.api;
+      return f.contentWindow.VBUDDY.api;
     }
     // The shared test server drops requests when many browsers hit it at once, and then main.js never arrives
     // (the page still finishes loading). Load the app again rather than failing the run.
     if (loads > seen) { seen = loads; since = performance.now(); }
-    const booted = !!(w && w.I5BUDDY && w.I5BUDDY.api && w.I5BUDDY.api.play);
-    if (w && w.document && w.document.readyState === "complete" && !booted && performance.now() - since > (w.I5BUDDY ? 2500 : 1500) && tries < 3) {
+    const booted = !!(w && w.VBUDDY && w.VBUDDY.api && w.VBUDDY.api.play);
+    if (w && w.document && w.document.readyState === "complete" && !booted && performance.now() - since > (w.VBUDDY ? 2500 : 1500) && tries < 3) {
       tries++;
       since = Infinity;
       log(`note: the app did not boot (the server dropped a file); loading it again (${tries})`);
@@ -219,7 +219,7 @@ async function ready() {
   try { where = w.location.href; } catch (e) {}
   let res = "";
   try { res = w.performance.getEntriesByType("resource").filter(r => /\.js/.test(r.name)).map(r => r.name.replace(/^.*\//, "") + ":" + Math.round(r.duration) + "ms" + (r.responseStatus ? "/" + r.responseStatus : "")).join(" "); } catch (e) {}
-  throw new Error(`app or play module did not load (loads=${loads}, url=${where}, I5BUDDY=${!!(w && w.I5BUDDY)}, ready=${w && w.document && w.document.readyState}, t=${Math.round(performance.now())}) scripts: ${res}`);
+  throw new Error(`app or play module did not load (loads=${loads}, url=${where}, VBUDDY=${!!(w && w.VBUDDY)}, ready=${w && w.document && w.document.readyState}, t=${Math.round(performance.now())}) scripts: ${res}`);
 }
 
 let W, D, api;
@@ -296,8 +296,8 @@ async function check() {
     if (g !== runGen) throw new Error("superseded");   // the app reloaded; a fresh run took over
     cond ? pass++ : fail++; log(cond ? "PASS" : "FAIL", name, extra);
   };
-  const card = () => JSON.parse(W.localStorage.getItem("i5b:bingo"));
-  const spyStore = () => JSON.parse(W.localStorage.getItem("i5b:spy") || "{}");
+  const card = () => JSON.parse(W.localStorage.getItem("vgb:bingo"));
+  const spyStore = () => JSON.parse(W.localStorage.getItem("vgb:spy") || "{}");
   const AREA = { sd: "socal", la: "socal", ws: "westside", dc: "delta", sv: "valley", sh: "shasta", rv: "oregon", um: "oregon", wv: "oregon", sw: "washington", ps: "washington", ns: "washington" };
   const plain = t => t.replace(/\u00AD/g, "");
   const northSq = c => c.cells.filter(x => !x.free).map(x => plain(x.t)).filter(t => NORTH_ONLY.includes(t));   // Oregon or Washington squares on a card
@@ -460,7 +460,7 @@ async function check() {
   const right = $$(".pl-opt")[q.answer];
   right.click();
   ok(!!$(".pl-fb.ok"), "right answer shows feedback");
-  ok(JSON.parse(W.localStorage.getItem("i5b:trivia")).right === 1, "score saved");
+  ok(JSON.parse(W.localStorage.getItem("vgb:trivia")).right === 1, "score saved");
   ok(!!$(".pl-src a") && /^https?:/.test($(".pl-src a").href), "source link shown", $(".pl-src a") && $(".pl-src a").href);
   $(".pl-next").click();
   q = currentQ();
@@ -468,7 +468,7 @@ async function check() {
   const wrongIdx = (q.answer + 1) % q.choices.length;
   $$(".pl-opt")[wrongIdx].click();
   ok(!!$(".pl-fb.no") && $(".pl-opt.right") && $(".pl-opt.wrong"), "wrong answer marks right and wrong");
-  const sc = JSON.parse(W.localStorage.getItem("i5b:trivia"));
+  const sc = JSON.parse(W.localStorage.getItem("vgb:trivia"));
   ok(sc.right === 1 && sc.asked === 2, "score 1 of 2", JSON.stringify(sc));
   // never repeat in a session
   const seen = new Set();
@@ -695,11 +695,11 @@ async function check() {
   game("spy");
   ok(!!$(".pl-hint") && !$(".pl-hint").hidden, "kid mode hint shows");
   $(".pl-hint .primary").click();
-  ok(api.settings.kid === true && JSON.parse(W.localStorage.getItem("i5b:settings")).kid === true, "hint button turns kid mode on and saves");
+  ok(api.settings.kid === true && JSON.parse(W.localStorage.getItem("vgb:settings")).kid === true, "hint button turns kid mode on and saves");
 
   // robustness: null position, bogus storage
   api.setMode("off");
-  W.localStorage.setItem("i5b:bingo", JSON.stringify({ cells: ["a", "b"], on: [true] }));
+  W.localStorage.setItem("vgb:bingo", JSON.stringify({ cells: ["a", "b"], on: [true] }));
   let threw = false;
   try {
     api.bus.emit("place:announce", null); api.bus.emit("place:announce", {}); api.bus.emit("pos", {}); api.bus.emit("speaking", null);
@@ -931,8 +931,8 @@ async function run(a) {
   if (s === "speech") { await speech(); return finish(); }
   if (s === "cluster") { await cluster(); return log("DONE", SCEN, THEME); }
   if (s === "legacy") {
-    const c = JSON.parse(W.localStorage.getItem("i5b:bingo"));
-    const t = JSON.parse(W.localStorage.getItem("i5b:trivia"));
+    const c = JSON.parse(W.localStorage.getItem("vgb:bingo"));
+    const t = JSON.parse(W.localStorage.getItem("vgb:trivia"));
     const okAll = c && c.v === 2 && c.cells.length === 25 && t.right === 3 && t.asked === 5 && !$("#pl-bingo").hidden;
     log(okAll ? "PASS" : "FAIL", "old v1 storage: new card dealt, trivia score kept, unknown game falls back to bingo");
     game("spy");

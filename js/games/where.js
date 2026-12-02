@@ -145,7 +145,7 @@ export function create(ctx) {
     host.append(h("div", { class: "pl-w-top" },
       h("span", { class: "pl-sp-q" }, t("games.where.photo_x1_of_length", { x1: w.i + 1, length: w.qs.length })),
       h("span", { class: "pl-sp-score" }, h("b", null, w.score), t("games.where.right"))));
-    const alt = answered ? `${shortName(q.p)}. ${q.p.img.alt_en || q.p.img.alt || ""}`.trim() : t("games.where.a_photo_from_along_i_5_which_place_is");
+    const alt = answered ? `${shortName(q.p)}. ${q.p.img.alt_en || q.p.img.alt || ""}`.trim() : t("games.where.a_photo_from_along_i_15_which_place_is");
     let fig;
     if (figFor && figFor.id === q.p.id) { fig = figFor.el; const im = fig.querySelector("img"); if (im) im.alt = alt; }   // the same photo: keep it (no flicker when the answer shows)
     else {

@@ -4,7 +4,7 @@
 Run:  python3 tools/icons.py          (then bump VERSION in sw.js; re-render the link preview with tools/og_image.py)
 
 icons/app-icon.svg is the logo as a full-bleed 1024 x 1024 square (no rounded corners, no transparency): the iPhone
-app's App Store icon is the same drawing (i5-buddy-ios/assets/app-icon.svg). From it this writes:
+app's App Store icon is the same drawing (vegas-buddy-ios/assets/app-icon.svg). From it this writes:
 
   icons/icon.svg              the rounded tile: favicon, manifest "any", and the logo inside the app (header, bingo,
                               passport, map card, privacy and support pages, link preview)

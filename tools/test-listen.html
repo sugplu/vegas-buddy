@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I-5 Buddy: listen tests</title>
+<title>Vegas Buddy: listen tests</title>
 <!--
   Voice command tests. Headless Chrome has no microphone, so a fake SpeechRecognition is put into the app's
   iframe and the real listen.js state machine is driven through it.
@@ -24,7 +24,7 @@
   Speech is faked as well (headless stalls on real utterances), and the app runs without its service worker here
   (on a fresh profile the worker reloads the page, which would drop the fake microphone).
 -->
-<script src="../data/i5.js"></script>
+<script src="../data/road.js"></script>
 <style>
   body{margin:0;padding:15px;background:#1d2220;color:#e6ebe7;font:13px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
   #app{width:430px;height:932px;border:0;background:#000;flex:none;display:block}
@@ -45,7 +45,7 @@
 </head>
 <body>
 <div id="badge">listen tests running…</div>
-<iframe id="app" title="I-5 Buddy" width="430" height="932"></iframe>
+<iframe id="app" title="Vegas Buddy" width="430" height="932"></iframe>
 <main id="report">
   <h1 id="sum">Running…</h1>
   <p id="info"></p>
@@ -75,7 +75,7 @@ const AT = Q.has("at") ? +Q.get("at") : 0; // drive the state at this page time 
 if (Q.has("w")) { const f = document.getElementById("app"); f.width = +Q.get("w"); f.style.width = Q.get("w") + "px"; } // e.g. &w=360
 if (Q.has("h")) { const f = document.getElementById("app"); f.height = +Q.get("h"); f.style.height = Q.get("h") + "px"; } // e.g. &w=740&h=360 (on its side)
 
-const DATA = window.I5DATA || { dests: [], places: [] };
+const DATA = window.ROADDATA || { dests: [], places: [] };
 // The parser table uses frozen samples of names, so content edits can't break it. The live data is checked separately.
 // DESTS as tools/build.py writes them for California (SCOPE = ["CA"]): the road's north end is the Oregon border.
 const DESTS = ["Mexico border", "San Diego", "Oceanside", "San Clemente", "Anaheim", "Downtown Los Angeles", "Burbank", "Santa Clarita",
@@ -90,7 +90,7 @@ const PLACES = ["San Ysidro Port of Entry", "Mission Bay", "Del Mar racetrack", 
   "Sylmar's olive groves", "Six Flags Magic Mountain", "Tejon Pass summit", "Tejon Ranch", "Fort Tejon", "The Grapevine grade",
   "Why it's called the Grapevine", "Tejon Ranch", "Wind Wolves Preserve", "Kettleman Hills", "Kettleman City, halfway", "Harris Ranch feedlot",
   "The Iron Zoo", "The 1991 dust storm", "John Erreca Rest Area", "Pea Soup Andersen's", "Two canals side by side", "Benjamin Holt and the Caterpillar",
-  "Old Sacramento and I-5", "Crossing the Sacramento River", "Granzella's", "The Olive Pit", "Red Bluff", "Redding", "Sundial Bridge", "Old Shasta",
+  "Old Sacramento and I-15", "Crossing the Sacramento River", "Granzella's", "The Olive Pit", "Red Bluff", "Redding", "Sundial Bridge", "Old Shasta",
   "Shasta Dam", "Shasta Lake", "Lake Shasta Caverns", "Caboose motel", "Dunsmuir", "Mount Shasta City", "Mount Shasta", "Weed", "Yreka",
   "Randolph Collier Rest Area", "Oregon line and Siskiyou Summit",
   // look-alikes for common words: "what are those cows" must not find Crows Landing, "that tower" not Tower Bridge 200 miles away
@@ -100,7 +100,7 @@ const PLACES = ["San Ysidro Port of Entry", "Mission Bay", "Del Mar racetrack", 
 // Places near us, as listen.js passes them ({name, side, d = miles ahead}): mile 309 northbound, and next to a few landmarks.
 const NEAR_309 = [{ name: "Kettleman City, halfway", side: "", d: 0 }, { name: "The California Aqueduct", side: "", d: 6 }, { name: "Avenal", side: "", d: 10 }, { name: "Garlic country", side: "", d: 13 }];
 const NEAR_CRAGS = [{ name: "Castle Crags", side: "left", d: 2.1 }, { name: "Dunsmuir, the railroad town", side: "", d: 5.3 }];
-const NEAR_SAC = [{ name: "Tower Bridge", side: "", d: 2 }, { name: "Old Sacramento and I-5", side: "", d: 2 }, { name: "Crossing the Sacramento River", side: "", d: 14 }];
+const NEAR_SAC = [{ name: "Tower Bridge", side: "", d: 2 }, { name: "Old Sacramento and I-15", side: "", d: 2 }, { name: "Crossing the Sacramento River", side: "", d: 14 }];
 const NEAR_BUTTON = [{ name: "The Buttonwillow tree", side: "", d: 2 }];
 const NEAR_LA = [{ name: "Los Angeles Aqueduct Cascades", side: "right", d: 1.2 }, { name: "The Death Valley rescue", side: "left", d: 11.7 }];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -362,7 +362,7 @@ const askReady = (async () => {
   const row = (ok, check, want, got, line) => { addRow("tAsk", ok, [check, want, got]); count("ask", ok, line || `${check}: want ${want}, got ${got}`); };
   try {
     await import("../data/ask.js");
-    const ASK = window.I5ASK;
+    const ASK = window.ROADASK;
     const ents = Object.entries((ASK && ASK.e) || {});
     const nq = ents.reduce((a, [, e]) => a + e.q.length, 0);
     const placesWith = ents.filter(([, e]) => e.k === "p").length;
@@ -497,7 +497,7 @@ async function appReady() {
   for (let attempt = 0; attempt < 2; attempt++) {
     for (let i = 0; i < 175; i++) {
       const w = frame.contentWindow;
-      if (w && w.I5BUDDY && w.I5BUDDY.api && w.I5BUDDY.api.listen) return w;
+      if (w && w.VBUDDY && w.VBUDDY.api && w.VBUDDY.api.listen) return w;
       await sleep(40);
     }
     // headless sometimes stalls a load under virtual time; one fresh try
@@ -613,7 +613,7 @@ async function selftest(w, api) {
   rec = await tap();
   rec.hear("how far to reading", true);
   await sleep(500);
-  const dest = (() => { try { return JSON.parse(w.localStorage.getItem("i5b:dest")); } catch { return null; } })();
+  const dest = (() => { try { return JSON.parse(w.localStorage.getItem("vgb:dest")); } catch { return null; } })();
   e2e("how far to Redding sets S.dest and store", api.S.dest?.name === "Redding" && dest?.name === "Redding", api.S.dest?.name);
   e2e("how far answer spoken", said(/Redding is about \d+ miles away/), spoken.slice(-1)[0]?.text.slice(0, 70));
 
@@ -623,7 +623,7 @@ async function selftest(w, api) {
   rec.hear("talk slower", true);
   await sleep(500);
   e2e("slower lowers the rate by 0.1", Math.abs(api.settings.rate - Math.max(0.7, r0 - 0.1)) < 1e-9, `${r0} -> ${api.settings.rate}`);
-  e2e("rate saved", JSON.parse(w.localStorage.getItem("i5b:settings")).rate === api.settings.rate);
+  e2e("rate saved", JSON.parse(w.localStorage.getItem("vgb:settings")).rate === api.settings.rate);
   api.listen.run("faster");
   e2e("faster restores it", Math.abs(api.settings.rate - r0) < 1e-9, api.settings.rate);
 
@@ -631,7 +631,7 @@ async function selftest(w, api) {
   rec = await tap();
   rec.hear("turn off the narration", true);
   await sleep(600); // (awaiting the iframe's requestAnimationFrame from here freezes headless virtual time)
-  e2e("narration off", api.settings.narr === false && JSON.parse(w.localStorage.getItem("i5b:settings")).narr === false, toastText());
+  e2e("narration off", api.settings.narr === false && JSON.parse(w.localStorage.getItem("vgb:settings")).narr === false, toastText());
   api.listen.run("narration on");
   e2e("narration on", api.settings.narr === true);
 
@@ -694,7 +694,7 @@ async function selftest(w, api) {
     m2 = spoken.length;
     api.listen.run("where is Redding");
     await sleep(150);
-    const kept = (() => { try { return JSON.parse(w.localStorage.getItem("i5b:dest")).name; } catch { return null; } })();
+    const kept = (() => { try { return JSON.parse(w.localStorage.getItem("vgb:dest")).name; } catch { return null; } })();
     e2e("'where is Redding' keeps the destination", api.S.dest && api.S.dest.name === far.name && kept === far.name, `${api.S.dest && api.S.dest.name} / stored ${kept}`);
     e2e("'where is Redding' answers about Redding", spoken.slice(m2).some(s => /Redding is about \d+ miles/.test(s.text)), spoken.slice(m2).map(s => s.text.slice(0, 60)).join(" | "));
     m2 = spoken.length;
@@ -719,7 +719,7 @@ async function selftest(w, api) {
   // line" count down to it; a place past it gets a short answer and the trip's destination stays (Redding).
   const ENDS = api.data.ENDS, TOP = api.data.MAX_M, STATES = api.data.STATES;
   const Cap = s => s.replace(/^\w/, c => c.toUpperCase());
-  const cover = `I-5 Buddy covers I-5 in ${STATES.map(s => s.name).join(" and ")}`;
+  const cover = `Vegas Buddy covers I-15 in ${STATES.map(s => s.name).join(" and ")}`;
   // the test drives at 64 mph; spoken answers say the time in words (3.0.7: "9 hours and 30 minutes", never "9 h 30 min")
   const around = d => api.data.fmtDurationSpoken(d / 64);
   const mine = from => (spoken.slice(from).find(s => /^listen:/.test(s.id || "")) || {}).text || ""; // our own reply
@@ -727,7 +727,7 @@ async function selftest(w, api) {
   const ask = async text => { api.voice.stop(); await sleep(40); const at = spoken.length; api.listen.run(text); await sleep(150); return mine(at); };
   e2e("the data covers California up to the Oregon line", STATES.length === 1 && STATES[0].id === "CA" && ENDS.N.long === "the Oregon line" && Math.abs(TOP - 797) < 1,
     `${STATES.map(s => s.id).join("+")} · ${ENDS.S.long} to ${ENDS.N.long} · MAX_M ${TOP}`);
-  const northEnd = `${Cap(ENDS.N.long)} is about ${Math.round(TOP - M)} miles ahead, around ${around(TOP - M)}. That's the end of the road for I-5 Buddy.`;
+  const northEnd = `${Cap(ENDS.N.long)} is about ${Math.round(TOP - M)} miles ahead, around ${around(TOP - M)}. That's the end of the road for Vegas Buddy.`;
   let said2 = await ask("how far to Oregon");
   e2e("'how far to Oregon' counts down to the Oregon line, the end of the road", said2 === northEnd && capText() === northEnd && api.S.dest.name === "Redding" && toastText() === "How far to Oregon",
     `${said2} · ${toastText()}`);
@@ -757,9 +757,9 @@ async function selftest(w, api) {
   await goTo(M, "S");
   said2 = await ask("how far to the state line");
   e2e("heading south, 'how far to the state line': none left, then the Mexico border",
-    said2 === `There are no more state lines this way. ${Cap(ENDS.S.long)} is about ${toMx} miles ahead, around ${around(M)}. That's the end of the road for I-5 Buddy.`, said2);
+    said2 === `There are no more state lines this way. ${Cap(ENDS.S.long)} is about ${toMx} miles ahead, around ${around(M)}. That's the end of the road for Vegas Buddy.`, said2);
   said2 = await ask("how far to the end of the road");
-  e2e("heading south, 'how far to the end of the road': the Mexico border", said2 === `${Cap(ENDS.S.long)} is about ${toMx} miles ahead, around ${around(M)}. That's the end of the road for I-5 Buddy.`, said2);
+  e2e("heading south, 'how far to the end of the road': the Mexico border", said2 === `${Cap(ENDS.S.long)} is about ${toMx} miles ahead, around ${around(M)}. That's the end of the road for Vegas Buddy.`, said2);
   said2 = await ask("how far to Oregon");
   e2e("heading south, the Oregon line is behind us", said2 === `${Cap(ENDS.N.long)} is behind us, about ${Math.round(TOP - M)} miles back.`, said2);
   said2 = await ask("how far to Portland");
@@ -774,17 +774,17 @@ async function selftest(w, api) {
   const redding = DATA.dests.find(d => d.name === "Redding");
   if (redding) { api.S.dest = { name: redding.name, m: redding.m }; api.store.set("dest", api.S.dest); api.bus.emit("dest", api.S.dest); }
 
-  // at the very end of the road, then past it: the GPS off I-5 beyond its last point (main.js shows THE END)
+  // at the very end of the road, then past it: the GPS off I-15 beyond its last point (main.js shows THE END)
   await goTo(TOP - 0.4, "N");
   said2 = await ask("how far to Oregon");
-  e2e("at the Oregon line: we're at the end of the road", said2 === `We're at ${ENDS.N.long}, the end of the road for I-5 Buddy.`, said2);
+  e2e("at the Oregon line: we're at the end of the road", said2 === `We're at ${ENDS.N.long}, the end of the road for Vegas Buddy.`, said2);
   said2 = await ask("how far to Seattle");
   e2e("at the Oregon line: a city past it", said2 === `Seattle is past ${ENDS.N.long}. ${cover}, and we're at ${ENDS.N.long} now.`, said2);
   const R = api.data.ROUTE, lat0 = api.S.lat;
   api.S.lat = R[R.length - 1][1] + 0.05; // a few miles into Oregon
   await goTo(TOP, "N", { offRoute: true });
   said2 = await ask("how far to the state line");
-  e2e("past the Oregon line: we're past the end of the road", said2 === `We're past ${ENDS.N.long}, the end of the road for I-5 Buddy.`, said2);
+  e2e("past the Oregon line: we're past the end of the road", said2 === `We're past ${ENDS.N.long}, the end of the road for Vegas Buddy.`, said2);
   said2 = await ask("how far to Portland");
   e2e("past the Oregon line: a city past it", said2 === `Portland is past ${ENDS.N.long}. ${cover}, and we're already past ${ENDS.N.long}.`, said2);
   api.S.lat = lat0;
@@ -1028,16 +1028,16 @@ async function moduleChecks() {
       DESTS: [{ name: "Mexico border", m: 0 }, { name: "Sacramento", m: 519 }, { name: "Redding", m: 677 }, { name: "Oregon border", m: 797 }] }, { m: 700, dir: "N", mode: "gps" });
     initListen(ca);
     got = ask(ca, "how far to Portland");
-    e2e("one state, no ENDS: 'how far to Portland'", got === "Portland is past the Oregon line. I-5 Buddy covers I-5 in California, and the Oregon line is about 97 miles away.", got);
+    e2e("one state, no ENDS: 'how far to Portland'", got === "Portland is past the Oregon line. Vegas Buddy covers I-15 in California, and the Oregon line is about 97 miles away.", got);
     got = ask(ca, "how far to the state line");
-    e2e("one state, no ENDS: 'how far to the state line'", got === "The Oregon line is about 97 miles ahead. That's the end of the road for I-5 Buddy.", got);
+    e2e("one state, no ENDS: 'how far to the state line'", got === "The Oregon line is about 97 miles ahead. That's the end of the road for Vegas Buddy.", got);
     got = ask(ca, "when do we cross into Washington");
-    e2e("one state, no ENDS: Washington lies past the Oregon line", got === "Washington is past the Oregon line. I-5 Buddy covers I-5 in California, and the Oregon line is about 97 miles away.", got);
+    e2e("one state, no ENDS: Washington lies past the Oregon line", got === "Washington is past the Oregon line. Vegas Buddy covers I-15 in California, and the Oregon line is about 97 miles away.", got);
     ca.S.m = null;
     got = ask(ca, "how far to Oregon");
-    e2e("one state, no position: where the road ends", got === "The Oregon line is at mile 797, the end of the road for I-5 Buddy. Start GPS or a demo drive and I'll count down to it.", got);
+    e2e("one state, no position: where the road ends", got === "The Oregon line is at mile 797, the end of the road for Vegas Buddy. Start GPS or a demo drive and I'll count down to it.", got);
     got = ask(ca, "how far to Seattle");
-    e2e("one state, no position: a city past the road", got === "Seattle is past the Oregon line. I-5 Buddy covers I-5 in California, from the Mexico border to the Oregon line.", got);
+    e2e("one state, no position: a city past the road", got === "Seattle is past the Oregon line. Vegas Buddy covers I-15 in California, from the Mexico border to the Oregon line.", got);
 
     // the whole road (tools/build.py SCOPE = ["CA", "OR", "WA"]): its state lines are on the road and its cities are destinations again
     const whole = thinApi({ STATES: [{ id: "CA", name: "California", from: 0, to: 796.973 }, { id: "OR", name: "Oregon", from: 796.973, to: 1105 },
@@ -1056,9 +1056,9 @@ async function moduleChecks() {
     whole.S.m = 1300;
     got = ask(whole, "how far to the state line");
     e2e("whole road, in Washington: no more state lines, then the Canadian border",
-      got === "There are no more state lines this way. The Canadian border is about 82 miles ahead. That's the end of the road for I-5 Buddy.", got);
+      got === "There are no more state lines this way. The Canadian border is about 82 miles ahead. That's the end of the road for Vegas Buddy.", got);
     got = ask(whole, "how far to Corvallis");
-    e2e("whole road: a town that is no destination", got === "I don't know exactly where Corvallis is on I-5. Try a city, like Redding.", got);
+    e2e("whole road: a town that is no destination", got === "I don't know exactly where Corvallis is on I-15. Try a city, like Redding.", got);
   } catch (e) { threw2 = e; }
   e2e("one-state and whole-road data: nothing throws", !threw2, threw2 && (threw2.stack || threw2.message));
   for (const el of document.querySelectorAll("body > .lsn, body > .lsn-reply, body > #micBtn")) el.remove();
@@ -1105,7 +1105,7 @@ async function showState(w, api, state) {
   let w;
   try {
     w = await loadApp();
-    const api = w.I5BUDDY.api;
+    const api = w.VBUDDY.api;
     w.SpeechRecognition = FakeSR;
     w.webkitSpeechRecognition = FakeSR;
     fakeVoice(w);

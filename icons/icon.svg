@@ -2,10 +2,10 @@
 <!-- Made by tools/icons.py from icons/app-icon.svg: edit that file, not this one. -->
 <clipPath id="i5tile-clip"><rect width="1024" height="1024" rx="230"/></clipPath>
 <g clip-path="url(#i5tile-clip)">
-  <!-- I-5 Buddy logo, "Freeway Stripes" (original art, 2026-11-14): a 5 drawn in red and white stripes on blue,
+  <!-- Vegas Buddy logo, "Freeway Stripes" (original art, 2026-11-14): a 5 drawn in red and white stripes on blue,
        the colors of the road, never the shape of a route shield. The master drawing: a full-bleed square (iOS and
        Android cut the corners). tools/icons.py makes every icon from it; the iPhone app's App Store icon is the same
-       file (i5-buddy-ios/assets/app-icon.svg). -->
+       file (vegas-buddy-ios/assets/app-icon.svg). -->
     <defs>
     <linearGradient id="i5-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#2A5BD7"/>

@@ -1,28 +1,28 @@
-// I-5 Buddy sharing (module). Owns the header button #shareBtn (hidden by css below 380 px wide), the "Share I-5 Buddy" button
+// Vegas Buddy sharing (module). Owns the header button #shareBtn (hidden by css below 380 px wide), the "Share Vegas Buddy" button
 // in #shareRow (Settings > About, every width), the sheet #shareSheet, the "Share" button it adds to every place sheet (via
 // the "place:sheet" bus event) and the #place=<id> deep links.
 //
-//   Share I-5 Buddy   The header button uses the phone's own share sheet (Web Share). Without it, or when it fails
+//   Share Vegas Buddy   The header button uses the phone's own share sheet (Web Share). Without it, or when it fails
 //                     (anything but the user cancelling), #shareSheet opens: copy the link, "Invite a friend" with a ready
-//                     message and Text message, Email and Copy buttons. The link is i5.dominares.org/get (get/index.html):
+//                     message and Text message, Email and Copy buttons. The link is vegas.dominares.org/get (get/index.html):
 //                     on an iPhone or iPad it opens the App Store at once; on Android and computers it shows how to use
 //                     the web app (one tap to open it).
 //   Share one place   A "Share" button on a place's details sheet shares {name, one short line, #place=<id> link}.
-//   Deep links        https://i5.dominares.org/#place=<id> opens that place's sheet once (on load and on hashchange),
+//   Deep links        https://vegas.dominares.org/#place=<id> opens that place's sheet once (on load and on hashchange),
 //                     then the hash is removed so a reload or a share of the page address does not open it again.
 // Nothing is sent anywhere by this module: sharing hands text to the phone's own share or message apps.
 
 import { t } from "./i18n.js";
 import * as i18n from "./i18n.js";
-const SITE = "https://i5.dominares.org/";
+const SITE = "https://vegas.dominares.org/";
 // Sharing the app itself: the /get link takes an iPhone or iPad straight to the App Store (the iPhone app, in one tap
 // from the message), and shows anyone else the web app. Place links stay on the web app (#place=<id>).
-const GET = "https://i5.dominares.org/get";
-const TITLE = "I-5 Buddy";
-const TEXT = t("share.i_5_buddy_a_free_narrated_guide_to_i_5");
-const INVITE = t("share.im_using_i_5_buddy_on_my_drive_it", { GET });
+const GET = "https://vegas.dominares.org/get";
+const TITLE = "Vegas Buddy";
+const TEXT = t("share.vegas_buddy_a_free_narrated_guide_to_i_15");
+const INVITE = t("share.im_using_vegas_buddy_on_my_drive_it", { GET });
 // the iPhone app talks to passengers: "on our road trip", not "on my drive"
-const INVITE_APP = t("share.im_using_i_5_buddy_on_our_road_trip_it", { GET });
+const INVITE_APP = t("share.im_using_vegas_buddy_on_our_road_trip_it", { GET });
 const inviteText = () => (api && api.native && api.native.NATIVE ? INVITE_APP : INVITE);
 const ICON = "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 1 0 15 5c0 .24.04.47.09.7L8.04 9.81A3 3 0 1 0 6 15c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08Z";
 
@@ -79,7 +79,7 @@ function firstSentence(t) {
 /** One short line about a place: its first sentence, at most about 140 characters. */
 function placeLine(p) {
   const t = String(p.text || "").replace(/\s+/g, " ").trim();
-  if (!t) return i18n.t("share.a_stop_on_i_5_in_california");
+  if (!t) return i18n.t("share.a_stop_on_i_15_in_california");
   let s = firstSentence(t);
   if (s.length > 140) { s = s.slice(0, 140).replace(/\s+\S*$/, "").replace(/[,;:\s]+$/, "") + "…"; }
   return s;
@@ -146,12 +146,12 @@ async function copyWithToast(text, done) {
 
 /* ---------- the fallback sheet ---------- */
 function appSheet() {
-  return { heading: t("share.share_i_5_buddy"), linkLabel: t("share.link_to_i_5_buddy"), link: GET, linkShown: "i5.dominares.org/get", invite: t("share.invite_a_friend"), message: inviteText(), subject: t("share.i_5_buddy_a_free_guide_for_your_drive") };
+  return { heading: t("share.share_vegas_buddy"), linkLabel: t("share.link_to_vegas_buddy"), link: GET, linkShown: "vegas.dominares.org/get", invite: t("share.invite_a_friend"), message: inviteText(), subject: t("share.vegas_buddy_a_free_guide_for_your_drive") };
 }
 function placeSheet(p) {
   const line = shareLine(p), url = placeLink(p);
   return { heading: t("share.share_name", { name: p.name }), linkLabel: t("share.link_to_name", { name: p.name }), link: url, linkShown: url.replace(/^https:\/\//, ""), invite: t("share.send_it_to_a_friend"),
-    message: t("share.name_on_i_5_in_california_line_url", { name: p.name, line, url }), subject: t("share.name_on_i_5", { name: p.name }) };
+    message: t("share.name_on_i_15_in_california_line_url", { name: p.name, line, url }), subject: t("share.name_on_i_15", { name: p.name }) };
 }
 function ensureSheet() {
   if (sheet && sheet.isConnected) return sheet;
@@ -212,7 +212,7 @@ function buildRow() {
   row.replaceChildren();
   row.classList.add("sh-row");
   const b = btn("secondary share-act sh-open", "", () => { shareApp(); });
-  b.append(icon("share-ic"), document.createTextNode(t("share.share_i_5_buddy")));
+  b.append(icon("share-ic"), document.createTextNode(t("share.share_vegas_buddy")));
   row.append(b);
 }
 

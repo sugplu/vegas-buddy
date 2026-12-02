@@ -71,7 +71,7 @@ SUITE = [
     #  python3 tools/voice/collect.py --page "tools/test-voice.html?real=1" --out /tmp/voice-real.json)
     ("e2e drive", "e2e.html", 400000, "900,960", True),
     # 3.0.1: the strength-audit fixes (speech watchdog, made-up speeds, turning around, a parked start, the border line,
-    # not on I-5 yet, Precise Location, location refused, GPS lost, captions, the demo's end, Trip saved, rating rules,
+    # not on I-15 yet, Precise Location, location refused, GPS lost, captions, the demo's end, Trip saved, rating rules,
     # resuming after a restart); it waits out a 4-minute demo in page time
     ("audit fixes", "test-audit.html", 420000, "900,960", True),
     ("trip auto", "test-trip.html?s=auto", 120000, "1100,960", True),

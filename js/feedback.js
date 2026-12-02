@@ -1,9 +1,9 @@
-// I-5 Buddy feedback (module). Owns #feedbackRow (Settings > About: a "Send feedback" button) and #feedbackSheet.
+// Vegas Buddy feedback (module). Owns #feedbackRow (Settings > About: a "Send feedback" button) and #feedbackSheet.
 //
 //   The form    Message (required, up to 2000 characters), optional name and reply email, and a hidden
 //               "website" field that people never see or fill (a honeypot for bots). Plain words on top: what we do with it,
 //               and beside "We use your email only to reply to you." a Privacy link to the notice (privacy.html, new tab).
-//   Sending     Only on Send: POST /api/feedback {name, email, message, version, website} (i5.dominares.org, or the same
+//   Sending     Only on Send: POST /api/feedback {name, email, message, version, website} (vegas.dominares.org, or the same
 //               address from anywhere else; CORS is open). 10-second patience; the sheet says "Sending", then thanks, or
 //               shows the server's own words and keeps the text. Offline: Send is off and says why.
 //   On the phone  Name and email are remembered for next time (after a message goes out); an unsent draft is kept until it
@@ -39,10 +39,10 @@ const offline = () => navigator.onLine === false;
 function feedbackUrl() {
   let host = "";
   try { host = location.hostname; } catch {}
-  return host === "i5.dominares.org" ? "/api/feedback" : "https://i5.dominares.org/api/feedback";
+  return host === "vegas.dominares.org" ? "/api/feedback" : "https://vegas.dominares.org/api/feedback";
 }
 
-/** The version in sw.js: `const VERSION = "i5b-v2.5.3"` -> "2.5.3". One quiet read, normally from the worker's cache. */
+/** The version in sw.js: `const VERSION = "vgb-v2.5.3"` -> "2.5.3". One quiet read, normally from the worker's cache. */
 async function readVersion() {
   if (versionAsked) return;
   versionAsked = true;
@@ -50,7 +50,7 @@ async function readVersion() {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
     const r = await fetch("sw.js", { signal: ac.signal });
     clearTimeout(t);
-    const m = r.ok && /VERSION\s*=\s*"i5b-v([\w.-]{1,30})"/.exec(await r.text());
+    const m = r.ok && /VERSION\s*=\s*"vgb-v([\w.-]{1,30})"/.exec(await r.text());
     if (m) version = m[1];
   } catch { /* the constant stays */ }
 }
@@ -73,8 +73,8 @@ function validate({ name, email, message }) {
 export function platform() {
   try { if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) return "ios"; } catch {}
   try {
-    if (/^android-app:\/\//.test(document.referrer || "")) { try { localStorage.setItem("i5b:twa", "true"); } catch {} return "android"; }
-    if (localStorage.getItem("i5b:twa") === "true") return "android";
+    if (/^android-app:\/\//.test(document.referrer || "")) { try { localStorage.setItem("vgb:twa", "true"); } catch {} return "android"; }
+    if (localStorage.getItem("vgb:twa") === "true") return "android";
   } catch {}
   try { if (navigator.standalone === true || matchMedia("(display-mode: standalone)").matches) return "pwa"; } catch {}
   return "web";

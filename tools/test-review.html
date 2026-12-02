@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I-5 Buddy: code review 2026-11-20 fixes</title>
+<title>Vegas Buddy: code review 2026-11-20 fixes</title>
 <!--
   One check per fix from the 2026-11-20 code review (claude-power/runs/review-code-i5-command-2026-11-20.md), each in a
   fresh copy of the app (srcdoc, service worker stubbed). Every check here failed on 3a2625a.
@@ -32,7 +32,7 @@
 </style>
 </head>
 <body>
-<iframe id="f" title="I-5 Buddy under test"></iframe>
+<iframe id="f" title="Vegas Buddy under test"></iframe>
 <div id="bar">starting…</div>
 <script type="module">
 const f = document.getElementById("f");
@@ -64,10 +64,10 @@ async function boot({ sw = null } = {}) {
   const html = await (await fetch("../index.html", { cache: "no-store" })).text();
   const stub = `<base href="${new URL("../", location.href).href}">` + (sw == null ? SW_NONE : SW_FAKE(sw.waiting));
   f.srcdoc = html.replace(/<head>/i, "<head>" + stub);
-  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.I5BUDDY && f.contentWindow.I5BUDDY.api.nav && f.contentWindow.I5BUDDY.api.trip, 20000);
+  await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api.nav && f.contentWindow.VBUDDY.api.trip, 20000);
   await wait(300);
-  const win = f.contentWindow, doc = f.contentDocument, api = win.I5BUDDY.api;
-  win.__I5_FAKE_GEO__ = { watchPosition() { return 1; }, clearWatch() {}, getCurrentPosition(ok) { ok({ coords: { latitude: 34.19, longitude: -118.33, accuracy: 10 } }); } };
+  const win = f.contentWindow, doc = f.contentDocument, api = win.VBUDDY.api;
+  win.__VB_FAKE_GEO__ = { watchPosition() { return 1; }, clearWatch() {}, getCurrentPosition(ok) { ok({ coords: { latitude: 34.19, longitude: -118.33, accuracy: 10 } }); } };
   api.voice.unlock = () => {};
   return { win, doc, api };
 }

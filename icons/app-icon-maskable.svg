@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- I-5 Buddy logo, "Freeway Stripes" (original art, 2026-11-14): a 5 drawn in red and white stripes on blue,
+  <!-- Vegas Buddy logo, "Freeway Stripes" (original art, 2026-11-14): a 5 drawn in red and white stripes on blue,
        the colors of the road, never the shape of a route shield. Android maskable copy (logo at 80%, inside the safe circle) of the master: a full-bleed square (iOS and
        Android cut the corners). tools/icons.py makes every icon from it; the iPhone app's App Store icon is the same
-       file (i5-buddy-ios/assets/app-icon.svg). -->
+       file (vegas-buddy-ios/assets/app-icon.svg). -->
     <defs>
     <linearGradient id="i5-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#2A5BD7"/>

@@ -1,4 +1,4 @@
-// I-5 Buddy live road info (module). Owns #liveAlerts (top of Drive), #liveBlock (lower Drive) and its own sheet.
+// Vegas Buddy live road info (module). Owns #liveAlerts (top of Drive), #liveBlock (lower Drive) and its own sheet.
 //
 //   Weather ahead   National Weather Service forecasts about 25 and 90 corridor miles ahead. Both weather lists are
 //                   counted from the nearest 5-mile mark and sent with 2 decimals (targets, ll), so weather.gov can't
@@ -9,8 +9,8 @@
 //                   when the level goes up or for a separate area more than 30 mi past the last checkpoint.
 //   Freeway signs   Caltrans changeable message signs; the next one within 40 miles, read aloud within 3
 //                   (only from data under 15 minutes old: an old copy is shown with its age, never read as current).
-//   Traffic         California Highway Patrol incidents and Caltrans lane closures, one list for all of I-5 from
-//                   i5.dominares.org every 2 minutes (see the traffic section): cards in the alerts strip, a "Traffic ahead"
+//   Traffic         California Highway Patrol incidents and Caltrans lane closures, one list for all of I-15 from
+//                   vegas.dominares.org every 2 minutes (see the traffic section): cards in the alerts strip, a "Traffic ahead"
 //                   list, one spoken heads-up per crash or closure that comes within about 10 miles. Never part of the
 //                   weather/Caltrans refresh below, so it cannot make "Live info unavailable" appear.
 //   Cameras         Live JPEGs from the road data (data.CAMS: Caltrans in California, WSDOT if Washington is in the
@@ -51,10 +51,10 @@ const AREA_GAP = 30;                  // chain-control checkpoints farther apart
 const STALE = 10 * 60e3;              // older than this, say how old it is (Caltrans, alerts)
 const WX_STALE = FC_TTL + MAX_AGE;    // forecasts come from a 30-minute cache; older than this, say how old
 const KEEP = { wx: 3 * 3600e3, cc: 2 * 3600e3, cms: 3600e3 }; // last good data stays on screen this long
-const NO_I5_SKIP = 24 * 3600e3;       // a chain-control feed with no I-5 points is skipped for a day
+const NO_ROAD_SKIP = 24 * 3600e3;       // a chain-control feed with no I-15 points is skipped for a day
 const BAD_FEED_SKIP = 20 * 60e3;      // a feed that answers 5xx or garbage is skipped for a while
 const PAD = 20;                       // district ranges in the data are approximate at their edges
-const NEAR_ROAD = 2.5;                // farther than this from the I-5 line is not on I-5
+const NEAR_ROAD = 2.5;                // farther than this from the I-15 line is not on I-15
 const ALERT_RX = /Winter Storm|Blizzard|Ice Storm|High Wind|Dense Fog|Flash Flood|Excessive Heat|Extreme Heat|Extreme Cold|Red Flag|Winter Weather|Wind Advisory|Dust|Freezing Fog|Freezing Rain|Dense Smoke|Snow Squall|Avalanche|Flood Warning/i;
 const NWS = "https://api.weather.gov";
 const CALTRANS = "https://cwwp2.dot.ca.gov/data";
@@ -471,10 +471,10 @@ function dirOf(s) {
   if (v.startsWith("north")) return "N";
   if (v.startsWith("south")) return "S";
   if (!v || v === "*" || v.startsWith("both")) return "";
-  return "X"; // east/west: not a direction of I-5 travel
+  return "X"; // east/west: not a direction of I-15 travel
 }
 const isTrue = v => /^true$/i.test(String(v).trim());
-/** Snap a feed item to I-5. Returns the corridor mile, or null when it is not really on I-5. */
+/** Snap a feed item to I-15. Returns the corridor mile, or null when it is not really on I-15. */
 function place(lat, lon) {
   const a = +lat, o = +lon;
   if (!isFinite(a) || !isFinite(o) || (!a && !o) || typeof geo.locate !== "function") return null;
@@ -487,7 +487,7 @@ function parseCC(j) {
   for (const row of (j && j.data) || []) {
     const c = row && row.cc;
     const L = c && c.location;
-    if (!L || String(L.route).trim() !== "I-5") continue;
+    if (!L || String(L.route).trim() !== "I-15") continue;
     i5++;
     if (!isTrue(c.inService)) continue;
     const sd = c.statusData || {};
@@ -515,7 +515,7 @@ function parseCMS(j) {
   for (const row of (j && j.data) || []) {
     const c = row && row.cms;
     const L = c && c.location;
-    if (!L || String(L.route).trim() !== "I-5" || !isTrue(c.inService)) continue;
+    if (!L || String(L.route).trim() !== "I-15" || !isTrue(c.inService)) continue;
     const msg = c.message || {};
     if (!msg.display || /^blank$/i.test(String(msg.display).trim())) continue;
     const p1 = signLines(msg.phase1, "phase1"), p2 = signLines(msg.phase2, "phase2");
@@ -528,13 +528,13 @@ function parseCMS(j) {
   }
   return { items };
 }
-/** i5.dominares.org/api/chains (3.0.1): every district's I-5 chain controls and freeway signs in one answer of a few KB,
+/** vegas.dominares.org/api/chains (3.0.1): every district's I-15 chain controls and freeway signs in one answer of a few KB,
     in Caltrans' own shape. The phone used to fetch the feeds itself: up to 400 KB a refresh (about 5 MB an hour), and
     on a weak signal in the mountains they timed out. The request carries no location. */
 function chainsUrl() {
   let host = "";
   try { host = location.hostname; } catch {}
-  return host === "i5.dominares.org" ? "/api/chains" : "https://i5.dominares.org/api/chains";
+  return host === "vegas.dominares.org" ? "/api/chains" : "https://vegas.dominares.org/api/chains";
 }
 async function loadChainsApi(g) {
   const j = await getJSON(chainsUrl());
@@ -575,7 +575,7 @@ async function loadCaltrans(m, dir, g) {
     if (kind === "cc") {
       const p = parseCC(j);
       cc[d] = { t: now(), items: p.items };
-      if (!p.i5) skip[url] = now() + NO_I5_SKIP;
+      if (!p.i5) skip[url] = now() + NO_ROAD_SKIP;
     } else {
       cms[d] = { t: now(), items: parseCMS(j).items };
     }
@@ -646,7 +646,7 @@ const TRAVEL_RX = /\bMIN(UTE)?S?\b/i;
 const ALARM_RX = /CLOS|CRASH|ACCIDENT|COLLISION|INCIDENT|STOP|SLOW|DELAY|ALERT|AMBER|SILVER|CHAIN|SNOW|ICE|FOG|SMOKE|WIND|DETOUR|LANE|WORK|CONSTRUCT|EXPECT|HAZARD|FIRE|FLOOD|DEBRIS|DUST|VISIB|EMERGENCY|EVAC|TUNE|RADIO|AM\s*\d|CARRY|CAUTION|REDUCE|BLOCK/i;
 function isTravelTime(s) { const t = signText(s); return TRAVEL_RX.test(t) && !ALARM_RX.test(t); }
 
-/** Freeway-sign and camera names are messy ("008-SB 5 JNO CARMEL MTN RD UC", "I-5 @ MP 107.8: Lilly Rd"):
+/** Freeway-sign and camera names are messy ("008-SB 5 JNO CARMEL MTN RD UC", "I-15 @ MP 107.8: Lilly Rd"):
     make them readable. Signs drop parentheticals ("(NC)"); cameras keep them ("Pacific Ave (Olympia)"). */
 const KEEP_CAPS = new Set(["SR", "US", "NE", "NW", "SE", "SW", "MP", "CMS", "VMS", "UPRR", "BNSF", "II", "III"]);
 const DIRS = { N: "north", S: "south", E: "east", W: "west" };
@@ -738,7 +738,7 @@ function camsNow(n = CAM_N, range = CAM_RANGE) {
 function camSrc(url, t = now()) {
   return url + (url.includes("?") ? "&" : "?") + "t=" + Math.floor(t / CAM_EVERY);
 }
-/** Camera names from the feeds can be raw ("59 - Sb I-5 S/O Peltier Road"): tidy them like sign locations. */
+/** Camera names from the feeds can be raw ("59 - Sb I-15 S/O Peltier Road"): tidy them like sign locations. */
 function camName(c) {
   const raw = clean(c.name).replace(/([\s_]+[TB]|\s+(Top|Bottom))$/i, ""); // top or bottom camera of a pair
   const n = (cleanLoc(raw, "", true) || raw || t("live.camera")).replace(/(\d)(St|Nd|Rd|Th)\b/g, (_, d, x) => d + x.toLowerCase());
@@ -791,15 +791,15 @@ function syncCamTimer() {
   if (!want && T.cam) { clearInterval(T.cam); T.cam = 0; }
 }
 
-/* ---------- traffic (CHP incidents and Caltrans lane closures, from i5.dominares.org) ---------- */
-// One list for all of California's I-5, fetched on its own 2-minute rhythm (not part of the weather and Caltrans
+/* ---------- traffic (CHP incidents and Caltrans lane closures, from vegas.dominares.org) ---------- */
+// One list for all of California's I-15, fetched on its own 2-minute rhythm (not part of the weather and Caltrans
 // refresh above, so its failures never touch "Live info unavailable"). The request carries no location: the phone
 // snaps each incident to the road and keeps the ones ahead. A failure is quiet; the last good list stays, marked old.
 const TR_EVERY = 2 * 60e3;       // fetch this often while live info is on and the page is visible
 const TR_TIMEOUT = 10e3;
 const TR_OLD = 15 * 60e3;        // older than this: say so, and never speak from it
 const TR_KEEP = 60 * 60e3;       // a saved copy older than this is dropped at start
-const TR_ROAD = 0.5;             // an incident farther than this from the I-5 line is not on I-5
+const TR_ROAD = 0.5;             // an incident farther than this from the I-15 line is not on I-15
 const TR_BACK = 0.3;             // just passed still counts as "right here"
 const TR_RANGE = 60;             // the list covers this many miles ahead
 const TR_SPEAK = 10;             // a crash or closure is announced once it is this close
@@ -814,7 +814,7 @@ let trBusy = false, trAt = 0, trExpanded = false;
 function trUrl() {
   let host = "";
   try { host = location.hostname; } catch {}
-  return host === "i5.dominares.org" ? "/api/traffic" : "https://i5.dominares.org/api/traffic";
+  return host === "vegas.dominares.org" ? "/api/traffic" : "https://vegas.dominares.org/api/traffic";
 }
 const clip = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n);
 /** The server's JSON -> {updated (ms or 0), sources, items}, or null when it is not a traffic answer. Pure. */
@@ -836,7 +836,7 @@ function parseTraffic(j) {
   const s = j.sources && typeof j.sources === "object" ? j.sources : {};
   return { updated: isFinite(up) ? up : 0, sources: { chp: s.chp === true, caltrans: s.caltrans === true }, items };
 }
-/** Keep what lies on I-5 (within TR_ROAD of the line), give it a corridor mile, and fold the same event reported
+/** Keep what lies on I-15 (within TR_ROAD of the line), give it a corridor mile, and fold the same event reported
     twice (same place, kind, direction and words) into one entry that remembers every id. */
 function snapTraffic(items) {
   const out = [], byKey = new Map();
@@ -874,12 +874,12 @@ function trAhead(range = TR_RANGE) {
 function trWords(d) { return d < 0.5 ? t("live.right_here") : d < 1.5 ? t("live.1_mi_ahead") : t("live.d_mi_ahead", { d: Math.round(d) }); }
 
 /* ---------- the mountain passes (3.0.1) ---------- */
-// I-5 closes over the Grapevine and through the Siskiyous in storms. A closure there shows in the strip from 150 miles
+// I-15 closes over the Grapevine and through the Siskiyous in storms. A closure there shows in the strip from 150 miles
 // away (other traffic from 60), so a driver in Los Angeles or Redding sees it before reaching the mountains; its row
-// opens the live page for the pass on i5.dominares.org.
+// opens the live page for the pass on vegas.dominares.org.
 const PASSES = [
-  { id: "grapevine", name: t("live.the_grapevine"), from: 176, to: 217, page: "https://i5.dominares.org/grapevine/" },
-  { id: "siskiyous", name: t("live.mount_shasta_and_the_siskiyous"), from: 700, to: 797, page: "https://i5.dominares.org/grapevine/#siskiyous" },
+  { id: "grapevine", name: t("live.the_grapevine"), from: 176, to: 217, page: "https://vegas.dominares.org/grapevine/" },
+  { id: "siskiyous", name: t("live.mount_shasta_and_the_siskiyous"), from: 700, to: 797, page: "https://vegas.dominares.org/grapevine/#siskiyous" },
 ];
 const PASS_RANGE = 150;
 /** The nearest full closure at a mountain pass ahead, beyond the regular traffic range: [] or [item with d and pass]. */
@@ -965,7 +965,7 @@ async function doTraffic() {
   try { ok = await loadTraffic(g); } catch { ok = false; }
   trBusy = false;
   if (g !== gen || !on) return;
-  // i5.dominares.org answers again after weather and Caltrans failed: the connection is back (a weak signal never fires
+  // vegas.dominares.org answers again after weather and Caltrans failed: the connection is back (a weak signal never fires
   // "online"), so the backoff (up to 10 minutes) starts over and the rest is asked for now (3.0.1)
   if (ok && fails) { fails = Math.min(fails, 1); netT = 0; safe(maybeRefresh)(); }
   safe(render)();

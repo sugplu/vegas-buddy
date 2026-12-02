@@ -4,44 +4,44 @@
 // this version's cache, like data/ask.js.
 // Live data (weather.gov, Caltrans road data and camera images) is never cached here; the live module keeps its own
 // last-good copy.
-const VERSION = "i5b-v3.1.7"; // Near me on the map goes to where you really are; off I-5 every answer says so; tidier Ahead tab.
+const VERSION = "vgb-v1.0.0"; // Vegas Buddy 1.0.0: I-15 from San Diego (and the Los Angeles area) to Las Vegas. Forked from I-5 Buddy 3.1.7.
 const SHELL = [
-  "./", "index.html", "privacy.html", "app.css", "manifest.webmanifest", "data/i5.js",
-  "js/main.js", "js/store.js", "js/i18n.js", "i18n/en.json", "i18n/es.json", "js/data.js", "js/geo.js", "js/voice.js", "js/narrator.js", "js/native.js",
+  "./", "index.html", "privacy.html", "app.css", "manifest.webmanifest", "data/road.js",
+  "js/main.js", "js/store.js", "js/i18n.js", "i18n/en.json", "js/data.js", "js/geo.js", "js/voice.js", "js/narrator.js", "js/native.js",
   "js/live.js", "js/map.js", "js/play.js", "js/trip.js", "js/listen.js",
   "js/games/kit.js", "js/games/lines.js", "js/games/party.js", "js/games/speed.js", "js/games/plates.js", "js/games/higher.js",
   "js/games/where.js", "js/games/wyr.js", "js/games/hunt.js", "js/games/alpha.js", "js/games/cows.js",
-  "js/roadahead.js", "js/feedback.js", "js/share.js", "js/ride.js", "js/map3d.js", "js/missions.js", "js/nav.js", "js/review.js",
+  "js/roadahead.js", "js/feedback.js", "js/share.js", "js/ride.js", "js/map3d.js", "js/nav.js", "js/review.js",
   "css/live.css", "css/map.css", "css/play.css", "css/trip.css", "css/listen.css",
-  "css/roadahead.css", "css/feedback.css", "css/share.css", "css/ride.css", "css/map3d.css", "css/missions.css", "css/nav.css",
+  "css/roadahead.css", "css/feedback.css", "css/share.css", "css/ride.css", "css/map3d.css", "css/nav.css",
   "fonts/overpass.woff2", "fonts/overpass-mono.woff2",
-  "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/app-store-badge.svg",
+  "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   // Not cached: icons/og-1200x630.png (the link preview, read only by other sites) and icons/screenshot-*.jpg (read only
   // by the browser's install sheet, which is online). The app never shows them, so a first install skips ~265 KB.
 ];
 // The site's other pages, saved at install too, so they open offline as themselves: the support page and
-// i5.dominares.org/get. Not in SHELL, which lists the app's own files: the iPhone app's build checks that it carries
+// vegas.dominares.org/get. Not in SHELL, which lists the app's own files: the iPhone app's build checks that it carries
 // every file in SHELL, and it has no get/ page.
 const PAGES = ["support.html", "get/"];
-const PHOTOS = "i5b-photos";
+const PHOTOS = "vgb-photos";
 // The natural voice (3.0): voice/<id>/<k[:2]>/<k>.m4a clips never change (a clip's name is its text's hash), so they are
 // served from this cache first and kept across releases; voice/<id>/index.json (the clip list) is network first.
 // Nothing here is saved at install: clips are saved as they are first played, or all at once from Settings > Offline.
-// One cache per voice (3.1.0): "i5b-voice-asteria" (English, the name it always had) and "i5b-voice-estrella" (Spanish),
+// One cache per voice (3.1.0): "vgb-voice-asteria" (English, the name it always had) and "vgb-voice-estrella" (Spanish),
 // the names js/voice.js saves into; the kids stories' clips are in the same sets, fetched only when they are played.
-const VOICE = "i5b-voice-";
+const VOICE = "vgb-voice-";
 const VOICES = ["asteria", "estrella"].map(v => VOICE + v);   // any other voice cache (an old one) is cleared on activate
 const voiceCache = path => { const m = /\/voice\/([a-z0-9-]+)\//.exec(path); return VOICE + (m ? m[1] : "asteria"); };
-// The app's own address, where an offline visit gets the app shell: "/" (or "/i5-buddy/" at the old github.io address).
+// The app's own address, where an offline visit gets the app shell: "/" (or "/vegas-buddy/" at the old github.io address).
 const HOME = new URL("./", location).pathname;
 
-// Each shell file is asked for with ?v=<VERSION>, so a CDN copy of the previous release (the i5.dominares.org Worker keeps
+// Each shell file is asked for with ?v=<VERSION>, so a CDN copy of the previous release (the vegas.dominares.org Worker keeps
 // files at the edge for a few minutes) can never end up in this release's offline cache; it is stored under its plain
 // address, which is what the app asks for.
 const fresh = u => u + (u.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(VERSION);
 // Install is all or nothing for the app's own files (3.0.1): if any of them fails to download (a weak signal, a server
 // error), the install fails and the browser keeps the old worker with its complete copy, and tries again later. Before,
-// a missing data/i5.js was skipped, the update went ahead, and the app could not start offline afterwards. The site's
+// a missing data/road.js was skipped, the update went ahead, and the app could not start offline afterwards. The site's
 // other pages (PAGES) stay best-effort. A file that came through is kept, so the next try fetches only what is missing.
 const getFresh = u => fetch(new Request(fresh(u), { cache: "reload" })).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r; });
 self.addEventListener("install", e => {
