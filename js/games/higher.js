@@ -1,20 +1,20 @@
 // Higher or Lower: a streak game built only from numbers already in the app's data.
 //   Elevation        ELEV at a landmark's corridor mile ("how high is I-15 near here")
-//   Road order       corridor miles of landmarks (which is farther north)
+//   Road order       how far up the road a landmark is: its corridor mile minus data.MIN_M, the road's first mile
+//                    (which is farther north), named after the south end in data.ENDS
 //   Distance         miles apart on I-15 between two cities in DESTS
-//   Missions         the founding year of each of the 21 missions (MISSIONS.founded)
+// (The engine's fourth kind, mission founding years, is gone: this road's data has no missions.)
 // Store key "higher": {best, bests: {mode: n}, mode, games}.
 // A pair is never a tie and never so close that the answer is a coin flip (see OK below).
 
 import { t } from "../i18n.js";
 import * as i18n from "../i18n.js";
-const MODES = [["mix", t("games.higher.mix")], ["elev", t("games.higher.elevation")], ["north", t("games.higher.road_order")], ["dist", t("games.higher.distance")], ["mission", t("games.higher.missions")]];
-const CAT_LABEL = { elev: t("games.higher.i_5_near"), north: t("games.higher.on_i_15"), dist: t("games.higher.between"), mission: t("games.higher.founded") };
+const MODES = [["mix", t("games.higher.mix")], ["elev", t("games.higher.elevation")], ["north", t("games.higher.road_order")], ["dist", t("games.higher.distance")]];
+const CAT_LABEL = { elev: t("games.higher.i_5_near"), north: t("games.higher.on_i_15"), dist: t("games.higher.between") };
 const OK = {   // the smallest difference that makes a fair question
   elev: (a, b) => Math.abs(a.v - b.v) >= 60 && Math.abs(a.m - b.m) >= 6,
   north: (a, b) => Math.abs(a.v - b.v) >= 8,
   dist: (a, b) => Math.abs(a.v - b.v) >= 20 && a.key !== b.key,
-  mission: (a, b) => a.v !== b.v,
 };
 const cap1 = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -36,14 +36,15 @@ export function create(ctx) {
   const quotes = p => /(\d[\d,]*) (feet|ft)\b/.test(`${p.text || ""} ${p.more || ""}`) && /(elevation|summit|reaches|highest|high point|top of)/i.test(`${p.name} ${p.text || ""}`);
   const elevOf = m => { try { const v = D().elevAt ? D().elevAt(m) : (D().ELEV ? D().ELEV[Math.round(m)] : null); return Number.isFinite(v) ? v : null; } catch { return null; } };
   const dests = () => (Array.isArray(D().DESTS) ? D().DESTS : []).filter(d => d && d.name && isFinite(d.m));
-  const missions = () => (Array.isArray(D().MISSIONS) ? D().MISSIONS : []).filter(x => x && x.name && /^\d{4}/.test(String(x.founded || "")));
+  /** The road's first corridor mile (data.MIN_M: not 0 on I-15) and the name of its south end ("San Diego"). */
+  const minM = () => { const v = Number(D().MIN_M); return Number.isFinite(v) ? v : 0; };
+  const southEnd = () => { try { const s = D().ENDS && D().ENDS.S && D().ENDS.S.short; return typeof s === "string" && s ? s : ""; } catch { return ""; } };
   const have = {
     elev: () => places().length >= 8 && Array.isArray(D().ELEV) && D().ELEV.length > 10,
     north: () => places().length >= 8,
     dist: () => dests().length >= 4,
-    mission: () => missions().length >= 4,
   };
-  const cats = () => ["elev", "north", "dist", "mission"].filter(c => have[c]());
+  const cats = () => ["elev", "north", "dist"].filter(c => have[c]());
 
   function placeItem(cat) {
     const all = places();
@@ -57,7 +58,7 @@ export function create(ctx) {
         if (v == null) continue;
         return { cat, id: p.id, key: p.id, name: shortName(p), place: p, m: p.m, v, sub: ctx.mileLabel(p.m) ? cap1(ctx.mileLabel(p.m)) : "" };
       }
-      return { cat, id: p.id, key: p.id, name: shortName(p), place: p, m: p.m, v: Math.round(p.m), sub: p.cat ? (D().CATS && D().CATS[p.cat]) || "" : "" };
+      return { cat, id: p.id, key: p.id, name: shortName(p), place: p, m: p.m, v: Math.max(0, Math.round(p.m - minM())), sub: p.cat ? (D().CATS && D().CATS[p.cat]) || "" : "" };
     }
     return null;
   }
@@ -71,31 +72,24 @@ export function create(ctx) {
     }
     return null;
   }
-  function missionItem() {
-    const list = missions(), x = pick(list);
-    const place = (Array.isArray(D().PLACES) ? D().PLACES : []).find(p => p && p.mission === x.n && p.img && p.img.f) || null;
-    return { cat: "mission", id: x.id || String(x.n), key: String(x.n), name: x.name, place, m: 0, v: parseInt(String(x.founded).slice(0, 4), 10), sub: t("games.higher.mission_number_n_of_length", { n: x.n, length: list.length }) };
-  }
-  const makeItem = cat => (cat === "dist" ? distItem() : cat === "mission" ? missionItem() : placeItem(cat));
+  const makeItem = cat => (cat === "dist" ? distItem() : placeItem(cat));
 
   /* ---------- how a number reads ---------- */
-  const fmtV = it => (it.cat === "elev" ? thousands(it.v) : it.cat === "north" ? t("games.higher.mile_v", { v: thousands(it.v) }) : it.cat === "dist" ? thousands(it.v) : String(it.v));
-  const unitOf = it => (it.cat === "elev" ? t("games.higher.feet_about") : it.cat === "north" ? t("games.higher.from_the_mexico_border") : it.cat === "dist" ? t("games.higher.miles_apart") : t("games.higher.year_founded"));
+  const fmtV = it => thousands(it.v);
+  const unitOf = it => (it.cat === "elev" ? t("games.higher.feet_about") : it.cat === "north" ? (southEnd() ? t("games.higher.miles_from_end", { end: southEnd() }) : t("games.higher.miles_up_the_road")) : t("games.higher.miles_apart"));
   const andName = it => (it.pair ? it.pair.join(t("games.higher.and")) : it.name);
   const askOf = (a, b) => ({
     elev: [t("games.higher.is_i_15_higher_or_lower_near_name_than", { name: b.name, name2: a.name }), t("games.higher.higher"), t("games.higher.lower")],
     north: [t("games.higher.is_name_farther_north_or_farther_south", { name: b.name, name2: a.name }), t("games.higher.farther_north"), t("games.higher.farther_south")],
     dist: [t("games.higher.are_b_farther_apart_or_closer_together", { b: andName(b), a: andName(a) }), t("games.higher.farther_apart"), t("games.higher.closer_together")],
-    mission: [t("games.higher.was_name_founded_later_or_earlier_than", { name: b.name, name2: a.name }), t("games.higher.later"), t("games.higher.earlier")],
   })[a.cat];
   /** The answer in a full sentence, with the number. */
   const fullSentence = (c, b) => {
     const up = b.v > c.v;
     switch (b.cat) {
       case "elev": return t("games.higher.near_name_i_15_is_about_v_feet_up_x1", { name: b.name, v: thousands(b.v), x1: up ? t("games.higher.higher_2") : t("games.higher.lower_2"), name2: c.name });
-      case "north": return t("games.higher.name_is_at_mile_v_x1_than_name2", { name: b.name, v: thousands(b.v), x1: up ? t("games.higher.farther_north_2") : t("games.higher.farther_south_2"), name2: c.name });
-      case "dist": return t("games.higher.name_is_v_miles_on_i_15_x1_than_name2", { name: b.name, v: thousands(b.v), x1: up ? t("games.higher.longer") : t("games.higher.shorter"), name2: c.name });
-      default: return t("games.higher.name_was_founded_in_v_x1_than_name2", { name: b.name, v: b.v, x1: up ? t("games.higher.later_2") : t("games.higher.earlier_2"), name2: c.name });
+      case "north": return t("games.higher.name_is_v_miles_up_x1_than_name2", { name: b.name, v: thousands(b.v), from: southEnd() ? t("games.higher.from_end", { end: southEnd() }) : "", x1: up ? t("games.higher.farther_north_2") : t("games.higher.farther_south_2"), name2: c.name });
+      default: return t("games.higher.name_is_v_miles_on_i_15_x1_than_name2", { name: b.name, v: thousands(b.v), x1: up ? t("games.higher.longer") : t("games.higher.shorter"), name2: c.name });
     }
   };
 
@@ -238,7 +232,7 @@ export function create(ctx) {
       // the number counts up into the hidden card
       const numEl = host.querySelector(".pl-hcard.hidden .pl-hc-num");
       if (numEl && justAnswered) {
-        const to = g.hidden.v, from = Math.max(0, to - (g.hidden.cat === "mission" ? 8 : g.hidden.cat === "elev" ? Math.max(40, Math.round(to * 0.3)) : Math.round(to * 0.25)));
+        const to = g.hidden.v, from = Math.max(0, to - (g.hidden.cat === "elev" ? Math.max(40, Math.round(to * 0.3)) : Math.round(to * 0.25)));
         ctx.countUp(numEl, from, to, 650, v => fmtV({ ...g.hidden, v: Math.round(v) }));
       }
       if (justAnswered) {

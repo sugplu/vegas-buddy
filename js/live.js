@@ -482,13 +482,13 @@ function place(lat, lon) {
   return hit && hit.m != null && hit.dist <= NEAR_ROAD ? hit.m : null;
 }
 function parseCC(j) {
-  let i5 = 0;
+  let onRoad = 0;
   const items = [];
   for (const row of (j && j.data) || []) {
     const c = row && row.cc;
     const L = c && c.location;
     if (!L || String(L.route).trim() !== "I-15") continue;
-    i5++;
+    onRoad++;
     if (!isTrue(c.inService)) continue;
     const sd = c.statusData || {};
     const lv = /^R-?\s*([123])\b/i.exec(String(sd.status || "").trim());
@@ -502,7 +502,7 @@ function parseCC(j) {
       desc: String(sd.statusDescription || "").trim(), place: String(L.nearbyPlace || "").trim(), name: String(L.locationName || "").trim(),
     });
   }
-  return { i5, items };
+  return { road: onRoad, items };
 }
 const clean = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
 function signLines(ph, pre) {
@@ -575,7 +575,7 @@ async function loadCaltrans(m, dir, g) {
     if (kind === "cc") {
       const p = parseCC(j);
       cc[d] = { t: now(), items: p.items };
-      if (!p.i5) skip[url] = now() + NO_ROAD_SKIP;
+      if (!p.road) skip[url] = now() + NO_ROAD_SKIP;
     } else {
       cms[d] = { t: now(), items: parseCMS(j).items };
     }

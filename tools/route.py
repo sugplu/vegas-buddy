@@ -159,7 +159,7 @@ def load_exits(st, chain, proj):
     return sorted(exits, key=lambda e: e["raw"])
 
 
-def calibrate(exits, total_raw):
+def calibrate(exits, total_raw, zero_start=False):
     """Monotonic piecewise-linear map raw-distance -> exit-number mile, using the longest consistent run."""
     pts = sorted((e["raw"], e["n"]) for e in exits)
     # longest increasing subsequence on n (keeps anchors whose order agrees with geometry)
@@ -179,8 +179,8 @@ def calibrate(exits, total_raw):
     a = [(0.0, keep[0][1] - keep[0][0])] if keep[0][0] > 0 else []
     z = [(total_raw, keep[-1][1] + (total_raw - keep[-1][0]))]
     anchors = a + keep + z
-    if anchors[0][1] < 0:
-        anchors[0] = (0.0, 0.0)
+    if anchors[0][1] < 0 or zero_start:
+        anchors[0] = (0.0, 0.0)   # a state whose exit numbers start at its line (Nevada): mile 0 is the line itself
 
     def f(raw):
         for (r0, m0), (r1, m1) in zip(anchors, anchors[1:]):
@@ -215,7 +215,7 @@ def main():
         raw = cumulative(chain)
         proj = Projector(chain, raw)
         exits = load_exits(st, chain, proj)
-        f, used, total = calibrate(exits, raw[-1])
+        f, used, total = calibrate(exits, raw[-1], zero_start=(st != "ca"))
         local = [f(r) for r in raw]
         for k in range(1, len(local)):   # force increasing
             if local[k] < local[k - 1]:

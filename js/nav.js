@@ -1462,8 +1462,8 @@ function renderPreview() {
   const sum = el("div", "nav-sum");
   sum.append(el("b", "nav-sum-time", fmtDur(r.duration_s)), el("span", "nav-sum-mi", fmtMi(r.distance_mi)));
   body.append(sum, el("p", "nav-sum-arr", t("nav.arrive_fmtclock", { fmtClock: fmtClock(now() + r.duration_s * 1000) })));
-  const i5 = N.i5;
-  if (i5 && i5.mi >= 3) body.append(el("p", "nav-sum-road", t("nav.x1_i_15_mi_mi", { x1: i5.mi >= r.total * 0.5 ? t("nav.mostly_on") : t("nav.includes"), mi: Math.round(i5.mi) })));
+  const onRd = N.onRoad;
+  if (onRd && onRd.mi >= 3) body.append(el("p", "nav-sum-road", t("nav.x1_i_15_mi_mi", { x1: onRd.mi >= r.total * 0.5 ? t("nav.mostly_on") : t("nav.includes"), mi: Math.round(onRd.mi) })));
   renderSteps();
   drawSketch();
   mapRoute(true);
@@ -1815,7 +1815,7 @@ async function preview(dest) {
   N.run++; N.token++; N.pctrl && N.pctrl.abort();
   const my = N.token;
   closeSearch();
-  N.dest = d; N.route = null; N.i5 = null; N.error = null; N.loading = true; N.state = "previewing";
+  N.dest = d; N.route = null; N.onRoad = null; N.error = null; N.loading = true; N.state = "previewing";
   if (V.built) { V.sketchEl.textContent = ""; destroyMap(); V.mapState = "idle"; }
   openView("loading"); renderPreview(); renderSearchPill();
   emit("nav:preview", { dest: d });
@@ -1852,7 +1852,7 @@ async function preview(dest) {
     if (!route) return fail(t("nav.i_couldnt_plan_that_route"));
     N.route = route; N.loading = false; N.error = null;
     const on = miles_on_road(route, (la, lo) => geo.locate(la, lo));
-    N.i5 = { mi: on, share: route.total > 0 ? on / route.total : 0 };
+    N.onRoad = { mi: on, share: route.total > 0 ? on / route.total : 0 };
     emit("nav:route", { route });
     renderPreview();
     try { V.root.focus({ preventScroll: true }); } catch {}

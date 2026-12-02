@@ -3,7 +3,7 @@
 //
 //   The chart   data.ELEV (feet at every whole corridor mile), read in your direction of travel: the next 50 miles, or
 //               everything to your destination (to the end of the road when there is none). Before a trip starts it shows
-//               the whole road from the Mexico border to the Oregon line, with its big climbs named.
+//               the whole road from one end to the other, with its big climbs named.
 //   Numbers     Climb (feet gained), Top (highest point and how far), Steepest (grade: feet per mile / 5280, smoothed over
 //               3 miles; its distance is where that run STARTS, in the tile, the summary line and the screen-reader text alike).
 //               A visually hidden paragraph says the same for screen readers.
@@ -63,7 +63,9 @@ const miWords = d => (d < 0.5 ? t("roadahead.right_here") : d < 1.5 ? t("roadahe
 
 /* ---------- the road's shape ---------- */
 const elevAt = m => (data.elevAt ? data.elevAt(m) : null);
-function maxM() { return Number.isFinite(data.MAX_M) ? data.MAX_M : (data.ELEV ? data.ELEV.length - 1 : 797); }
+/** The road's first mile (I-15 starts near mile 6, not 0). */
+function minM() { return Number.isFinite(data.MIN_M) ? data.MIN_M : 0; }
+function maxM() { return Number.isFinite(data.MAX_M) ? data.MAX_M : (data.ELEV ? data.ELEV.length - 1 : 338); }
 
 /** Fine profile every mile: m0 is where it starts, sign +1 northbound / -1 southbound, L the length in miles.
     Returns {L, t[], e[] (feet), s[] (smoothed), g[] (grade %, 3-mile window, + = climbing)}. Pure given the data. */
@@ -72,11 +74,11 @@ function profile(m0, sign, L) {
   const t = [], e = [];
   for (let x = 0; x < L; x++) t.push(x);
   t.push(L);
-  for (const x of t) e.push(elevAt(clamp(m0 + sign * x, 0, maxM())));
+  for (const x of t) e.push(elevAt(clamp(m0 + sign * x, minM(), maxM())));
   const s = e.map((v, i) => (i === 0 || i === e.length - 1 ? v : 0.25 * e[i - 1] + 0.5 * v + 0.25 * e[i + 1]));
   const g = t.map(x => {
     const a = Math.max(0, x - 1.5), b = Math.min(L, x + 1.5);
-    const ea = elevAt(clamp(m0 + sign * a, 0, maxM())), eb = elevAt(clamp(m0 + sign * b, 0, maxM()));
+    const ea = elevAt(clamp(m0 + sign * a, minM(), maxM())), eb = elevAt(clamp(m0 + sign * b, minM(), maxM()));
     return b > a ? (eb - ea) / ((b - a) * FT_MI) * 100 : 0;
   });
   return { L, t, e, s, g };
@@ -164,7 +166,7 @@ function destAhead() {
   return x > 2 ? { name: String(d.name || t("roadahead.your_destination")), d: x } : null;
 }
 const dirAhead = x => (S.dir === "N" ? x - S.m : S.m - x);
-function endAhead() { return S.dir === "N" ? maxM() - S.m : S.m; }
+function endAhead() { return S.dir === "N" ? maxM() - S.m : S.m - minM(); }
 const endName = () => {
   const E = data.ENDS && data.ENDS[S.dir === "N" ? "N" : "S"];
   return E ? E.short : t("roadahead.the_end_of_the_road");
@@ -173,7 +175,7 @@ const endName = () => {
 /** What to draw right now: {pre, m0, sign, L, ...}. */
 function plan() {
   if (!data.ELEV || !data.ELEV.length) return null;
-  if (S.m == null) return { pre: true, m0: 0, sign: 1, L: maxM(), label: t("roadahead.the_whole_road") };
+  if (S.m == null) return { pre: true, m0: minM(), sign: 1, L: maxM() - minM(), label: t("roadahead.the_whole_road") };
   const sign = S.dir === "N" ? 1 : -1;
   const rest = Math.max(1, endAhead());
   const dest = destAhead();

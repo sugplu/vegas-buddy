@@ -38,7 +38,7 @@ export const WYR = [
   [t("games.lines.watch_a_sunrise_over_the_hills"), t("games.lines.watch_a_sunset_over_the_ocean")],
   [t("games.lines.drive_in_fog_so_thick_it_feels_like_a"), t("games.lines.drive_in_sunshine_so_bright_you_need")],
   [t("games.lines.camp_under_one_huge_old_tree"), t("games.lines.camp_beside_a_bubbling_creek")],
-  [t("games.lines.drive_past_an_orchard_that_goes_on"), t("games.lines.drive_past_a_field_of_sunflowers_that")],
+  [t("games.lines.drive_past_a_joshua_tree_forest_that"), t("games.lines.drive_past_a_field_of_sunflowers_that")],
   [t("games.lines.see_a_rainbow_every_time_it_rains"), t("games.lines.see_a_shooting_star_every_night")],
   [t("games.lines.visit_a_place_with_a_million_birds"), t("games.lines.visit_a_place_with_a_hundred_friendly")],
   [t("games.lines.hike_up_a_small_hill_and_see_for_miles"), t("games.lines.float_on_a_calm_lake_and_see_nothing")],

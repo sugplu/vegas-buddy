@@ -763,7 +763,7 @@ let shownNext = null;
     and the way out (3.0.1; before, the sign showed a made-up mile, or mile 0, and the app went quiet). */
 function notOnRoadCard(card) {
   const mi = S.offDist != null && isFinite(S.offDist) ? Math.round(S.offDist) : null;
-  const key = "noti5:" + (mi == null ? "far" : mi >= 2 ? mi : "near");
+  const key = "notroad:" + (mi == null ? "far" : mi >= 2 ? mi : "near");
   if (shownNext === key) return;
   shownNext = key;
   card.className = "next not-on-road"; card.innerHTML = "";
@@ -780,7 +780,7 @@ function notOnRoadCard(card) {
 /** Off I-15 on a short detour (a gas stop, a meal): narration waits at the mile where you left the road. */
 function offRoadCard(card) {
   const left = S.m != null ? Math.round(S.m) : null;
-  const key = "offi5:" + left;
+  const key = "offroad:" + left;
   if (shownNext === key) return;
   shownNext = key;
   card.className = "next not-on-road"; card.innerHTML = "";
@@ -1197,7 +1197,7 @@ if (native.NATIVE && native.STORE_ID) {
 // The iPhone app (on the App Store since 2026-11-15): in a browser on an iPhone or iPad (Safari, Chrome, an app's own
 // browser, where Safari's App Store banner never shows, or the page added to the Home Screen), the welcome card, right
 // under the headline, and Settings > About show Apple's "Download on the App Store" badge and "Get the iPhone app",
-// one plain link to the app's App Store page. The badge is Apple's artwork, unmodified (icons/app-store-badge.svg,
+// one plain link to the app's App Store page. The badge was Apple's artwork, unmodified (a file the engine kept in icons/,
 // cached with the app), never under 40 px tall, with a quarter of its height clear around it (app.css). Never inside
 // the iPhone app itself.
 const APP_STORE = native.STORE_URL;   // "" until Vegas Buddy has an App Store listing: no badge anywhere
@@ -1216,11 +1216,11 @@ const markBusy = (b, busy) => busy ? b.setAttribute("aria-disabled", "true") : b
 function appStoreLink() {
   const a = el("a", "get-app");
   a.href = APP_STORE; a.target = "_blank"; a.rel = "noopener";
-  const img = el("img", "get-app-badge");
-  img.src = "icons/app-store-badge.svg"; img.alt = i18n.t("main.download_on_the_app_store"); img.width = 132; img.height = 44;
+  // (No badge picture: Vegas Buddy has no App Store listing yet, and this link is never built while APP_STORE is "".
+  // When there is one, add Apple's badge file to icons/ and sw.js SHELL and put the <img> back here.)
   const t = el("span", "get-app-text");
   t.append(el("b", null, i18n.t("main.get_the_iphone_app")), " ", el("small", null, i18n.t("main.free_with_every_story_and_photo_built")));
-  a.append(img, t);
+  a.append(t);
   return a;
 }
 /** Settings > About, first row: the same link and Apple's trademark line, on an iPhone or iPad only. */

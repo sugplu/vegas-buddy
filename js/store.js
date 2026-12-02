@@ -62,8 +62,8 @@ export function saveSettings() {
 // Live state of the trip. Mutated by main.js / narrator.js; everyone else reads it.
 export const S = {
   mode: "off",                 // "off" | "gps" | "demo" | "manual"
-  m: store.get("m", null),     // corridor mile (miles from the Mexico border along I-15), or null
-  dir: store.get("dir", "N"),  // "N" = toward Canada, "S" = toward Mexico
+  m: store.get("m", null),     // corridor mile along I-15 (data.MIN_M to data.MAX_M), or null
+  dir: store.get("dir", "N"),  // "N" = toward Las Vegas (miles going up), "S" = toward San Diego
   speed: null,                 // mph
   heading: null,               // degrees from GPS, if any
   lat: null, lon: null,        // last GPS fix

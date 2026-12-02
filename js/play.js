@@ -49,23 +49,28 @@ function regionName(m) {
   try { const s = D().stateAt?.(m); if (s && s.name) return s.name; } catch { /* no states */ }
   return "";
 }
-/** "mile 309" in California, "OR mile 55" in a state that restarts the count (as on the Drive screen). */
+/** "mile 131" in California, "NV mile 12" in a state that restarts the count (as on the Drive screen). */
 function mileLabel(m) {
   if (m == null || !isFinite(m)) return "";
-  try { const lm = D().localMile?.(m); if (lm) return `${lm.st && lm.st !== "CA" ? lm.st + " " : ""}mile ${Math.round(lm.mi)}`; } catch { /* below */ }
-  return `mile ${Math.round(m)}`;
+  try {
+    const lm = D().localMile?.(m), first = Array.isArray(D().STATES) && D().STATES[0] ? D().STATES[0].id : null;
+    if (lm) return lm.st && first && lm.st !== first ? t("play.st_mile_n", { st: lm.st, n: Math.round(lm.mi) }) : t("play.mile_n", { n: Math.round(lm.mi) });
+  } catch { /* below */ }
+  return t("play.mile_n", { n: Math.round(m) });
 }
 function seasonNow() {
   try { return D().seasonOf ? D().seasonOf(new Date()) : null; } catch { return null; }
 }
 const driving = () => S().mode === "gps" || S().mode === "demo";
-/** Corridor mile where the road ends (the Oregon line on the California-only road); Infinity without road data. */
+/** Corridor mile where the road ends (data.MAX_M, downtown Las Vegas); Infinity without road data. */
 function roadEnd() {
   const st = Array.isArray(D().STATES) ? D().STATES : [];
   return num(D().MAX_M, num(st.length && st[st.length - 1] ? st[st.length - 1].to : NaN, Infinity));
 }
-/** A position on this road. (A mile saved when the app covered more of I-15, say 1300 in Washington, is none.) */
-const hasPos = () => S().m != null && isFinite(S().m) && S().m >= -1 && S().m <= roadEnd() + 1;
+/** Corridor mile where the road starts (data.MIN_M: not 0 on I-15); 0 without road data. */
+function roadStart() { return Math.max(0, num(D().MIN_M, 0)); }
+/** A position on this road, data.MIN_M to data.MAX_M. (A mile saved by a version of the app for another road is none.) */
+const hasPos = () => S().m != null && isFinite(S().m) && S().m >= roadStart() - 1 && S().m <= roadEnd() + 1;
 
 /* ---------- speech: the games never trample the guide ----------
    voice.say({now: true}) cuts what is speaking and drops ordinary waiting lines such as landmark announcements
@@ -130,96 +135,106 @@ function announce(msg) {
 
 /* ---------- road bingo: square pools ----------
    "emoji|label", "emoji|label|seasons" or "emoji|label|seasons|tags". seasons: comma list of winter, spring,
-   summer, fall. tags: squares that share a tag are one sighting (a crop duster IS an airplane), so a card never
-   gets two of them. A general square carries the tags of the specific ones it covers ("Snow-capped peak" vs
-   "Mount Hood"). Labels stay short so they fit a 60px square on a 360px phone; "~" marks where a long word may
+   summer, fall. tags: squares that share a tag are one sighting (a small plane IS an airplane), so a card never
+   gets two of them. A general square carries the tags of the specific ones it covers ("Airplane" vs "Plane
+   landing"). No brand names: "Casino sign", "Giant hotel". Labels stay short so they fit a 60px square on a 360px phone; "~" marks where a long word may
    break (a soft hyphen). Emoji are Unicode 9 or older so Android 8 and up draws all of them. */
 /** A square for the pools: its spec ("emoji|label|seasons|tags"; the seasons and tags stay as written, the code reads them)
     with the label in this language (3.1.0; "~" in a label marks where a long word may break). */
 const sq = (spec, label) => { const p = String(spec).split("|"); if (label) p[1] = String(label).replace(/\|/g, "/"); return p.join("|"); };
 const POOLS = {
   general: [
-    sq("🚐|RV", t("play.sq_rv")), sq("🚘|Out-of-state plate", t("play.sq_out_of_state_plate")), sq("🚓|Highway patrol", t("play.sq_highway_patrol")), sq("🚻|Rest area", t("play.sq_rest_area")), sq("🌉|Bridge over a river||bridge", t("play.sq_bridge_over_a_river")), sq("🐴|Horse", t("play.sq_horse")),
-    sq("🏍️|Motor~cycle", t("play.sq_motorcycle")), sq("🚛|Big rig, 3 trailers", t("play.sq_big_rig_3_trailers")), sq("🚌|School bus", t("play.sq_school_bus")), sq("🐕|Dog in a car", t("play.sq_dog_in_a_car")), sq("🚒|Fire truck", t("play.sq_fire_truck")), sq("🚲|Bikes on a car", t("play.sq_bikes_on_a_car")),
-    sq("🚤|Boat on a trailer", t("play.sq_boat_on_a_trailer")), sq("🦅|Hawk on a post", t("play.sq_hawk_on_a_post")), sq("🚂|Freight train||freight", t("play.sq_freight_train")), sq("🏚️|Old barn", t("play.sq_old_barn")), sq("💧|Water tower", t("play.sq_water_tower")),
-    sq("🌲|Fake-tree cell tower", t("play.sq_fake_tree_cell_tower")), sq("🇺🇸|Giant flag", t("play.sq_giant_flag")), sq("📦|Roof box on a car", t("play.sq_roof_box_on_a_car")), sq("🚧|Orange cones", t("play.sq_orange_cones")), sq("🚕|Yellow car", t("play.sq_yellow_car")),
-    sq("💜|Purple car", t("play.sq_purple_car")), sq("🚗|Car towing a car", t("play.sq_car_towing_a_car")), sq("⚡|EV charger sign", t("play.sq_ev_charger_sign")), sq("🔟|Milepost ending in 0", t("play.sq_milepost_ending_in_0")), sq("🌈|Rainbow", t("play.sq_rainbow")),
-    sq("🦌|Deer crossing sign", t("play.sq_deer_crossing_sign")), sq("⛽|Gas price sign", t("play.sq_gas_price_sign")), sq("🍔|Burger sign", t("play.sq_burger_sign")), sq("🚁|Heli~copter", t("play.sq_helicopter")), sq("🏞️|Lake||lake", t("play.sq_lake")), sq("🏎️|Sports car", t("play.sq_sports_car")),
-    sq("🚚|Moving truck", t("play.sq_moving_truck")), sq("✈️|Airplane||plane", t("play.sq_airplane")), sq("🐦|Birds on a wire", t("play.sq_birds_on_a_wire")), sq("🚙|Pickup with hay", t("play.sq_pickup_with_hay")), sq("🚨|Car pulled over", t("play.sq_car_pulled_over")),
+    sq("🚐|RV", t("play.sq_rv")), sq("🚘|Out-of-state plate", t("play.sq_out_of_state_plate")), sq("🚓|Highway patrol", t("play.sq_highway_patrol")),
+    sq("🚻|Rest area", t("play.sq_rest_area")), sq("🌉|Bridge over a river||bridge", t("play.sq_bridge_over_a_river")),
+    sq("🐴|Horse", t("play.sq_horse")), sq("🏍️|Motor~cycle", t("play.sq_motorcycle")), sq("🚛|Big rig, 3 trailers", t("play.sq_big_rig_3_trailers")),
+    sq("🚌|School bus", t("play.sq_school_bus")), sq("🐕|Dog in a car", t("play.sq_dog_in_a_car")), sq("🚒|Fire truck", t("play.sq_fire_truck")),
+    sq("🚲|Bikes on a car", t("play.sq_bikes_on_a_car")), sq("🚤|Boat on a trailer", t("play.sq_boat_on_a_trailer")),
+    sq("🦅|Hawk on a post", t("play.sq_hawk_on_a_post")), sq("🚂|Freight train||freight", t("play.sq_freight_train")),
+    sq("💧|Water tower", t("play.sq_water_tower")), sq("🌲|Fake-tree cell tower", t("play.sq_fake_tree_cell_tower")),
+    sq("🇺🇸|Giant flag", t("play.sq_giant_flag")), sq("📦|Roof box on a car", t("play.sq_roof_box_on_a_car")),
+    sq("🚧|Orange cones", t("play.sq_orange_cones")), sq("🚕|Yellow car", t("play.sq_yellow_car")), sq("💜|Purple car", t("play.sq_purple_car")),
+    sq("🚗|Car towing a car", t("play.sq_car_towing_a_car")), sq("⚡|EV charger sign", t("play.sq_ev_charger_sign")),
+    sq("🔟|Milepost ending in 0", t("play.sq_milepost_ending_in_0")), sq("🌈|Rainbow", t("play.sq_rainbow")),
+    sq("⛽|Gas price sign", t("play.sq_gas_price_sign")), sq("🍔|Burger sign", t("play.sq_burger_sign")), sq("🚁|Heli~copter", t("play.sq_helicopter")),
+    sq("🏞️|Lake||lake", t("play.sq_lake")), sq("🏎️|Sports car", t("play.sq_sports_car")), sq("🚚|Moving truck", t("play.sq_moving_truck")),
+    sq("✈️|Airplane||plane", t("play.sq_airplane")), sq("🐦|Birds on a wire", t("play.sq_birds_on_a_wire")),
+    sq("🚙|Pickup with hay", t("play.sq_pickup_with_hay")), sq("🚨|Car pulled over", t("play.sq_car_pulled_over")),
   ],
-  socal: [
-    sq("🌴|Palm trees", t("play.sq_palm_trees")), sq("🏄|Surf~board on a car", t("play.sq_surfboard_on_a_car")), sq("🛣️|Sign with 4+ exits", t("play.sq_sign_with_4_exits")), sq("🔷|Carpool lane", t("play.sq_carpool_lane")), sq("🌊|Ocean view", t("play.sq_ocean_view")),
-    sq("🚆|Commuter train", t("play.sq_commuter_train")), sq("🛬|Plane landing||plane", t("play.sq_plane_landing")), sq("🌮|Taco shop", t("play.sq_taco_shop")), sq("🎢|Roller coaster", t("play.sq_roller_coaster")), sq("🏟️|Stadium", t("play.sq_stadium")),
-    sq("🏗️|Con~struction crane", t("play.sq_construction_crane")), sq("🎨|Mural", t("play.sq_mural")), sq("😎|Con~vertible", t("play.sq_convertible")), sq("🚦|Stop-and-go traffic", t("play.sq_stop_and_go_traffic")), sq("🛍️|Outlet mall", t("play.sq_outlet_mall")),
-    sq("🌺|Flower~ing vines", t("play.sq_flowering_vines")), sq("🚢|Big ship||ship", t("play.sq_big_ship")), sq("🌵|Cactus", t("play.sq_cactus")), sq("🍊|Orange tree", t("play.sq_orange_tree")), sq("🍃|Ivy on a sound wall", t("play.sq_ivy_on_a_sound_wall")), sq("🚗|Lowrider", t("play.sq_lowrider")),
+  sd: [
+    sq("🌴|Palm trees", t("play.sq_palm_trees")), sq("🥑|Avocado grove", t("play.sq_avocado_grove")), sq("🍊|Orange tree", t("play.sq_orange_tree")),
+    sq("🌉|Lake Hodges bridge||bridge", t("play.sq_lake_hodges_bridge")), sq("🔷|Express lanes sign", t("play.sq_express_lanes_sign")),
+    sq("🛩️|Small plane||plane", t("play.sq_small_plane")), sq("🏟️|Stadium", t("play.sq_stadium")), sq("⛳|Golf course", t("play.sq_golf_course")),
+    sq("🌺|Flower~ing vines", t("play.sq_flowering_vines")), sq("🏄|Surf~board on a car", t("play.sq_surfboard_on_a_car")),
+    sq("🌮|Taco shop", t("play.sq_taco_shop")), sq("😎|Con~vertible", t("play.sq_convertible")), sq("🛑|Check~point sign", t("play.sq_checkpoint_sign")),
+    sq("⛰️|Boulder hill", t("play.sq_boulder_hill")), sq("🌵|Cactus", t("play.sq_cactus")),
+    sq("🏗️|Con~struction crane", t("play.sq_construction_crane")), sq("🚦|Stop-and-go traffic", t("play.sq_stop_and_go_traffic")),
+    sq("🍃|Ivy on a sound wall", t("play.sq_ivy_on_a_sound_wall")), sq("🌿|Euca~lyptus trees", t("play.sq_eucalyptus_trees")),
   ],
-  westside: [
-    sq("🛢️|Oil pumpjack", t("play.sq_oil_pumpjack")), sq("🌳|Almond orchard", t("play.sq_almond_orchard")), sq("🐂|Cattle||cattle", t("play.sq_cattle")), sq("🌊|Aqueduct", t("play.sq_aqueduct")), sq("🍅|Tomato truck", t("play.sq_tomato_truck")),
-    sq("🛩️|Crop duster||plane", t("play.sq_crop_duster")), sq("🌪️|Dust devil", t("play.sq_dust_devil")), sq("🌾|Hay bales", t("play.sq_hay_bales")), sq("🐝|Bee boxes", t("play.sq_bee_boxes")), sq("🥜|Pista~chio trees", t("play.sq_pistachio_trees")), sq("☁️|Cotton field", t("play.sq_cotton_field")),
-    sq("🍇|Vineyard", t("play.sq_vineyard")), sq("💦|Sprin~klers on", t("play.sq_sprinklers_on")), sq("🚰|Farm water sign", t("play.sq_farm_water_sign")), sq("🚜|Tractor", t("play.sq_tractor")), sq("🍑|Fruit stand", t("play.sq_fruit_stand")), sq("🌬️|Wind turbines", t("play.sq_wind_turbines")),
-    sq("🐑|Sheep", t("play.sq_sheep")), sq("🌿|Tumble~weed", t("play.sq_tumbleweed")), sq("👃|Smelly feedlot||cattle", t("play.sq_smelly_feedlot")), sq("🚚|Garlic truck", t("play.sq_garlic_truck")), sq("🏜️|Bare brown hills", t("play.sq_bare_brown_hills")), sq("☀️|Road mirage", t("play.sq_road_mirage")),
+  ie: [
+    sq("🍇|Vineyard", t("play.sq_vineyard")), sq("🎈|Hot-air balloon", t("play.sq_hot_air_balloon")),
+    sq("🌊|Lake Elsinore||lake", t("play.sq_lake_elsinore")), sq("🏭|Giant ware~house", t("play.sq_giant_warehouse")),
+    sq("🏔️|Snowy peak far off|winter,spring|peak", t("play.sq_snowy_peak_far_off")), sq("🚆|Commuter train", t("play.sq_commuter_train")),
+    sq("🛬|Plane landing||plane", t("play.sq_plane_landing")), sq("🍊|Orange tree", t("play.sq_orange_tree")),
+    sq("🛣️|Sign with 4+ exits", t("play.sq_sign_with_4_exits")), sq("🔷|Carpool lane", t("play.sq_carpool_lane")),
+    sq("🛍️|Outlet mall", t("play.sq_outlet_mall")), sq("🍷|Winery sign", t("play.sq_winery_sign")), sq("🌴|Palm trees", t("play.sq_palm_trees")),
+    sq("🚦|Stop-and-go traffic", t("play.sq_stop_and_go_traffic")), sq("🎨|Mural", t("play.sq_mural")),
+    sq("🏗️|Con~struction crane", t("play.sq_construction_crane")), sq("🚗|Lowrider", t("play.sq_lowrider")), sq("🌮|Taco shop", t("play.sq_taco_shop")),
+    sq("🔌|Big power lines", t("play.sq_big_power_lines")),
   ],
-  delta: [
-    sq("⛵|Sailboat", t("play.sq_sailboat")), sq("🌉|Draw~bridge||bridge", t("play.sq_drawbridge")), sq("🏛️|Capitol dome", t("play.sq_capitol_dome")), sq("🌽|Corn field", t("play.sq_corn_field")), sq("🍐|Pear orchard", t("play.sq_pear_orchard")), sq("🍇|Vineyard", t("play.sq_vineyard")),
-    sq("🦆|Ducks on water||duck", t("play.sq_ducks_on_water")), sq("🛶|Kayak", t("play.sq_kayak")), sq("🚢|Cargo ship||ship", t("play.sq_cargo_ship")), sq("🌾|Levee road", t("play.sq_levee_road")), sq("🌻|Sun~flowers|summer", t("play.sq_sunflowers")),
-    sq("🐄|Dairy cows||cattle", t("play.sq_dairy_cows")), sq("🍒|Cherry orchard", t("play.sq_cherry_orchard")), sq("🛫|Jet taking off||plane", t("play.sq_jet_taking_off")), sq("🌳|Giant oak tree", t("play.sq_giant_oak_tree")), sq("🎣|Someone fishing", t("play.sq_someone_fishing")),
-    sq("🚂|Train bridge||bridge", t("play.sq_train_bridge")), sq("🕊️|Swan", t("play.sq_swan")),
+  hd: [
+    sq("🚂|Long freight train||freight", t("play.sq_long_freight_train")), sq("🚧|Runaway truck ramp", t("play.sq_runaway_truck_ramp")),
+    sq("🌵|Joshua tree", t("play.sq_joshua_tree")), sq("🛣️|Route 66 sign", t("play.sq_route_66_sign")),
+    sq("💨|Gusty wind sign", t("play.sq_gusty_wind_sign")), sq("⛰️|Slanted rocks", t("play.sq_slanted_rocks")),
+    sq("📈|Ele~vation sign", t("play.sq_elevation_sign")), sq("🛑|Brake check area", t("play.sq_brake_check_area")),
+    sq("🚛|Slow truck on a hill", t("play.sq_slow_truck_on_a_hill")), sq("🌿|Tumble~weed", t("play.sq_tumbleweed")),
+    sq("🌪️|Dust devil", t("play.sq_dust_devil")), sq("❄️|Snow on the ground|winter", t("play.sq_snow_on_the_ground")),
+    sq("🏜️|Dry riverbed", t("play.sq_dry_riverbed")), sq("🔌|Big power lines", t("play.sq_big_power_lines")),
+    sq("🚚|Truck stop", t("play.sq_truck_stop")), sq("🏔️|Snowy peak far off|winter,spring|peak", t("play.sq_snowy_peak_far_off")),
+    sq("🌫️|Fog in the pass", t("play.sq_fog_in_the_pass")), sq("☀️|Road mirage", t("play.sq_road_mirage")),
   ],
-  valley: [
-    sq("🌾|Rice field||rice", t("play.sq_rice_field")), sq("🌻|Sun~flowers|summer", t("play.sq_sunflowers")), sq("🌰|Walnut orchard", t("play.sq_walnut_orchard")), sq("🕊️|White egret", t("play.sq_white_egret")), sq("🌿|Olive trees", t("play.sq_olive_trees")), sq("🦆|Ducks||duck", t("play.sq_ducks")),
-    sq("🍑|Peach orchard", t("play.sq_peach_orchard")), sq("🌸|Prune orchard", t("play.sq_prune_orchard")), sq("⛰️|Sutter Buttes", t("play.sq_sutter_buttes")), sq("💧|Flooded field||rice", t("play.sq_flooded_field")), sq("🛩️|Crop duster||plane", t("play.sq_crop_duster")),
-    sq("🏔️|Snowy peak far off||peak,hood,rainier,baker", t("play.sq_snowy_peak_far_off")), sq("🐄|Dairy cows||cattle", t("play.sq_dairy_cows")), sq("🍯|Honey sign", t("play.sq_honey_sign")), sq("🌳|Almond orchard", t("play.sq_almond_orchard")),
-    sq("🍉|Melon stand", t("play.sq_melon_stand")), sq("🦅|Bald eagle", t("play.sq_bald_eagle")), sq("🐐|Goats", t("play.sq_goats")), sq("🚜|Tractor", t("play.sq_tractor")),
+  mj: [
+    sq("🏜️|Dry lake bed", t("play.sq_dry_lake_bed")), sq("🔠|Zzyzx Road sign", t("play.sq_zzyzx_road_sign")),
+    sq("🌡️|Giant thermo~meter", t("play.sq_giant_thermometer")), sq("⛽|Next services sign", t("play.sq_next_services_sign")),
+    sq("🔆|Solar towers", t("play.sq_solar_towers")), sq("🌪️|Dust devil", t("play.sq_dust_devil")), sq("🌵|Joshua tree", t("play.sq_joshua_tree")),
+    sq("🌿|Tumble~weed", t("play.sq_tumbleweed")), sq("☀️|Road mirage", t("play.sq_road_mirage")),
+    sq("🚧|Runaway truck ramp", t("play.sq_runaway_truck_ramp")), sq("🛑|Brake check area", t("play.sq_brake_check_area")),
+    sq("📈|Ele~vation sign", t("play.sq_elevation_sign")), sq("⛏️|Mine on a hill", t("play.sq_mine_on_a_hill")),
+    sq("🏚️|Ghost town sign", t("play.sq_ghost_town_sign")), sq("💨|Gusty wind sign", t("play.sq_gusty_wind_sign")),
+    sq("🔌|Big power lines", t("play.sq_big_power_lines")), sq("🚚|Truck stop", t("play.sq_truck_stop")), sq("🚍|Tour bus", t("play.sq_tour_bus")),
+    sq("🎰|Casino bill~board", t("play.sq_casino_billboard")),
   ],
-  shasta: [
-    sq("🏔️|Snow-capped peak||peak,hood,rainier,baker", t("play.sq_snow_capped_peak")), sq("🚛|Log truck", t("play.sq_log_truck")), sq("🚂|Train in the canyon||freight", t("play.sq_train_in_the_canyon")), sq("⛓️|Chain-up area", t("play.sq_chain_up_area")),
-    sq("🌲|Pine forest||conifer", t("play.sq_pine_forest")), sq("🌉|Tall bridge||bridge", t("play.sq_tall_bridge")), sq("🛥️|House~boat||lake", t("play.sq_houseboat")), sq("💦|Water~fall", t("play.sq_waterfall")), sq("🦌|Deer", t("play.sq_deer")),
-    sq("🚧|Runaway truck ramp", t("play.sq_runaway_truck_ramp")), sq("🛑|Brake check area", t("play.sq_brake_check_area")), sq("🌊|River rapids", t("play.sq_river_rapids")), sq("⛰️|Rocky spires", t("play.sq_rocky_spires")), sq("🔥|Burned trees", t("play.sq_burned_trees")),
-    sq("❄️|Snow on the ground|winter,spring", t("play.sq_snow_on_the_ground")), sq("⛺|Camp~ground sign", t("play.sq_campground_sign")), sq("📈|Ele~vation sign", t("play.sq_elevation_sign")), sq("🦅|Osprey nest", t("play.sq_osprey_nest")), sq("🌫️|Fog in the trees", t("play.sq_fog_in_the_trees")),
-  ],
-  oregon: [
-    sq("🌲|Douglas fir||conifer", t("play.sq_douglas_fir")), sq("🌉|Covered bridge sign", t("play.sq_covered_bridge_sign")), sq("🌰|Hazelnut orchard", t("play.sq_hazelnut_orchard")), sq("🌾|Grass seed field", t("play.sq_grass_seed_field")),
-    sq("🎄|Christ~mas tree farm", t("play.sq_christmas_tree_farm")), sq("🛶|River rafters", t("play.sq_river_rafters")), sq("🍇|Vineyard", t("play.sq_vineyard")), sq("🐑|Sheep", t("play.sq_sheep")), sq("🌧️|Rain", t("play.sq_rain")), sq("🏈|Beaver logo", t("play.sq_beaver_logo")),
-    sq("🦆|Duck logo", t("play.sq_duck_logo")), sq("⛽|Gas at~tendant", t("play.sq_gas_attendant")), sq("🚛|Log truck", t("play.sq_log_truck")), sq("🏔️|Mount Hood||hood", t("play.sq_mount_hood")), sq("🍓|Marion~berry sign", t("play.sq_marionberry_sign")),
-    sq("🔵|Blue~berry farm", t("play.sq_blueberry_farm")), sq("🏭|Lumber mill", t("play.sq_lumber_mill")), sq("🐄|Dairy cows||cattle", t("play.sq_dairy_cows")), sq("🍺|Brewery sign", t("play.sq_brewery_sign")), sq("🌿|Hops on poles", t("play.sq_hops_on_poles")),
-    sq("🦌|Elk crossing sign", t("play.sq_elk_crossing_sign")), sq("🐟|Salmon sign", t("play.sq_salmon_sign")),
-  ],
-  washington: [
-    sq("⛴️|Ferry sign", t("play.sq_ferry_sign")), sq("🏔️|Mount Rainier||rainier", t("play.sq_mount_rainier")), sq("🌲|Ever~green trees||conifer", t("play.sq_evergreen_trees")), sq("🌷|Tulip field|spring", t("play.sq_tulip_field")), sq("🌧️|Rain", t("play.sq_rain")),
-    sq("☕|Coffee stand", t("play.sq_coffee_stand")), sq("🦅|Bald eagle", t("play.sq_bald_eagle")), sq("🏙️|Space Needle", t("play.sq_space_needle")), sq("🏗️|Port cranes", t("play.sq_port_cranes")), sq("🚇|Light rail train", t("play.sq_light_rail_train")),
-    sq("🌉|Double-deck bridge||bridge", t("play.sq_double_deck_bridge")), sq("🍁|BC license plate", t("play.sq_bc_license_plate")), sq("🕊️|Snow geese|fall,winter", t("play.sq_snow_geese")), sq("✈️|Big jet overhead||plane", t("play.sq_big_jet_overhead")),
-    sq("🔵|Blue~berry farm", t("play.sq_blueberry_farm")), sq("🐄|Dairy cows||cattle", t("play.sq_dairy_cows")), sq("🍎|Apple stand", t("play.sq_apple_stand")), sq("🌿|Mossy trees", t("play.sq_mossy_trees")), sq("🐟|Salmon sign", t("play.sq_salmon_sign")),
-    sq("🌊|Puget Sound view", t("play.sq_puget_sound_view")), sq("🏔️|Mount Baker||baker", t("play.sq_mount_baker")), sq("🏟️|Stadium", t("play.sq_stadium")),
+  lv: [
+    sq("🏙️|Strip skyline", t("play.sq_strip_skyline")), sq("🎢|Roller coaster", t("play.sq_roller_coaster")),
+    sq("🎤|Show bill~board", t("play.sq_show_billboard")), sq("🚘|Limo", t("play.sq_limo")), sq("🛬|Plane landing||plane", t("play.sq_plane_landing")),
+    sq("🎨|Painted boulders", t("play.sq_painted_boulders")), sq("🎰|Casino sign", t("play.sq_casino_sign")),
+    sq("🏨|Giant hotel", t("play.sq_giant_hotel")), sq("🔺|Pyramid building", t("play.sq_pyramid_building")),
+    sq("🗼|Tall tower", t("play.sq_tall_tower")), sq("✨|Neon sign", t("play.sq_neon_sign")), sq("🏟️|Stadium", t("play.sq_stadium")),
+    sq("🌴|Palm trees", t("play.sq_palm_trees")), sq("🏜️|Dry lake bed", t("play.sq_dry_lake_bed")), sq("🚍|Tour bus", t("play.sq_tour_bus")),
+    sq("💒|Wedding chapel ad", t("play.sq_wedding_chapel_ad")), sq("🛣️|Sign with 4+ exits", t("play.sq_sign_with_4_exits")),
+    sq("🚦|Stop-and-go traffic", t("play.sq_stop_and_go_traffic")), sq("🏗️|Con~struction crane", t("play.sq_construction_crane")),
+    sq("🚖|Taxi", t("play.sq_taxi")), sq("😎|Con~vertible", t("play.sq_convertible")), sq("🎡|Giant Ferris wheel", t("play.sq_giant_ferris_wheel")),
   ],
 };
-const AREA_OF_REGION = {
-  sd: "socal", la: "socal", ws: "westside", dc: "delta", sv: "valley", sh: "shasta",
-  rv: "oregon", um: "oregon", wv: "oregon", sw: "washington", ps: "washington", ns: "washington",
-};
-const AREA_NAME = {
-  socal: t("play.socal_city"), westside: t("play.westside_farm_country"), delta: t("play.delta_capital"), valley: t("play.sacramento_valley"),
-  shasta: t("play.shasta_mountains"), oregon: t("play.oregon"), washington: t("play.washington"), mix: t("play.whole_road_mix"),
-};
-const AREA_IN = {
-  socal: t("play.southern_california"), westside: t("play.westside_farm_country"), delta: t("play.the_delta"), valley: t("play.the_sacramento_valley"),
-  shasta: t("play.the_shasta_mountains"), oregon: t("play.oregon"), washington: t("play.washington"),
-};
-const AREA_ORDER = ["socal", "westside", "delta", "valley", "shasta", "oregon", "washington"];
-const AREA_STATE = { socal: "CA", westside: "CA", delta: "CA", valley: "CA", shasta: "CA", oregon: "OR", washington: "WA" };
-/** The bingo areas on this road, in road order: those whose passport regions are in the data (the California-only
-    road has no Oregon or Washington squares; set tools/build.py back to the whole road and they come back).
-    Without regions, the states in the data decide; with no road data at all, every area. */
+// The bingo areas are the road's passport regions (data.REGIONS ids: San Diego County, Temecula & the Inland Empire,
+// Cajon Pass & the High Desert, The Mojave, Primm to Las Vegas). A pool is only used when the data has its region.
+const AREA_ORDER = ["sd", "ie", "hd", "mj", "lv"];
+/** "You're in {the High Desert} now": the area as a sentence names it. */
+const AREA_IN = { sd: t("play.in_san_diego_county"), ie: t("play.in_the_inland_empire"), hd: t("play.in_the_high_desert"), mj: t("play.in_the_mojave"), lv: t("play.in_nevada") };
+/** The card's title: the region's own name from the data ("The Mojave"), or "Whole road mix". */
+function areaName(a) {
+  if (a === "mix") return t("play.whole_road_mix");
+  try { const r = (Array.isArray(D().REGIONS) ? D().REGIONS : []).find(x => x && x.id === a); if (r && r.name) return r.name; } catch { /* below */ }
+  return "";
+}
+/** The bingo areas on this road, in road order: the pools whose passport regions are in the data. With no road data
+    at all, every area. */
 let areaList = null;
 function areas() {
   if (areaList) return areaList;
   let list = [];
   try {
     const R = Array.isArray(D().REGIONS) ? D().REGIONS : [];
-    list = AREA_ORDER.filter(a => R.some(r => r && AREA_OF_REGION[r.id] === a));
-    if (!list.length) {
-      const sts = (Array.isArray(D().STATES) ? D().STATES : []).map(s => s && s.id);
-      list = AREA_ORDER.filter(a => sts.includes(AREA_STATE[a]));
-    }
+    list = AREA_ORDER.filter(a => R.some(r => r && r.id === a));
   } catch { list = []; }
   return (areaList = list.length ? list : AREA_ORDER.slice());
 }
@@ -236,15 +251,10 @@ function parseSquare(s) {
     g: tags ? tags.split(",").map(x => x.trim()).filter(Boolean) : [],
   };
 }
-/** Which bingo area a corridor mile belongs to (null when unknown). */
+/** Which bingo area a corridor mile belongs to: its passport region (null when unknown, or a region without a pool). */
 function areaAt(m) {
   if (m == null || !isFinite(m)) return null;
-  try { const r = D().regionAt?.(m); if (r && AREA_OF_REGION[r.id]) return AREA_OF_REGION[r.id]; } catch { /* below */ }
-  let st = null;
-  try { st = D().stateAt?.(m)?.id || null; } catch { /* below */ }
-  if (st === "OR") return "oregon";
-  if (st === "WA") return "washington";
-  if (st === "CA") return m < 215 ? "socal" : m < 460 ? "westside" : m < 560 ? "delta" : m < 665 ? "valley" : "shasta";
+  try { const r = D().regionAt?.(m); if (r && POOLS[r.id] && r.id !== "general") return r.id; } catch { /* no regions */ }
   return null;
 }
 
@@ -288,7 +298,7 @@ function dealCard() {
   };
   if (area) {
     take(pool(area), 14);
-    const ahead = areaAt(Math.max(0, Math.min(roadEnd(), m + (dir === "S" ? -45 : 45))));   // (never past the end of the road)
+    const ahead = areaAt(Math.max(roadStart(), Math.min(roadEnd(), m + (dir === "S" ? -45 : 45))));   // (never past an end of the road)
     if (ahead && ahead !== area) take(pool(ahead), 3);
   } else {
     for (const a of shuffle(areas().slice())) take(pool(a), 2);
@@ -313,11 +323,10 @@ function loadCard() {
   card = dealCard();
   save("bingo", card);
 }
-/** A saved card dealt for an area on this road (or a whole-road mix). One dealt in Oregon when the app covered it is not. */
+/** A saved card dealt for an area on this road (or a whole-road mix). One dealt for an area this road does not have is not. */
 const cardFits = c => (c.area === "mix" || areas().includes(c.area)) && (c.m == null || (isFinite(c.m) && c.m <= roadEnd() + 1));
-/** Swap the unmarked squares that only belong to areas this road doesn't reach (a card saved when the app covered
-    Oregon and Washington: Mount Hood on a card dealt near the Oregon line, the Space Needle in a whole-road mix) for
-    squares from here. Marked squares stay: somebody saw that. True if the card changed. */
+/** Swap the unmarked squares that only belong to areas this road doesn't have (a card saved by a version of the app
+    with other pools) for squares from here. Marked squares stay: somebody saw that. True if the card changed. */
 function tidyCard(c) {
   const home = homeSquares();
   const odd = c.cells.map((x, i) => (i !== CENTER && !c.on[i] && !home.has(x.t) ? i : -1)).filter(i => i >= 0);
@@ -428,7 +437,7 @@ function renderBingo(fresh = []) {
   const n = marked(), bingos = lines.length;
   B.meta.textContent = "";
   B.meta.append(
-    h("div", { class: "pl-area" }, h("b", null, AREA_NAME[card.area] || t("play.road_bingo")),
+    h("div", { class: "pl-area" }, h("b", null, areaName(card.area) || t("play.road_bingo")),
       h("small", null, card.m != null ? t("play.dealt_near_m", { m: mileLabel(card.m) }) : t("play.dealt_before_the_trip"))),
     h("div", { class: "pl-prog" },
       h("span", null, h("b", null, n), "/24"),
@@ -447,7 +456,7 @@ function renderBanner() {
   B.banner.hidden = !show;
   B.banner.textContent = "";
   if (!show) return;
-  B.banner.append(h("span", null, t("play.youre_in_x1_now", { x1: AREA_IN[here] || AREA_NAME[here] })),
+  B.banner.append(h("span", null, t("play.youre_in_x1_now", { x1: AREA_IN[here] || areaName(here) })),
     h("button", { class: "link", type: "button", onclick: safe(askNewCard, "new card") }, t("play.deal_a_card_for_it")));
 }
 
@@ -1099,7 +1108,7 @@ function renderSpy() {
         h("p", null, t("play.with_kid_mode_on_ill_point_out_things"))),
       h("button", { class: "primary", type: "button", onclick: safe(turnOnKid, "kid mode") }, t("play.turn_on_kid_mode")));
   }
-  // points (finds and misses count places on this road: one saved when the app covered Oregon isn't listed, so it isn't counted)
+  // points (finds and misses count places on this road: an id this road's data does not have isn't listed, so it isn't counted)
   const found = spy.found.map(placeById).filter(Boolean).reverse();
   SP.hero.textContent = "";
   SP.hero.append(h("div", { class: "pl-hero-eye" }, icon("eye", "pl-eye")),
@@ -1236,13 +1245,16 @@ const GAME_DEFS = [
   { id: "spy", name: t("play.i_spy"), line: t("play.spot_things_as_you_pass_them"), emoji: "\u{1F440}", color: "--odd", core: true },
   { id: "plates", name: t("play.plate_hunt"), line: t("play.find_a_plate_from_every_state"), emoji: "\u{1F5FA}️", color: "--nature", file: "plates" },
   { id: "higher", name: t("play.higher_or_lower"), line: t("play.guess_the_number_keep_the_streak"), emoji: "\u{1F4C8}", color: "--ok", file: "higher" },
-  { id: "where", name: t("play.where_is_this"), line: t("play.name_the_place_from_its_photo"), emoji: "\u{1F4F8}", color: "--hist", file: "where" },
+  // Where Is This? shows landmark photos: it is left out of the picker while the road data has none (places without `img`)
+  { id: "where", name: t("play.where_is_this"), line: t("play.name_the_place_from_its_photo"), emoji: "\u{1F4F8}", color: "--hist", file: "where", needs: () => PLACE_IMG().length >= 4 },
   { id: "wyr", name: t("play.would_you_rather"), line: t("play.road_trip_questions_no_wrong_answers"), emoji: "\u{1F937}", color: "--stop", file: "wyr" },
   { id: "hunt", name: t("play.scavenger_hunt"), line: t("play.spot_what_this_stretch_of_road_has"), emoji: "\u{1F50D}", color: "--farm", file: "hunt" },
   { id: "alpha", name: t("play.alphabet_game"), line: t("play.find_signs_from_a_to_z"), emoji: "\u{1F524}", color: "--danger", file: "alpha" },
   { id: "cows", name: t("play.cow_count"), line: t("play.each_side_of_the_car_counts_cows"), emoji: "\u{1F404}", color: "--town", file: "cows" },
 ];
 const defOf = id => GAME_DEFS.find(g => g.id === id) || null;
+/** Can this game be played with the data we have? (A game that cannot is not offered; opened anyway, it shows its own empty state.) */
+const gameReady = d => { try { return !d.needs || !!d.needs(); } catch { return false; } };
 let V = null;
 let game = "bingo";          // the last game opened (saved as "playGame")
 let screen = "home";         // what the Play tab shows now: "home" (the picker), "party", or a game id
@@ -1272,7 +1284,7 @@ function statusOf(id) {
 function renderHome() {
   if (!V) return;
   const home = V.home;
-  const last = defOf(store("playGame", null));
+  const lastDef = defOf(store("playGame", null)), last = lastDef && gameReady(lastDef) ? lastDef : null;
   const had = home.contains(document.activeElement) ? document.activeElement.getAttribute("data-g") || document.activeElement.getAttribute("data-k") : null;
   home.textContent = "";
   // the Car Party bar: scores while a party is on, an invitation while not
@@ -1284,7 +1296,7 @@ function renderHome() {
       on ? party.strip() : h("small", null, t("play.keep_score_for_2_to_6_players_the"))),
     h("button", { class: "secondary pl-partybar-go", type: "button", "data-k": "party", onclick: safe(() => showScreen("party"), "party") }, on ? t("play.scores") : t("play.set_up")));
   const grid = h("div", { class: "pl-gridpick", role: "group", "aria-label": t("play.choose_a_game") });
-  GAME_DEFS.forEach((d, i) => {
+  GAME_DEFS.filter(gameReady).forEach((d, i) => {
     const st = statusOf(d.id);
     const isLast = !!last && last.id === d.id;
     grid.append(h("button", { class: "pl-gcard" + (isLast ? " last" : ""), type: "button", "data-g": d.id, style: `--c:var(${d.color});--i:${i}`,
@@ -1559,7 +1571,7 @@ export function init(a) {
     phraseGroups: safe(phraseGroups, "phraseGroups"),
     // the Car Party scoreboard (see js/games/party.js) and the games' controllers, once opened (tests and other modules)
     party: () => party,
-    games: () => GAME_DEFS.map(d => ({ id: d.id, name: d.name, line: d.line })),
+    games: () => GAME_DEFS.filter(gameReady).map(d => ({ id: d.id, name: d.name, line: d.line })),
     game: id => (mods[id] && mods[id].ctrl) || null,
     screen: () => screen,
   };

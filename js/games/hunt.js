@@ -1,102 +1,74 @@
 // Scavenger Hunt: a list of things to spot, picked for the stretch of I-15 you are on (the app's passport regions), plus a
 // few that work anywhere. Tap to check. Finish a list for a celebration and a stamp for that stretch.
 // Everything regional is backed by the app's own data: an item is only offered in a region when its `proof` matches the
-// text of the landmarks (or the stretch notes) that lie there. Items with no proof come from the app's bingo squares
-// for that area or work on any road (a red truck). Store key "hunt": {lists: {regionId: {ids, done, at}}, stamps: {regionId: ms}, sel}.
+// text of the landmarks (or the stretch notes) that lie there. Items with no proof are everyday sights of that stretch
+// (a palm tree, a Joshua tree, a billboard for a show) or work on any road (a red truck). No brand names. Store key "hunt": {lists: {regionId: {ids, done, at}}, stamps: {regionId: ms}, sel}.
 
 import { t } from "../i18n.js";
 import * as i18n from "../i18n.js";
 const N = 14;   // items on a list
 
-/** [id, emoji, words, regions, proof (regex on the region's text) | null, seasons | null]. null proof = a bingo-square classic for that area. */
+/** [id, emoji, words, regions (the I-15 passport regions sd, ie, hd, mj, lv; "*" = anywhere), proof (regex on the region's text) | null, seasons | null]. null proof = an everyday sight of that area. */
 export const ITEMS = [
-  // San Diego and Orange County
-  ["surf", "\u{1F3C4}", t("games.hunt.someone_with_a_surfboard"), ["sd"], /surf/i],
-  ["lagoon", "\u{1F986}", t("games.hunt.a_lagoon_or_marsh_with_birds"), ["sd"], /lagoon|marsh/i],
-  ["citrus", "\u{1F34B}", t("games.hunt.lemon_or_orange_trees"), ["sd"], /lemon|orange groves/i],
-  ["train-sd", "\u{1F682}", t("games.hunt.a_train_beside_the_freeway"), ["sd"], /Surf Line|Amtrak/],
-  ["navy", "\u{1F6A2}", t("games.hunt.a_navy_ship_on_the_bay"), ["sd"], /Naval Base/],
-  ["coronado", "\u{1F309}", t("games.hunt.the_long_curving_coronado_bridge"), ["sd"], /Coronado Bridge/],
-  ["jet-sd", "✈️", t("games.hunt.a_jet_coming_in_low_to_land"), ["sd"], /Lindbergh Field/],
-  ["stadium", "\u{1F3DF}️", t("games.hunt.a_baseball_stadium"), ["sd"], /Angel Stadium/],
-  ["flowers", "\u{1F338}", t("games.hunt.a_hillside_of_flowers_or_a_strawberry"), ["sd"], /Flower Fields|Strawberry Company/],
-  ["checkpoint", "\u{1F6D1}", t("games.hunt.a_border_patrol_checkpoint_sign"), ["sd"], /Border Patrol checkpoint/],
-  ["onofre", "⚡", t("games.hunt.the_two_round_domes_at_san_onofre"), ["sd"], /giant round domes/],
-  ["ocean", "\u{1F30A}", t("games.hunt.the_pacific_ocean_out_the_window"), ["sd"], /\bocean\b/i],
-  ["palm-sd", "\u{1F334}", t("games.hunt.a_palm_tree"), ["sd", "la"], null],
-  ["coaster", "\u{1F3A2}", t("games.hunt.a_roller_coaster"), ["sd"], /Disneyland/],
-  ["mission-sign", "⛪", t("games.hunt.a_sign_for_a_california_mission"), ["sd", "la"], "mission"],
-  // Los Angeles and the Grapevine
-  ["skyline", "\u{1F3D9}️", t("games.hunt.the_downtown_los_angeles_skyline"), ["la"], /skyline/i],
-  ["interchange", "\u{1F6E3}️", t("games.hunt.a_tangle_of_freeway_ramps"), ["la"], /Interchange/],
-  ["train-la", "\u{1F682}", t("games.hunt.a_commuter_or_freight_train"), ["la"], /trains still use the tunnel|Amtrak/],
-  ["griffith", "\u{1F3DE}️", t("games.hunt.the_brushy_hills_of_griffith_park"), ["la"], /Griffith Park/],
-  ["studio", "\u{1F3AC}", t("games.hunt.a_movie_studio_lot"), ["la"], /studio lot/i],
-  ["aqueduct-la", "\u{1F4A7}", t("games.hunt.the_cascades_the_end_of_the_los"), ["la"], /Aqueduct Cascades/],
-  ["castaic", "\u{1F30A}", t("games.hunt.a_big_lake_in_the_hills"), ["la"], /Castaic Lake|Pyramid Lake/],
-  ["oil-la", "\u{1F6E2}️", t("games.hunt.an_oil_derrick"), ["la"], /oil well/i],
-  ["pine", "\u{1F332}", t("games.hunt.pine_trees_on_the_mountain"), ["la"], /pine-covered/i],
-  ["wildflowers", "\u{1F33C}", t("games.hunt.wildflowers_beside_the_road"), ["la"], /wildflowers/i, ["spring"]],
-  ["grapevine", "\u{1F69B}", t("games.hunt.a_big_rig_crawling_up_the_grapevine"), ["la"], /Grapevine grade/],
-  ["fort-tejon", "\u{1F3DA}️", t("games.hunt.the_old_adobe_buildings_of_fort_tejon"), ["la"], /Fort Tejon/],
-  ["snow-tejon", "❄️", t("games.hunt.snow_on_the_pass"), ["la"], /Snow and ice close I-15/, ["winter"]],
-  ["olive-la", "\u{1F33F}", t("games.hunt.olive_trees"), ["la"], /olives/i],
-  // the Westside
-  ["almond", "\u{1F333}", t("games.hunt.almond_trees_in_neat_rows"), ["ws"], /almond/i],
-  ["pistachio", "\u{1F95C}", t("games.hunt.pistachio_trees"), ["ws"], /pistachio/i],
-  ["pumpjack", "\u{1F6E2}️", t("games.hunt.an_oil_pumpjack_nodding"), ["ws"], /oil field/i],
-  ["cattle-ws", "\u{1F404}", t("games.hunt.cattle_in_a_pasture_or_feedlot"), ["ws"], /feedlot/i],
-  ["cotton", "☁️", t("games.hunt.a_cotton_field"), ["ws"], /Cotton country|cotton farming/i],
-  ["tomato-ws", "\u{1F345}", t("games.hunt.a_tomato_truck_or_field"), ["ws"], /Tomato country/],
-  ["aqueduct-ws", "\u{1F30A}", t("games.hunt.the_california_aqueduct_a_long"), ["ws"], /California Aqueduct/],
-  ["powerlines", "⚡", t("games.hunt.giant_power_lines_marching_across_the"), ["ws"], /power lines|Substation|Path 15/i],
-  ["windmill", "\u{1F32C}️", t("games.hunt.the_windmill_at_pea_soup_andersens"), ["ws"], /working windmill/i],
-  ["garlic", "\u{1F331}", t("games.hunt.a_garlic_field"), ["ws"], /Garlic country/],
-  ["fog", "\u{1F32B}️", t("games.hunt.tule_fog_hugging_the_fields"), ["ws"], /tule fog/i, ["fall", "winter"]],
-  ["tractor", "\u{1F69C}", t("games.hunt.a_tractor_in_a_field"), ["ws", "sv"], null],
-  ["bees", "\u{1F41D}", t("games.hunt.boxes_of_honeybees"), ["ws"], null],
-  ["duster", "\u{1F6E9}️", t("games.hunt.a_crop_duster_plane"), ["ws", "sv"], null],
-  ["diablo", "⛰️", t("games.hunt.mount_diablos_double_peak_far_off"), ["ws"], /Mount Diablo/],
-  // the Delta and Capital
-  ["tower-bridge", "\u{1F309}", t("games.hunt.the_gold_towers_of_tower_bridge"), ["dc"], /Tower Bridge/],
-  ["capitol", "\u{1F3DB}️", t("games.hunt.the_capitol_dome"), ["dc"], /state capital/i],
-  ["train-dc", "\u{1F682}", t("games.hunt.a_train_or_a_railroad_yard"), ["dc"], /Railroad Museum|railroad town/i],
-  ["vineyard", "\u{1F347}", t("games.hunt.rows_of_grapevines"), ["dc"], /vineyards/i],
-  ["cranes", "\u{1F986}", t("games.hunt.ducks_geese_or_sandhill_cranes"), ["dc"], /sandhill cranes|cranes arrive/i],
-  ["levee", "\u{1F33E}", t("games.hunt.a_levee_road_beside_the_water"), ["dc"], null],
-  ["river-dc", "\u{1F30A}", t("games.hunt.a_big_river_under_the_freeway"), ["dc"], /Crossing the Sacramento River|Mokelumne/],
-  ["sunflower", "\u{1F33B}", t("games.hunt.sunflowers"), ["dc"], /Sunflower seed fields/, ["summer"]],
-  ["tomato-dc", "\u{1F345}", t("games.hunt.a_tomato_cannery_or_tomato_trucks"), ["dc"], /tomato cannery/i],
-  ["rice-dc", "\u{1F33E}", t("games.hunt.rice_fields"), ["dc"], /Yolo Bypass/],
-  ["dairy", "\u{1F404}", t("games.hunt.dairy_cows"), ["dc"], /dairy/i],
-  ["oak", "\u{1F333}", t("games.hunt.a_giant_oak_tree"), ["dc"], null],
-  // the Sacramento Valley
-  ["almond-sv", "\u{1F333}", t("games.hunt.almond_orchards"), ["sv"], /almond/i],
-  ["rice-sv", "\u{1F33E}", t("games.hunt.rice_paddies"), ["sv"], /Rice country/],
-  ["buttes", "⛰️", t("games.hunt.the_sutter_buttes_rising_from_the_flat"), ["sv"], /Sutter Buttes/],
-  ["geese", "\u{1F986}", t("games.hunt.geese_or_pelicans_at_a_wildlife_refuge"), ["sv"], /snow geese|white pelicans/i],
-  ["walnut", "\u{1F330}", t("games.hunt.walnut_orchards"), ["sv"], /Walnut orchards/],
-  ["olive-sv", "\u{1F33F}", t("games.hunt.olive_trees"), ["sv"], /olive town/i],
-  ["prune", "\u{1F338}", t("games.hunt.prune_orchards"), ["sv"], /Prune orchards/],
-  ["bees-sv", "\u{1F41D}", t("games.hunt.a_sign_about_bees_or_honey"), ["sv"], /Queen Bee/i],
-  ["shasta-far", "\u{1F3D4}️", t("games.hunt.mount_shasta_far_off_on_the_skyline"), ["sv"], /Mount Shasta from afar|lone peak/i],
-  ["creek", "\u{1F30A}", t("games.hunt.a_creek_under_the_freeway"), ["sv"], /crosses (Stony|Thomes|Cottonwood) Creek/i],
-  ["casino", "\u{1F3B0}", t("games.hunt.a_casino_sign"), ["sv"], /Casino/],
-  ["hawk", "\u{1F985}", t("games.hunt.a_hawk_on_a_post"), ["sv", "sh"], null],
-  // Shasta Country
-  ["shasta", "\u{1F3D4}️", t("games.hunt.mount_shasta"), ["sh"], /Mount Shasta rises/],
-  ["pit-river", "\u{1F309}", t("games.hunt.the_double_decker_pit_river_bridge"), ["sh"], /double-decker/],
-  ["lake-shasta", "\u{1F30A}", t("games.hunt.lake_shasta"), ["sh"], /Shasta Lake/],
-  ["houseboat", "\u{1F6E5}️", t("games.hunt.a_houseboat_on_lake_shasta"), ["sh"], /houseboats/i],
-  ["train-sh", "\u{1F682}", t("games.hunt.a_train_in_the_canyon"), ["sh"], /railroad runs underneath|Cascade Line|railroad town/i],
-  ["black-butte", "⛰️", t("games.hunt.black_buttes_dark_cone"), ["sh"], /dark cone close beside the freeway/],
-  ["lassen", "\u{1F3D4}️", t("games.hunt.lassen_peak_far_off"), ["sh"], /Lassen Peak/],
-  ["crags", "⛰️", t("games.hunt.the_granite_spires_of_castle_crags"), ["sh"], /Castle Crags/],
-  ["logtruck", "\u{1F69B}", t("games.hunt.a_log_truck"), ["sh"], null],
-  ["snow-sh", "❄️", t("games.hunt.snow_on_the_ground"), ["sh"], null, ["winter", "spring"]],
-  ["chain", "⛓️", t("games.hunt.a_chain_up_area"), ["sh"], null],
-  ["klamath", "\u{1F30A}", t("games.hunt.the_klamath_river"), ["sh"], /freeway crosses the Klamath River/i],
-  ["cattle-sh", "\u{1F404}", t("games.hunt.cattle_on_rangeland"), ["sh"], /cattle country|rangeland/i],
+  // San Diego County
+  ["avocado", "\u{1F951}", t("games.hunt.it_avocado"), ["sd"], /avocado/i],
+  ["hodges", "\u{1F309}", t("games.hunt.it_hodges"), ["sd"], /crosses Lake Hodges on a bridge/],
+  ["express", "\u{1F537}", t("games.hunt.it_express"), ["sd"], null],
+  ["palm", "\u{1F334}", t("games.hunt.it_palm"), ["sd", "ie", "lv"], null],
+  ["stadium", "\u{1F3DF}️", t("games.hunt.it_stadium"), ["sd", "lv"], /Stadium/],
+  ["small-plane", "\u{1F6E9}️", t("games.hunt.it_small_plane"), ["sd"], /small aircraft/],
+  ["air-station", "\u{1F681}", t("games.hunt.it_air_station"), ["sd"], /Air Station Miramar/],
+  ["boulders-sd", "⛰️", t("games.hunt.it_boulders_sd"), ["sd"], null],
+  ["golf", "⛳", t("games.hunt.it_golf"), ["sd", "ie"], null],
+  ["checkpoint", "\u{1F6D1}", t("games.hunt.it_checkpoint"), ["sd"], /Border Patrol checkpoint/],
+  // Temecula and the Inland Empire
+  ["vineyard", "\u{1F347}", t("games.hunt.it_vineyard"), ["ie"], /vineyard/i],
+  ["balloon", "\u{1F388}", t("games.hunt.it_balloon"), ["ie"], null],
+  ["elsinore", "\u{1F3DE}️", t("games.hunt.it_elsinore"), ["ie"], /Lake Elsinore/],
+  ["warehouse", "\u{1F3ED}", t("games.hunt.it_warehouse"), ["ie"], null],
+  ["snow-peaks", "\u{1F3D4}️", t("games.hunt.it_snow_peaks"), ["ie", "hd"], null, ["winter", "spring"]],
+  ["train-ie", "\u{1F686}", t("games.hunt.it_train_ie"), ["ie"], null],
+  ["jet-ie", "\u{1F6EC}", t("games.hunt.it_jet_ie"), ["ie"], /Ontario International Airport/],
+  ["citrus", "\u{1F34A}", t("games.hunt.it_citrus"), ["ie"], /citrus/i],
+  ["ramps", "\u{1F6E3}️", t("games.hunt.it_ramps"), ["ie", "lv"], null],
+  ["route66", "\u{1F6E3}️", t("games.hunt.it_route66"), ["ie", "hd"], /Route 66/],
+  // Cajon Pass and the High Desert
+  ["train-cajon", "\u{1F682}", t("games.hunt.it_train_cajon"), ["hd"], /trains/i],
+  ["runaway", "\u{1F6A7}", t("games.hunt.it_runaway"), ["hd", "mj"], null],
+  ["joshua", "\u{1F335}", t("games.hunt.it_joshua"), ["hd", "mj"], null],
+  ["wind-sign", "\u{1F4A8}", t("games.hunt.it_wind_sign"), ["hd", "mj"], /wind/i],
+  ["slanted-rocks", "⛰️", t("games.hunt.it_slanted_rocks"), ["hd"], /Mormon Rocks/],
+  ["summit-sign", "\u{1F4C8}", t("games.hunt.it_summit_sign"), ["hd", "mj"], /Summit/],
+  ["brake-check", "\u{1F6D1}", t("games.hunt.it_brake_check"), ["hd", "mj"], null],
+  ["slow-rig", "\u{1F69B}", t("games.hunt.it_slow_rig"), ["hd", "mj"], null],
+  ["riverbed", "\u{1F3DC}️", t("games.hunt.it_riverbed"), ["hd", "mj"], /Mojave River/],
+  ["tumbleweed", "\u{1F33F}", t("games.hunt.it_tumbleweed"), ["hd", "mj"], null],
+  ["power-lines", "⚡", t("games.hunt.it_power_lines"), ["hd", "mj"], null],
+  // the Mojave
+  ["dry-lake", "\u{1F3DC}️", t("games.hunt.it_dry_lake"), ["mj", "lv"], /dry lake/i],
+  ["zzyzx", "\u{1F520}", t("games.hunt.it_zzyzx"), ["mj"], /Zzyzx/],
+  ["thermometer", "\u{1F321}️", t("games.hunt.it_thermometer"), ["mj"], /Thermometer/],
+  ["services", "⛽", t("games.hunt.it_services"), ["mj"], null],
+  ["solar", "☀️", t("games.hunt.it_solar"), ["mj"], /solar towers/i],
+  ["dust-devil", "\u{1F32A}️", t("games.hunt.it_dust_devil"), ["hd", "mj"], null],
+  ["ghost-town", "\u{1F3DA}️", t("games.hunt.it_ghost_town"), ["mj"], /Ghost Town/],
+  ["mine", "⛏️", t("games.hunt.it_mine"), ["mj"], /rare earth mine/i],
+  ["mirage", "\u{1F30A}", t("games.hunt.it_mirage"), ["mj"], null, ["spring", "summer", "fall"]],
+  ["train-mj", "\u{1F682}", t("games.hunt.it_train_mj"), ["mj"], null],
+  ["truck-stop", "\u{1F69A}", t("games.hunt.it_truck_stop"), ["hd", "mj"], null],
+  // Primm to Las Vegas
+  ["skyline", "\u{1F3D9}️", t("games.hunt.it_skyline"), ["lv"], /Strip/],
+  ["coaster", "\u{1F3A2}", t("games.hunt.it_coaster"), ["lv"], /roller coaster/i],
+  ["billboard", "\u{1F3A4}", t("games.hunt.it_billboard"), ["lv"], null],
+  ["limo", "\u{1F698}", t("games.hunt.it_limo"), ["lv"], null],
+  ["jet-lv", "\u{1F6EC}", t("games.hunt.it_jet_lv"), ["lv"], /airport/i],
+  ["painted-rocks", "\u{1F3A8}", t("games.hunt.it_painted_rocks"), ["lv"], /Seven Magic Mountains/],
+  ["casino", "\u{1F3B0}", t("games.hunt.it_casino"), ["lv"], /casino/i],
+  ["giant-hotel", "\u{1F3E8}", t("games.hunt.it_giant_hotel"), ["lv"], null],
+  ["pyramid", "\u{1F53A}", t("games.hunt.it_pyramid"), ["lv"], /pyramid/i],
+  ["tall-tower", "\u{1F5FC}", t("games.hunt.it_tall_tower"), ["lv"], /tower is 1,1/],
+  ["neon", "✨", t("games.hunt.it_neon"), ["lv"], null],
+  ["helicopter", "\u{1F681}", t("games.hunt.it_helicopter"), ["lv"], null],
   // anywhere
   ["red-truck", "\u{1F69A}", t("games.hunt.a_red_truck"), ["*"], null],
   ["rv", "\u{1F690}", t("games.hunt.an_rv_or_a_camper_van"), ["*"], null],
@@ -150,13 +122,12 @@ export function create(ctx) {
   }
   /** The items this region can offer today, each backed by the data (or a bingo classic for the area). */
   function eligible(r) {
-    const { t, P } = regionText(r);
+    const { t } = regionText(r);
     const season = REGION_SEASON(D());
     return ITEMS.filter(it => {
       const [, , , regs, proof, seasons] = it;
       if (!regs.includes(r.id)) return false;
       if (seasons && season && !seasons.includes(season)) return false;
-      if (proof === "mission") return P.some(p => p.mission != null);
       if (proof instanceof RegExp) return proof.test(t);
       return true;
     });
@@ -269,7 +240,7 @@ export function create(ctx) {
       h("p", { class: "pl-how" }, t("games.hunt.tap_an_item_when_someone_in_the_car"))), confirmEl);
     host.append(h("h3", { class: "sub" }, t("games.hunt.stamp_book_length_of_length2", { length: Object.keys(st.stamps).filter(k => regionById(k)).length, length2: R.length })), h("ul", { class: "pl-stamps" }, R.map(x => stampEl(x, st.stamps[x.id]))), live);
   }
-  const shortRegion = n => n.split(" & ")[0].split(" and ")[0].replace(/^The /, "").replace("Country", "").trim();
+  const shortRegion = n => n.split(" & ")[0].split(" and ")[0].replace(/^The /, "").replace(/ (Country|County)$/, "").trim();
 
   render();
   return {

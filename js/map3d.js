@@ -176,7 +176,7 @@ function start(ses, lib) {
   const S = () => api.S || {};
   const coordAt = m => { try { const c = api.geo.coordAt(m); return c && num(c[0]) && num(c[1]) ? c : null; } catch { return null; } };
   const roadBearing = (m, dir) => { try { const b = api.geo.bearingAt(m); return num(b) ? (b + (dir === "S" ? 180 : 0)) % 360 : 0; } catch { return 0; } };
-  const MAXM = num(api.data && api.data.MAX_M) ? api.data.MAX_M : 797;
+  const MAXM = num(api.data && api.data.MAX_M) ? api.data.MAX_M : 338;
   const curM = () => { const m = S().m; return num(m) ? clamp(m, 0, MAXM) : null; };
   const heading = () => {
     const st = S();
@@ -187,7 +187,7 @@ function start(ses, lib) {
 
   // where to look first: the car, else the middle of the road
   const m0 = curM() ?? Math.round(MAXM * 0.4);
-  const c0 = coordAt(m0) || [36.5, -119.8];
+  const c0 = coordAt(m0) || [34.9, -117.0];
 
   const stage = el("div", "mp3d-map");
   host.append(stage);
@@ -353,11 +353,11 @@ function addScene(map, T, api, ses) {
   // the road
   const route = (Array.isArray(api.data && api.data.ROUTE) ? api.data.ROUTE : []).filter(r => Array.isArray(r) && num(r[1]) && num(r[2])).map(r => [r[2], r[1]]);
   if (route.length > 1) {
-    map.addSource("i5", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: route } } });
+    map.addSource("road", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: route } } });
     const line = { "line-cap": "round", "line-join": "round" };
-    map.addLayer({ id: "road-glow", type: "line", source: "i5", layout: line, paint: { "line-color": T.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 7, 12, 22], "line-blur": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 12], "line-opacity": 0.5 } }, firstSymbol);
-    map.addLayer({ id: "road-casing", type: "line", source: "i5", layout: line, paint: { "line-color": T.light ? "#3a2f0a" : "#1a1405", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 9] } }, firstSymbol);
-    map.addLayer({ id: "road-line", type: "line", source: "i5", layout: line, paint: { "line-color": T.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.4, 12, 5.4] } }, firstSymbol);
+    map.addLayer({ id: "road-glow", type: "line", source: "road", layout: line, paint: { "line-color": T.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 7, 12, 22], "line-blur": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 12], "line-opacity": 0.5 } }, firstSymbol);
+    map.addLayer({ id: "road-casing", type: "line", source: "road", layout: line, paint: { "line-color": T.light ? "#3a2f0a" : "#1a1405", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 9] } }, firstSymbol);
+    map.addLayer({ id: "road-line", type: "line", source: "road", layout: line, paint: { "line-color": T.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.4, 12, 5.4] } }, firstSymbol);
   }
 
   // landmark pins
@@ -428,7 +428,7 @@ function buildRide(ses, lib, map, T, coordAt, heading) {
     for (const c of ["moving", "idle", "sleepy"]) spriteEl.classList.toggle("ride-" + c, st === c);
   };
   ses.moveRide = () => {
-    const m = S().m, top = num(api.data && api.data.MAX_M) ? api.data.MAX_M : 797, c = num(m) ? coordAt(clamp(m, 0, top)) : null;
+    const m = S().m, top = num(api.data && api.data.MAX_M) ? api.data.MAX_M : 338, c = num(m) ? coordAt(clamp(m, 0, top)) : null;
     if (!c) { try { ses.pad.remove(); ses.sprite.remove(); } catch {} placed = false; return; }
     ses.pad.setLngLat([c[1], c[0]]); ses.sprite.setLngLat([c[1], c[0]]);
     if (!placed) { ses.pad.addTo(map); ses.sprite.addTo(map); placed = true; }
