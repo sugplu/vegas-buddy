@@ -67,8 +67,8 @@ const SCENARIOS = {
   async all({ win, doc, api }) {
     const sheet = () => $(doc, "#shareSheet");
     const open = () => sheet() && !sheet().hidden;
-    // sharing the app: the /get link (an iPhone or iPad goes straight to the App Store; see get/index.html)
-    const APP = { title: "Vegas Buddy", text: "Vegas Buddy: a free narrated guide to I-15 in California.", url: "https://vegas.dominares.org/get" };
+    // sharing the app: the /get link (get/index.html: open it, add it to the Home Screen; Vegas Buddy has no App Store listing)
+    const APP = { title: "Vegas Buddy", text: "Vegas Buddy: a free narrated guide to I-15, from San Diego and Los Angeles to Las Vegas.", url: "https://vegas.dominares.org/get" };
     const INVITE = "I'm using Vegas Buddy on my drive. It tells you about the places you pass on I-15. It's free: https://vegas.dominares.org/get";
     const mod = await import("../js/share.js");
     check("the iPhone app's invitation uses the same /get link", mod._test.INVITE_APP === "I'm using Vegas Buddy on our road trip. It tells you about the places you pass on I-15. It's free: https://vegas.dominares.org/get" && mod._test.GET === APP.url, mod._test.INVITE_APP);
@@ -195,7 +195,7 @@ const SCENARIOS = {
     check("without Web Share the button opens the sheet", open());
     api.ui.closeSheet();
     // --- a place sheet gets a Share button
-    const p = api.data.PLACES.find(x => x.id === "ca309-kettleman") || api.data.PLACES.find(x => x.text && x.text.length > 60);
+    const p = api.data.PLACES.find(x => x.text && x.text.length > 60 && x.m > 100);   // by rule: the content changes
     api.ui.placeSheet(p);
     await wait(150);
     const more = $(doc, "#moreSheet");
@@ -210,7 +210,9 @@ const SCENARIOS = {
     check("the line is the place's postcard line, or else one short sentence from its own text", p.pc ? want.text === p.pc : (want.text.length <= 142 && p.text.startsWith(want.text.replace(/…$/, "").slice(0, 30)) && !/[—!]/.test(want.text)), want.text);
     // --- postcard lines (3.0.7, tools/postcards.json): at most 60 characters, plain, and used only when there
     const pcs = api.data.PLACES.filter(q => q.pc);
-    check("most places have a postcard line, each at most 60 characters with no ! or dash", pcs.length > 200 && pcs.every(q => q.pc.length <= 60 && q.pc.length >= 6 && !/[!—–]/.test(q.pc)), `${pcs.length} lines; bad: ${pcs.filter(q => !(q.pc.length <= 60 && !/[!—–]/.test(q.pc))).slice(0, 2).map(q => q.id).join(",")}`);
+    // (I-5 Buddy had a line for most places; Vegas Buddy's content has them only where tools/postcards.json "lines" gives one)
+    if (!pcs.length) log("NOTE no place has a postcard line yet: the lines' own rules are checked on the day the content has some");
+    check(`every postcard line in the content (${pcs.length} now) is at most 60 characters with no ! or dash`, pcs.every(q => q.pc.length <= 60 && q.pc.length >= 6 && !/[!—–]/.test(q.pc)), `${pcs.length} lines; bad: ${pcs.filter(q => !(q.pc.length <= 60 && !/[!—–]/.test(q.pc))).slice(0, 2).map(q => q.id).join(",")}`);
     check("a place without one shares its first sentence; a postcard line wins when there is one", api.share.shareLine({ text: "A long first sentence here. More." }) === "A long first sentence here." && api.share.shareLine({ pc: "A short postcard line", text: "Other. More." }) === "A short postcard line" && api.share.shareLine({ pc: "x".repeat(61), text: "Fallback here. More." }) === "Fallback here.");
     check("the place sheet stays open after a Web Share", !more.hidden);
     NAV(win, "share", undefined);
@@ -222,7 +224,7 @@ const SCENARIOS = {
     api.ui.closeSheet();
     // --- deep links: every place id survives the link and the parser
     const badIds = api.data.PLACES.filter(q => api.share.placeIdFromHash(new URL(api.share.placeLink(q)).hash) !== q.id);
-    check("every place id survives the share link and the #place parser", badIds.length === 0 && api.data.PLACES.length > 300, `${badIds.length} bad of ${api.data.PLACES.length}: ${badIds.slice(0, 3).map(q => q.id).join(",")}`);
+    check("every place id survives the share link and the #place parser", badIds.length === 0 && api.data.PLACES.length > 80, `${badIds.length} bad of ${api.data.PLACES.length}: ${badIds.slice(0, 3).map(q => q.id).join(",")}`);
     check("every place id is unique", new Set(api.data.PLACES.map(q => q.id)).size === api.data.PLACES.length);
     // --- the one line about a place ends at a real sentence end, not at an initial or an abbreviation
     const line = text => api.share.placeLine({ text });
@@ -233,10 +235,11 @@ const SCENARIOS = {
     const ABB = "Dr|St|Mt|Ft|Jr|Sr|Mr|Mrs|Ms|No|U\\.S|Gov";
     const lines = api.data.PLACES.map(q => [q.id, api.share.placeLine(q)]);
     const endsBad = lines.filter(([, l]) => { const b = l.replace(/…$/, ""); return /(?:^|[\s(])[A-Z]\.$/.test(b) || new RegExp(`(?:^|[\\s(])(?:${ABB})\\.$`).test(b) || /(?:^|\s)(?:[A-Z]\.)+[A-Z]\.$/.test(b); });
-    check("over every place: no share line ends in a single capital letter and a period, or in an abbreviation", endsBad.length === 0 && lines.length > 300, `${endsBad.length} bad: ${endsBad.slice(0, 3).map(([id, l]) => id + " " + l.slice(-30)).join(" | ")}`);
+    check("over every place: no share line ends in a single capital letter and a period, or in an abbreviation", endsBad.length === 0 && lines.length > 80, `${endsBad.length} bad: ${endsBad.slice(0, 3).map(([id, l]) => id + " " + l.slice(-30)).join(" | ")}`);
     check("over every place: each line is one short sentence (at most 141 characters, ends with . ? or …)", lines.every(([, l]) => l.length > 10 && l.length <= 141 && /[.?…]$/.test(l)), lines.filter(([, l]) => !(l.length > 10 && l.length <= 141 && /[.?…]$/.test(l))).slice(0, 2).map(x => x.join(" ")).join(" | "));
-    check("the places that gave fragments now read as whole thoughts (ca152, ca405, ca172, ca123)", ["ca152", "ca405", "ca172", "ca123"].every(pre => { const q = api.data.PLACES.find(x => x.id.startsWith(pre + "-")); const l = q && api.share.placeLine(q); return l && l.length > 50; }) && /^In 1874, J\. B\. Lankershim and Isaac Van Nuys/.test(line(api.data.PLACES.find(x => x.id.startsWith("ca152-")).text)));
-    const target = api.data.PLACES.find(x => x.id !== p.id && x.name && x.m > 300 && x.m < 400);
+    // (I-5 Buddy also named four of its own places here whose lines used to be cut at an initial; on I-15 the rule is
+    //  checked on the made-up sentences above and over every place of the content.)
+    const target = api.data.PLACES.find(x => x.id !== p.id && x.name && x.m > 200 && x.m < 300);
     win.location.hash = "#place=" + target.id;
     await wait(400);
     const mo = $(doc, "#moreSheet");
@@ -258,17 +261,16 @@ const SCENARIOS = {
     check("other hashes are left alone", win.location.hash === "#something-else" && mo.hidden);
     const cssText = (await (await fetch("../css/share.css")).text()).replace(/\/\*[\s\S]*?\*\//g, "");
     check("the stylesheet uses tokens only (no hex or rgb colors)", !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(cssText), (cssText.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) || []).join(" "));
-    // --- the old-address redirect keeps the hash
+    // --- Vegas Buddy never lived at a github.io address: no old-address redirect (I-5 Buddy had one, which kept the #hash)
     const html = await (await fetch("../index.html")).text();
-    const redirect = (html.split("\n").find(l => /var h=location\.hostname/.test(l)) || "");
-    check("the old-address redirect forwards the #hash too", /github\\\.io/.test(redirect) && /location\.search\+location\.hash/.test(redirect), redirect.slice(0, 200));
+    check("index.html has no old-address redirect and no 'we moved' bar", !/github\.io/.test(html) && !/var h=location\.hostname/.test(html) && !/id="movedBar"|we moved/i.test(html), (html.match(/.{0,40}(github\.io|we moved).{0,40}/i) || [""])[0]);
   },
   async view({ win, doc, api }) {
     const v = Q.get("view") || "app";
     NAV(win, "share", undefined);
     if (v === "app") $(doc, "#shareBtn").click();
     else {
-      const p = api.data.PLACES.find(x => x.id === "ca309-kettleman") || api.data.PLACES[100];
+      const p = api.data.PLACES.find(x => x.text && x.text.length > 60 && x.m > 100) || api.data.PLACES[100];
       api.ui.placeSheet(p);
       await wait(150);
       if (v === "place") [...$(doc, "#moreSheet").querySelectorAll(".acts button")].find(b => /Share/.test(b.textContent)).click();

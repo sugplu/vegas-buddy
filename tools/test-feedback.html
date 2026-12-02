@@ -160,10 +160,10 @@ const SCENARIOS = {
     // --- a draft is kept locally (and nothing is sent)
     type(win, field("#fbName"), "  Ada  ");
     type(win, field("#fbEmail"), "ada@example.com");
-    type(win, field("#fbMsg"), "I love the Grapevine stories.\nMore, please.");
+    type(win, field("#fbMsg"), "I love the Cajon Pass stories.\nMore, please.");
     await wait(500);
     const draft = JSON.parse(localStorage.getItem("vgb:feedback:draft") || "null");
-    check("an unsent draft is kept on the phone", draft && draft.email === "ada@example.com" && /Grapevine/.test(draft.message), JSON.stringify(draft));
+    check("an unsent draft is kept on the phone", draft && draft.email === "ada@example.com" && /Cajon Pass/.test(draft.message), JSON.stringify(draft));
     api.ui.closeSheet();
     open0.click();
     await wait(200);
@@ -188,7 +188,7 @@ const SCENARIOS = {
     await wait(60);
     check("while sending: button disabled, 'Sending…' shown", field(".fb-send").disabled && /Sending/.test(txt(field(".fb-send"))) && /Sending/.test(txt(field(".fb-status"))) && field("form").getAttribute("aria-busy") === "true");
     await wait(500);
-    check("a 400 shows the server's own words and keeps the text", /Please check your email address\./.test(txt(field(".fb-status"))) && field("#fbMsg").value.includes("Grapevine") && !field(".fb-send").disabled, txt(field(".fb-status")));
+    check("a 400 shows the server's own words and keeps the text", /Please check your email address\./.test(txt(field(".fb-status"))) && field("#fbMsg").value.includes("Cajon Pass") && !field(".fb-send").disabled, txt(field(".fb-status")));
     net.mode = "429";
     field(".fb-send").click();
     await wait(600);
@@ -214,7 +214,7 @@ const SCENARIOS = {
     const c = net.calls[before];
     const body = JSON.parse(c.body);
     check("the request is JSON with exactly name, email, message, version, website", JSON.stringify(Object.keys(body)) === JSON.stringify(["name", "email", "message", "version", "website"]) && /json/i.test(JSON.stringify(c.headers)), JSON.stringify(Object.keys(body)));
-    check("name is trimmed, email as typed, message in full, website empty", body.name === "Ada" && body.email === "ada@example.com" && body.message === "I love the Grapevine stories.\nMore, please." && body.website === "", JSON.stringify(body));
+    check("name is trimmed, email as typed, message in full, website empty", body.name === "Ada" && body.email === "ada@example.com" && body.message === "I love the Cajon Pass stories.\nMore, please." && body.website === "", JSON.stringify(body));
     const swVersion = ((await (await fetch("../sw.js")).text()).match(/VERSION\s*=\s*"vgb-v([\w.-]+)"/) || [])[1];
     // 3.0.1: and where it runs ("web", "pwa", "android" or "ios"), so the owner can tell the apps apart
     check("the version is the service worker's VERSION and where it runs", swVersion && /^\d+\.\d+\.\d+ (web|pwa|android|ios)$/.test(body.version) && body.version.startsWith(swVersion + " "), `${body.version} vs ${swVersion}`);
@@ -298,13 +298,13 @@ const SCENARIOS = {
     const NEED = ["The short version", "What leaves your phone, and why", "What stays on your phone", "Who we share information with",
       "How long we keep it, and your choices", "Do Not Track", "Children", "California, and changes to this notice"];
     check("privacy.html: its title, effective date and version, who runs Vegas Buddy and the contact address",
-      pd.title === "Privacy · Vegas Buddy" && /Effective November 21, 2026 · Version 2026-11-21\.2/.test(ptxt) && /Made by Dominares/.test(ptxt)
+      pd.title === "Privacy · Vegas Buddy" && /Effective December 1, 2026 · Version 2026-12-01\.1/.test(ptxt) && /Made by Dominares/.test(ptxt)
         && /Dominares Tools is run by Joseph Linares, a sole proprietor based in San Diego, California/.test(ptxt) && !!pd.querySelector('a[href="mailto:support@dominares.org"]'), pd.title);
     check("privacy.html: every section, in order", JSON.stringify(heads) === JSON.stringify(NEED), heads.join(" | "));
     check("privacy.html: in the theme saved in the app's settings", pde.dataset.theme === THEME, pde.dataset.theme);
     check("privacy.html: links back to the app", pd.querySelectorAll('a[href="./"]').length >= 1);
-    check("privacy.html: no script files or outside scripts, no em dashes, no exclamation marks, no other product or prices",
-      [...pd.scripts].every(s => !s.src) && !/[—!]/.test(ptxt) && !/\bLina\b|\$\s?\d/.test(ptxt), (ptxt.match(/[—!]|\bLina\b|\$\s?\d/g) || []).join(" "));
+    check("privacy.html: no script files or outside scripts, no em dashes, no exclamation marks, no other product or prices, nothing left from I-5 Buddy (I-5, App Store, Spanish, missions)",
+      [...pd.scripts].every(s => !s.src) && !/[—!]/.test(ptxt) && !/\bLina\b|\$\s?\d/.test(ptxt) && !/I-5\b(?! Buddy)|App Store|Spanish|mission/i.test(ptxt), (ptxt.match(/[—!]|\bLina\b|\$\s?\d|I-5\b(?! Buddy)|App Store|Spanish|mission/gi) || []).join(" "));
     pf.remove();
   },
   async view({ win, doc, api }) {
@@ -318,7 +318,7 @@ const SCENARIOS = {
     if (v !== "form") {
       type(win, q("#fbName"), "Ada");
       type(win, q("#fbEmail"), v === "error" ? "ada@example" : "ada@example.com");
-      type(win, q("#fbMsg"), "Your Grapevine story made the drive fly by. Could the Road ahead chart say which pass is steepest?");
+      type(win, q("#fbMsg"), "Your Cajon Pass story made the drive fly by. Could the Road ahead chart say which pass is steepest?");
     }
     if (v === "error") q("form").dispatchEvent(new win.Event("submit", { cancelable: true, bubbles: true }));
     if (v === "offline") { NAV(win, "onLine", false); win.dispatchEvent(new win.Event("offline")); }
