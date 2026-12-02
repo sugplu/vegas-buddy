@@ -99,8 +99,8 @@ SUITE = [
     ("nav route", "test-nav.html?s=route", 90000, "500,900", True),
     ("nav drive", "test-nav.html?s=drive", 200000, "500,900", True),
     ("share", "test-share.html", 40000, "500,900", True),
-    ("missions", "test-missions.html", 60000, "500,900", True),
-    # "Get the iPhone app" (welcome card, About) by browser and inside the iPhone app; get/index.html; tags and sw.js
+    # (test-missions.html is gone: Vegas Buddy has no California missions module, js/missions.js was removed)
+    # No store anywhere (welcome card, About) by browser and inside an app shell; get/index.html; tags, removed pages and sw.js
     ("get app", "test-getapp.html?s=app", 150000, "500,900", True),
     ("get page", "test-getapp.html?s=get", 60000, "500,900", True),
     ("get site", "test-getapp.html?s=site", 40000, "500,900", True),
