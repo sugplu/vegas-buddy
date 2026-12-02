@@ -2179,6 +2179,7 @@
  "nar.services_next": "Next {word}: {exit}, {dist}",
  "nar.services_after_that": "After that, {exit}, {dist}.",
  "nar.welcome_nv": "Welcome to Nevada. Exit numbers start over here, counting up from the state line.",
+ "nar.n_miles_off_to_your_side": "about {n} miles off to your {side}",
  "main.sunset": "Sunset",
  "main.sunrise": "Sunrise",
  "main.left_small": "◀ left",

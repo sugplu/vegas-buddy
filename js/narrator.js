@@ -53,6 +53,10 @@ function chatty(p) {
 
 export function whereWords(p, dir = S.dir) {
   const side = sideWord(p, dir);
+  // A place miles from the road (p.off, from the build) is never "on your right": say how far off it is. Many I-15
+  // places are several miles away (Henderson, Goodsprings, Kelso Depot), some seen from the road, most not.
+  const far = typeof p.off === "number" && p.off >= 3 ? Math.round(p.off) : 0;
+  if (side && far) return t("nar.n_miles_off_to_your_side", { n: far, side: sideSaid(side) });
   if (side) return p.vis ? t("nar.on_your_side", { side: sideSaid(side) }) : t("nar.off_to_your_side", { side: sideSaid(side) });
   return p.vis ? "" : t("nar.nearby");
 }

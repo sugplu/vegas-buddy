@@ -73,8 +73,9 @@ day theme is warm sand with the same sign. All colors are tokens at the top of `
 
 The logo is one drawing, `icons/app-icon.svg` ("Neon Road": a road in pink neon running to an amber neon sun). It is
 original art: no route shield (the Interstate shield is a registered trademark), no casino names, no city sign.
-`python3 tools/icons.py` makes every icon from it; `python3 tools/og_image.py` redraws the link preview;
-`python3 tools/manifest_shots.py` the two install screenshots. Then bump `VERSION` in `sw.js`.
+`python3 tools/icons.py` makes every icon from it. The link preview picture `icons/og-1200x630.png` is a 1200 x 630
+headless screenshot of `tools/og-image.html`. Then bump `VERSION` in `sw.js`. (The engine's install screenshots in the
+manifest were I-5 pictures and are gone; add new ones when wanted.)
 
 ## Voice
 
