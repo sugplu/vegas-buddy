@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Where each key of i18n/en.json is used, for whoever writes i18n/es.json (3.1.0).
+"""Where each key of i18n/en.json is used, for whoever edits the words or writes a second dictionary (Vegas Buddy 1.0 is
+English only; I-5 Buddy used this for its Spanish).
 
     python3 tools/i18n_context.py [--out FILE]      (default: print JSON to stdout)
 

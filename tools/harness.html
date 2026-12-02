@@ -1,13 +1,20 @@
 <!doctype html><meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
-<!-- Three phone-sized views for eyeballing the UI: welcome, map with stamps, demo drive. -->
+<!-- Three phone-sized views for eyeballing the UI: the welcome card, the map with stamps as far as Barstow, a demo drive.
+     Silent (?silent=1). Not a test: nothing is checked. -->
 <style>body{margin:0;display:flex;gap:8px;background:#444}iframe{width:390px;height:844px;border:0;background:#000}</style>
 <iframe id="a" src="../index.html?silent=1"></iframe><iframe id="b" src="../index.html?silent=1"></iframe><iframe id="c" src="../index.html?silent=1"></iframe>
 <script>
-const W=f=>document.getElementById(f).contentWindow, Dc=f=>document.getElementById(f).contentDocument;
-onload=()=>{
-  try{W("a").localStorage.clear()}catch(e){}
-  setTimeout(()=>{ const s={}; W("b").ROADDATA.places.filter(p=>p.mi<480).forEach(p=>s[p.id]=1); W("b").localStorage.setItem("vgb:stamps",JSON.stringify(s)); W("b").localStorage.setItem("vgb:mile","480"); W("b").location.reload(); },200);
-  setTimeout(()=>{ Dc("b").querySelector('[data-go="map"]').click(); const d=Dc("b").querySelectorAll("#map .dot")[150]; d && d.dispatchEvent(new Event("click")); Dc("b").querySelector("[data-z=\"3\"]").click(); Dc("c").getElementById("startDemo").click(); },1500);
+const W = f => document.getElementById(f).contentWindow;
+const api = async f => { for (let i = 0; i < 200; i++) { const a = W(f).VBUDDY && W(f).VBUDDY.api; if (a && a.map !== undefined) return a; await new Promise(r => setTimeout(r, 50)); } return W(f).VBUDDY.api; };
+onload = async () => {
+  const b = await api("b"), c = await api("c");
+  const AT = b.data.MIN_M + 0.55 * b.data.LEN_M;                       // by Barstow
+  for (const p of b.data.PLACES) if (p.m < AT) b.S.stamps[p.id] = 1;
+  b.bus.emit("place:stamp", { place: b.data.PLACES[0] });
+  b.setPosition(AT, { dir: "N", jumped: true });
+  b.ui.go("map");
+  c.S.dir = "N";
+  c.startDemo();
 };
 </script>

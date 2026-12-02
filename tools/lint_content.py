@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check content/v2/*.json against the writing and data rules. Prints problems; exit code 1 if any are errors.
 
+Vegas Buddy: I-15 from San Diego to Las Vegas. A place's `state` is CA or NV and its `exit` is that state's exit number
+(tools/build.py exit_m: California's exit numbers are the corridor mile; Nevada's start over at the state line), so an
+exit must be a number, optionally with a letter, that lies on the covered road; coordinates must be in the I-15
+corridor (32.6 to 36.4 N, 117.8 to 114.9 W).
+
 The Spanish (*_es) and kids fields (3.1.0) are checked too: a Spanish field without its English, a direction-dependent side
 ("a su izquierda") in Spanish or in a kids story, the wrong number of trivia choices are errors; stale text (its
 English changed since it was written: tools/build.py leaves it out), tú forms, exclamation marks the English lacks, long or
@@ -11,6 +16,33 @@ Run: python3 tools/lint_content.py [--fix-dashes]
 import glob, hashlib, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATES = ("CA", "NV")
+BOX = (32.6, 36.4, -117.8, -114.9)   # south, north, west, east: the I-15 corridor from San Diego to Las Vegas
+
+
+def road():
+    """({state: first corridor mile}, the road's first mile, its last mile) from tools/route-full.json, as build.py reads it."""
+    try:
+        R = json.load(open(os.path.join(ROOT, "tools", "route-full.json")))
+        states = [st for st in R["states"] if st["id"] in STATES]
+        return {st["id"]: st["from"] for st in states}, R["line"][0][0], states[-1]["to"]
+    except (OSError, ValueError, KeyError, IndexError):
+        return {"CA": 0.0, "NV": 295.85}, 5.6, 338.2
+
+
+def exit_problem(st, ex, off, start, end):
+    """Why this exit is not on the covered road (tools/build.py exit_m and its 3-mile slack at the ends), or None."""
+    m = re.match(r"(\d+(?:\.\d+)?)[A-Za-z]?$", str(ex).strip())
+    if not m:
+        return f"exit '{ex}' is not an exit number"
+    if st not in off:
+        return None
+    mile = off[st] + float(m.group(1))
+    if st == "CA" and mile > off.get("NV", end) + 3:
+        return f"exit {ex} is past the Nevada line (California's exits end near {int(off.get('NV', end))}): use state NV and Nevada's own exit number"
+    if mile < start - 3 or mile > end + 3:
+        return f"exit {st} {ex} is corridor mile {mile:.0f}, off the covered road ({start:.1f} to {end:.1f}): tools/build.py leaves it out"
+    return None
 DIRECTIONAL = re.compile(r"\b(on (?:your|the) (?:left|right)|to your (?:left|right)|behind you|coming up|you just passed|as you (?:climb|descend|head|drive north|drive south)|northbound|southbound|up ahead|straight ahead)\b", re.I)
 HYPE = re.compile(r"\b(amazing|stunning|breathtaking|iconic|nestled|boasts|hidden gem|must-see|fun fact)\b", re.I)
 DASH = re.compile(r"[—–]|\s-\s")
@@ -105,6 +137,7 @@ def lint_kids(tag, p):
 def main():
     fix = "--fix-dashes" in sys.argv
     errors = warns = 0
+    off, start, end = road()
     for f in sorted(glob.glob(os.path.join(ROOT, "content", "v2", "*.json"))):
         name = os.path.basename(f)
         try:
@@ -123,9 +156,14 @@ def main():
             if p.get("cat") not in CATS:
                 print(f"ERROR {tag}: bad cat {p.get('cat')}")
                 errors += 1
-            if p.get("state") not in ("CA", "OR", "WA"):
+            if p.get("state") not in STATES:
                 print(f"ERROR {tag}: bad state {p.get('state')}")
                 errors += 1
+            elif p.get("exit") not in (None, ""):
+                why = exit_problem(p["state"], p["exit"], off, start, end)
+                if why:
+                    print(f"ERROR {tag}: {why}")
+                    errors += 1
             for k, lim in LIMITS.items():
                 n = words(p.get(k))
                 if n > lim * 1.15:
@@ -154,7 +192,7 @@ def main():
             if p.get("spot") and not p.get("visible"):
                 print(f"WARN  {tag}: spot prompt on a place marked not visible")
                 warns += 1
-            if p.get("lat") is not None and not (32 < p["lat"] < 49.1 and -125 < p["lon"] < -116):
+            if p.get("lat") is not None and not (BOX[0] < p["lat"] < BOX[1] and BOX[2] < p["lon"] < BOX[3]):
                 print(f"ERROR {tag}: coordinates outside the I-15 corridor: {p.get('lat')},{p.get('lon')}")
                 errors += 1
             e, w = lint_spanish(tag, p, {"name_es": "name", "text_es": "text", "more_es": "more", "spot_es": "spot"})

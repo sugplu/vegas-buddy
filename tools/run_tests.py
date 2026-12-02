@@ -68,8 +68,7 @@ SUITE = [
     ("geometry", "test.html", 15000, "500,800", True),
     # the natural voice (3.0): speech units, clip names, the clip player with fake clips (nothing fetched or heard)
     ("voice", "test-voice.html", 60000, "900,960", True),
-    # (test-voice.html?real=1 decodes the real clips: it needs real time, not this runner's virtual time, so it runs with
-    #  python3 tools/voice/collect.py --page "tools/test-voice.html?real=1" --out /tmp/voice-real.json)
+    # (no recorded voice in Vegas Buddy 1.0: I-5 Buddy's ?real=1 mode, which decoded the real clips, is gone from the page)
     ("e2e drive", "e2e.html", 400000, "900,960", True),
     # the GPS bank alone (tools/fixtures/gps/, also the last section of e2e.html): one line per scenario, for triage
     ("gps bank", "test-gps.html", 400000, "900,960", False),

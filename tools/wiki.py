@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Small Wikipedia helper for research (works when web search is unavailable).
 
-  python3 tools/wiki.py search "Kettleman Hills oil"        # top 8 article titles + snippets
-  python3 tools/wiki.py page "Kettleman City, California"   # intro text, coordinates, URL
-  python3 tools/wiki.py full "Kettleman City, California"   # whole article as plain text (long)
+  python3 tools/wiki.py search "Calico Ghost Town"        # top 8 article titles + snippets
+  python3 tools/wiki.py page "Baker, California"   # intro text, coordinates, URL
+  python3 tools/wiki.py full "Baker, California"   # whole article as plain text (long)
   python3 tools/wiki.py coords "Title" ["Title" ...]        # just coordinates
   python3 tools/wiki.py near LAT LON [radius_m]             # articles with coordinates near a point (max 10000 m)
 """
 import json, re, sys, urllib.parse, urllib.request
 
-UA = {"User-Agent": "I5Buddy/1.0 (road trip guide research)"}
+UA = {"User-Agent": "VegasBuddy/1.0 (road trip guide research)"}
 API = "https://en.wikipedia.org/w/api.php"
 
 

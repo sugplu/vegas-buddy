@@ -18,7 +18,7 @@ for (let i = 0; i < 300 && !api; i++) { await sleep(100); api = fr.contentWindow
 const doc = fr.contentDocument;
 if (q.get("theme") === "light") { api.settings.theme = "light"; api.saveSettings(); doc.documentElement.dataset.theme = "light"; }
 for (const b of doc.querySelectorAll(".welcome button, #welcome button")) { if (/later|close|not now/i.test(b.textContent)) b.click(); }
-api.setPosition(+(q.get("m") || 205), { dir: q.get("dir") || "N", speed: 0, jumped: true });
+api.setPosition(+(q.get("m") || 131), {   // Cajon Junction, in Cajon Pass dir: q.get("dir") || "N", speed: 0, jumped: true });
 api.ui.go("map");
 await sleep(1200);
 doc.querySelector(".mp-3dbtn").click();
