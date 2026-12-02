@@ -3,18 +3,66 @@
  "places": [
   {
    "state": "CA",
+   "exit": 34,
+   "lat": 33.18028,
+   "lon": -117.10833,
+   "name": "Jesmond Dene",
+   "cat": "hist",
+   "visible": false,
+   "text": "East of the freeway north of Escondido is Jesmond Dene, a small community that began as a 1926 subdivision. The W. F. Moore company laid out a 160 acre tract in Moosa Canyon with 750 lots. It had tennis courts, a dance hall, and a swimming pool made by damming a creek. The grand opening was on November 14, 1926. It was named for a park in Newcastle upon Tyne, in England.",
+   "more": "The neighborhood declined during the Great Depression. A post office with the name Desmond Jene ran from 1933 to 1935, then moved to Escondido. Henry and Ida Zilz bought the clubhouse in 1945. The Fraternal Order of Eagles acquired it in the late 1950s, and the Loyal Order of Moose took it over in the 1960s.",
+   "spot": null,
+   "months": null,
+   "wiki": "Jesmond Dene, California",
+   "src": "https://en.wikipedia.org/wiki/Jesmond_Dene,_California",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 34,
+   "lat": 33.18806,
+   "lon": -117.07361,
+   "name": "Deer Park Monastery",
+   "cat": "odd",
+   "visible": false,
+   "text": "In the hills east of the freeway near Escondido is Deer Park Monastery, a Buddhist monastery on about 400 acres. Thích Nhất Hạnh and monastic and lay practitioners of the Plum Village tradition founded it in July 2000. Plum Village is a tradition of mindfulness practice that grew out of Vietnamese Zen. Monks, nuns and lay practitioners live here.",
+   "more": "Deer Park follows the same practices and schedule as Plum Village Monastery. The monastery has two hamlets, one for monks, laymen and couples, and one for nuns and laywomen. Its retreats include sitting meditation, chanting, walking meditation and mindful eating. It sits a few miles from the freeway, in chaparral country.",
+   "spot": null,
+   "months": null,
+   "wiki": "Deer Park Monastery",
+   "src": "https://en.wikipedia.org/wiki/Deer_Park_Monastery",
+   "src2": "https://deerparkmonastery.org/about-us/"
+  },
+  {
+   "state": "CA",
    "exit": 43,
    "lat": 33.27972,
    "lon": -117.19361,
    "name": "Bonsall",
    "cat": "town",
    "visible": false,
-   "text": "Not far from the freeway lies Bonsall. It was first called Mount Fairview, then Osgood, after the chief engineer of the California Southern Railroad. The town hoped he would route the railroad through its valley. He did not, and the rail line followed the Santa Margarita River instead. A naming contest in 1890 gave the town its present name.",
-   "more": "The Mount Fairview post office ran from 1871 to 1880. The Osgood post office opened in 1881, named for engineer Joseph O. Osgood. In 1890, after a naming contest, the town became Bonsall, after a local minister named James A. Bonsall.",
+   "text": "Not far from the freeway lies Bonsall. It was first called Mount Fairview, then Osgood, after the chief engineer of the California Southern Railroad. Residents hoped he would route the railroad through their valley. He did not, and the rail line followed the Santa Margarita River instead. The town took the name Bonsall in 1890.",
+   "more": "The Mount Fairview post office ran from 1871 to 1880. The Osgood post office opened in 1881, named for engineer Joseph O. Osgood. Local history says residents sent the postal service three possible names for a new post office, and officials chose Bonsall, for James Bonsall, a retired minister who ran a fruit tree nursery. The first postmaster served when the Bonsall post office opened in 1890.",
    "spot": null,
    "months": null,
    "wiki": "Bonsall, California",
    "src": "https://en.wikipedia.org/wiki/Bonsall,_California",
+   "src2": "https://www.fallbrookhistoricalsociety.org/?p=8554"
+  },
+  {
+   "state": "CA",
+   "exit": 43,
+   "lat": 33.30028,
+   "lon": -117.15,
+   "name": "Lilac Road Bridge",
+   "cat": "odd",
+   "visible": true,
+   "text": "The Lilac Road Bridge, officially the Walter F. Maxwell Memorial Bridge, carries Lilac Road over the freeway near Bonsall. It is a reinforced concrete arch built in 1978 at a cost of 1.5 million dollars. The main span is 455 feet, and the whole bridge is 745 feet long. It is named for a civil engineer who helped build over 570 bridges and structures in Southern California.",
+   "more": "The bridge was designed by Fred Michaels and John Suwada, with architecture advice from William Wells. It is one of two overcrossings in San Diego County with this arch design. The other is the Eastgate Mall Bridge.",
+   "spot": "Watch for the tall concrete arch carrying Lilac Road over the freeway.",
+   "months": null,
+   "wiki": "Lilac Road Bridge",
+   "src": "https://en.wikipedia.org/wiki/Lilac_Road_Bridge",
    "src2": null
   },
   {
@@ -25,13 +73,29 @@
    "name": "Luiseño homeland",
    "cat": "hist",
    "visible": false,
-   "text": "This stretch lies in Luiseño country. The Luiseño, who call themselves Payómkawichum, lived in the Temecula valley for generations before Spanish contact. The Luiseño word for Temecula, Temeekunga, is said to mean the place of the sun. A Luiseño village called Avaa'ax stood where Murrieta is now.",
-   "more": "The Luiseño called the hot springs at Murrieta Cherukanukna Hakiwuna and used them for bathing and mud baths. On the Santa Rosa Plateau they began using the land about 1,500 years ago, and a village named Meha stood near the old ranch. Today the Pechanga band near Temecula is one of six federally recognized Luiseño tribes, and the Pala band is made up of Cupeño and Luiseño citizens.",
+   "text": "This stretch lies in Luiseño country. The Luiseño, who call themselves Payómkawichum, lived in the Temecula valley for generations before Spanish contact. The Luiseño name for Temecula, Temeekunga, is said to mean the place of the sun. A Luiseño village called Avaa'ax stood where Murrieta is now.",
+   "more": "The Luiseño called the hot springs at Murrieta Cherukanukna Hakiwuna and used them for bathing and mud baths. On the Santa Rosa Plateau they had a village called Meha near the later ranch, and they began using the plateau about 1,500 years ago. Today the Pechanga band near Temecula is one of six federally recognized Luiseño tribes, and the Pala band is made up of Cupeño and Luiseño citizens.",
    "spot": null,
    "months": null,
    "wiki": null,
    "src": "https://en.wikipedia.org/wiki/Temecula,_California",
-   "src2": "https://en.wikipedia.org/wiki/Murrieta,_California"
+   "src2": "https://www.palatribe.com/about-pala/history/"
+  },
+  {
+   "state": "CA",
+   "exit": 46,
+   "lat": 33.3237,
+   "lon": -117.163,
+   "name": "Lilac Fire start",
+   "cat": "hist",
+   "visible": false,
+   "text": "The Lilac Fire started on December 7, 2017, as a small brush fire at Old Highway 395 and Dulin Road in Bonsall, near where Highway 76 meets the freeway. Unusually strong Santa Ana winds pushed it west. It burned about 4,100 acres and destroyed 157 structures. An estimated 10,000 residents were forced to evacuate.",
+   "more": "Gusts reached 66 miles per hour, and the fire grew to 500 acres in about 20 minutes. It burned the San Luis Rey Training Center, destroying eight barns and killing 46 horses. Governor Jerry Brown declared a state of emergency for San Diego County. Three colleges canceled classes for the week.",
+   "spot": null,
+   "months": null,
+   "wiki": "Lilac Fire",
+   "src": "https://en.wikipedia.org/wiki/Lilac_Fire",
+   "src2": "https://www.fire.ca.gov/incidents/2017/12/7/lilac-fire"
   },
   {
    "state": "CA",
@@ -41,13 +105,13 @@
    "name": "Mission San Antonio de Pala",
    "cat": "hist",
    "visible": false,
-   "text": "Mission San Antonio de Pala was founded on June 13, 1816, by Father Antonio Peyrí. It was an asistencia, or branch, of Mission San Luis Rey de Francia. It stands on the Pala Indian Reservation. Its bell tower stands apart from the church, and it is the only completely freestanding one in Alta California.",
-   "more": "The Payómkawichum, a Luiseño group, lived in this valley. The mission is described as the only historic mission facility still serving a Mission Indian tribe. Its bell tower, called a campanile, is the only completely freestanding one in Alta California.",
+   "text": "Mission San Antonio de Pala was founded on June 13, 1816, as an asistencia, or branch, of Mission San Luis Rey de Francia. Father Antonio Peyrí oversaw its early years. It stands on the Pala Indian Reservation. Its bell tower stands apart from the church, and it is described as the only completely freestanding one in Alta California.",
+   "more": "The Franciscans chose this site because it was a traditional gathering place and village for Luiseño people. The mission's own history page calls it the only historic mission facility still serving a Mission Indian tribe. On Christmas Day 1899 an earthquake collapsed the roof over the sanctuary. In 1902 a group called the Landmarks Club bought the mission, saved the chapel with partial repairs, and returned it to the Catholic Church the next year.",
    "spot": null,
    "months": null,
    "wiki": "Mission San Antonio de Pala",
    "src": "https://en.wikipedia.org/wiki/Mission_San_Antonio_de_Pala",
-   "src2": "https://en.wikipedia.org/wiki/Pala_Indian_Reservation"
+   "src2": "https://missionsanantoniodepala.org/history/"
   },
   {
    "state": "CA",
@@ -57,13 +121,13 @@
    "name": "Pala Indian Reservation",
    "cat": "hist",
    "visible": false,
-   "text": "The Pala Reservation belongs to the Pala Band of Mission Indians, whose citizens are Cupeño and Luiseño. In 1901 the Cupeño were evicted from their homeland of Kupa, on what is now Warner's Ranch. The tribe calls the forced move the Cupeño Trail of Tears.",
-   "more": "In May 1903 the Cupeño were moved to a tract in Pala Valley, next to the existing Luiseño reservation. They have not regained Kupa. The reservation covers about 20 square miles, and the 2000 Census counted 1,573 residents. Mission San Antonio de Pala stands on the reservation.",
+   "text": "The Pala Reservation belongs to the Pala Band of Mission Indians, whose citizens are Cupeño and Luiseño. In 1901 the U.S. Supreme Court upheld the removal of the Cupeño from their homeland of Kupa, now Warner's Ranch. They were moved to Pala in May 1903. The tribe calls the forced journey the Cupeño Trail of Tears.",
+   "more": "The trip from Kupa to Pala, about 40 miles, took three days. The Cupeño were placed on a tract in Pala Valley next to the existing Luiseño reservation, and the tribe says this was the first time two tribes shared one reservation. The reservation covers about 12,000 acres. The 2000 Census counted 1,573 residents. Mission San Antonio de Pala stands on the reservation.",
    "spot": null,
    "months": null,
    "wiki": "Pala Indian Reservation",
    "src": "https://en.wikipedia.org/wiki/Pala_Indian_Reservation",
-   "src2": "https://en.wikipedia.org/wiki/Mission_San_Antonio_de_Pala"
+   "src2": "https://www.palatribe.com/about-pala/history/"
   },
   {
    "state": "CA",
@@ -73,13 +137,13 @@
    "name": "Fallbrook",
    "cat": "town",
    "visible": false,
-   "text": "Fallbrook calls itself the Avocado Capital of the World, and it holds an annual Avocado Festival. The Luiseño lived here first. The first recorded permanent settlement was Rancho Monserate, granted to Ysidro Alvarado in 1846. The name comes from a settler family's former homestead in Pennsylvania, called Fall Brook.",
+   "text": "Fallbrook calls itself the Avocado Capital of the World, and it holds an annual Avocado Festival. The Luiseño lived here first. The first recorded permanent settlement was Rancho Monserate, granted to Ysidro Alvarado in 1846. The name comes from a settler family's Pennsylvania home, called Fall Brook.",
    "more": "Director Frank Capra bought the 536 acre Red Mountain Ranch here in 1939. Fallbrook lies just east of Camp Pendleton. Voters turned down city incorporation in 1981 and 1987. The Rice Canyon Fire of October 2007 spread into the east side of town, and 206 homes had burned by October 23.",
    "spot": null,
    "months": null,
    "wiki": "Fallbrook, California",
    "src": "https://en.wikipedia.org/wiki/Fallbrook,_California",
-   "src2": null
+   "src2": "https://tchester.org/znet/fallbrook/history/timeline.html"
   },
   {
    "state": "CA",
@@ -89,13 +153,13 @@
    "name": "Rainbow",
    "cat": "town",
    "visible": false,
-   "text": "Rainbow is a small community in northern San Diego County. It was once called Vallecitos, Spanish for little valleys. In the late 1880s it became Rainbow Valley, after James Peebles Marshall Rainbow, who bought a homestead there. The freeway crosses into Riverside County just beyond the Fallbrook exit.",
-   "more": "A US Border Patrol checkpoint and weigh station for traffic heading north sits near here. In October 2007, Santa Ana winds fueled a major wildfire in the area. The town is described as a gateway to the city of Temecula.",
+   "text": "Rainbow is a small community in northern San Diego County. It was once called Vallecitos, Spanish for little valleys. In the late 1880s it became Rainbow Valley, after James Peebles Marshall Rainbow, who bought a homestead there. The freeway crosses into Riverside County between the Fallbrook and Rainbow exits.",
+   "more": "A California Highway Patrol truck inspection facility sits on the freeway just north of Rainbow Valley Boulevard, and the Border Patrol lists a permanent checkpoint near Temecula for traffic heading north. In October 2007, Santa Ana winds fueled a major wildfire in the area. The town has many palm tree farms and is described as a gateway to the city of Temecula.",
    "spot": null,
    "months": null,
    "wiki": "Rainbow, California",
    "src": "https://en.wikipedia.org/wiki/Rainbow,_California",
-   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_California"
+   "src2": "https://chp.ca.gov/find-an-office/border-division/686-rainbow-commercial-vehicle-enforcement-facility/"
   },
   {
    "state": "CA",
@@ -106,12 +170,12 @@
    "cat": "nature",
    "visible": false,
    "text": "The Santa Margarita River begins about half a mile southeast of Temecula, where Temecula Creek and Murrieta Creek meet. It flows southwest through a 5 mile canyon, then across Camp Pendleton to the Pacific. It is one of the last free-flowing rivers in Southern California. The Portolá expedition camped on it in July 1769.",
-   "more": "The river is about 31 miles long. The Spanish named it for Saint Margaret of Antioch. In 1881 the California Southern Railroad followed its route with 241 bridges, and the line was abandoned in 1891. A long water rights dispute between the US Navy and the Fallbrook Public Utility District ended in 2017. In August 2019 Pacific lamprey returned to the river for the first time since 1940.",
+   "more": "The river is about 31 miles long. The Portolá expedition named it for Saint Margaret of Antioch. In 1881 the California Southern Railroad followed its route with 241 bridges, and the line was abandoned in 1891. In 2018 the Fallbrook Public Utility District agreed to sell its river land to The Wildlands Conservancy, ending a long-held plan to dam the river. In August 2019 Pacific lamprey returned to the river for the first time since 1940.",
    "spot": null,
    "months": null,
    "wiki": "Santa Margarita River",
    "src": "https://en.wikipedia.org/wiki/Santa_Margarita_River",
-   "src2": "https://en.wikipedia.org/wiki/Temecula,_California"
+   "src2": "https://www.fpud.com/popular-fallbrook-hiking-destination-preserved-in-perpetuity"
   },
   {
    "state": "CA",
@@ -121,7 +185,7 @@
    "name": "Pechanga Reservation",
    "cat": "hist",
    "visible": false,
-   "text": "Southeast of Temecula is the Pechanga Reservation, home of the Pechanga Band of Luiseño Indians. The tribe was evicted from Temecula in 1875 and moved to a secluded valley near a spring called Pecháa'a. President Chester A. Arthur set up the reservation by executive order on June 27, 1882.",
+   "text": "Southeast of Temecula is the Pechanga Reservation, home of the Pechanga Band of Indians. The tribe was evicted from Temecula in 1875 and moved to a secluded valley near a spring called Pecháa'a. President Chester A. Arthur set up the reservation by executive order on June 27, 1882.",
    "more": "The Pechanga Band is one of six federally recognized Luiseño tribes, and its headquarters are in Temecula. Its people are Payómkawichum, the Luiseño name for themselves. Luiseño people had lived in the Temecula valley for generations before Spanish contact.",
    "spot": null,
    "months": null,
@@ -137,29 +201,29 @@
    "name": "Vail Lake and the Temecula Massacre site",
    "cat": "hist",
    "visible": false,
-   "text": "Vail Lake lies on Temecula Creek, east of Temecula. The owners of Vail Ranch built the 132 foot Vail Lake Dam in 1948. The lake covers the flooded site of the Temecula Massacre, where Californio forces and Cahuilla warriors killed Luiseño people in the winter of 1846 and 1847.",
-   "more": "The attack came after the Battle of San Pasqual, when Luiseño people killed eleven Californio lancers at Pauma. General José María Flores sent José Lugo to capture and execute the leaders. Estimates of the Luiseño dead run from about 33 to more than 100. The Mormon Battalion reportedly helped the Luiseño recover and bury their dead in a common grave.",
+   "text": "Vail Lake lies on Temecula Creek, east of Temecula. The owners of Vail Ranch finished the dam in 1948. Accounts place the Temecula Massacre in a canyon near here, in December 1846 or January 1847, when Californio forces and Cahuilla warriors killed Luiseño people. Sources disagree on the exact spot and the toll.",
+   "more": "The attack followed the Battle of San Pasqual, when Luiseño people killed eleven Californio lancers at Pauma. General José María Flores sent José del Carmen Lugo to capture and punish the leaders. Estimates of the Luiseño dead run from about 33 to 125. Some accounts place the fighting near Camino del Vino, southeast of the Pechanga cemetery. The Mormon Battalion reportedly helped the Luiseño recover and bury their dead in a common grave.",
    "spot": null,
    "months": null,
    "wiki": "Vail Lake",
    "src": "https://en.wikipedia.org/wiki/Vail_Lake",
-   "src2": "https://en.wikipedia.org/wiki/Temecula_Massacre"
+   "src2": "https://militarymuseum.org/Temecula_Massacre.html"
   },
   {
    "state": "CA",
-   "exit": 59,
+   "exit": 58,
    "lat": 33.49278,
    "lon": -117.13139,
    "name": "Temecula",
    "cat": "town",
    "visible": false,
-   "text": "Temecula comes from the Luiseño word Temeekunga, said to mean the place of the sun. The Butterfield Overland Mail stagecoach stopped at Magee Store, and the first post office in inland Southern California opened there in 1859. The California Southern Railroad reached town in 1882. Temecula became a city on December 1, 1989.",
-   "more": "Old Town Temecula is the historic downtown. In 1904 Walter Vail began buying land in the valley, and it became the Vail Ranch. The ranch was sold in 1964 and renamed Rancho California. A land boom followed completion of I-15 through the area in the 1980s. Floods in the late 1880s washed out the railroad in the canyon, and that section was abandoned.",
+   "text": "Temecula comes from the Luiseño word Temeekunga, said to mean the place of the sun. The Butterfield Overland Mail stagecoach stopped at Magee Store, and the first post office in inland Southern California opened in Temecula in 1859. The California Southern Railroad reached town in 1882. Temecula became a city on December 1, 1989.",
+   "more": "Old Town Temecula is the historic downtown. In the early 1900s Walter Vail began buying land in the valley, and it became the Vail Ranch. The ranch was sold in 1964 and renamed Rancho California. A land boom followed completion of I-15 through the area in the 1980s. Floods in the late 1880s washed out the railroad in the canyon, and that section was abandoned.",
    "spot": null,
    "months": null,
    "wiki": "Temecula, California",
    "src": "https://en.wikipedia.org/wiki/Temecula,_California",
-   "src2": null
+   "src2": "https://temeculahistory.org/history/Places/City of Temecula"
   },
   {
    "state": "CA",
@@ -170,28 +234,12 @@
    "cat": "farm",
    "visible": false,
    "text": "East of Temecula lies Temecula Valley Wine Country. In 1968 Vincenzo and Audry Cilurzo planted the first modern commercial vineyard in the valley. The area became a federal wine region in 1984 and was renamed the Temecula Valley AVA in 2004. Cool air from the Pacific flows in through gaps in the Santa Ana Mountains.",
-   "more": "The wine region covers 33,000 acres, with vineyards at roughly 1,000 to 1,600 feet above sea level. Mist often lingers until mid-morning, and the growing season generally runs from March through September. Grapes include Cabernet Sauvignon, Chardonnay, Syrah, Zinfandel and Pinot noir.",
+   "more": "The wine region boundary covers about 33,000 acres. Vineyards sit at roughly 1,000 to 1,600 feet above sea level. Mist often lingers until mid-morning, and the growing season generally runs from March through September. Grapes include Chardonnay, Merlot, Sauvignon Blanc, Syrah and Pinot Gris.",
    "spot": null,
    "months": null,
    "wiki": "Temecula Valley AVA",
    "src": "https://en.wikipedia.org/wiki/Temecula_Valley_AVA",
-   "src2": "https://en.wikipedia.org/wiki/Temecula,_California"
-  },
-  {
-   "state": "CA",
-   "exit": 64,
-   "lat": 33.56944,
-   "lon": -117.2025,
-   "name": "Murrieta",
-   "cat": "town",
-   "visible": false,
-   "text": "Murrieta is named for Juan Murrieta, a Californio rancher born in 1844. In 1873 he and partners bought the Rancho Pauba and Rancho Temecula land grants, about 52,000 acres. He brought roughly 7,000 sheep to graze the valley meadows. A Luiseño village called Avaa'ax stood on the site. Murrieta became a city on July 1, 1991.",
-   "more": "A right-of-way in 1882 let the California Southern Railroad pass through the valley, and a depot opened in 1887. The railroad and the hot springs drove a boom that faded after trains stopped in 1935. A campaign for cityhood began in 1990, and the city's population was then about 24,000.",
-   "spot": null,
-   "months": null,
-   "wiki": "Murrieta, California",
-   "src": "https://en.wikipedia.org/wiki/Murrieta,_California",
-   "src2": null
+   "src2": "https://www.govinfo.gov/content/pkg/FR-2004-04-19/pdf/04-8827.pdf"
   },
   {
    "state": "CA",
@@ -201,13 +249,29 @@
    "name": "Murrieta Hot Springs",
    "cat": "hist",
    "visible": false,
-   "text": "The Luiseño called these hot springs Cherukanukna Hakiwuna and used them for bathing and mud baths. A hotel and bathhouse were built here in 1884. Fritz Guenther bought the tract in 1902 and built two hotels, and his family ran the spa until the late 1960s.",
-   "more": "The resort drew many Jewish visitors, who were excluded from some other resorts. It closed in 1977. Calvary Chapel bought it in 1995 for a Bible college and conference center. A new owner reopened it as a spa resort in February 2024.",
+   "text": "The Luiseño called these hot springs Cherukanukna Hakiwuna and used them for bathing and mud baths. German immigrant Fritz Guenther bought land around the springs in 1902 to build a health spa resort. The Guenther family ran the spa until the late 1960s.",
+   "more": "The resort grew to include hotels, a mineral bath house, and later a swimming pool and a nature cure spa. It closed in 1977. A Bible college and conference center later used the site. In 2023 new owners announced that the property would reopen as a spa resort in February 2024, after about 30 years closed to the public.",
    "spot": null,
    "months": null,
    "wiki": "Murrieta Hot Springs, California",
    "src": "https://en.wikipedia.org/wiki/Murrieta_Hot_Springs,_California",
-   "src2": "https://en.wikipedia.org/wiki/Murrieta,_California"
+   "src2": "https://www.murrieta-hotsprings.com/history"
+  },
+  {
+   "state": "CA",
+   "exit": 65,
+   "lat": 33.56944,
+   "lon": -117.2025,
+   "name": "Murrieta",
+   "cat": "town",
+   "visible": false,
+   "text": "Murrieta is named for Juan Murrieta, a Californio rancher born in 1844. In 1873 four partners, including Juan and his brother Ezequiel, bought the Rancho Pauba and Rancho Temecula land grants, about 52,000 acres. Juan took over and grazed sheep on the valley meadows. A Luiseño village called Avaa'ax stood on the site. Murrieta became a city on July 1, 1991.",
+   "more": "Accounts of the flock differ, from about 7,000 to 100,000 sheep. A right-of-way in 1882 let the California Southern Railroad pass through the valley, and a depot opened in 1887. The railroad and the hot springs drove a boom that faded after trains stopped in 1935. A campaign for cityhood began in 1990, and the city's population was then about 24,000.",
+   "spot": null,
+   "months": null,
+   "wiki": "Murrieta, California",
+   "src": "https://en.wikipedia.org/wiki/Murrieta,_California",
+   "src2": "https://patch.com/california/murrieta/murrieta-turns-20-today-a-look-back"
   },
   {
    "state": "CA",
@@ -217,7 +281,7 @@
    "name": "Santa Rosa Plateau Ecological Reserve",
    "cat": "nature",
    "visible": false,
-   "text": "The Santa Rosa Plateau Ecological Reserve protects oak woodland, chaparral and native grassland, on about 7,500 acres. The state made it an ecological reserve in 1994. The Clinton Keith Road exit leads southwest to it, about 4 miles away. Spring is the best time for wildflowers.",
+   "text": "The Santa Rosa Plateau Ecological Reserve protects oak woodland, chaparral and native grassland. Sources give its size from about 7,500 to 8,400 acres, and The Nature Conservancy counts nearly 10,000 acres with nearby protected land. The state made it an ecological reserve in 1994. The Clinton Keith Road exit leads southwest to it, about 4 miles away. Spring is the best time for wildflowers.",
    "more": "Vernal pools here fill with spring rain, and fairy shrimp eggs lie dormant through the dry months. The Luiseño began using the plateau about 1,500 years ago. In 1846 Governor Pío Pico granted Juan Moreno about 47,000 acres, and Walter Vail bought the land in 1904 to raise cattle. The Moreno and Machado Adobes, the oldest standing structures in Riverside County, are on the reserve.",
    "spot": null,
    "months": [
@@ -242,7 +306,7 @@
    "months": null,
    "wiki": "Wildomar, California",
    "src": "https://en.wikipedia.org/wiki/Wildomar,_California",
-   "src2": null
+   "src2": "https://wildomar.gov/256/History"
   },
   {
    "state": "CA",
@@ -253,12 +317,12 @@
    "cat": "town",
    "visible": false,
    "text": "About 3 miles east of the freeway is Canyon Lake, a city built around Railroad Canyon Reservoir. The dam was built in the late 1920s. The Corona Land Company began developing the area as a master planned community in 1968, and the city incorporated on December 1, 1990. The Railroad Canyon Road exit is the way in.",
-   "more": "The reservoir was created along with the dam. Sources give the dam dates from 1927 to 1929, so it is a late 1920s project. The community began as a development of the Corona Land Company in 1968, and it became a city in 1990. It lies about 3 miles east of Interstate 15, off the Railroad Canyon Road exit.",
+   "more": "The reservoir was created along with the dam, which was built from 1927 to 1929. It was first called Railroad Canyon Reservoir. The community began as a development of the Corona Land Company in 1968, and it became a city in 1990. It lies about 3 miles east of Interstate 15, off the Railroad Canyon Road exit.",
    "spot": null,
    "months": null,
    "wiki": "Canyon Lake, California",
    "src": "https://en.wikipedia.org/wiki/Canyon_Lake,_California",
-   "src2": null
+   "src2": "https://www.canyonlakeca.gov/history"
   },
   {
    "state": "CA",
@@ -269,12 +333,12 @@
    "cat": "nature",
    "visible": false,
    "text": "Lake Elsinore is the largest natural freshwater lake in Southern California. The San Jacinto River feeds it, and it sits in a rift valley along the Elsinore Fault. Spanish explorers first called it Laguna Grande. The town of Elsinore was founded on its northeastern shore on April 9, 1888.",
-   "more": "At normal level the lake covers 2,993 acres and averages 27 feet deep. It has swung between flood and dry. It went dry in the mid 1930s and for most of the 1950s, and floods hit in 1862, 1916 and 1980. At about 1,255 feet it spills into Temescal Wash, which reaches the Santa Ana River. The Elsinore Fault Zone runs about 140 miles through Southern California.",
+   "more": "At normal level the lake covers 2,993 acres and averages 27 feet deep. It has swung between flood and dry. It went dry in the mid 1930s and for most of the 1950s, and floods hit in 1862, 1916 and 1980. At about 1,255 feet it spills into Temescal Wash, which reaches the Santa Ana River. The lake is a large sag pond in the Elsinore Trough, part of the Elsinore Fault Zone.",
    "spot": null,
    "months": null,
    "wiki": "Lake Elsinore",
    "src": "https://en.wikipedia.org/wiki/Lake_Elsinore",
-   "src2": "https://en.wikipedia.org/wiki/Elsinore_Fault_Zone"
+   "src2": "https://gotbooks.miracosta.edu/fieldtrips/Elsinore_Fault/index.html"
   }
  ],
  "zones": [
@@ -291,7 +355,7 @@
    "from": 46,
    "to": 58,
    "label": "Pala, Fallbrook and Rainbow",
-   "text": "This stretch passes near Pala and Fallbrook, and enters Riverside County between the Fallbrook and Rainbow exits. A US Border Patrol checkpoint and weigh station for traffic heading north sits near Rainbow.",
+   "text": "This stretch passes near Pala and Fallbrook, and enters Riverside County between the Fallbrook and Rainbow exits. A California Highway Patrol truck inspection facility and a Border Patrol checkpoint for traffic heading north are near Rainbow.",
    "seasons": {
     "fall": "In October 2007, Santa Ana winds fueled a major wildfire at Rainbow, and the Rice Canyon Fire burned 206 homes in Fallbrook."
    }
@@ -311,7 +375,7 @@
    "from": 64,
    "to": 71,
    "label": "Murrieta and the Santa Rosa Plateau",
-   "text": "Murrieta sits on old sheep ranch land, and its hot springs were used by the Luiseño long before the resort. The Clinton Keith Road exit leads southwest to the Santa Rosa Plateau.",
+   "text": "Murrieta sits on old ranch land, and its hot springs were used by the Luiseño long before the resort. The Clinton Keith Road exit leads southwest to the Santa Rosa Plateau.",
    "seasons": {
     "spring": "Spring is the best time for wildflowers on the Santa Rosa Plateau, and its vernal pools fill with spring rain."
    }
@@ -324,24 +388,24 @@
    "text": "Interstate 15 cuts through Wildomar, then passes Canyon Lake and Lake Elsinore, the largest natural freshwater lake in Southern California. State Route 74, the Ortega Highway, meets the freeway at exit 77.",
    "seasons": {
     "winter": "Heavy winter rain has flooded the Lake Elsinore basin, as in the Great Flood of 1862 and a January 1916 flood.",
-    "spring": "In March 2019, after a very rainy winter, poppies in Walker Canyon drew tens of thousands of visitors and slowed the freeway to a crawl."
+    "spring": "In March 2019 poppies in Walker Canyon drew thousands of visitors, and the city closed the Lake Street and Nichols ramps for a time."
    }
   }
  ],
  "trivia": [
   {
    "state": "CA",
-   "exit": 59,
-   "q": "The Luiseño word Temeekunga, the root of Temecula, is said to mean what?",
+   "exit": 34,
+   "q": "Deer Park Monastery near Escondido was founded in 2000 by which Zen teacher?",
    "choices": [
-    "Place of the sun",
-    "Valley of the oaks",
-    "Running water",
-    "Home of the wind"
+    "Thích Nhất Hạnh",
+    "Shunryu Suzuki",
+    "The Dalai Lama",
+    "Alan Watts"
    ],
    "answer": 0,
-   "why": "Temeekunga is described as meaning the place of the sun.",
-   "src": "https://en.wikipedia.org/wiki/Temecula,_California"
+   "why": "Thích Nhất Hạnh and Plum Village practitioners founded it in July 2000.",
+   "src": "https://deerparkmonastery.org/about-us/"
   },
   {
    "state": "CA",
@@ -373,17 +437,31 @@
   },
   {
    "state": "CA",
-   "exit": 64,
-   "q": "About how many sheep did Juan Murrieta bring to the valley in 1873?",
+   "exit": 59,
+   "q": "The Luiseño word Temeekunga, the root of Temecula, is said to mean what?",
    "choices": [
-    "700",
-    "2,000",
-    "7,000",
-    "70,000"
+    "Place of the sun",
+    "Valley of the oaks",
+    "Running water",
+    "Home of the wind"
+   ],
+   "answer": 0,
+   "why": "Temeekunga is described as meaning the place of the sun.",
+   "src": "https://en.wikipedia.org/wiki/Temecula,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 64,
+   "q": "In what year did Murrieta become a city?",
+   "choices": [
+    "1981",
+    "1986",
+    "1991",
+    "1996"
    ],
    "answer": 2,
-   "why": "He brought roughly 7,000 sheep to graze the valley meadows.",
-   "src": "https://en.wikipedia.org/wiki/Murrieta,_California"
+   "why": "Murrieta incorporated on July 1, 1991.",
+   "src": "https://patch.com/california/murrieta/murrieta-turns-20-today-a-look-back"
   },
   {
    "state": "CA",
@@ -402,16 +480,16 @@
   {
    "state": "CA",
    "exit": 75,
-   "q": "About how long is the Elsinore Fault Zone through Southern California?",
+   "q": "Lake Elsinore sits in a basin along which fault zone?",
    "choices": [
-    "14 miles",
-    "40 miles",
-    "140 miles",
-    "1,400 miles"
+    "San Jacinto Fault",
+    "Garlock Fault",
+    "Elsinore Fault Zone",
+    "Hayward Fault"
    ],
    "answer": 2,
-   "why": "The fault zone is about 140 miles long, and it continues into Mexico.",
-   "src": "https://en.wikipedia.org/wiki/Elsinore_Fault_Zone"
+   "why": "The lake is a large sag pond in the Elsinore Trough, part of the Elsinore Fault Zone.",
+   "src": "https://gotbooks.miracosta.edu/fieldtrips/Elsinore_Fault/index.html"
   },
   {
    "state": "CA",
@@ -425,7 +503,7 @@
    ],
    "answer": 1,
    "why": "SR 74, the Ortega Highway, crosses I-15 in Lake Elsinore at exit 77.",
-   "src": "https://en.wikipedia.org/wiki/Ortega_Highway"
+   "src": "https://en.wikipedia.org/wiki/California_State_Route_74"
   }
  ]
 }

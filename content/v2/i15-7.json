@@ -4,33 +4,65 @@
   {
    "state": "NV",
    "exit": 12,
-   "lat": 35.78,
-   "lon": -115.33,
-   "name": "Jean",
-   "cat": "town",
+   "lat": 35.68893,
+   "lon": -115.35979,
+   "name": "Southern Nevada Supplemental Airport",
+   "cat": "stop",
    "visible": false,
-   "text": "Jean is a small stop on the freeway about 20 miles south of the Las Vegas resort corridor. It began as Goodsprings Junction. On June 28, 1905, postmaster George Fayle renamed it for his wife, Jean Frost Fayle. The town sits at about 2,840 feet, west of the dry bed of Jean Lake.",
-   "more": "Fayle also built the Pioneer Saloon in nearby Goodsprings. Sheep Mountain rises east of the Jean Lake basin. Jean has a women's minimum security prison, the Jean Conservation Camp. The state corrections department had planned to close it by July 1, 2026.",
+   "text": "A new airport is planned in Ivanpah Valley along I-15, between Jean and Primm and about 23 miles south of the Las Vegas Strip. Clark County leads the project. The site covers about 6,000 acres, with 17,000 more acres kept as a buffer. Nothing is built yet, and federal agencies restarted its environmental review in 2025.",
+   "more": "The project was once called the Ivanpah Valley Airport. Congress transferred the land to Clark County in a law passed in 2000. The Federal Aviation Administration and the Bureau of Land Management held public meetings on the new review on July 29 to 31, 2025. Reports from that time said construction could begin by 2029, with completion as early as 2035. The Jean exit is the planned main entry.",
    "spot": null,
    "months": null,
-   "wiki": "Jean, Nevada",
-   "src": "https://en.wikipedia.org/wiki/Jean,_Nevada",
-   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_Nevada"
+   "wiki": "Southern Nevada Supplemental Airport",
+   "src": "https://en.wikipedia.org/wiki/Southern_Nevada_Supplemental_Airport",
+   "src2": "https://www.snvairporteis.com"
   },
   {
    "state": "NV",
    "exit": 12,
-   "lat": 35.78,
-   "lon": -115.33,
-   "name": "Jean's casinos",
-   "cat": "hist",
+   "lat": 35.7789,
+   "lon": -115.3244,
+   "name": "Jean",
+   "cat": "town",
    "visible": false,
-   "text": "Jean once had several casinos. Pop's Oasis opened in 1972 and closed in 1988. Nevada Landing closed in 2007, and its building was leveled in May 2008. The Gold Strike was renamed Terrible's in 2018 and closed in 2020. It was sold in 2022, and the site is being developed into a warehouse complex.",
-   "more": "Chips and tokens from Pop's Oasis were reportedly poured into the foundation of the Nevada Landing. The Gold Strike's property was sold to Tolles Development. The new warehouse complex is planned at about 3 million square feet.",
+   "text": "Jean is a small stop on the freeway about 20 miles south of the Las Vegas resort corridor. It began as Goodsprings Junction. On June 28, 1905, postmaster George Fayle renamed it for his wife, Jean Frost Fayle. The town lies on Jean Pass, west of the Jean Dry Lake basin.",
+   "more": "Fayle also built the Pioneer Saloon in nearby Goodsprings. Sheep Mountain borders Jean to the east. The state corrections department planned to close the Jean Conservation Camp, a minimum security prison, by July 1, 2026, and moved the inmates to other camps before then.",
    "spot": null,
    "months": null,
    "wiki": "Jean, Nevada",
    "src": "https://en.wikipedia.org/wiki/Jean,_Nevada",
+   "src2": "https://www.ktnv.com/news/nevada-department-of-corrections-closing-two-conservation-camps"
+  },
+  {
+   "state": "NV",
+   "exit": 12,
+   "lat": 35.7789,
+   "lon": -115.3244,
+   "name": "Jean's casinos",
+   "cat": "hist",
+   "visible": false,
+   "text": "Jean once had several casinos. Pop's Oasis opened in 1972 and closed in 1988. Nevada Landing closed in 2007, and its building was leveled in May 2008. The Gold Strike was renamed Terrible's in 2018 and closed in 2020. It was sold in 2022, and the site is planned as a warehouse complex.",
+   "more": "Chips and tokens from Pop's Oasis were reportedly poured into the foundation of the Nevada Landing. The Gold Strike property was sold to Tolles Development in 2022. The planned warehouse complex would be about 3 million square feet.",
+   "spot": null,
+   "months": null,
+   "wiki": "Jean, Nevada",
+   "src": "https://en.wikipedia.org/wiki/Jean,_Nevada",
+   "src2": null
+  },
+  {
+   "state": "NV",
+   "exit": 12,
+   "lat": 35.788596,
+   "lon": -115.261136,
+   "name": "Jean Lake",
+   "cat": "nature",
+   "visible": false,
+   "text": "Jean Lake, also called Jean Dry Lake, is a small dry lake about 3 miles east of Jean and I-15. It sits at 2,772 feet, with the Bird Spring Range next to it on the northwest. The flat lake bed has been used for photo shoots, music videos and films, including scenes from Casino and The Hangover.",
+   "more": "Jean Lake is endorheic, which means water that reaches it has no outlet to the sea. It lies in the Las Vegas Wash watershed. Roach Lake, another dry lake, lies to the south southwest in northern Ivanpah Valley. Seven Magic Mountains stands near Jean Lake.",
+   "spot": null,
+   "months": null,
+   "wiki": "Jean Lake",
+   "src": "https://en.wikipedia.org/wiki/Jean_Lake",
    "src2": null
   },
   {
@@ -41,7 +73,7 @@
    "name": "Goodsprings",
    "cat": "hist",
    "visible": false,
-   "text": "Goodsprings began in 1900 and was named for rancher Joseph Good, whose cattle used a nearby spring. Mormon miners found lead on Potosi Mountain in 1856, and gold was found in 1893. The town peaked at about 800 people in 1918. The 2020 census counted 162.",
+   "text": "Goodsprings was named for rancher Joseph Good, whose cattle used a nearby spring. Mormon miners found lead on Potosi Mountain in the 1850s, and gold was found in the region in 1893. The town reached about 800 people by 1918. The 2020 census counted 162.",
    "more": "Lead, silver, copper, zinc and gold have all been mined around Goodsprings. The Pioneer Saloon opened in 1913 and is considered one of Nevada's oldest saloons. On January 16, 1942, TWA Flight 3 crashed into Potosi Mountain, killing all 22 people aboard, including the film star Carole Lombard. The saloon and a hotel served as search centers.",
    "spot": null,
    "months": null,
@@ -57,19 +89,35 @@
    "name": "Seven Magic Mountains",
    "cat": "odd",
    "visible": false,
-   "text": "Seven Magic Mountains is an art work made of 33 boulders stacked in seven towers, each 30 to 35 feet tall and painted in bright colors. Swiss artist Ugo Rondinone made it, and it opened May 11, 2016. It stands in Ivanpah Valley, near Jean Lake, with the McCullough Range behind it.",
-   "more": "Each boulder weighs 10 to 25 tons and was found locally. The colors are two layers of Day-Glo paint. The Nevada Museum of Art owns the work. It cost 3.5 million dollars, and about 325,000 people visit in a year. It was first set to end December 31, 2018, and its run has been extended to May 31, 2027.",
+   "text": "Seven Magic Mountains is an art work made of 33 boulders stacked in seven towers, each 30 to 35 feet tall and painted in bright colors. Swiss artist Ugo Rondinone made it, and it opened May 11, 2016. It stands in Ivanpah Valley, near Jean Lake, with the McCullough Range as a backdrop.",
+   "more": "Each boulder weighs 10 to 25 tons and was found locally. The colors are two layers of Day-Glo paint. The Nevada Museum of Art and the Art Production Fund commissioned it. It cost 3.5 million dollars, and about 325,000 people visit in a year. It was first set to end December 31, 2018. In July 2025 the museum said it would stay until its Bureau of Land Management lease expires in December 2026.",
    "spot": null,
    "months": null,
    "wiki": "Seven Magic Mountains",
    "src": "https://en.wikipedia.org/wiki/Seven_Magic_Mountains",
+   "src2": "https://www.casino.org/news/not-moving-mountains-popular-desert-art-installation-no-longer-leaving-las-vegas/"
+  },
+  {
+   "state": "NV",
+   "exit": 12,
+   "lat": 35.96556,
+   "lon": -115.50167,
+   "name": "Potosi Mountain",
+   "cat": "nature",
+   "visible": false,
+   "text": "Potosi Mountain rises about 30 miles southwest of Las Vegas in the Spring Mountains, and it is 8,517 feet high. It is also called Double Up Mountain and Olcott Peak. Mormon settlers found rich lead and other ore there in the 1850s, and the Potosi mining district on its west side produced lead and silver.",
+   "more": "On January 16, 1942, TWA Flight 3 crashed on the mountain. All 22 people aboard died, three crew and 19 passengers, including the actress Carole Lombard. The mountain stands 3,012 feet above the land around it.",
+   "spot": null,
+   "months": null,
+   "wiki": "Potosi Mountain (Nevada)",
+   "src": "https://en.wikipedia.org/wiki/Potosi_Mountain_(Nevada)",
    "src2": null
   },
   {
    "state": "NV",
    "exit": 25,
-   "lat": 35.94361,
-   "lon": -115.21722,
+   "lat": 35.942,
+   "lon": -115.1921,
    "name": "Sloan",
    "cat": "hist",
    "visible": false,
@@ -89,19 +137,35 @@
    "name": "Sloan Canyon petroglyphs",
    "cat": "hist",
    "visible": false,
-   "text": "Sloan Canyon National Conservation Area, south of Henderson, covers 48,438 acres. It protects more than 300 panels of rock art with about 1,700 individual designs. Archaeologists believe native peoples from the Archaic to historic eras made the art. The petroglyph site was listed on the National Register of Historic Places in 1978.",
-   "more": "The conservation area is reached from Las Vegas Boulevard near a housing development. Rules in the area have changed over time, including limits on camping, shooting and off road vehicles. Those limits were in place as of November 2006, so check current rules before any visit.",
+   "text": "Sloan Canyon National Conservation Area, south of Henderson, covers 48,438 acres. It protects more than 300 panels of rock art with about 1,700 designs. The Bureau of Land Management says native cultures from the Archaic to the historic era made them. The petroglyph site was listed on the National Register of Historic Places in 1978.",
+   "more": "The conservation area is reached through a Henderson neighborhood east of the freeway. Petroglyph Canyon is a day use area with limits on group size, and the Bureau of Land Management bars dogs, drones, bikes and target shooting there. Hours and rules change, so check the agency before any visit.",
    "spot": null,
    "months": null,
    "wiki": "Sloan Canyon National Conservation Area",
    "src": "https://en.wikipedia.org/wiki/Sloan_Canyon_National_Conservation_Area",
-   "src2": null
+   "src2": "https://www.blm.gov/site-page/nevada-sloan-canyon-national-conservation-area"
   },
   {
    "state": "NV",
    "exit": 25,
-   "lat": null,
-   "lon": null,
+   "lat": 35.91583,
+   "lon": -115.04833,
+   "name": "McCullough Range",
+   "cat": "nature",
+   "visible": false,
+   "text": "The McCullough Range forms the southeastern edge of the Las Vegas Valley and the southern end of Henderson. Its northern part is volcanic. Its highest peak, McCullough Mountain at 7,026 feet, is in the south. Nelson bighorn sheep, desert tortoise and Gambel's quail live there.",
+   "more": "The North McCullough Wilderness lies inside Sloan Canyon National Conservation Area. The north end has Joshua trees and barrel cactus, and the range holds petroglyph panels. It was part of the historic homeland of the Mojave people. The range is named for a pioneer settler.",
+   "spot": null,
+   "months": null,
+   "wiki": "McCullough Range",
+   "src": "https://en.wikipedia.org/wiki/McCullough_Range",
+   "src2": "https://www.blm.gov/site-page/nevada-sloan-canyon-national-conservation-area"
+  },
+  {
+   "state": "NV",
+   "exit": 25,
+   "lat": 35.933,
+   "lon": -115.1911,
    "name": "US 91 and the Arrowhead Trail",
    "cat": "hist",
    "visible": false,
@@ -110,8 +174,8 @@
    "spot": null,
    "months": null,
    "wiki": null,
-   "src": "https://en.wikipedia.org/wiki/U.S._Route_91_in_Nevada",
-   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_Nevada"
+   "src": "https://en.wikipedia.org/wiki/Interstate_15_in_Nevada",
+   "src2": "https://en.wikipedia.org/wiki/U.S._Route_91_in_Nevada"
   },
   {
    "state": "NV",
@@ -122,7 +186,7 @@
    "cat": "town",
    "visible": false,
    "text": "Exit 27 leads east to Henderson, the second largest city in Nevada, with 317,610 people in 2020. Its roots are in the Basic Magnesium plant, which supplied magnesium for World War II. Construction began in September 1941, and the plant opened in February 1942. Henderson was incorporated on April 16, 1953.",
-   "more": "St. Rose Parkway, State Route 146, connects I-15 near Sloan with I-215 in Green Valley. West Henderson reaches Las Vegas Boulevard near that exit. The city is named for Charles Henderson.",
+   "more": "St. Rose Parkway, State Route 146, connects I-15 near Sloan with I-215 in Green Valley. It forms part of Lake Mead Parkway. The city is named for Charles Henderson.",
    "spot": null,
    "months": null,
    "wiki": "Henderson, Nevada",
@@ -131,14 +195,46 @@
   },
   {
    "state": "NV",
+   "exit": 29,
+   "lat": 35.97278,
+   "lon": -115.13444,
+   "name": "Henderson Executive Airport",
+   "cat": "stop",
+   "visible": false,
+   "text": "Henderson Executive Airport is a county owned airport for private and business planes, about 13 miles south of Las Vegas. It began as Sky Harbor Airport, and Clark County bought it in 1996 and renamed it. It has two runways, the longer one 6,501 feet, and covers 760 acres.",
+   "more": "Sources differ on when Arby Alper founded the field, 1967 or 1969. It opened in 1970 as Sky Harbor. In the year ending May 2022 it handled about 78,000 aircraft operations, mostly general aviation. Exit 29, Starr Avenue, serves the airport.",
+   "spot": null,
+   "months": null,
+   "wiki": "Henderson Executive Airport",
+   "src": "https://en.wikipedia.org/wiki/Henderson_Executive_Airport",
+   "src2": "https://hnd.aero/Events/AirportHistory"
+  },
+  {
+   "state": "NV",
    "exit": 33,
-   "lat": null,
-   "lon": null,
+   "lat": 36.04,
+   "lon": -115.41278,
+   "name": "Blue Diamond",
+   "cat": "town",
+   "visible": false,
+   "text": "Blue Diamond is a small community in the Spring Mountains west of Las Vegas, with 268 people at the 2020 census. It began as a company town for a gypsum operation. The Blue Diamond Corporation of California bought the nearby gypsum mine in 1923, opened a wallboard plant in 1941 and began building the town in 1942.",
+   "more": "Before 1942 the village was called Cottonwood. A post office opened that year as Blue Diamondville, and the name was shortened later in 1942. The community sits at about 3,708 feet. Exit 33 is State Route 160, Blue Diamond Road.",
+   "spot": null,
+   "months": null,
+   "wiki": "Blue Diamond, Nevada",
+   "src": "https://en.wikipedia.org/wiki/Blue_Diamond,_Nevada",
+   "src2": null
+  },
+  {
+   "state": "NV",
+   "exit": 33,
+   "lat": 36.2981,
+   "lon": -115.6642,
    "name": "Spring Mountains",
    "cat": "nature",
    "visible": false,
-   "text": "The Spring Mountains rise west of Las Vegas and run south to the California line. Their high point, Charleston Peak, reaches 11,918 feet. The range has nearly 2 miles of climb from base to top, and is cooler than the valley below. The Lee Canyon ski resort lies in these mountains.",
-   "more": "The range has 37 kinds of trees, more than any other Nevada range, and over 20 species found nowhere else, including eight butterflies. Plants change with height, from desert shrubs at the base to forests near the top. The range is named for its many springs. Charleston Peak is called Nuvagantu in Southern Paiute.",
+   "text": "The Spring Mountains rise west of Las Vegas and run southeast toward the California line. Their high point, Charleston Peak, reaches 11,918 feet. The range has nearly 2 miles of vertical rise, and the high country is 30 to 40 degrees cooler than the valleys. The Lee Canyon ski resort lies in these mountains.",
+   "more": "The range has 37 kinds of trees, more than any other Nevada range, and over 20 species found nowhere else, including eight butterflies. It is called a sky island, a cool forested range above hot desert. It is named for its many springs. Charleston Peak is called Nuvagantu in Southern Paiute.",
    "spot": null,
    "months": null,
    "wiki": "Spring Mountains",
@@ -153,8 +249,8 @@
    "name": "Southern Paiute homeland",
    "cat": "hist",
    "visible": false,
-   "text": "This valley is homeland of the Southern Paiute, who also use the name Nuwuvi. Native peoples have lived in the valley for more than 10,000 years. The Las Vegas Tribe of Paiute Indians is a federally recognized tribe and is based at the Las Vegas Indian Colony. The Moapa Band lives at the Moapa River Indian Reservation.",
-   "more": "Southern Paiute tradition holds that Charleston Peak, called Nuvagantu, is a holy place where the people were created. The first recorded European contact was in 1776, with Spanish friars. Mormon settlers took over Paiute land and water sources in 1851. In 1869 a silver mine at Pioche used cheap Paiute labor, and the harsh conditions contributed to a sharp population decline.",
+   "text": "This valley is homeland of the Southern Paiute, who also use the name Nuwuvi. Native peoples lived in the valley more than 10,000 years ago, and Paiutes arrived later, around the year 700. The Las Vegas Tribe of Paiute Indians is a federally recognized tribe and is based at the Las Vegas Indian Colony. The Moapa Band lives at the Moapa River Indian Reservation.",
+   "more": "Southern Paiute tradition holds that Charleston Peak, called Nuvagantu, is a holy place where the people were created. The first recorded European contact was in 1776, with Spanish priests. Mormon settlers took over Paiute land and water sources in 1851. In 1869 a silver mine at Pioche used cheap Paiute labor, and the harsh conditions caused a sharp population decline.",
    "spot": null,
    "months": null,
    "wiki": "Southern Paiute",
@@ -163,19 +259,19 @@
   },
   {
    "state": "NV",
-   "exit": 34,
+   "exit": 36,
    "lat": 36.082056,
    "lon": -115.17278,
    "name": "Welcome to Fabulous Las Vegas sign",
    "cat": "odd",
    "visible": false,
-   "text": "The Welcome to Fabulous Las Vegas sign is 25 feet tall. Betty Willis of Western Neon designed it in 1959. The Young Electric Sign Company has owned it since the early 1960s and leases it to Clark County. It stands in the median of Las Vegas Boulevard, about four miles south of the city limits.",
-   "more": "The sign was added to the National Register of Historic Places on May 1, 2009, and to the Nevada State Register on December 6, 2013. It stands at 5100 Las Vegas Boulevard South in Paradise. It is just south of Mandalay Bay, the Strip's southernmost casino, and marks the south end of the Strip for Clark County.",
+   "text": "The Welcome to Fabulous Las Vegas sign is 25 feet tall. Betty Willis designed it in 1959. The Young Electric Sign Company owns it and leases it to Clark County. It stands in the median of Las Vegas Boulevard South, just south of Russell Road, outside the city limits of Las Vegas.",
+   "more": "The sign was added to the National Register of Historic Places on May 1, 2009, and to the Nevada State Register on December 6, 2013. Its address is 5100 Las Vegas Boulevard South in Paradise. Clark County treats it as the south end of the Strip, though some people argue the Strip begins at Russell Road.",
    "spot": null,
    "months": null,
    "wiki": "Welcome to Fabulous Las Vegas sign",
    "src": "https://en.wikipedia.org/wiki/Welcome_to_Fabulous_Las_Vegas_sign",
-   "src2": "https://en.wikipedia.org/wiki/Las_Vegas_Strip"
+   "src2": "https://www.clarkcountynv.gov/government/departments/parks___recreation/cultural_division/america250-signal-boxes/las-vegas-sign"
   },
   {
    "state": "NV",
@@ -218,7 +314,7 @@
    "cat": "odd",
    "visible": true,
    "text": "The Luxor is a 30 story pyramid, 357 feet tall, that opened on October 15, 1993. A light called the Sky Beam sits at its tip and uses 39 xenon lamps, each rated at 7,000 watts. Since 2008, only half of the lamps have been lit. On a clear night, pilots at cruising height can see it from up to 275 miles.",
-   "more": "Groundbreaking was April 21, 1992. The Luxor had 2,526 rooms when it opened, and it has 4,407 now. The Sky Beam sits about three stories above the main structure. An advertisement on the east facing side of the pyramid was reported to be visible to drivers on Interstate 15 and the Strip.",
+   "more": "Groundbreaking was April 21, 1992. The Luxor had 2,526 rooms when it opened, and it has 4,407 now. The pyramid stands close to the freeway, so it is easy to pick out in daylight.",
    "spot": "Look for a giant pyramid, with a light at its tip at night.",
    "months": null,
    "wiki": "Luxor Las Vegas",
@@ -233,24 +329,24 @@
    "name": "Tropicana site",
    "cat": "hist",
    "visible": false,
-   "text": "The Tropicana opened April 4, 1957, as the most expensive Las Vegas resort up to then, costing about 15 million dollars. It had about 300 rooms in low buildings and was called the Tiffany of the Strip. It closed April 2, 2024. Its last two towers were imploded on October 9, 2024.",
-   "more": "Ben Jaffe of Miami Beach conceived it, and M. Tony Sherman of Miami was the architect. The Oakland Athletics agreed to build a baseball stadium on nine of the 35 acres, and a new resort is planned for the rest. Construction on the stadium was reported to begin in May 2025, with completion expected by January 2028.",
+   "text": "The Tropicana opened April 4, 1957, as the most expensive Las Vegas resort up to then, costing about 15 million dollars. It was advertised as the Tiffany of the Strip. It closed April 2, 2024. Its last two towers were imploded on October 9, 2024.",
+   "more": "Ben Jaffe, part owner of a Miami Beach hotel, conceived it, and M. Tony Sherman of Miami was the architect. The Athletics are building a baseball stadium of about 33,000 seats on nine of the 35 acres, and Bally's plans a resort on part of the rest. A June 2026 report said the stadium's bowl steel was up and it was on track to open before the 2028 season.",
    "spot": null,
    "months": null,
    "wiki": "Tropicana Las Vegas",
    "src": "https://en.wikipedia.org/wiki/Tropicana_Las_Vegas",
-   "src2": null
+   "src2": "https://www.fox5vegas.com/2026/06/12/steel-rises-athletics-las-vegas-stadium-site-construction-progresses/"
   },
   {
    "state": "NV",
-   "exit": 37,
+   "exit": 39,
    "lat": 36.12,
    "lon": -115.1725,
    "name": "Las Vegas Strip",
    "cat": "town",
    "visible": true,
-   "text": "The Strip is about 4.2 miles of Las Vegas Boulevard, and it lies just south of the city limits, in Paradise and Winchester. Los Angeles police officer Guy McAfee named it after Hollywood's Sunset Strip. El Rancho Vegas opened on April 3, 1941, with 63 bungalow rooms. It was the first full service casino resort on the Strip.",
-   "more": "The Pair-o-Dice Club was built in 1931 on Highway 91, the first casino there. The Last Frontier opened in 1942, the Flamingo casino in December 1946, with the hotel in March 1947, and Wilbur Clark's Desert Inn in 1950. The Sands closed June 30, 1996, and is now the Venetian. Las Vegas had 38.5 million visitors in 2025.",
+   "text": "The Strip is about 4.2 miles of Las Vegas Boulevard. Los Angeles police officer Guy McAfee named it after Hollywood's Sunset Strip. El Rancho Vegas opened on April 3, 1941, with 63 bungalow rooms. It was the first full service casino resort on the Strip.",
+   "more": "The Pair-o-Dice Club was built in 1931 on Highway 91, the first casino there. The Last Frontier opened in 1942, the Flamingo casino in December 1946, with the hotel in March 1947, and Wilbur Clark's Desert Inn in 1950. The Sands closed June 30, 1996, and the Venetian now stands on the site. Las Vegas had 38.5 million visitors in 2025, 7.5 percent fewer than in 2024.",
    "spot": "Look for the tall resort towers and big signs of the Strip.",
    "months": null,
    "wiki": "Las Vegas Strip",
@@ -265,7 +361,7 @@
    "name": "Sphere",
    "cat": "odd",
    "visible": false,
-   "text": "The Sphere opened on September 29, 2023, with a residency by U2. It is 366 feet tall and 516 feet wide. Inside, the screen is 16,000 by 16,000 pixels and wraps around the audience. The venue seats 17,600 and cost an expected 2.3 billion dollars. Its outer LED lights can be seen from several miles away.",
+   "text": "The Sphere opened on September 29, 2023, with a residency by U2. It is 366 feet tall and 516 feet wide. Inside, the screen is 16,000 by 16,000 pixels and wraps around the audience. The venue seats 17,600 and cost 2.3 billion dollars. Its outer LED lights can be seen from several miles away.",
    "more": "The Sphere stands at 255 Sands Avenue, just off the Strip and east of the Venetian. Sphere Entertainment says its interior screen is the highest resolution LED screen in the world, but media reports on pixel counts vary. About 20,000 people fit with standing room on the floor.",
    "spot": null,
    "months": null,
@@ -281,8 +377,8 @@
    "name": "The Strat",
    "cat": "odd",
    "visible": false,
-   "text": "The Strat opened on April 30, 1996, as the Stratosphere. Its tower is 1,149 feet tall, the tallest freestanding observation tower in the United States and the second tallest in the Western Hemisphere, after the CN Tower. The name changed to The Strat in January 2020.",
-   "more": "The site was earlier a hotel called Vegas World, from 1979 to 1995. Rides at the top of the tower have included Big Shot in 1996, X-Scream in 2003, Insanity in 2005 and SkyJump in 2010. The former High Roller coaster ran from 1996 to 2005 and was dismantled.",
+   "text": "The Strat opened on April 30, 1996, as the Stratosphere. Its tower is 1,149 feet tall, the tallest freestanding observation tower in the United States and the second tallest in the Western Hemisphere, after the CN Tower. It was renamed The Strat in a ceremony on January 22, 2020.",
+   "more": "The site was earlier a hotel called Vegas World, from 1979 to 1995. Rides at the top of the tower have included Big Shot in 1996, X-Scream in 2003, Insanity in 2005 and SkyJump in 2010. Insanity closed in 2023. The former High Roller coaster ran from 1996 to 2005 and was dismantled.",
    "spot": null,
    "months": null,
    "wiki": "The Strat",
@@ -298,12 +394,12 @@
    "cat": "nature",
    "visible": false,
    "text": "Red Rock Canyon National Conservation Area lies about 15 miles west of Las Vegas, on State Route 159, and covers 197,349 acres. The red rock is Aztec Sandstone, which formed from ancient sand dunes about 180 million years ago. A fault called the Keystone Thrust pushed older gray rock over younger red rock, and it shows for about 13 miles.",
-   "more": "The Bureau of Land Management designated the area in 1967, and Congress made it a national conservation area in 1990. A 13 mile one way loop road reaches many features. As many as six cultures have used the area over thousands of years, including the Southern Paiute, Patayan and Ancestral Puebloan peoples. Petroglyphs and pottery pieces remain.",
+   "more": "The Bureau of Land Management set aside 10,000 acres here in 1967, and Congress made it a national conservation area in 1990, the first in Nevada. A 13 mile one way scenic drive reaches many features. As many as six Native American cultures may have used the area over thousands of years. Petroglyphs and pottery pieces remain.",
    "spot": null,
    "months": null,
    "wiki": "Red Rock Canyon National Conservation Area",
    "src": "https://en.wikipedia.org/wiki/Red_Rock_Canyon_National_Conservation_Area",
-   "src2": null
+   "src2": "https://www.blm.gov/programs/national-conservation-lands/nevada/red-rock-canyon"
   },
   {
    "state": "NV",
@@ -324,8 +420,8 @@
   {
    "state": "NV",
    "exit": 42,
-   "lat": null,
-   "lon": null,
+   "lat": 36.169,
+   "lon": -115.1586,
    "name": "Spaghetti Bowl interchange",
    "cat": "stop",
    "visible": false,
@@ -339,19 +435,19 @@
   },
   {
    "state": "NV",
-   "exit": 42,
+   "exit": 43,
    "lat": 36.17083,
    "lon": -115.14417,
    "name": "Fremont Street Experience",
    "cat": "odd",
    "visible": false,
-   "text": "The Fremont Street Experience is a canopy of lights over five blocks of Fremont Street downtown. Its light show opened December 14, 1995. The canopy is about 1,375 feet long and holds 130,000 square feet of display space. The west end of Fremont Street was once called Glitter Gulch for its neon signs.",
-   "more": "Construction began September 16, 1994. A December 31, 2019 upgrade put in more than 49 million LEDs. The mall covers the westernmost five blocks of Fremont Street, between Main Street and Las Vegas Boulevard.",
+   "text": "The Fremont Street Experience is a five block pedestrian district downtown, covered by an LED canopy about 1,375 feet long. Its light show opened December 14, 1995. The canopy holds 130,000 square feet of display space. The west end of Fremont Street was once called Glitter Gulch for its neon signs.",
+   "more": "Construction began September 16, 1994, and the street closed to cars that month. A $32 million renovation unveiled December 31, 2019, brought more than 49 million LEDs. The district covers the westernmost five blocks of Fremont Street, between Main Street and Las Vegas Boulevard.",
    "spot": null,
    "months": null,
    "wiki": "Fremont Street Experience",
    "src": "https://en.wikipedia.org/wiki/Fremont_Street_Experience",
-   "src2": "https://en.wikipedia.org/wiki/History_of_Las_Vegas"
+   "src2": "https://fremontstreetexperience.com/about-us/"
   },
   {
    "state": "NV",
@@ -361,13 +457,13 @@
    "name": "Old Las Vegas Mormon Fort",
    "cat": "hist",
    "visible": false,
-   "text": "Mormon missionaries led by William Bringhurst arrived on June 14, 1855, and built an adobe fort here. It was the first permanent structure in what would become Las Vegas. The walls were about 14 feet high. The fort is now a Nevada state historic park near Las Vegas Boulevard and Washington Avenue.",
-   "more": "Octavius Gass took over the fort in 1865 and renamed the area Los Vegas Rancho. Ownership changed several times. The Elks bought the land in 1955, the city in 1989 and the state in 1991. A visitor center opened in 2005. Part of the original fort remains, and the park holds a reconstruction of some walls. It was listed on the National Register on February 1, 1972.",
+   "text": "Mormon missionaries led by William Bringhurst arrived on June 14, 1855, and built an adobe fort here. Each wall was 150 feet long. The settlers left in March 1857 after crop failures and weak lead mining. The fort is now a Nevada state historic park near Las Vegas Boulevard and Washington Avenue.",
+   "more": "Octavius Gass acquired the site in 1865 for a ranch. From 1929 to 1931 the Bureau of Reclamation used an adobe building as a concrete testing lab for Hoover Dam. The city bought the property in 1971, and the state acquired it in 1991. Parts of the original east wall and a bastion remain, and the park has a partial reconstruction and a visitor center. It was listed on the National Register on February 1, 1972.",
    "spot": null,
    "months": null,
    "wiki": "Old Las Vegas Mormon Fort State Historic Park",
    "src": "https://en.wikipedia.org/wiki/Old_Las_Vegas_Mormon_Fort_State_Historic_Park",
-   "src2": "https://en.wikipedia.org/wiki/History_of_Las_Vegas"
+   "src2": "https://parks.nv.gov/learn/park-histories/old-las-vegas-mormon-fort-history"
   }
  ],
  "zones": [
@@ -376,7 +472,7 @@
    "from": 6,
    "to": 27,
    "label": "Jean and the south valley",
-   "text": "The freeway crosses the wide Ivanpah Valley past Jean and Goodsprings, with Sloan and the edge of the Las Vegas Valley, and the Spring Mountains to the west.",
+   "text": "The freeway crosses the wide Ivanpah Valley past Jean, with Goodsprings and the Spring Mountains to the west, then reaches Sloan and the edge of the Las Vegas Valley.",
    "seasons": {
     "summer": "July daytime highs in Las Vegas average about 104 degrees."
    }
@@ -399,7 +495,7 @@
    "text": "I-15 runs along the west side of the Las Vegas Strip corridor, from the Welcome sign past Mandalay Bay, the Luxor, the Tropicana site and the Sphere to the Strat.",
    "seasons": {
     "summer": "July daytime highs in Las Vegas average about 104 degrees, and rain averages about 4 inches a year.",
-    "winter": "Snow is rare in the city, though the Spring Mountains to the west can be white."
+    "winter": "The Spring Mountains to the west are 30 to 40 degrees cooler than the valleys and have the Lee Canyon ski area."
    }
   },
   {
@@ -456,6 +552,20 @@
   },
   {
    "state": "NV",
+   "exit": 12,
+   "q": "What kind of lake is Jean Lake, east of Jean?",
+   "choices": [
+    "A dry lake",
+    "A reservoir",
+    "A hot spring pond",
+    "A salt marsh"
+   ],
+   "answer": 0,
+   "why": "Jean Lake is a small dry lake about 3 miles east of Jean and I-15.",
+   "src": "https://en.wikipedia.org/wiki/Jean_Lake"
+  },
+  {
+   "state": "NV",
    "exit": 25,
    "q": "How many acres is Sloan Canyon National Conservation Area, according to the BLM?",
    "choices": [
@@ -467,6 +577,34 @@
    "answer": 2,
    "why": "It covers 48,438 acres, with more than 300 rock art panels.",
    "src": "https://en.wikipedia.org/wiki/Sloan_Canyon_National_Conservation_Area"
+  },
+  {
+   "state": "NV",
+   "exit": 25,
+   "q": "When was US 91 removed from the map in Nevada?",
+   "choices": [
+    "June 25, 1974",
+    "May 15, 1905",
+    "March 2, 1999",
+    "October 9, 2024"
+   ],
+   "answer": 0,
+   "why": "I-15 had made it redundant by 1974.",
+   "src": "https://en.wikipedia.org/wiki/U.S._Route_91_in_Nevada"
+  },
+  {
+   "state": "NV",
+   "exit": 27,
+   "q": "What plant gave Henderson its start in World War II?",
+   "choices": [
+    "A steel mill",
+    "A magnesium plant",
+    "An oil refinery",
+    "A shipyard"
+   ],
+   "answer": 1,
+   "why": "Basic Magnesium's plant opened in February 1942, and Henderson was incorporated in 1953.",
+   "src": "https://en.wikipedia.org/wiki/Henderson,_Nevada"
   },
   {
    "state": "NV",
@@ -484,6 +622,20 @@
   },
   {
    "state": "NV",
+   "exit": 33,
+   "q": "What did the Blue Diamond company town's plant make starting in 1941?",
+   "choices": [
+    "Copper wire",
+    "Cement",
+    "Gypsum wallboard",
+    "Glass"
+   ],
+   "answer": 2,
+   "why": "The Blue Diamond Corporation opened a wallboard plant at its gypsum mine in 1941.",
+   "src": "https://en.wikipedia.org/wiki/Blue_Diamond,_Nevada"
+  },
+  {
+   "state": "NV",
    "exit": 34,
    "q": "Who designed the Welcome to Fabulous Las Vegas sign in 1959?",
    "choices": [
@@ -493,7 +645,7 @@
     "Wilbur Clark"
    ],
    "answer": 0,
-   "why": "Betty Willis of Western Neon designed the 25 foot sign.",
+   "why": "Betty Willis designed the 25 foot sign in 1959.",
    "src": "https://en.wikipedia.org/wiki/Welcome_to_Fabulous_Las_Vegas_sign"
   },
   {
@@ -521,7 +673,7 @@
     "2022"
    ],
    "answer": 2,
-   "why": "It was declared substantially complete July 31, 2020.",
+   "why": "It was declared substantially complete July 31, 2020, and hosted its first game September 21, 2020.",
    "src": "https://en.wikipedia.org/wiki/Allegiant_Stadium"
   },
   {
@@ -568,6 +720,20 @@
   },
   {
    "state": "NV",
+   "exit": 41,
+   "q": "What kind of rock gives Red Rock Canyon its color?",
+   "choices": [
+    "Aztec Sandstone",
+    "Black basalt",
+    "White limestone",
+    "Gray granite"
+   ],
+   "answer": 0,
+   "why": "The red Aztec Sandstone formed from ancient sand dunes about 180 million years ago.",
+   "src": "https://en.wikipedia.org/wiki/Red_Rock_Canyon_National_Conservation_Area"
+  },
+  {
+   "state": "NV",
    "exit": 42,
    "q": "What does Las Vegas mean in Spanish?",
    "choices": [
@@ -591,50 +757,8 @@
     "April 3, 1941"
    ],
    "answer": 0,
-   "why": "Led by William Bringhurst, they arrived June 14, 1855, and built the first permanent structure in the area.",
+   "why": "Led by William Bringhurst, missionaries arrived June 14, 1855, and built an adobe fort.",
    "src": "https://en.wikipedia.org/wiki/Old_Las_Vegas_Mormon_Fort_State_Historic_Park"
-  },
-  {
-   "state": "NV",
-   "exit": 27,
-   "q": "What plant gave Henderson its start in World War II?",
-   "choices": [
-    "A steel mill",
-    "A magnesium plant",
-    "An oil refinery",
-    "A shipyard"
-   ],
-   "answer": 1,
-   "why": "Basic Magnesium's plant opened in February 1942, and Henderson was incorporated in 1953.",
-   "src": "https://en.wikipedia.org/wiki/Henderson,_Nevada"
-  },
-  {
-   "state": "NV",
-   "exit": 41,
-   "q": "What kind of rock gives Red Rock Canyon its color?",
-   "choices": [
-    "Aztec Sandstone",
-    "Black basalt",
-    "White limestone",
-    "Gray granite"
-   ],
-   "answer": 0,
-   "why": "The red Aztec Sandstone formed from ancient sand dunes about 180 million years ago.",
-   "src": "https://en.wikipedia.org/wiki/Red_Rock_Canyon_National_Conservation_Area"
-  },
-  {
-   "state": "NV",
-   "exit": 25,
-   "q": "When was US 91 removed from the map in Nevada?",
-   "choices": [
-    "June 25, 1974",
-    "May 15, 1905",
-    "March 2, 1999",
-    "October 9, 2024"
-   ],
-   "answer": 0,
-   "why": "I-15 had made it redundant by 1974.",
-   "src": "https://en.wikipedia.org/wiki/U.S._Route_91_in_Nevada"
   }
  ]
 }

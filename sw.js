@@ -1,7 +1,5 @@
 // Offline support. The app shell and all road data are cached at install so the app works in dead zones.
 // Photos are cached as you view them (or all at once from Settings > Save photos for offline).
-// The Spanish road data (data/i5.es.js, 3.1.0) is not in SHELL: Spanish mode fetches it and the rule below keeps it in
-// this version's cache, like data/ask.js.
 // Live data (weather.gov, Caltrans road data and camera images) is never cached here; the live module keeps its own
 // last-good copy.
 const VERSION = "vgb-v1.0.0"; // Vegas Buddy 1.0.0: I-15 from San Diego (and the Los Angeles area) to Las Vegas. Forked from I-5 Buddy 3.1.7.
@@ -30,7 +28,7 @@ const PHOTOS = "vgb-photos";
 // One cache per voice (3.1.0): "vgb-voice-asteria" (English, the name it always had) and "vgb-voice-estrella" (Spanish),
 // the names js/voice.js saves into; the kids stories' clips are in the same sets, fetched only when they are played.
 const VOICE = "vgb-voice-";
-const VOICES = ["asteria", "estrella"].map(v => VOICE + v);   // any other voice cache (an old one) is cleared on activate
+const VOICES = ["asteria"].map(v => VOICE + v);   // any other voice cache (an old one) is cleared on activate
 const voiceCache = path => { const m = /\/voice\/([a-z0-9-]+)\//.exec(path); return VOICE + (m ? m[1] : "asteria"); };
 // The app's own address, where an offline visit gets the app shell: "/" (or "/vegas-buddy/" at the old github.io address).
 const HOME = new URL("./", location).pathname;

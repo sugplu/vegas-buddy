@@ -3,6 +3,38 @@
  "places": [
   {
    "state": "CA",
+   "exit": 78,
+   "lat": 33.7031,
+   "lon": -117.3747,
+   "name": "Terra Cotta",
+   "cat": "hist",
+   "visible": false,
+   "text": "Terra Cotta was a mining town laid out in October 1887 in Warm Springs Valley, northwest of Lake Elsinore. John D. Huff had found coal and clay here in the late 1880s. A plant with four kilns made sewer and water pipes, fired with the local coal. Today only an old grid of dirt streets remains.",
+   "more": "Before a rail spur opened in 1896, finished pipe went by wagon about six miles through Lake Elsinore to the La Laguna rail station. The post office closed in May 1893. A new pipe plant opened in 1906 and closed in 1912. In 1940 Pacific Clay Products moved all its operations to nearby Alberhill.",
+   "spot": null,
+   "months": null,
+   "wiki": "Terra Cotta, California",
+   "src": "https://en.wikipedia.org/wiki/Terra_Cotta,_California",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 81,
+   "lat": 33.7256,
+   "lon": -117.3939,
+   "name": "Alberhill",
+   "cat": "hist",
+   "visible": false,
+   "text": "Alberhill is a small company town about 5 miles northwest of Lake Elsinore. Coal and clay were found here in the late 1880s. The Alberhill Coal and Clay Company mined low grade coal and fire clay from 1890 until 1940, with picks, shovels and wheelbarrows. The name joins Albers and Hill, for the three owners.",
+   "more": "The Los Angeles Brick Company began here in 1895 and made face brick, paving brick, sewer pipe and roof tile. Its bricks went into Royce Hall and Powell Library in Los Angeles. The town had its own post office from 1915 to 1969. Pacific Clay Products bought the brick company in 1963, and its plant and the old schoolhouse remain.",
+   "spot": null,
+   "months": null,
+   "wiki": "Alberhill, California",
+   "src": "https://en.wikipedia.org/wiki/Alberhill,_California",
+   "src2": null
+  },
+  {
+   "state": "CA",
    "exit": 88,
    "lat": 33.71056,
    "lon": -117.53417,
@@ -41,8 +73,8 @@
    "name": "Lake Mathews",
    "cat": "nature",
    "visible": false,
-   "text": "Lake Mathews is the western end of the Colorado River Aqueduct. The Metropolitan Water District built it and first called it Cajalco Reservoir. It was renamed for W.B. Mathews, an attorney and a key architect of the district. The first Colorado River water arrived in February 1940.",
-   "more": "Construction began in 1933. A 1961 expansion nearly doubled its capacity, to 182,000 acre-feet. About 4,000 acres around the lake became a state ecological reserve in 1982, and about 9,000 more were added in the early 1990s after an endangered kangaroo rat was found there. Cajalco Road runs along its south side.",
+   "text": "Lake Mathews is the western end of the Colorado River Aqueduct. It was first called Cajalco Reservoir and was renamed for W.B. Mathews, an attorney and a key architect of the Metropolitan Water District. Construction began in 1933, and the first Colorado River water arrived in February 1940.",
+   "more": "A 1961 expansion nearly doubled its capacity, to 182,000 acre-feet. The reservoir has been fenced and closed to public access since it was dedicated in 1940. About 4,000 acres around the lake became a state ecological reserve in 1982, and about 9,000 more were added in the early 1990s after an endangered kangaroo rat was found there. Cajalco Road runs along its south side.",
    "spot": null,
    "months": null,
    "wiki": "Lake Mathews",
@@ -74,7 +106,7 @@
    "cat": "stop",
    "visible": false,
    "text": "Prado Dam, finished in 1941, holds back floodwater from the Santa Ana River west of Corona. It is 162 feet high and 2,280 feet long. Its basin covers 6,600 acres and can hold 314,400 acre-feet. The dam also stores water so it can soak into the ground.",
-   "more": "Prado Dam sits about 30 miles upstream of the river's mouth. The basin was designed for a 70 year flood. The Santa Ana River Trail runs about 30 miles to the dam. In January 2005 the gym at Corona High School served as a Red Cross shelter during an evacuation.",
+   "more": "Prado Dam is an earth fill dam, and the basin behind it is usually dry. It sits about 30 miles upstream of the river's mouth. The Santa Ana River bike path runs about 30 miles from Huntington Beach to the dam. In January 2005, water seeped through an earthen extension and more than 3,000 residents were evacuated for nearly a day.",
    "spot": null,
    "months": null,
    "wiki": "Prado Dam",
@@ -83,14 +115,14 @@
   },
   {
    "state": "CA",
-   "exit": 98,
+   "exit": 100,
    "lat": 33.93111,
    "lon": -117.54861,
    "name": "Norco",
    "cat": "town",
    "visible": false,
-   "text": "Norco calls itself Horsetown USA. The name combines North and Corona, after the North Corona Land Company. Norco had its grand opening on May 13, 1923, and became a city on December 28, 1964. It has few sidewalks. Riders use horse trails and can tie their horses at hitching rails near businesses.",
-   "more": "The city began promoting the Horsetown name in 2006 and received a federal trademark for it. Interstate 15 runs through Norco and crosses the Santa Ana River here, as does Hamner Avenue.",
+   "text": "Norco calls itself Horsetown USA. The name combines North and Corona, after the North Corona Land Company. Norco had its grand opening on May 13, 1923, and became a city on December 28, 1964. The city has few sidewalks. Riders use horse trails and can tie their horses at hitching rails near businesses.",
+   "more": "In 2006 Norco began promoting itself as Horsetown USA and received a federal trademark. Interstate 15 runs through the middle of Norco, and the freeway crosses the Santa Ana River just north of town. The Santa Ana Mountains are visible from anywhere in the city.",
    "spot": null,
    "months": null,
    "wiki": "Norco, California",
@@ -99,9 +131,9 @@
   },
   {
    "state": "CA",
-   "exit": 98,
-   "lat": null,
-   "lon": null,
+   "exit": 100,
+   "lat": 33.9481,
+   "lon": -117.5536,
    "name": "Santa Ana River",
    "cat": "nature",
    "visible": false,
@@ -111,6 +143,22 @@
    "months": null,
    "wiki": "Santa Ana River",
    "src": "https://en.wikipedia.org/wiki/Santa_Ana_River",
+   "src2": null
+  },
+  {
+   "state": "CA",
+   "exit": 103,
+   "lat": 33.9599,
+   "lon": -117.514,
+   "name": "Hidden Valley Wildlife Area",
+   "cat": "nature",
+   "visible": false,
+   "text": "Hidden Valley Wildlife Area is a county park of about 1,500 acres along the Santa Ana River, east of the freeway near Norco. It is an important habitat for migratory birds. About 25 miles of trails for hikers and horse riders cross it, and a nature center overlooks the river valley.",
+   "more": "A short walk leads to an educational pond, where visitors can look for migratory birds, plants, animals and pond life. The nature center keeps live animals, including snakes and reptiles. The Santa Ana River flows west from here, under Interstate 15 at Norco, and on toward Prado Dam.",
+   "spot": null,
+   "months": null,
+   "wiki": null,
+   "src": "https://www.wrc-rca.org/habitat-conservation/reserves/",
    "src2": null
   },
   {
@@ -153,8 +201,8 @@
    "name": "Ontario International Airport",
    "cat": "stop",
    "visible": false,
-   "text": "Ontario International Airport began as a landing field called Latimer Field in 1923. In 1929 the city bought 30 acres and founded Ontario Municipal Airport. It became Ontario International in 1946. It covers about 1,741 acres and is the West Coast air and truck hub for UPS Airlines.",
-   "more": "Its two runways are 12,197 feet and 10,200 feet long. The airport is about 2 miles east of downtown Ontario. Drivers reach it from Interstate 15, Interstate 10 or State Route 60. It ranked eighth among US airports for cargo in 2024, and Amazon Air uses it as a focus city.",
+   "text": "Ontario International Airport began as a landing field called Latimer Field in 1923. In 1929 the city bought 30 acres and founded Ontario Municipal Airport. The airport covers about 1,741 acres. It is the West Coast air and truck hub for UPS Airlines, and Amazon Air uses it as a focus city.",
+   "more": "It has two runways, 12,197 feet and 10,200 feet long. The airport is about 2 miles east of downtown Ontario. Drivers reach it from Interstate 15, Interstate 10 or State Route 60. It sits about 38 miles east of downtown Los Angeles. During the 1940s it also served as an Army Air Forces training base and an aircraft storage center.",
    "spot": null,
    "months": null,
    "wiki": "Ontario International Airport",
@@ -186,7 +234,7 @@
    "cat": "hist",
    "visible": false,
    "text": "The Casa de Rancho Cucamonga was built in 1860 and 1861 for John Rains, who bought the rancho in 1858. He is described as a businessman who opened California's first commercial winery. After business failures he mortgaged the house, and in 1862 he was murdered.",
-   "more": "His wife, María Merced Williams, tried to regain the property but lost it in the 1870s. The house is now a historic house museum and a branch of the San Bernardino County Museum. In June 2022 the county renamed it the María Merced Williams and John Rains House. Tiburcio Tapia's earlier adobe, abandoned in 1858, is California Historical Landmark 360.",
+   "more": "His wife, María Merced Williams, tried to regain the property but lost it in the 1870s. The house was added to the National Register of Historic Places in 1973 and is now a historic house museum and a branch of the San Bernardino County Museum. In June 2022 the county renamed it the María Merced Williams and John Rains House. Tiburcio Tapia's earlier adobe, abandoned in 1858, is California Historical Landmark 360.",
    "spot": null,
    "months": null,
    "wiki": "Casa de Rancho Cucamonga",
@@ -195,23 +243,7 @@
   },
   {
    "state": "CA",
-   "exit": 116,
-   "lat": 34.22289,
-   "lon": -117.58517,
-   "name": "Cucamonga Peak",
-   "cat": "nature",
-   "visible": true,
-   "text": "Cucamonga Peak rises 8,862 feet in the San Gabriel Mountains. It lies inside the Cucamonga Wilderness of the San Bernardino National Forest. The peak towers over Rancho Cucamonga, Ontario and Fontana, and it is visible from Interstate 15 west of Cajon Pass.",
-   "more": "The peak takes its name from the old Rancho Cucamonga land grant, which lay below it. That grant was made to Tiburcio Tapia in 1839. The name Cucamonga comes from a Tongva word said to mean sandy place.",
-   "spot": "Look for a tall, rugged peak in the mountains above the valley.",
-   "months": null,
-   "wiki": "Cucamonga Peak",
-   "src": "https://en.wikipedia.org/wiki/Cucamonga_Peak",
-   "src2": "https://en.wikipedia.org/wiki/Rancho_Cucamonga,_California"
-  },
-  {
-   "state": "CA",
-   "exit": 116,
+   "exit": 113,
    "lat": 34.124127,
    "lon": -117.524199,
    "name": "Etiwanda",
@@ -227,19 +259,35 @@
   },
   {
    "state": "CA",
-   "exit": 123,
-   "lat": 34.21639,
-   "lon": -117.40139,
-   "name": "Devore",
-   "cat": "town",
+   "exit": 116,
+   "lat": 34.22289,
+   "lon": -117.58517,
+   "name": "Cucamonga Peak",
+   "cat": "nature",
+   "visible": true,
+   "text": "Cucamonga Peak rises about 8,860 feet in the San Gabriel Mountains. It lies inside the Cucamonga Wilderness of the San Bernardino National Forest. The peak towers over Rancho Cucamonga, Ontario and Fontana, and it can be seen from Interstate 15 west of Cajon Pass.",
+   "more": "The peak takes its name from the old Rancho Cucamonga land grant that lay below it. That grant was made to Tiburcio Tapia in 1839. The name Cucamonga comes from a Tongva word said to mean sandy place. A Sierra Club peak guide calls it the most prominent of the three peaks above the 210 and 15 freeways.",
+   "spot": "Look for a tall, rugged peak in the mountains above the valley.",
+   "months": null,
+   "wiki": "Cucamonga Peak",
+   "src": "https://en.wikipedia.org/wiki/Cucamonga_Peak",
+   "src2": "https://hundredpeaks.org/?p=7010"
+  },
+  {
+   "state": "CA",
+   "exit": 122,
+   "lat": 34.2062,
+   "lon": -117.4055,
+   "name": "Glen Helen Regional Park",
+   "cat": "stop",
    "visible": false,
-   "text": "Devore is the last town before the Cajon Pass route to Hesperia. It sits just north of the junction of Interstate 15 and Interstate 215. It is named for John A. Devore, an official of the Kenwood Corporation who came to Southern California in 1901 and bought the land.",
-   "more": "The area was part of Rancho Muscupiabe, granted to Michael White in 1842. The Devore Depot, a two story station on the Cajon Pass rail line, ran from 1908 to 1930 and was torn down around 1958. The Old Fire began in Waterman Canyon on October 25, 2003, burned 91,281 acres and destroyed 940 homes. It forced more than 70,000 people to evacuate.",
+   "text": "Glen Helen Regional Park is a San Bernardino County park at the foot of Cajon Pass. Before that it was Glen Helen Ranch, and earlier the Sycamore Grove camp, where Mormon pioneers stopped in June 1851. The park hosted both US Festivals of the early 1980s, and it holds the Glen Helen Amphitheater.",
+   "more": "San Bernardino County bought the ranch in July 1948 and ran it as a farm for county institutions. The county broke ground for a park in December 1966, and the first phase opened on October 1, 1967. Sycamore Grove was registered as a California Historical Landmark in 1957. Off road races have been held at the park since 1985.",
    "spot": null,
    "months": null,
-   "wiki": "Devore, California",
-   "src": "https://en.wikipedia.org/wiki/Devore,_California",
-   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_California"
+   "wiki": "Glen Helen Regional Park",
+   "src": "https://en.wikipedia.org/wiki/Glen_Helen_Regional_Park",
+   "src2": "https://ohp.parks.ca.gov/listedresources/Detail/573"
   },
   {
    "state": "CA",
@@ -250,7 +298,7 @@
    "cat": "nature",
    "visible": false,
    "text": "Lytle Creek lies northwest of Devore. Latter-day Saint settlers arrived in the valley in 1851 and camped at the mouth of the canyon. The settlers of San Bernardino named the stream for their leader, Captain Andrew Lytle.",
-   "more": "The canyon has been used for gold mining and farming, and it has been a recreation area since the early 1870s. Cajon Pass lies just beyond Devore.",
+   "more": "The canyon has been used for gold mining and farming, and it has been a recreation area since the early 1870s. Today it lies completely inside the San Bernardino National Forest.",
    "spot": null,
    "months": null,
    "wiki": "Lytle Creek, California",
@@ -321,6 +369,20 @@
  "trivia": [
   {
    "state": "CA",
+   "exit": 81,
+   "q": "What did the Alberhill company mine from 1890 until 1940?",
+   "choices": [
+    "Gold and silver",
+    "Tin and copper",
+    "Salt and borax",
+    "Coal and clay"
+   ],
+   "answer": 3,
+   "why": "The Alberhill Coal and Clay Company mined low grade coal and fire clay.",
+   "src": "https://en.wikipedia.org/wiki/Alberhill,_California"
+  },
+  {
+   "state": "CA",
    "exit": 96,
    "q": "Corona is nicknamed the Circle City because of what?",
    "choices": [
@@ -332,6 +394,20 @@
    "answer": 1,
    "why": "Grand Boulevard circles the old downtown grid, which gave Corona its Circle City nickname.",
    "src": "https://en.wikipedia.org/wiki/Corona,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 96,
+   "q": "In what year was Prado Dam finished?",
+   "choices": [
+    "1911",
+    "1928",
+    "1941",
+    "1965"
+   ],
+   "answer": 2,
+   "why": "Prado Dam was completed in 1941 to control floods on the Santa Ana River.",
+   "src": "https://en.wikipedia.org/wiki/Prado_Dam"
   },
   {
    "state": "CA",
@@ -402,20 +478,6 @@
    "answer": 1,
    "why": "Kukamonga is said to mean sandy place.",
    "src": "https://en.wikipedia.org/wiki/Rancho_Cucamonga,_California"
-  },
-  {
-   "state": "CA",
-   "exit": 96,
-   "q": "In what year was Prado Dam finished?",
-   "choices": [
-    "1911",
-    "1928",
-    "1941",
-    "1965"
-   ],
-   "answer": 2,
-   "why": "Prado Dam was completed in 1941 to control floods on the Santa Ana River.",
-   "src": "https://en.wikipedia.org/wiki/Prado_Dam"
   }
  ]
 }

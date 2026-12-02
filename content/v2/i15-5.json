@@ -9,13 +9,13 @@
    "name": "Casa del Desierto",
    "cat": "hist",
    "visible": false,
-   "text": "Casa del Desierto opened on February 22, 1911, as a Harvey House hotel and Santa Fe Railroad depot. It replaced an 1885 station that burned in 1908. The Santa Fe closed it in 1973. Barstow bought the empty building in 1990 and spent more than 8 million dollars on repairs. Today it houses the Western America Railroad Museum and a Route 66 museum.",
-   "more": "The building was designed by Francis W. Wilson, and it suffered heavy damage in the 1992 Landers earthquake before the city finished its restoration. It is also an Amtrak station and has city offices and the visitor center. It was added to the National Register of Historic Places in 1975 and became California Historical Landmark number 892 in 1976. Routes 66 and 91 once met in downtown Barstow.",
+   "text": "Casa del Desierto opened on February 22, 1911, as a Harvey House hotel and Santa Fe Railroad depot. It replaced an 1885 station that burned in 1908. The Santa Fe closed it in 1973. The city of Barstow bought the empty building in 1990 and spent more than 8 million dollars on repairs. Today it holds city offices, the Western America Railroad Museum and a Route 66 museum.",
+   "more": "Francis W. Wilson of Santa Barbara designed the building. It suffered heavy damage in a 1992 earthquake before the city finished its restoration. It is also an Amtrak stop and houses the visitor center. It was added to the National Register of Historic Places in 1975 and became California Historical Landmark number 892. Routes 66 and 91 once met in downtown Barstow.",
    "spot": null,
    "months": null,
-   "wiki": "Casa del Desierto",
-   "src": "https://en.wikipedia.org/wiki/Casa_del_Desierto",
-   "src2": "https://en.wikipedia.org/wiki/Barstow,_California"
+   "wiki": "Barstow Harvey House",
+   "src": "https://en.wikipedia.org/wiki/Barstow_Harvey_House",
+   "src2": "https://www.greatamericanstations.com/stations/barstow-ca-bar/"
   },
   {
    "state": "CA",
@@ -25,13 +25,13 @@
    "name": "Calico Ghost Town",
    "cat": "hist",
    "visible": false,
-   "text": "Calico was founded in 1881 as a silver mining town in the Calico Mountains. Prospectors called a nearby peak calico-colored, and the peak, the mountains and the town all took the name. At its peak in the 1880s there were over 500 mines. When silver prices fell, the post office closed in 1898, and the town was mostly abandoned after borax mining ended in 1907.",
-   "more": "About 1,200 people lived here when silver production was highest. Walter Knott bought the town in the early 1950s and restored it. It became California Historical Landmark number 782 in November 1962, and Knott gave it to San Bernardino County in 1966. It is now a county regional park. The Ghost Town Road exit serves it, about 3 miles from both Barstow and Yermo.",
+   "text": "Calico was founded in 1881 as a silver mining town in the Calico Mountains. Four prospectors called a nearby peak calico-colored, and the peak, the mountains and the town all took the name. Their Silver King Mine was California's largest silver producer in the mid 1880s. Silver prices fell, the post office closed in 1898, and by 1900 the town was nearly a ghost town.",
+   "more": "Walter Knott, founder of Knott's Berry Farm, bought the town in 1951, by most accounts, and restored all but five of the original buildings to look as they did in the 1880s. California made it Historical Landmark number 782 in November 1962. In 1966 Knott donated Calico to San Bernardino County, and it is now a county regional park. The Ghost Town Road exit serves it.",
    "spot": null,
    "months": null,
    "wiki": "Calico, California",
    "src": "https://en.wikipedia.org/wiki/Calico,_California",
-   "src2": "https://en.wikipedia.org/wiki/Yermo,_California"
+   "src2": "https://main.sbcounty.gov/2025/02/19/san-bernardino-county-destinations-calico-ghost-town/"
   },
   {
    "state": "CA",
@@ -52,18 +52,82 @@
   {
    "state": "CA",
    "exit": 198,
+   "lat": 34.90139,
+   "lon": -116.75972,
+   "name": "Fork of the Road",
+   "cat": "hist",
+   "visible": false,
+   "text": "Fork of the Road was an oasis on the Mojave River, where the Mojave Road split off from the Old Spanish Trail and Mormon Road. Water came to the surface here, so travelers could camp, rest and graze their animals before or after crossing the desert. One fork led northeast toward Utah, and the other led east toward the Colorado River. The spot lies near Yermo.",
+   "more": "By the fall of 1864 a rancher named Alcorn had started a ranch at the fork. The Mojave Trail here was an ancient trade route between the tribes of the Colorado River and the California coast. In 1859 it became the basis of a military road linking Fort Mojave in Arizona with Drum Barracks in Los Angeles. The founding of Salt Lake City in 1847 and of Mormon San Bernardino in 1851 brought more traffic. Camp Cady stood about 11 miles east.",
+   "spot": null,
+   "months": null,
+   "wiki": "Fork of the Road",
+   "src": "https://en.wikipedia.org/wiki/Fork_of_the_Road",
+   "src2": "https://digital-desert.com/places/fork-in-the-road.html"
+  },
+  {
+   "state": "CA",
+   "exit": 198,
    "lat": 34.94806,
    "lon": -116.76139,
    "name": "Calico Early Man Site",
    "cat": "odd",
    "visible": false,
-   "text": "In the Calico Hills, archaeologists once argued that stone tools here were far older than any other human traces in the Americas. In 1959 Ruth DeEtte Simpson showed Louis Leakey stone scrapers she had found. Excavations began in 1963. Most scientists now think the stones were broken by nature, not made by people.",
-   "more": "Leakey and Simpson believed some stones were at least 100,000 years old, and that is far older than the next oldest American date, about 30,000 years. In 1973 geologist Vance Haynes argued that natural fracturing produced them. The site was added to the National Register of Historic Places on March 30, 1973. The Bureau of Land Management took it over, and it reopened in 2023. The sediments also hold bones of mammoths, saber-toothed cats and dire wolves.",
+   "text": "In the Calico Hills, archaeologists once argued that stone tools found here were far older than any other human traces in the Americas. In 1959 Ruth DeEtte Simpson showed Louis Leakey stone scrapers she had found, and excavations began in 1963. Most scientists now think the stones were broken by nature, not made by people.",
+   "more": "Leakey and Simpson believed some stones were 100,000 years old or more. The next oldest date for human artifacts in the Americas is about 30,000 years, and that date is itself debated. In 1973 geologist Vance Haynes argued that natural fracturing made the stones. The site was added to the National Register of Historic Places on March 30, 1973. The Bureau of Land Management closed it in 2016 over safety concerns and reopened it for self-guided visits in March 2023. The sediments also hold fossils of camels, horses, mammoths, saber-toothed cats and dire wolves.",
    "spot": null,
    "months": null,
    "wiki": "Calico Early Man Site",
    "src": "https://en.wikipedia.org/wiki/Calico_Early_Man_Site",
-   "src2": "https://en.wikipedia.org/wiki/Lake_Manix"
+   "src2": "https://www.blm.gov/press-release/blm-reopen-calico-early-man-site"
+  },
+  {
+   "state": "CA",
+   "exit": 206,
+   "lat": 34.94508,
+   "lon": -116.59929,
+   "name": "Camp Cady",
+   "cat": "hist",
+   "visible": false,
+   "text": "Camp Cady was a U.S. Army post on the Mojave Road, beside the Mojave River about 20 miles east of Barstow. Major James Carleton set it up in 1860 with dragoons, to protect travelers. The main building was a mud redoubt. The Army left for good in 1871. Some ruins and a historical marker remain in the Camp Cady Wildlife Area.",
+   "more": "The post was named for Major Albemarle Cady, a friend of Carleton. It was used in 1860 and 1861, and again from 1866 to 1871. The state marker, California Historical Landmark number 963-1, says travelers on the nearby roads were met by Paiute, Mohave and Chemehuevi people defending their homeland. Fossils from the old Lake Manix beds nearby are called the Camp Cady local fauna.",
+   "spot": null,
+   "months": null,
+   "wiki": "Camp Cady",
+   "src": "https://en.wikipedia.org/wiki/Camp_Cady",
+   "src2": "https://www.nps.gov/articles/000/the-mojave-road-the-old-spanish-trail.htm"
+  },
+  {
+   "state": "CA",
+   "exit": 206,
+   "lat": 34.948234,
+   "lon": -116.687481,
+   "name": "Lake Dolores Waterpark",
+   "cat": "odd",
+   "visible": true,
+   "text": "Lake Dolores Waterpark is an abandoned water park beside Interstate 15 in the Mojave Desert. Bob Byers began it in the late 1950s, and a campground opened to the public in May 1962. Over the next 25 years it grew into a water park. It was later called Rock-A-Hoola and then Discovery Waterpark, and its last summer was 2004. It is private property.",
+   "more": "The lake is named for Byers's wife, Dolores, and is fed by underground springs. A redevelopment plan was approved by the county in March 2020, but it fell through, and the property was listed for sale in 2021 for 11 million dollars. The park has appeared in films and music videos, including the 1998 film Desert Blue.",
+   "spot": "Look for an abandoned water park, with faded buildings and an empty lake basin, beside the freeway.",
+   "months": null,
+   "wiki": "Lake Dolores Waterpark",
+   "src": "https://en.wikipedia.org/wiki/Lake_Dolores_Waterpark",
+   "src2": "https://www.thedesertway.com/lake-dolores-waterpark/"
+  },
+  {
+   "state": "CA",
+   "exit": 213,
+   "lat": 34.98333,
+   "lon": -116.55,
+   "name": "1947 Manix earthquake",
+   "cat": "nature",
+   "visible": false,
+   "text": "At 7:58 in the morning on April 10, 1947, a magnitude 6.5 earthquake struck near Manix, about 25 miles east of Barstow. It broke the ground along the Manix Fault for about 3 miles. Because the area is so remote, damage was limited. Until 1992 it was the largest earthquake, and the first to break the surface, ever recorded in the Mojave Block.",
+   "more": "The Manix Fault is a left-lateral strike-slip fault about 35 kilometers, or 22 miles, long. The 1947 shaking cracked concrete floors and walls and made a few structures collapse nearby. The fault runs through the old Lake Manix basin, and the 1975 Galway Lake and 1992 Landers earthquakes later confirmed that the Mojave Block can break at the surface.",
+   "spot": null,
+   "months": null,
+   "wiki": null,
+   "src": "https://scedc.caltech.edu/earthquake/manix1947.html",
+   "src2": "https://scedc.caltech.edu/earthquake/manix.html"
   },
   {
    "state": "CA",
@@ -73,13 +137,13 @@
    "name": "Ancient Lake Manix",
    "cat": "nature",
    "visible": false,
-   "text": "Long ago, a large lake covered this basin. Lake Manix was fed by the Mojave River, and it was about 91 square miles in area and up to 200 feet deep. It began about 500,000 years ago. Then the river cut through Afton Canyon and drained it east, toward Soda Lake and eventually Death Valley.",
-   "more": "The lake had a cloverleaf shape made of four basins, including the Afton Basin. The article dates the draining to between about 25,000 and 13,800 years ago, with 13,800 the more commonly cited estimate. Its deposits hold fossils of mammoth, bison, horse and camel, and of the Mojave tui chub, a small fish. A geologist named the lake in 1913, after a nearby railroad siding called Manix.",
+   "text": "Long ago, a large lake covered this basin. Lake Manix was fed by the Mojave River, and it covered about 90 square miles and was close to 200 feet deep at its deepest. By one estimate it first formed about 500,000 years ago. Then the river cut through Afton Canyon and drained it east, toward Soda Lake and eventually Death Valley.",
+   "more": "The lake had a cloverleaf shape made of four basins named Coyote, Cady or Manix, Troy and Afton. Estimates for the draining range from about 25,000 to about 14,000 years ago, and some studies say about 18,000. Its deposits hold fossils of mammoth, bison, horse and camel, and of the Mojave tui chub, a small fish. Geologist J. P. Buwalda named the lake in 1913, after a nearby Union Pacific railroad siding called Manix.",
    "spot": null,
    "months": null,
    "wiki": "Lake Manix",
    "src": "https://en.wikipedia.org/wiki/Lake_Manix",
-   "src2": "https://en.wikipedia.org/wiki/Calico_Early_Man_Site"
+   "src2": "https://digital-desert.com/lake-manix/"
   },
   {
    "state": "CA",
@@ -89,19 +153,35 @@
    "name": "Afton Canyon",
    "cat": "nature",
    "visible": false,
-   "text": "Afton Canyon is a deep, steep-walled gorge cut by the Mojave River, and locals call it the Grand Canyon of the East Mojave. The river here flows above ground year round, which is rare in the desert. It lies in Mojave Trails National Monument, managed by the Bureau of Land Management. Restoration work is removing invasive saltcedar.",
-   "more": "The Afton Canyon Natural Area covers about 41,500 acres, and it is protected as an Area of Critical Environmental Concern. It is reached from the Afton Road exit, about 35 miles east of Barstow, by a graded dirt road of about 3 miles. The river water has supported people and wildlife since prehistoric times. The canyon was cut when Lake Manix drained out through here, between about 13,800 and 25,000 years ago.",
+   "text": "Afton Canyon is a deep, steep-walled gorge cut by the Mojave River, and locals call it the Grand Canyon of the East Mojave. The river flows above ground year round here, which is rare in the desert. The canyon lies in Mojave Trails National Monument, managed by the Bureau of Land Management. Restoration projects here target invasive saltcedar.",
+   "more": "The Afton Canyon Natural Area covers about 41,500 acres, of which BLM manages about 23,600, and it is an Area of Critical Environmental Concern. From the Afton Road exit, about 35 miles east of Barstow, a graded dirt road of about 3 miles leads south to the campground. The canyon was cut when Lake Manix drained out through here, between about 25,000 and 13,800 years ago by one estimate. A Union Pacific rail line runs through the canyon.",
    "spot": null,
    "months": null,
-   "wiki": "Afton Canyon",
+   "wiki": "Mojave River",
    "src": "https://www.blm.gov/visit/afton-canyon",
-   "src2": "https://en.wikipedia.org/wiki/Mojave_Trails_National_Monument"
+   "src2": "https://digital-desert.com/lake-manix/"
   },
   {
    "state": "CA",
    "exit": 221,
-   "lat": null,
-   "lon": null,
+   "lat": 35.03639,
+   "lon": -116.37972,
+   "name": "Afton and the Salt Lake Route",
+   "cat": "hist",
+   "visible": false,
+   "text": "Afton was a station on the San Pedro, Los Angeles and Salt Lake Railroad, set up in 1904 as a home for railroad workers. The line, called the Salt Lake Route, was the idea of Montana mining baron William Clark, and it opened between Los Angeles and Salt Lake City on May 1, 1905. In 1921 the Union Pacific agreed to buy Clark's half of the line, and the tracks are still in use.",
+   "more": "Afton is now a former community, about 23 miles southwest of Baker. The Salt Lake Route joined the Santa Fe at Daggett, and its trains shared the Santa Fe tracks over Cajon Pass. The line's main stops in California were Yermo and San Bernardino, with a large presence in Kelso. A Union Pacific steam excursion train crossed Afton Canyon in 2011.",
+   "spot": null,
+   "months": null,
+   "wiki": "Afton, San Bernardino County, California",
+   "src": "https://en.wikipedia.org/wiki/Afton,_San_Bernardino_County,_California",
+   "src2": "https://en.wikipedia.org/wiki/Los_Angeles_and_Salt_Lake_Railroad"
+  },
+  {
+   "state": "CA",
+   "exit": 221,
+   "lat": 35.071,
+   "lon": -116.4123,
    "name": "Mojave Trails National Monument",
    "cat": "nature",
    "visible": false,
@@ -111,55 +191,87 @@
    "months": null,
    "wiki": "Mojave Trails National Monument",
    "src": "https://en.wikipedia.org/wiki/Mojave_Trails_National_Monument",
-   "src2": "https://www.blm.gov/visit/afton-canyon"
+   "src2": "https://www.blm.gov/visit/mojave-trails-national-monument"
+  },
+  {
+   "state": "CA",
+   "exit": 230,
+   "lat": 35.11,
+   "lon": -116.32,
+   "name": "Cronese Mountains and old U.S. 91",
+   "cat": "hist",
+   "visible": false,
+   "text": "The small Cronese Mountains lie near the freeway, between East and West Cronese dry lakes. The old Arrowhead Trail runs along the range. That road became U.S. Route 91, and Interstate 15 now lies mostly on top of old U.S. 91 across the desert, except for a few miles near Calico and the business loop through Baker.",
+   "more": "The Arrowhead Trail's Silver Lake cutoff was paved with oiled earth by San Bernardino County in 1925. U.S. 91 was cut back to Brigham City, Utah, in 1974, which removed the last U.S. 91 signs in California. The range's name may come from Titus Cronise, author of a book called The Natural Wealth of California.",
+   "spot": null,
+   "months": null,
+   "wiki": "Cronese Mountains",
+   "src": "https://en.wikipedia.org/wiki/Cronese_Mountains",
+   "src2": "https://www.cahighways.org/ROUTE091.html"
+  },
+  {
+   "state": "CA",
+   "exit": 233,
+   "lat": 35.104,
+   "lon": -116.1592,
+   "name": "Rasor Off-Highway Vehicle Area",
+   "cat": "nature",
+   "visible": false,
+   "text": "Rasor Off-Highway Vehicle Area is a remote Bureau of Land Management riding area between Interstate 15 and Mojave National Preserve. Graded dirt roads from the Rasor Road and Basin Road exits lead to it, and the historic Mojave Road crosses it. The desert tortoise, a state and federally listed threatened species, lives in the area.",
+   "more": "The area has rolling hills, open valleys and sand dunes, from about 2,400 feet in elevation down to about 1,300 feet at the Mojave River. Creosote bush scrub covers most of it. There are many deep mine shafts. Setting up the Rasor area helped reverse heavy off-road damage in the riverbed at nearby Afton Canyon.",
+   "spot": null,
+   "months": null,
+   "wiki": "Rasor Off-Highway Vehicle Area",
+   "src": "https://www.blm.gov/visit/rasor-highway-vehicle-area",
+   "src2": "https://en.wikipedia.org/wiki/Rasor_Off-Highway_Vehicle_Area"
   },
   {
    "state": "CA",
    "exit": 239,
-   "lat": null,
-   "lon": null,
+   "lat": 35.1428,
+   "lon": -116.1047,
    "name": "Mojave Road",
    "cat": "hist",
    "visible": false,
-   "text": "The Mojave Road began as a trail used by the Mojave people, linking water sources about 60 to 70 miles apart across the desert. Mojave guides helped Father Francisco Garces cross it in the 1770s. In 1858 it became a wagon road. The historic route ran 147 miles from the Colorado River to the Fork of the Road on the Mojave River.",
-   "more": "The Mohave War led the Army to build posts, including Camp Cady in 1860 and Fort Piute in 1867, and soldiers protected travelers until 1871. The road carried traffic during the Colorado River gold rush from 1862. It became California Historical Landmark number 963 in 1985 and was listed on the National Register of Historic Places in 2021. Today about 133 miles of it are a dirt road.",
+   "text": "The Mojave Road began as a trail used by the Mojave people, linking water sources about 60 to 70 miles apart across the desert. Mojave guides led Father Francisco Garces across it in 1776. It became a wagon road in the late 1850s. The historic route ran about 147 miles from the Colorado River to the Fork of the Road on the Mojave River.",
+   "more": "The Mohave War led the Army to build posts, including Camp Cady in 1860 and Fort Piute in 1867, and soldiers protected travelers until 1871. The road carried traffic during the Colorado River gold rush from 1862. It became California Historical Landmark number 963 in 1985 and was listed on the National Register of Historic Places in 2021. About 133 miles can still be driven as an unmaintained dirt road, and the National Park Service recommends four wheel drive.",
    "spot": null,
    "months": null,
    "wiki": "Mojave Road",
    "src": "https://en.wikipedia.org/wiki/Mojave_Road",
-   "src2": "https://en.wikipedia.org/wiki/Mojave_River"
+   "src2": "https://www.nps.gov/articles/000/the-mojave-road-the-old-spanish-trail.htm"
   },
   {
    "state": "CA",
    "exit": 239,
-   "lat": null,
-   "lon": null,
+   "lat": 35.1428,
+   "lon": -116.1047,
    "name": "Old Spanish Trail",
    "cat": "hist",
    "visible": false,
    "text": "The Old Spanish Trail was a trade route of about 700 miles between Santa Fe and Los Angeles. Antonio Armijo's expedition of 1829 and 1830 established a usable route, and pack trains ran it from about 1830 until the mid-1850s. The trail followed the Mojave River and passed through Cajon Pass.",
-   "more": "Traders brought hand-woven blankets west and returned with California horses and mules, at about two blankets per horse. Pack trains had 20 to 200 men. The trail also had a dark side, as raiders took horses and captives, and Paiute women and children were sold into service. Freight wagons and new roads ended its use, and Congress made it a National Historic Trail in 2002.",
+   "more": "Traders brought hand-woven blankets west and returned with California horses and mules, at about two blankets per horse. Pack trains had 20 to 200 people. The trail also had a dark side, as raiders took horses and captives, and Paiute women and children were sold into service. Freight wagons and new roads ended its use, and Congress made it a National Historic Trail in 2002.",
    "spot": null,
    "months": null,
    "wiki": "Old Spanish Trail (trade route)",
    "src": "https://en.wikipedia.org/wiki/Old_Spanish_Trail_(trade_route)",
-   "src2": "https://en.wikipedia.org/wiki/Mojave_River"
+   "src2": "https://www.nps.gov/olsp/index.htm"
   },
   {
    "state": "CA",
    "exit": 239,
-   "lat": null,
-   "lon": null,
+   "lat": 35.1428,
+   "lon": -116.1047,
    "name": "Jedediah Smith on the Mojave River",
    "cat": "hist",
    "visible": false,
-   "text": "In 1826, fur trapper Jedediah Smith led a party of 15 to California by the Mojave Desert. Two refugees from the Spanish missions guided them west. He called the Mojave River the Inconstant River, and he was the first non-Native American to cross overland to California by this route. They reached San Gabriel Mission on November 27, 1826.",
-   "more": "Smith left the Bear River on August 7, 1826, and rested at a friendly Mojave village near present-day Needles. The Spanish governor in San Diego suspected him of being a spy and held him for about two weeks, until a sea captain spoke for him. Smith left California in February 1827, and the route he opened became the western part of the Old Spanish Trail. He died in 1831, at age 32.",
+   "text": "In 1826, fur trapper Jedediah Smith led a party of 15 from the Bear River to California across the Mojave Desert. Two refugees from the Spanish missions guided them west. His party was the first group of United States citizens to cross the Mojave Desert into California. Smith called the Mojave River the Inconstant River, and he reached San Gabriel Mission on November 27, 1826.",
+   "more": "Smith left the Bear River on August 7, 1826, and rested at a friendly Mojave village near present-day Needles. The Spanish governor in San Diego suspected him of being a spy and held him for about two weeks, until a sea captain spoke for him. The Mohave Trail he followed became the western part of the Old Spanish Trail. Smith was killed in 1831 at age 32, on the Santa Fe Trail in present-day Kansas.",
    "spot": null,
    "months": null,
    "wiki": "Jedediah Smith",
    "src": "https://en.wikipedia.org/wiki/Jedediah_Smith",
-   "src2": "https://en.wikipedia.org/wiki/Mojave_River"
+   "src2": "https://www.nps.gov/articles/000/the-mojave-road-the-old-spanish-trail.htm"
   },
   {
    "state": "CA",
@@ -175,7 +287,7 @@
    "months": null,
    "wiki": "Mojave River",
    "src": "https://en.wikipedia.org/wiki/Mojave_River",
-   "src2": "https://en.wikipedia.org/wiki/Lake_Manix"
+   "src2": "https://www.nps.gov/articles/000/the-mojave-road-the-old-spanish-trail.htm"
   },
   {
    "state": "CA",
@@ -185,8 +297,8 @@
    "name": "Zzyzx",
    "cat": "odd",
    "visible": false,
-   "text": "Zzyzx, once called Soda Springs, got its name in 1944 from Curtis Springer, who claimed it was the last word in the English language. He ran a health spa here until 1974, bottling spring water and drawing travelers. The Mohave and Chemehuevi peoples used the springs for generations before him. Zzyzx Road runs about 4.5 miles from the freeway.",
-   "more": "Springer filed mining claims on about 12,000 acres around the springs, and his radio show aired on more than 300 stations. California State University took over the site in 1976, and it is now the Desert Studies Center. Lake Tuendae, once part of the spa, is a refuge for the endangered Mohave tui chub. The U.S. Board on Geographic Names approved the name in 1984, and it is the last place name alphabetically in its database.",
+   "text": "Zzyzx, once called Soda Springs, got its name in 1944 from Curtis Howe Springer, who claimed it was the last word in the English language. He ran a health spa here until 1974, bottling spring water and serving travelers. The Chemehuevi lived in this part of the desert, and the old Mojave trail passed Soda Lake. Zzyzx Road runs about 4.5 miles from the freeway.",
+   "more": "Springer filed mining claims on about 12,000 acres around the springs, and his radio show was broadcast on more than 300 stations. California State University took over the site in 1976, and it now houses the Desert Studies Center, inside Mojave National Preserve. Lake Tuendae, once part of the spa, is a refuge for the endangered Mohave tui chub. The U.S. Board on Geographic Names approved the name on June 14, 1984, and it is the last place name alphabetically in its database.",
    "spot": null,
    "months": null,
    "wiki": "Zzyzx, California",
@@ -196,18 +308,18 @@
   {
    "state": "CA",
    "exit": 239,
-   "lat": null,
-   "lon": null,
+   "lat": 35.1957,
+   "lon": -116.1411,
    "name": "Mojave National Preserve",
    "cat": "nature",
    "visible": false,
-   "text": "Mojave National Preserve lies between Interstates 15 and 40. Congress created it on October 31, 1994, through the California Desert Protection Act. It covers about 1.5 million acres and is the third largest unit of the National Park System in the lower 48 states. It includes Kelso Dunes, Cima Dome and the community of Zzyzx.",
-   "more": "The forest of Joshua trees on Cima Dome and in Shadow Valley is described as the largest and densest in the world. The preserve also holds the ghost town of Kelso and volcanic formations at Hole-in-the-Wall. Its highest point is Clark Mountain, at 7,930 feet. The Mojave Trails National Monument partly surrounds it.",
+   "text": "Mojave National Preserve lies between Interstates 15 and 40. Congress created it on October 31, 1994, through the California Desert Protection Act. It covers more than 1.5 million acres and is the third largest unit of the National Park System in the lower 48 states. It includes Kelso Dunes, Cima Dome and the community of Zzyzx.",
+   "more": "The Joshua tree forest on Cima Dome and in Shadow Valley is described as the largest and densest in the world, though a wildfire in August 2020 destroyed about 1.3 million Joshua trees around Cima Dome. The preserve also holds the ghost town of Kelso and volcanic formations at Hole-in-the-Wall. Its highest point is Clark Mountain, at about 7,930 feet. Mojave Trails National Monument partly surrounds it.",
    "spot": null,
    "months": null,
    "wiki": "Mojave National Preserve",
    "src": "https://en.wikipedia.org/wiki/Mojave_National_Preserve",
-   "src2": "https://en.wikipedia.org/wiki/Zzyzx,_California"
+   "src2": "https://www.nps.gov/moja/learn/nature/index.htm"
   }
  ],
  "zones": [
@@ -232,7 +344,7 @@
    "from": 198,
    "to": 221,
    "label": "Lake Manix basin",
-   "text": "This basin once held Lake Manix, about 91 square miles in area. The Mojave River ran into it until Afton Canyon cut through and drained it.",
+   "text": "This basin once held Lake Manix, about 90 square miles in area. The Mojave River ran into it until Afton Canyon cut through and drained it.",
    "seasons": null
   },
   {
@@ -251,23 +363,25 @@
    "to": 246,
    "label": "Soda Lake and Mojave National Preserve",
    "text": "Soda Lake, where the Mojave River ends, is at the western edge of Mojave National Preserve. The freeway reaches Baker, with State Route 127 leading toward Death Valley.",
-   "seasons": null
+   "seasons": {
+    "summer": "Summer temperatures in Baker routinely exceed 110 degrees."
+   }
   }
  ],
  "trivia": [
   {
    "state": "CA",
    "exit": 191,
-   "q": "At its silver peak, about how many mines did Calico have?",
+   "q": "In what year did Walter Knott donate Calico to San Bernardino County?",
    "choices": [
-    "About 50",
-    "About 150",
-    "More than 500",
-    "More than 1,500"
+    "1951",
+    "1962",
+    "1966",
+    "1975"
    ],
    "answer": 2,
-   "why": "Production peaked around 1883 to 1885, when Calico had over 500 mines.",
-   "src": "https://en.wikipedia.org/wiki/Calico,_California"
+   "why": "Knott gave the restored ghost town to the county in 1966, and it became a regional park.",
+   "src": "https://main.sbcounty.gov/2025/02/19/san-bernardino-county-destinations-calico-ghost-town/"
   },
   {
    "state": "CA",
@@ -296,6 +410,48 @@
    "answer": 3,
    "why": "Yermo means wilderness or wasteland in Spanish.",
    "src": "https://en.wikipedia.org/wiki/Yermo,_California"
+  },
+  {
+   "state": "CA",
+   "exit": 206,
+   "q": "In what year did the U.S. Army set up Camp Cady on the Mojave Road?",
+   "choices": [
+    "1849",
+    "1860",
+    "1875",
+    "1890"
+   ],
+   "answer": 1,
+   "why": "Major James Carleton set up Camp Cady in 1860, and the Army left in 1871.",
+   "src": "https://en.wikipedia.org/wiki/Camp_Cady"
+  },
+  {
+   "state": "CA",
+   "exit": 213,
+   "q": "About how strong was the 1947 Manix earthquake near Afton Canyon?",
+   "choices": [
+    "About magnitude 4.5",
+    "About magnitude 5.5",
+    "About magnitude 6.5",
+    "About magnitude 7.5"
+   ],
+   "answer": 2,
+   "why": "Caltech lists it at magnitude 6.5, the largest quake recorded in the Mojave Block until 1992.",
+   "src": "https://scedc.caltech.edu/earthquake/manix1947.html"
+  },
+  {
+   "state": "CA",
+   "exit": 221,
+   "q": "In which year was Mojave Trails National Monument created?",
+   "choices": [
+    "2006",
+    "2011",
+    "2016",
+    "2021"
+   ],
+   "answer": 2,
+   "why": "President Barack Obama designated it on February 12, 2016.",
+   "src": "https://en.wikipedia.org/wiki/Mojave_Trails_National_Monument"
   },
   {
    "state": "CA",
@@ -328,7 +484,7 @@
   {
    "state": "CA",
    "exit": 239,
-   "q": "Who was the first non-Native American to cross overland to California by the Mojave route, in 1826?",
+   "q": "Which fur trapper led the first party of United States citizens across the Mojave Desert to California, in 1826?",
    "choices": [
     "Kit Carson",
     "John Fremont",
@@ -337,21 +493,7 @@
    ],
    "answer": 2,
    "why": "Jedediah Smith crossed in 1826, and Armijo's 1829 expedition later established the Old Spanish Trail.",
-   "src": "https://en.wikipedia.org/wiki/Mojave_River"
-  },
-  {
-   "state": "CA",
-   "exit": 221,
-   "q": "In which year was Mojave Trails National Monument created?",
-   "choices": [
-    "2006",
-    "2011",
-    "2016",
-    "2021"
-   ],
-   "answer": 2,
-   "why": "President Barack Obama designated it on February 12, 2016.",
-   "src": "https://en.wikipedia.org/wiki/Mojave_Trails_National_Monument"
+   "src": "https://en.wikipedia.org/wiki/Jedediah_Smith"
   }
  ]
 }

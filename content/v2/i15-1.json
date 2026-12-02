@@ -10,7 +10,7 @@
    "cat": "hist",
    "visible": false,
    "text": "This whole stretch is Kumeyaay homeland. Their territory ran from north of Ensenada to Oceanside and east to the Colorado River. The 'Iipai lived in the north, from Escondido to Lake Henshaw, and the Tiipai lived south. The name Kumeyaay is said to mean people of the west.",
-   "more": "The San Diego River loosely divided the 'Iipai and Tiipai homelands. Villages included Kosa'aay, in what is now San Diego, and Pawai, now Poway. In 1769 the Spanish built a presidio and mission over Kosa'aay. Later, Tiipay-Kumeyaay villages revolted, burned the mission and killed Father Luis Jayme. Reservations came in the 1870s and after. Today several Kumeyaay bands are federally recognized, including San Pasqual, Barona, Viejas and Sycuan.",
+   "more": "The San Diego River loosely divided the 'Iipai and Tiipai homelands. One village, Kosa'aay, stood in what is now San Diego. In 1769 the Spanish built a presidio and mission over Kosa'aay. Later, Tiipay-Kumeyaay villages revolted, burned the mission and killed Father Luis Jayme. Reservations came in the 1870s and after. Today Kumeyaay bands include San Pasqual, Barona, Viejas and Sycuan.",
    "spot": null,
    "months": null,
    "wiki": null,
@@ -41,8 +41,8 @@
    "name": "Mission San Diego de Alcalá",
    "cat": "hist",
    "visible": false,
-   "text": "East of the freeway stands Mission San Diego de Alcalá. Spanish friar Junípero Serra founded it on July 16, 1769. In 1775 local people burned the first mission church in an uprising. Father Luis Jayme was killed in that uprising, and he is remembered as California's first Christian martyr.",
-   "more": "The mission began beside the Kumeyaay village of Kosa'aay. In 1774 it moved east to its present valley site, near the village of Nipaquay and fresh water. The church standing today was built in the early 19th century and is the fifth church on the site. Father Jayme is entombed beneath the floor of its chancel.",
+   "text": "East of the freeway stands Mission San Diego de Alcalá. Spanish friar Junípero Serra founded it on July 16, 1769. In 1775 local people burned the original mission church in an uprising. Father Luis Jayme was killed in that uprising, and he is remembered as California's first Catholic martyr.",
+   "more": "The mission began beside the Kumeyaay village of Kosa'aay. In 1774 it moved east to its present valley site, closer to fresh water. Father Jayme is buried next to the altar in the church there today. President Lincoln returned the mission to the Catholic Church in 1862, when it was in ruins. It became a parish church in 1941, and Pope Paul VI named it a minor basilica in 1976.",
    "spot": null,
    "months": null,
    "wiki": "Mission San Diego de Alcalá",
@@ -57,8 +57,8 @@
    "name": "Snapdragon Stadium",
    "cat": "stop",
    "visible": false,
-   "text": "Snapdragon Stadium opened in August 2022 on San Diego State's Mission Valley land. It seats 35,000 and can grow to 55,000. Aztecs football plays here. It was built next to the former San Diego Stadium, home of State football from 1967 until crews tore it down in 2020 and 2021.",
-   "more": "The stadium sits in the northwest corner of a 166-acre parcel that San Diego State bought after the old stadium came down. It was the first project in the university's Mission Valley plan. The Aztecs, the San Diego Wave soccer club and the San Diego Legion rugby team have all been listed as home teams.",
+   "text": "Snapdragon Stadium opened in August 2022 on San Diego State's Mission Valley land. It seats 35,000 and can grow to 55,000. The Aztecs play football here, and so do the San Diego Wave soccer club and, since 2025, San Diego FC. It was built next to the old San Diego Stadium, torn down in 2020 and 2021.",
+   "more": "The stadium is part of SDSU Mission Valley, a 166-acre parcel west of the main campus. The university took control of the old stadium site in August 2020 and broke ground a week later. The San Diego Legion rugby team played here from 2023, then announced in November 2024 that it would move to the University of San Diego's Torero Stadium.",
    "spot": null,
    "months": null,
    "wiki": "Snapdragon Stadium",
@@ -105,13 +105,13 @@
    "name": "Marine Corps Air Station Miramar",
    "cat": "hist",
    "visible": false,
-   "text": "Marine Corps Air Station Miramar lies on both sides of the freeway. The Navy's fighter weapons school, known as TOPGUN, started here in 1969 and inspired the movie Top Gun. The base earned the nickname Fightertown USA. The Marine Corps took it over in the late 1990s.",
-   "more": "The site began as the Army's Camp Kearny in 1917. The Navy renamed it NAS Miramar on March 1, 1952. TOPGUN moved to Nevada in 1996. In 1999 the base officially became Marine Corps Air Station Miramar, when the 3rd Marine Aircraft Wing returned after the El Toro and Tustin air stations closed. The Miramar Airshow is held here every year on the last weekend of September.",
+   "text": "Marine Corps Air Station Miramar sits beside the freeway. The Navy's fighter weapons school, known as TOPGUN, started here in 1969 and inspired the movie Top Gun. The base earned the nickname Fightertown USA. The Marine Corps took it over in the late 1990s.",
+   "more": "The site began as the Army's Camp Kearny, opened in January 1917. The Navy renamed it NAS Miramar on March 1, 1952. TOPGUN moved to Nevada in 1996. In 1999 the base officially became Marine Corps Air Station Miramar, when the 3rd Marine Aircraft Wing returned after the El Toro and Tustin air stations closed. The Miramar Airshow is held here in late September. The 2026 show is listed for September 25 to 27.",
    "spot": null,
    "months": null,
    "wiki": "Marine Corps Air Station Miramar",
    "src": "https://en.wikipedia.org/wiki/Marine_Corps_Air_Station_Miramar",
-   "src2": "https://en.wikipedia.org/wiki/Kearny_Mesa,_San_Diego"
+   "src2": "https://miramarairshow.com/faq/"
   },
   {
    "state": "CA",
@@ -138,12 +138,12 @@
    "cat": "nature",
    "visible": false,
    "text": "Miramar Reservoir, also called Lake Miramar, is a water supply lake for San Diego. It was finished in 1960 as part of the second San Diego Aqueduct project. Its water arrives from the Colorado River Aqueduct and the California Aqueduct. People also boat, fish and walk its trails.",
-   "more": "The lake covers 162 acres and is up to 114 feet deep. It lies inside the Scripps Ranch community. The nearby Miramar Water Treatment Plant serves about 500,000 customers in the northern part of the city. The reservoir works as a water supply and as a recreation site for boating, fishing and trails.",
+   "more": "The lake covers 162 acres when full and is up to 114 feet deep. It lies inside the Scripps Ranch community. The nearby Miramar Water Treatment Plant, finished in 1962, serves about 500,000 customers in the northern part of the city. A trail of more than 5 miles wraps around the lake.",
    "spot": null,
    "months": null,
    "wiki": "Lake Miramar",
    "src": "https://en.wikipedia.org/wiki/Lake_Miramar",
-   "src2": "https://en.wikipedia.org/wiki/Scripps_Ranch,_San_Diego"
+   "src2": "https://www.sandiego.gov/reservoirs-lakes/miramar-reservoir"
   },
   {
    "state": "CA",
@@ -153,13 +153,13 @@
    "name": "Los Peñasquitos Canyon Preserve",
    "cat": "nature",
    "visible": false,
-   "text": "West of the freeway, Los Peñasquitos Canyon Preserve covers about 4,000 acres. It runs roughly 7 miles through Peñasquitos and Lopez canyons. More than 500 plant species grow there, and more than 175 kinds of birds have been counted. Mule deer, bobcats, coyotes and rabbits are commonly seen.",
+   "text": "Los Peñasquitos Canyon Preserve covers about 4,000 acres. It runs roughly 7 miles through Peñasquitos and Lopez canyons, ending just east of Interstate 15. More than 500 plant species grow there, and more than 175 kinds of birds have been counted. Mule deer, bobcats, coyotes and rabbits are commonly seen.",
    "more": "The City and County of San Diego own and run the preserve together. It is among the 50 largest urban parks in the United States. The county restored Rancho Santa Maria de Los Peñasquitos, an adobe home built in the early 1820s, and it has offered public tours. The preserve forms part of the southern edge of the Rancho Peñasquitos community.",
    "spot": null,
    "months": null,
    "wiki": "Los Peñasquitos Canyon Preserve",
    "src": "https://en.wikipedia.org/wiki/Los_Pe%C3%B1asquitos_Canyon_Preserve",
-   "src2": "https://en.wikipedia.org/wiki/Rancho_Pe%C3%B1asquitos,_San_Diego"
+   "src2": "https://www.sandiego.gov/park-and-recreation/parks/osp/lospenasquitos"
   },
   {
    "state": "CA",
@@ -195,35 +195,67 @@
   },
   {
    "state": "CA",
+   "exit": 19,
+   "lat": 32.952,
+   "lon": -117.097,
+   "name": "Sabre Springs",
+   "cat": "town",
+   "visible": false,
+   "text": "East of the freeway lies Sabre Springs, a community of homes and business parks in the foothills. Three Native American cultures lived here over about 12,000 years. Ranchers ran cattle and sheep on the land until the 1980s. Pardee Homes opened the first neighborhoods in 1985, and the community was largely built out by 2010.",
+   "more": "Site surveys point to two villages, one along Chicarita Creek and one along Peñasquitos Creek. The San Dieguito lived here 12,000 to 8,000 years ago, the La Jolla 8,000 to 3,000 years ago, and the Northern Diegueno, today called Kumeyaay, from about 2,500 years ago to the Spanish period. In the 1900s the family of swimmer Florence Chadwick owned much of the land. The city adopted the community plan on August 10, 1982.",
+   "spot": null,
+   "months": null,
+   "wiki": "Sabre Springs, San Diego",
+   "src": "https://en.wikipedia.org/wiki/Sabre_Springs,_San_Diego",
+   "src2": "https://www.sandiego.gov/planning/community/profiles/sabresprings"
+  },
+  {
+   "state": "CA",
+   "exit": 23,
+   "lat": 33.00694,
+   "lon": -117.01,
+   "name": "Lake Poway",
+   "cat": "nature",
+   "visible": false,
+   "text": "About 4 miles east of the freeway, in the hills of Poway, is Lake Poway. The city built the dam between 1970 and 1972, after voters turned down the bond in 1964 and 1966 and passed it in 1969 with 87 percent. The earth dam is 165 feet high, and the lake covers 35 acres.",
+   "more": "The reservoir holds up to 3,800 acre-feet of treated water supplied by the San Diego County Water Authority. A 2.75-mile loop trail circles the lake and links to routes toward Mount Woodson and Potato Chip Rock. The city says the lake area has offered outdoor recreation since 1972, including fishing, boating and trails.",
+   "spot": null,
+   "months": null,
+   "wiki": "Lake Poway",
+   "src": "https://en.wikipedia.org/wiki/Lake_Poway",
+   "src2": "https://www.poway.org/739/Lake-Poway"
+  },
+  {
+   "state": "CA",
    "exit": 24,
    "lat": 33.017,
    "lon": -117.067,
    "name": "Rancho Bernardo",
    "cat": "town",
    "visible": false,
-   "text": "Rancho Bernardo is a planned community in the northern hills of San Diego County. It sits on the Rancho San Bernardo land grant, made between 1842 and 1845. San Diego annexed it in February 1962, and the Rancho Bernardo Inn opened in its center in 1963. AVCO Community Developers built it until 1984.",
-   "more": "The community is home to Bernardo Winery, started in 1889 and described as the region's oldest operating winery. The Rizzo family has owned it since 1927. The page on Rancho Bernardo also calls the nearby office district part of an I-15 edge city, a big job center away from downtown.",
+   "text": "Rancho Bernardo is a planned community in the northern hills of San Diego County. It sits on the Rancho San Bernardo land grant, made between 1842 and 1845. San Diego annexed it in the 1960s, and the Rancho Bernardo Inn opened in its center in 1963. AVCO Community Developers built it until 1984.",
+   "more": "The community is home to Bernardo Winery, started in 1889. The winery calls itself the oldest continuously operating winery in Southern California, a claim that comes from the winery itself. The Rizzo family has owned it since 1927. The page on Rancho Bernardo also calls the nearby office district part of an I-15 edge city, a big job center away from downtown.",
    "spot": null,
    "months": null,
    "wiki": "Rancho Bernardo, San Diego",
    "src": "https://en.wikipedia.org/wiki/Rancho_Bernardo,_San_Diego",
-   "src2": null
+   "src2": "https://bernardowinery.com/pages/about-us"
   },
   {
    "state": "CA",
    "exit": 26,
-   "lat": 33.045,
-   "lon": -117.12861,
+   "lat": 33.0592,
+   "lon": -117.0698,
    "name": "Lake Hodges",
    "cat": "nature",
    "visible": true,
    "text": "The freeway crosses Lake Hodges on a bridge. The dam was finished in 1918. About 1,000 feet west of the freeway bridge is a bike and walking bridge that opened on May 15, 2009. It is described as the longest stressed ribbon bridge in the world.",
-   "more": "The Volcan Water Company commissioned the dam, and engineer John S. Eastwood designed it. It was completed in 1918. Total capacity is 30,251 acre-feet. Interstate 15 crosses the lake on the Lake Hodges Bridge. The bicycle and pedestrian bridge to the west is a second way across the water.",
-   "spot": "Watch for a wide lake as the freeway crosses it on a bridge.",
+   "more": "The Volcan Water Company commissioned the dam, and engineer John S. Eastwood designed it. It was completed in 1918, and the city bought it in 1925. Total capacity is 30,251 acre-feet. Interstate 15 crosses the lake on the Lake Hodges Bridge. The bicycle and pedestrian bridge to the west is a second way across the water.",
+   "spot": "Watch for the lake as the freeway crosses it on a bridge.",
    "months": null,
    "wiki": "Lake Hodges",
    "src": "https://en.wikipedia.org/wiki/Lake_Hodges",
-   "src2": null
+   "src2": "https://www.sandiego.gov/reservoirs-lakes/hodges-reservoir"
   },
   {
    "state": "CA",
@@ -239,7 +271,7 @@
    "months": null,
    "wiki": "Queen Califia's Magical Circle",
    "src": "https://en.wikipedia.org/wiki/Queen_Califia%27s_Magical_Circle",
-   "src2": "https://en.wikipedia.org/wiki/Escondido,_California"
+   "src2": "https://escondido.gov/1252/Queen-Califias-Magical-Circle"
   },
   {
    "state": "CA",
@@ -249,13 +281,13 @@
    "name": "Escondido",
    "cat": "town",
    "visible": false,
-   "text": "Escondido is Spanish for hidden. The Luiseño settled the area first and called it Mixéelum Pompáwvo. The Kumeyaay later settled the nearby San Pasqual Valley. Most of the city sits on the old Rancho Rincon del Diablo, granted in 1843. Escondido became a city on October 8, 1888, by a vote of 64 to 12.",
-   "more": "The Santa Fe railroad line came through in the 1880s, and the old depot stands in Grape Day Park beside the Escondido History Center. Kit Carson Park covers 285 acres. Daley Ranch is a conservation area of 3,058 acres. Palomar Medical Center sits near the junction with Highway 78.",
+   "text": "Escondido is Spanish for hidden. The Luiseño settled the area first and called it Mixéelum Pompáwvo. The Kumeyaay later settled the nearby San Pasqual Valley. Most of the city sits on the old Rancho Rincon del Diablo, granted in 1843. Escondido became a city in 1888, by a vote of 64 to 12.",
+   "more": "The Santa Fe railroad line was laid in the 1880s. Kit Carson Park covers 285 acres. Daley Ranch is a conservation area of more than 3,000 acres that the city bought in 1996. Palomar Medical Center, which opened in 2012, sits near the junction with Highway 78.",
    "spot": null,
    "months": null,
    "wiki": "Escondido, California",
    "src": "https://en.wikipedia.org/wiki/Escondido,_California",
-   "src2": null
+   "src2": "https://escondido.gov/441/Daley-Ranch"
   },
   {
    "state": "CA",
@@ -266,12 +298,12 @@
    "cat": "hist",
    "visible": false,
    "text": "Southeast of Escondido, in the San Pasqual Valley, American soldiers and Californio lancers fought on December 6 and 7, 1846, during the Mexican American War. About 150 US troops under General Stephen Kearny faced about 75 Californios led by Andrés Pico. Both sides claimed victory.",
-   "more": "One count lists 18 US soldiers killed and 13 wounded, while a surgeon's report gives 17 killed and 18 wounded. The Californios lost an estimated 2 to 6 killed. Historians still debate the result. A state historic park next to the Safari Park, off Highway 78, marks the site. Kit Carson fought here, and Escondido's Kit Carson Park is named for him.",
+   "more": "One count lists 18 US soldiers killed and 13 wounded, while a surgeon's report gives 17 killed and 18 wounded. The Californios lost an estimated 2 to 6 killed. Historians still debate the result. A state historic park just east of the Safari Park, off Highway 78, marks the site. Kit Carson fought here, and Escondido's Kit Carson Park is named for him.",
    "spot": null,
    "months": null,
    "wiki": "Battle of San Pasqual",
    "src": "https://en.wikipedia.org/wiki/Battle_of_San_Pasqual",
-   "src2": "https://en.wikipedia.org/wiki/San_Pasqual_Battlefield_State_Historic_Park"
+   "src2": "https://www.parks.ca.gov/?page_id=655"
   },
   {
    "state": "CA",
@@ -282,7 +314,7 @@
    "cat": "stop",
    "visible": false,
    "text": "The San Diego Zoo Safari Park opened on May 10, 1972, as the San Diego Wild Animal Park. Its first animals were nilgai and Grant's zebras. In 2010 the zoo society renamed it the Safari Park, because visitors were confused about how it differed from the main zoo. It covers 1,800 acres.",
-   "more": "Its Escondido mailing address is only a postal choice, since the park lies within San Diego city limits. In 1980 it began a captive breeding program for California condors, with the US Fish and Wildlife Service and the Los Angeles Zoo, a major part of the bird's recovery. The Frozen Zoo sits next to its Institute for Conservation Research.",
+   "more": "Its address says Escondido, but the park lies in the San Pasqual Valley, in the city of San Diego. In 1980 it began a captive breeding program for California condors, with the US Fish and Wildlife Service and the Los Angeles Zoo, a major part of the bird's recovery. The Frozen Zoo sits next to its Institute for Conservation Research.",
    "spot": null,
    "months": null,
    "wiki": "San Diego Zoo Safari Park",
@@ -296,7 +328,7 @@
    "from": 1,
    "to": 6,
    "label": "Downtown San Diego to Interstate 8",
-   "text": "These first miles are signed State Route 15, not Interstate 15. About 5.6 miles between Interstate 5 and Interstate 8 carry that name because the road did not meet Interstate standards when it was built. Interstate 15 itself begins at Interstate 8.",
+   "text": "These first miles are signed State Route 15, not Interstate 15. About 5.6 miles between Interstate 5 and Interstate 8 carry that name, and the interchange with Route 94 is not up to Interstate standards. Interstate 15 itself begins at Interstate 8.",
    "seasons": null
   },
   {
@@ -312,7 +344,7 @@
    "from": 13,
    "to": 23,
    "label": "Miramar to Rancho Peñasquitos",
-   "text": "The freeway runs through Miramar air station land, then past Scripps Ranch, Miramar Reservoir, Poway and Rancho Peñasquitos. Interstate 15 forms the east edge of Rancho Peñasquitos.",
+   "text": "The freeway runs through Miramar air station land, then past Scripps Ranch, Miramar Reservoir, Poway, Sabre Springs and Rancho Peñasquitos. Interstate 15 forms the east edge of Rancho Peñasquitos.",
    "seasons": {
     "fall": "The Miramar Airshow is held on the last weekend of September, and in October 2003 the Cedar Fire burned the south part of Scripps Ranch."
    }
@@ -360,7 +392,7 @@
     "December"
    ],
    "answer": 2,
-   "why": "It is held on the last weekend of September.",
+   "why": "It is held on the last weekend of September, and the 2026 show is listed for September 25 to 27.",
    "src": "https://en.wikipedia.org/wiki/Marine_Corps_Air_Station_Miramar"
   },
   {

@@ -19,35 +19,51 @@
   },
   {
    "state": "CA",
-   "exit": 130,
-   "lat": null,
-   "lon": null,
-   "name": "San Andreas Fault",
-   "cat": "nature",
+   "exit": 129,
+   "lat": 34.2677,
+   "lon": -117.4568,
+   "name": "Blue Cut Fire of 2016",
+   "cat": "odd",
    "visible": false,
-   "text": "The San Andreas Fault crosses Interstate 15 here, on the south side of Cajon Pass summit. Movements along this fault created the pass itself. Instruments installed in the pass help scientists track earthquakes across the region. The fault runs roughly 750 miles through California, and in this area it separates the San Bernardino Mountains from the San Gabriel Mountains.",
-   "more": "After crossing Cajon Pass, the fault continues along the base of the San Gabriel Mountains. In 1857 the Fort Tejon earthquake ruptured about 220 miles of the fault in central and southern California. Its moment magnitude was 7.9, and two deaths were reported. At its closest, the fault passes about 35 miles northeast of Los Angeles. Along the whole fault, the two sides slide past each other at an average of roughly an inch a year.",
+   "text": "In August 2016 the Blue Cut Fire swept through Cajon Pass. It was reported at 10:36 in the morning on August 16, on a hiking trail just west of the freeway. Caltrans closed Interstate 15 through the pass that day, shutting the main road between Los Angeles and Las Vegas. By August 18 the fire had burned about 37,000 acres.",
+   "more": "More than 82,000 residents were ordered to leave, from places such as Wrightwood, Phelan, Oak Hills and Lytle Creek. The fire destroyed 105 homes and 213 other structures, including the Summit Inn, a Route 66 diner built in 1952. It was 89 percent contained by August 22 and fully contained on August 23.",
    "spot": null,
    "months": null,
-   "wiki": "San Andreas Fault",
-   "src": "https://en.wikipedia.org/wiki/Cajon_Pass",
-   "src2": "https://en.wikipedia.org/wiki/San_Andreas_Fault"
+   "wiki": "Blue Cut Fire",
+   "src": "https://en.wikipedia.org/wiki/Blue_Cut_Fire",
+   "src2": "https://en.wikipedia.org/wiki/Cajon_Pass"
   },
   {
    "state": "CA",
    "exit": 131,
-   "lat": 34.31833,
-   "lon": -117.49194,
+   "lat": 34.3088,
+   "lon": -117.4711,
+   "name": "San Andreas Fault",
+   "cat": "nature",
+   "visible": false,
+   "text": "The San Andreas Fault crosses Interstate 15 here, on the south side of Cajon Pass summit. Movements along this fault created the pass itself. Instruments installed in the pass help scientists track earthquakes across the region. The fault runs roughly 750 miles through California, and Cajon Pass lies between the San Gabriel Mountains and the San Bernardino Mountains.",
+   "more": "In 1857 the Fort Tejon earthquake ruptured about 220 miles of the fault in central and southern California. Its moment magnitude was about 7.9, and two deaths were reported. At its closest, the fault passes about 35 miles northeast of Los Angeles. Across California, the two sides slide past each other at an average of about 1.3 to 1.5 inches a year. A U.S. Geological Survey paper describes Cajon Pass as the junction of the San Andreas and San Jacinto faults.",
+   "spot": null,
+   "months": null,
+   "wiki": "San Andreas Fault",
+   "src": "https://en.wikipedia.org/wiki/Cajon_Pass",
+   "src2": "https://www.usgs.gov/publications/cajon-pass-and-southern-san-andreas-fault-system-earthquake-cycle-stress-accumulation"
+  },
+  {
+   "state": "CA",
+   "exit": 131,
+   "lat": 34.3209,
+   "lon": -117.4982,
    "name": "Mormon Rocks",
    "cat": "hist",
    "visible": false,
    "text": "Mormon Rocks is a rock formation in Cajon Pass, near where the old Mormon Road and the railway come together. In 1851, Mormon settlers led by Amasa Lyman and Charles Rich passed through the pass in covered wagons. They were on their way to southern California, where they founded Fort San Bernardino.",
-   "more": "The pass has had many names. Cajon is Spanish for box or drawer, and the name first appeared in English on an 1852 map. Early Latter-day Saint documents called it Cahoon Pass, possibly after a pioneer named Andrew Cahoon. The rocks stand near a spot called Sullivan's Curve, and the pass is still a main road and rail route between the Los Angeles area and the desert.",
+   "more": "The rocks are layers of sandstone laid down about 18 to 14 million years ago, and they sit about a mile west of Interstate 15, beside State Route 138. The pass has had many names. Cajon is Spanish for box or drawer, and the name first appeared in English on an 1852 map. Early Latter-day Saint documents called it Cahoon Pass, possibly after a pioneer named Andrew Cahoon. The pass is still a main road and rail route between the Los Angeles area and the desert.",
    "spot": null,
    "months": null,
    "wiki": "Cajon Pass",
    "src": "https://en.wikipedia.org/wiki/Cajon_Pass",
-   "src2": null
+   "src2": "https://www.digital-desert.com/mormon-rocks"
   },
   {
    "state": "CA",
@@ -58,12 +74,12 @@
    "cat": "nature",
    "visible": false,
    "text": "Silverwood Lake lies in the San Bernardino Mountains, reached from this exit by State Route 138. It was created in 1971 as part of the State Water Project. Cedar Springs Dam holds back the West Fork of the Mojave River, and the lake covers the former town of Cedar Springs. It is a stop along the California Aqueduct.",
-   "more": "The lake holds about 73,000 acre-feet of water, at an elevation near 3,350 feet. About 2,400 acres of land around it make up a state recreation area, with picnicking, hiking, boating and fishing. The Pacific Crest Trail passes through the park. Silverwood sometimes releases water into the Mojave River, which starts nearby, and a 2009 state study led to a fish-eating advisory over mercury and PCBs in largemouth bass.",
+   "more": "The lake holds about 73,000 acre-feet of water, and State Parks calls it the highest reservoir in the State Water Project. About 2,400 acres of land around it make up a state recreation area, with picnicking, hiking, boating and fishing. The Pacific Crest Trail passes through the park. Silverwood sometimes releases water into the Mojave River, which starts nearby. A 2009 state water board study found elevated mercury and PCBs in largemouth bass, and the state has a fish-eating advisory.",
    "spot": null,
    "months": null,
    "wiki": "Silverwood Lake",
    "src": "https://en.wikipedia.org/wiki/Silverwood_Lake",
-   "src2": "https://en.wikipedia.org/wiki/Mojave_River"
+   "src2": "https://www.parks.ca.gov/?page_id=650"
   },
   {
    "state": "CA",
@@ -79,27 +95,27 @@
    "months": null,
    "wiki": "Cajon Pass",
    "src": "https://en.wikipedia.org/wiki/Cajon_Pass",
-   "src2": null
+   "src2": "https://www.freightwaves.com/news/bnsf-opens-third-main-line-in-and-out-of-socal"
   },
   {
    "state": "CA",
-   "exit": 131,
-   "lat": null,
-   "lon": null,
+   "exit": 138,
+   "lat": 34.3253,
+   "lon": -117.4287,
    "name": "Pacific Crest Trail at Cajon Pass",
    "cat": "odd",
    "visible": false,
-   "text": "The Pacific Crest Trail passes through the Cajon Pass area. The full trail is about 2,650 miles long. Near Cajon Junction, many long-distance hikers spend the night at the motel. For them, this busy corridor of freeway, rail and highway is a short stop on a very long walk.",
-   "more": "The trail also passes through Silverwood Lake State Recreation Area, which is reached from this exit by State Route 138. The pass is a gap between the San Gabriel Mountains and the San Bernardino Mountains, so the trail, two railroads, State Route 138 and the freeway all share the same corridor. Cajon Junction is the spot near the trail where the motel sits.",
+   "text": "The Pacific Crest Trail passes through the Cajon Pass area. The full trail is about 2,650 miles long. In hiking season, up to several thousand through-hikers come this way, after one of the hottest, driest and hardest desert sections of the trail. For them, this busy corridor of freeway, rail and highway is a short stop on a very long walk.",
+   "more": "The trail also passes through Silverwood Lake State Recreation Area, which is reached from this exit by State Route 138. State Parks lists the trail there for foot and horse traffic. The pass is a gap between the San Gabriel Mountains and the San Bernardino Mountains, so the trail, two railroads, State Route 138 and the freeway all share the same corridor.",
    "spot": null,
    "months": null,
    "wiki": "Pacific Crest Trail",
    "src": "https://en.wikipedia.org/wiki/Cajon_Pass",
-   "src2": "https://en.wikipedia.org/wiki/Silverwood_Lake"
+   "src2": "https://www.parks.ca.gov/?page_id=650"
   },
   {
    "state": "CA",
-   "exit": 135,
+   "exit": 138,
    "lat": 34.34944,
    "lon": -117.44639,
    "name": "Cajon Summit",
@@ -121,29 +137,13 @@
    "name": "Summit Inn",
    "cat": "hist",
    "visible": false,
-   "text": "The Summit Inn was a Route 66 diner at the top of Cajon Pass. This location opened in 1952, and an earlier Summit Inn operated at the pass as early as 1928. Route 66 was moved to a lower elevation in 1952, and the freeway buried that stretch by 1970. The diner was destroyed by the Blue Cut Fire on August 16, 2016.",
-   "more": "The diner sat at 5970 Mariposa Road, off the Oak Hill Road exit. Its neon sign was once visible to drivers on Interstate 15. As of February 2021, the owners planned to rebuild, but removing lead and asbestos from the ruins had stalled the work. The Blue Cut Fire started that morning on a hiking trail just west of the freeway, and Caltrans closed Interstate 15 through Cajon Pass the same day.",
+   "text": "The Summit Inn was a Route 66 diner near the top of Cajon Pass. This location opened in 1952, and an earlier Summit Inn was operating at the pass in 1928. Route 66 was moved to a lower elevation in 1952, and the freeway covered that stretch by 1970. The diner was destroyed by the Blue Cut Fire on August 16, 2016. Reports through 2021 say the rebuilding never got started.",
+   "more": "The diner sat at 5970 Mariposa Road, off the Oak Hill Road exit. Its red neon sign once flashed for drivers on Interstate 15. The Recinos family bought the business weeks before the fire. Cleaning lead and asbestos from the ruins cost about 300,000 dollars, and a February 2021 report says the rebuild never got off the ground. The Blue Cut Fire started that morning on a hiking trail just west of the freeway, and Caltrans closed Interstate 15 through Cajon Pass the same day.",
    "spot": null,
    "months": null,
    "wiki": "Summit Inn",
    "src": "https://en.wikipedia.org/wiki/Summit_Inn",
-   "src2": "https://en.wikipedia.org/wiki/Blue_Cut_Fire"
-  },
-  {
-   "state": "CA",
-   "exit": 138,
-   "lat": null,
-   "lon": null,
-   "name": "Blue Cut Fire of 2016",
-   "cat": "odd",
-   "visible": false,
-   "text": "In August 2016 the Blue Cut Fire swept through Cajon Pass. It was reported at 10:36 in the morning on August 16, on a hiking trail just west of the freeway. Caltrans closed Interstate 15 through the pass that day, shutting the main road between Los Angeles and Las Vegas. By August 18 the fire had burned about 37,000 acres.",
-   "more": "More than 82,000 residents were ordered to leave, from places such as Wrightwood, Phelan, Oak Hills and Lytle Creek. The fire destroyed 105 homes and 213 other structures, including the Summit Inn, a Route 66 diner built in 1952. It was 89 percent contained by August 22 and fully contained on August 23.",
-   "spot": null,
-   "months": null,
-   "wiki": "Blue Cut Fire",
-   "src": "https://en.wikipedia.org/wiki/Blue_Cut_Fire",
-   "src2": "https://en.wikipedia.org/wiki/Cajon_Pass"
+   "src2": "https://www.route66news.com/2021/02/14/former-owner-of-summit-inn-at-top-of-cajon-pass-dies-at-age-88/"
   },
   {
    "state": "CA",
@@ -153,19 +153,19 @@
    "name": "Hesperia",
    "cat": "town",
    "visible": false,
-   "text": "The first people here were the Serrano, the Yuhaaviatam. The name Hesperia means western land, after Hesperus, the Greek god of the West. Santa Fe Railroad developers laid out the town site in 1891 and predicted more than 100,000 residents by 1900. Only about 1,000 came. The city incorporated in 1988, and it had 99,818 people in 2020.",
-   "more": "In 1869 Max Stobel bought 35,000 acres here, and the land was mostly used for raisin grapes. The town grew once Routes 66, 91 and 395 were finished in the 1940s, then again with Interstate 15 in the late 1960s and a big wave of newcomers in the 1980s. The California Aqueduct crosses the city, the Mojave River runs mostly underground on its east side, and the San Andreas Fault lies a few miles south.",
+   "text": "The first people here were the Serrano, the Yuhaaviatam. The name Hesperia means western land, after Hesperus, the Greek god of the West. Santa Fe Railroad land developers promoted the town and predicted more than 100,000 residents by 1900. Only about 1,000 came. The city incorporated in 1988, and it had 99,818 people in 2020.",
+   "more": "In 1869 Max Stobel bought 35,000 acres here, and the land was mostly used for raisin grapes. The town grew once Routes 66, 91 and 395 were finished in the 1940s, then again with Interstate 15 in the late 1960s and a big wave of newcomers in the 1980s. The California Aqueduct crosses the city, the Mojave River flows north through its east side, and the San Andreas Fault lies a few miles south.",
    "spot": null,
    "months": null,
    "wiki": "Hesperia, California",
    "src": "https://en.wikipedia.org/wiki/Hesperia,_California",
-   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_California"
+   "src2": "https://main.sbcounty.gov/2025/10/09/san-bernardino-county-history-hesperia/"
   },
   {
    "state": "CA",
    "exit": 150,
-   "lat": null,
-   "lon": null,
+   "lat": 34.5074,
+   "lon": -117.3231,
    "name": "Mojave River",
    "cat": "nature",
    "visible": false,
@@ -186,12 +186,12 @@
    "cat": "town",
    "visible": false,
    "text": "Victorville is named for Jacob Nash Victor, general manager of the California Southern Railroad. A siding here was first called Victor, and in 1901 the postmistress suggested adding ville to avoid confusion with Victor, Colorado. Route 66 was marked on D Street starting in 1926, and it remains the main street through Old Town.",
-   "more": "The city incorporated in 1962 and had 134,810 people in 2020. A waystation on a Mojave River crossing, started by Aaron Lane in the late 1850s, came first. In 1940, Herman Mankiewicz and John Houseman wrote the first two drafts of the Citizen Kane screenplay in Victorville. The Roy Rogers and Dale Evans Museum was here from 1976 until 2003, then moved to Branson, Missouri, where the family closed it on December 12, 2009.",
+   "more": "The city incorporated in 1962 and had 134,810 people in 2020. A waystation on a Mojave River crossing, started by Aaron Lane in the late 1850s, came first. In 1940, Herman Mankiewicz and John Houseman wrote the first two drafts of the Citizen Kane screenplay in Victorville. The Roy Rogers and Dale Evans Museum was here from 1976 until 2003, then moved to Branson, Missouri, where it closed in 2009.",
    "spot": null,
    "months": null,
    "wiki": "Victorville, California",
    "src": "https://en.wikipedia.org/wiki/Victorville,_California",
-   "src2": "https://en.wikipedia.org/wiki/Roy_Rogers-Dale_Evans_Museum"
+   "src2": "https://digital-desert.com/victor-valley/regional-history.html"
   },
   {
    "state": "CA",
@@ -201,13 +201,77 @@
    "name": "Oro Grande",
    "cat": "hist",
    "visible": false,
-   "text": "Oro Grande is Spanish for large gold, named for the first mine found in the area. The community sits on the Mojave River, which was part of the Mohave Trail and later the Old Spanish Trail. Aaron Lane set up a ranch and store at the river crossing in 1859, the first settlement on the river. Cement production began here in 1907.",
+   "text": "Oro Grande is Spanish for large gold, named for the first mine found in the area. The community sits on the Mojave River, which was part of the Mohave Trail and later the Old Spanish Trail. Aaron Lane set up a ranch and store at the river crossing in the late 1850s, the first settlement on the river. Cement production began here in 1907.",
    "more": "Mining strikes in 1873 and 1880 led to mining districts, and the town was founded around 1880. Limestone quarries opened in 1887. The post office was renamed Oro Grande in 1927. Today it is a small unincorporated community of fewer than 1,000 people, at about 3,000 feet, along the old Route 66. It gets only about 5.6 inches of rain a year.",
    "spot": null,
    "months": null,
    "wiki": "Oro Grande, California",
    "src": "https://en.wikipedia.org/wiki/Oro_Grande,_California",
-   "src2": "https://en.wikipedia.org/wiki/Mojave_River"
+   "src2": "https://digital-desert.com/victor-valley/regional-history.html"
+  },
+  {
+   "state": "CA",
+   "exit": 161,
+   "lat": 34.6242,
+   "lon": -117.2069,
+   "name": "Bell Mountain",
+   "cat": "hist",
+   "visible": false,
+   "text": "Bell Mountain is a small rural community east of the freeway, on Dale Evans Parkway. Wikipedia dates it to 1904, when Black homesteaders from Los Angeles began settling on government land around Victorville. They hoped to build a prosperous farming community in the desert. Nolie and Lela Murray, from that group, later ran Murray's Dude Ranch nearby.",
+   "more": "A post office opened here in 1953 and was closed three years later. The Murrays bought their ranch property for 100 dollars, according to San Bernardino County, and the dude ranch operated for nearly 20 years in what is now Apple Valley, at Waalew and Bell Mountain roads. The Victor Valley Museum in Apple Valley tells the ranch story.",
+   "spot": null,
+   "months": null,
+   "wiki": "Bell Mountain, California",
+   "src": "https://en.wikipedia.org/wiki/Bell_Mountain,_California",
+   "src2": "https://main.sbcounty.gov/2024/02/08/victor-valley-museum-spotlights-worlds-first-black-owned-dude-ranch/"
+  },
+  {
+   "state": "CA",
+   "exit": 165,
+   "lat": 34.6907,
+   "lon": -117.3395,
+   "name": "Elmer's Bottle Tree Ranch",
+   "cat": "odd",
+   "visible": false,
+   "text": "Elmer's Bottle Tree Ranch is a small roadside art site beside old Route 66 near Oro Grande. Elmer Long began building it around 2000, using bottles his father had collected in the Mojave Desert. Glass bottles hang from metal poles, and Long built more than 200 of these bottle trees on about two acres.",
+   "more": "As a boy in the 1950s, Long camped in the desert with his father, an aviation engineer, collecting things they found. After his father died, Long used the bottles to make the first tree. Other pieces include a boat filled with bottles. Long died on June 22, 2019, and his son took over the ranch.",
+   "spot": null,
+   "months": null,
+   "wiki": "Elmer's Bottle Tree Ranch",
+   "src": "https://en.wikipedia.org/wiki/Elmer%27s_Bottle_Tree_Ranch",
+   "src2": "https://www.desertusa.com/desert-people/bottle-tree-ranch.html"
+  },
+  {
+   "state": "CA",
+   "exit": 165,
+   "lat": 34.7439,
+   "lon": -117.3244,
+   "name": "Helendale and Silver Lakes",
+   "cat": "hist",
+   "visible": false,
+   "text": "Helendale began as Point of Rocks, a Santa Fe Railroad watering stop built in the 1880s on an old camel trail. In 1897 it was renamed Helen, for the daughter of a railroad executive, and in 1918 it became Helendale. Route 66 was paved through here in 1926. The Silver Lakes community, with two man-made lakes, was begun in 1969.",
+   "more": "The town lies west of Interstate 15, on the Mojave River, which is dry at the surface here but flows underground. A bridge over the river by Point of Rocks was built in 1933, and the county says it is still used. In 1857 Edward Beale surveyed a trade route with the United States Camel Corps. The two lakes cover about 277 acres.",
+   "spot": null,
+   "months": null,
+   "wiki": "Helendale, California",
+   "src": "https://en.wikipedia.org/wiki/Helendale,_California",
+   "src2": "https://main.sbcounty.gov/2026/02/05/san-bernardino-county-history-helendale/"
+  },
+  {
+   "state": "CA",
+   "exit": 169,
+   "lat": 34.8156,
+   "lon": -117.1934,
+   "name": "Hodge",
+   "cat": "hist",
+   "visible": false,
+   "text": "Hodge is a small spot on the Mojave River, on old Route 66 about 11 miles southwest of Barstow. It is named for ranchers Gilbert and Robert Hodge. It began as a railroad station that drew water from wells beside the river, which is usually dry at the surface. It was a desert stop on Route 66 between Barstow and Victorville.",
+   "more": "The Hodge brothers homesteaded here in 1911, and the railroad named its siding Hodge in 1926. Before that the stop had other names, including Cottonwood and Hicks, and sources differ on the dates. By 1952 Hodge was no longer active, until new houses were built here in the late 1980s.",
+   "spot": null,
+   "months": null,
+   "wiki": "Hodge, California",
+   "src": "https://en.wikipedia.org/wiki/Hodge,_California",
+   "src2": "https://www.theroute-66.com/hodge.html"
   },
   {
    "state": "CA",
@@ -270,9 +334,9 @@
   {
    "state": "CA",
    "from": 153,
-   "to": 183,
+   "to": 184,
    "label": "Mojave River country to Barstow",
-   "text": "The freeway follows the Mojave River downstream past Oro Grande and the old Route 66 corridor toward Barstow. The surface of the river is usually dry, since most of its water flows underground.",
+   "text": "The freeway follows the Mojave River downstream past Oro Grande and the old Route 66 corridor toward Barstow. The surface of the river is usually dry, since most of its water flows underground. Helendale and Hodge grew up beside old Route 66 and the Santa Fe railroad.",
    "seasons": {
     "winter": "Winters are cool, and heavy rain has flooded the Mojave River before, as in February 1993.",
     "summer": "Summers are hot, and rain averages only about 6 inches a year."
@@ -280,20 +344,6 @@
   }
  ],
  "trivia": [
-  {
-   "state": "CA",
-   "exit": 135,
-   "q": "The name Cajon, as in Cajon Pass, is Spanish for what?",
-   "choices": [
-    "Box or drawer",
-    "Narrow gate",
-    "High wind",
-    "Red rock"
-   ],
-   "answer": 0,
-   "why": "Cajon means box or drawer in Spanish, and the name first appeared in English on an 1852 map.",
-   "src": "https://en.wikipedia.org/wiki/Cajon_Pass"
-  },
   {
    "state": "CA",
    "exit": 131,
@@ -310,7 +360,21 @@
   },
   {
    "state": "CA",
-   "exit": 135,
+   "exit": 138,
+   "q": "The name Cajon, as in Cajon Pass, is Spanish for what?",
+   "choices": [
+    "Box or drawer",
+    "Narrow gate",
+    "High wind",
+    "Red rock"
+   ],
+   "answer": 0,
+   "why": "Cajon means box or drawer in Spanish, and the name first appeared in English on an 1852 map.",
+   "src": "https://en.wikipedia.org/wiki/Cajon_Pass"
+  },
+  {
+   "state": "CA",
+   "exit": 138,
    "q": "About how high is Cajon Summit on Interstate 15?",
    "choices": [
     "1,260 feet",
@@ -375,8 +439,22 @@
     "Nashville, Tennessee"
    ],
    "answer": 0,
-   "why": "The museum moved to Branson, Missouri, in 2003, and the family closed it there on December 12, 2009.",
+   "why": "The museum moved to Branson, Missouri, in 2003, and it closed there in 2009.",
    "src": "https://en.wikipedia.org/wiki/Roy_Rogers-Dale_Evans_Museum"
+  },
+  {
+   "state": "CA",
+   "exit": 165,
+   "q": "Before it was called Helendale, what was the Santa Fe watering stop on the Mojave River called?",
+   "choices": [
+    "Cottonwood Wells",
+    "Silver Narrows",
+    "Point of Rocks",
+    "Camel Crossing"
+   ],
+   "answer": 2,
+   "why": "The Santa Fe Railroad built a watering station called Point of Rocks, renamed Helen in 1897 and Helendale in 1918.",
+   "src": "https://main.sbcounty.gov/2026/02/05/san-bernardino-county-history-helendale/"
   }
  ]
 }

@@ -10,24 +10,24 @@
    "cat": "town",
    "visible": false,
    "text": "Baker is a small desert town of 442 people at the 2020 census. A station of the Tonopah and Tidewater Railroad stood here in 1908, named for Richard C. Baker. Ralph Fairbanks is credited with founding the town in 1929. Summer highs here routinely pass 110 degrees.",
-   "more": "Baker sits at about 940 feet, in the Mojave Desert, near the road to Death Valley. Its population fell almost 40 percent between 2010 and 2020, from 735 to 442. A 223-bed private prison here closed for good in 2009. The business loop of the freeway, once part of US 91, still runs through town as Baker Boulevard.",
+   "more": "Baker sits at about 940 feet, in the Mojave Desert, near the road to Death Valley. Its population fell almost 40 percent between 2010 and 2020, from 735 to 442. A 223-bed private prison here closed for good in 2009. Before the freeway, US 91 and US 466 ran through town, and Baker Boulevard is its main street.",
    "spot": null,
    "months": null,
    "wiki": "Baker,_California",
    "src": "https://en.wikipedia.org/wiki/Baker,_California",
-   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_California"
+   "src2": null
   },
   {
    "state": "CA",
-   "exit": 245,
+   "exit": 246,
    "lat": 35.26644,
    "lon": -116.07275,
    "name": "World's Tallest Thermometer",
    "cat": "odd",
    "visible": true,
-   "text": "This sign is 134 feet tall, and the number is on purpose. It honors the 134 degree reading recorded in Death Valley on July 10, 1913. Willis Herron built it in 1991, next to his restaurant. Soon after it went up, 70 mile an hour winds snapped it in half, and it was rebuilt.",
-   "more": "The sign was built by the Young Electric Sign Company of Salt Lake City. It weighs about 76,800 pounds and is held by 125 cubic yards of concrete. In September 2012 the owner switched it off, saying the power bill ran about 8,000 dollars a month. The Herron family got it back, replaced the bulbs with LEDs, and lit it again on July 10, 2014.",
-   "spot": "Look for a very tall sign shaped like a thermometer, beside the freeway.",
+   "text": "This sign is 134 feet tall, and the number is on purpose. It honors the 134 degree reading recorded in Death Valley on July 10, 1913. Willis Herron had it built in the early 1990s, next to his restaurant. Soon after it went up, 70 mile an hour winds snapped it in half, and it was rebuilt.",
+   "more": "The sign was built by the Young Electric Sign Company of Salt Lake City. It weighs about 76,800 pounds and is held by 125 cubic yards of concrete. In September 2012 the owner switched it off, saying the power bill ran about 8,000 dollars a month. The Herron family regained it, replaced the bulbs with LEDs, and lit it again on July 10, 2014.",
+   "spot": "Look for a very tall sign shaped like a thermometer, near the freeway.",
    "months": null,
    "wiki": "World%27s_Tallest_Thermometer",
    "src": "https://en.wikipedia.org/wiki/World%27s_Tallest_Thermometer",
@@ -36,18 +36,66 @@
   {
    "state": "CA",
    "exit": 246,
-   "lat": null,
-   "lon": null,
+   "lat": 35.2634,
+   "lon": -116.0733,
    "name": "Mojave National Preserve",
    "cat": "nature",
    "visible": false,
    "text": "South of the freeway lies Mojave National Preserve. Congress created it on October 31, 1994, with the California Desert Protection Act. It covers more than 1.5 million acres between Interstate 15 and Interstate 40. The Chemehuevi and the Mojave people lived and traveled across this country long before roads or railroads.",
-   "more": "The Chemehuevi lived in the Providence Mountains area, and the Mojave lived mostly along the Colorado River. The Mojave trail was their main trading route. Later it became the Mojave Road, a wagon road and mail route. The preserve's high point is Clark Mountain, at about 7,930 feet. State Route 127 leaves this exit to the north, toward Death Valley.",
+   "more": "The Chemehuevi lived in the Providence Mountains area, and the Mojave lived mostly along the Colorado River. The Mojave trail was their main trading route. Later the Mojave Road carried mail wagons across this country. The preserve's high point is Clark Mountain, at about 7,930 feet. State Route 127 starts at this exit and runs north toward Death Valley.",
    "spot": null,
    "months": null,
    "wiki": "Mojave National Preserve",
    "src": "https://en.wikipedia.org/wiki/Mojave_National_Preserve",
    "src2": "https://www.nps.gov/moja/learn/historyculture/index.htm"
+  },
+  {
+   "state": "CA",
+   "exit": 246,
+   "lat": 35.01222,
+   "lon": -115.6525,
+   "name": "Kelso Depot",
+   "cat": "hist",
+   "visible": false,
+   "text": "Kelso Depot is the visitor center of Mojave National Preserve, reached from Baker by Kelbaker Road. The first depot here was built in 1905 for the railroad. The Spanish style building seen today was built starting in 1923 and opened in 1924, for Union Pacific.",
+   "more": "Kelso grew as a railroad town because it sat at the base of a steep grade and had a spring. Train service at the depot ended in 1962, and Union Pacific decided to close it in 1985. A local group stopped plans to tear it down. After renovation it reopened as the preserve's visitor center in October 2005. Wikipedia reports the center closed in 2023 for renovations.",
+   "spot": null,
+   "months": null,
+   "wiki": "Kelso Depot",
+   "src": "https://en.wikipedia.org/wiki/Kelso_Depot",
+   "src2": "https://home.nps.gov/moja/learn/historyculture/kelso-depot.htm"
+  },
+  {
+   "state": "CA",
+   "exit": 246,
+   "lat": 35.2634,
+   "lon": -116.0733,
+   "name": "Death Valley Road (State Route 127)",
+   "cat": "stop",
+   "visible": false,
+   "text": "State Route 127 begins at the freeway in Baker and runs north as Death Valley Road. It passes the edge of Silver Lake and crosses Ibex Pass. Then it enters Inyo County and goes through Shoshone to Death Valley Junction. The whole route is about 91 miles long.",
+   "more": "At Death Valley Junction the road meets State Route 190. Past it, State Route 127 keeps going to the California and Nevada border, where Nevada State Route 373 begins. Near Baker the old Tonopah and Tidewater Railroad also ran toward Death Valley country, hauling borax and other freight.",
+   "spot": null,
+   "months": null,
+   "wiki": "California State Route 127",
+   "src": "https://en.wikipedia.org/wiki/California_State_Route_127",
+   "src2": "https://en.wikipedia.org/wiki/Tonopah_and_Tidewater_Railroad"
+  },
+  {
+   "state": "CA",
+   "exit": 248,
+   "lat": 35.33806,
+   "lon": -116.10889,
+   "name": "Silver Lake",
+   "cat": "nature",
+   "visible": false,
+   "text": "Silver Lake is a dry lake bed north of Baker, about 7 miles long and 3 miles wide, at about 920 feet. It and nearby Soda Lake are what remain of Lake Mojave, a large lake that lasted through the Holocene. Water usually stays away, but the Mojave River reached it in the wet winter of 2004 to 2005.",
+   "more": "Soda Lake is where the Mojave River ends, but the river has flowed into Silver Lake in historic times. A human made channel connects the two. Unlike Soda Lake, Silver Lake has no salt crust, because its groundwater lies deeper. The lake is usually dry but sometimes holds water.",
+   "spot": null,
+   "months": null,
+   "wiki": "Silver Lake (Mojave)",
+   "src": "https://en.wikipedia.org/wiki/Silver_Lake_(Mojave)",
+   "src2": "https://www.usgs.gov/media/images/soda-lake"
   },
   {
    "state": "CA",
@@ -57,8 +105,8 @@
    "name": "Halloran Springs",
    "cat": "hist",
    "visible": false,
-   "text": "Halloran Springs is a spot on the old road to Las Vegas, about 15 miles northeast of Baker. It is named for its springs, which a 1915 federal survey called Springs of California listed. The place sits at about 2,990 feet.",
-   "more": "From here the freeway keeps climbing toward Halloran Summit, which is over 4,000 feet. The 1915 survey that lists the springs was written by Gerald Ashley Waring for the United States Geological Survey.",
+   "text": "Halloran Springs is a spot on Interstate 15 about 15 miles northeast of Baker. It is named for its springs, which a 1915 U.S. Geological Survey report on California springs described. The place sits at about 2,990 feet.",
+   "more": "From here the freeway keeps climbing toward Halloran Summit, which is over 4,000 feet. That 1915 report, called Springs of California, was written by Gerald Ashley Waring.",
    "spot": null,
    "months": null,
    "wiki": "Halloran Springs, California",
@@ -78,19 +126,19 @@
    "spot": null,
    "months": null,
    "wiki": null,
-   "src": "https://california.hometownlocator.com/maps/feature-map,ftc,1,fid,1667019,n,halloran%20summit.cfm",
-   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_California"
+   "src": "https://en.wikipedia.org/wiki/Interstate_15_in_California",
+   "src2": "https://schweich.com/geoCASBrHalloranSummit.html"
   },
   {
    "state": "CA",
    "exit": 272,
-   "lat": null,
-   "lon": null,
+   "lat": 35.4438,
+   "lon": -115.6749,
    "name": "Cima Dome",
    "cat": "nature",
    "visible": false,
-   "text": "Cima Dome rises about 1,500 feet above the desert around it, in a shape so smooth the Park Service calls its symmetry near perfect. Its top is 5,745 feet. Its slopes and the nearby Shadow Valley hold a Joshua tree forest described as the largest and densest in the world.",
-   "more": "The dome lies in Mojave National Preserve, reached from Cima Road. The Cima volcanic field, with about 40 cones and 60 lava flows, lies next to it. The cones were named a National Natural Landmark in 1973.",
+   "text": "Cima Dome rises about 1,500 feet above the desert around it, in a shape so smooth the Park Service calls its symmetry near perfect. Its top is 5,745 feet. Its slopes and the nearby Shadow Valley hold a Joshua tree forest the Park Service calls one of the largest and densest in the world.",
+   "more": "The dome lies in Mojave National Preserve, reached from Cima Road. The Cima volcanic field, with about 40 cones and 60 lava flows, lies next to it. Its cones were designated the Cinder Cone Natural Area, a National Natural Landmark, in 1973.",
    "spot": null,
    "months": null,
    "wiki": "Cima Dome",
@@ -100,24 +148,24 @@
   {
    "state": "CA",
    "exit": 272,
-   "lat": null,
-   "lon": null,
+   "lat": 35.4438,
+   "lon": -115.6749,
    "name": "Dome Fire",
    "cat": "nature",
    "visible": false,
-   "text": "On August 15, 2020, lightning started the Dome Fire on Cima Dome. It burned 43,273 acres. The Park Service says as many as 1.3 million Joshua trees were killed. About a quarter of the connected Joshua tree forest burned, including a part north of Interstate 15.",
-   "more": "Joshua trees are not made to survive big fires, and the fire scorched most of the plants. Some may regrow from surviving roots. Park staff have been watching for invasive grasses that feed later fires, and have planned seeding and transplanting of seedlings. Many healthy trees still stand on the dome.",
+   "text": "The Dome Fire was first reported on August 15, 2020, and lightning started it. By the time it was contained it had burned 43,273 acres. The Park Service estimates that as many as 1.3 million Joshua trees were killed. About a quarter of the connected Joshua tree forest burned, including a part north of Interstate 15.",
+   "more": "Most of the burn was severe, and nearly all plant life above ground was scorched. Some plants may regrow from surviving roots. Joshua trees spread slowly, only about 100 feet every 20 years, so the Park Service plans to plant trees as new seed sources. Staff also watch for invasive grasses such as red brome, which can feed later fires.",
    "spot": null,
    "months": null,
    "wiki": null,
    "src": "https://www.nps.gov/moja/learn/nature/dome-fire.htm",
-   "src2": "https://www.nps.gov/moja/planyourvisit/cima-road.htm"
+   "src2": "https://home.nps.gov/moja/getinvolved/cima-dome-joshua-tree-forest-restoration.htm"
   },
   {
    "state": "CA",
    "exit": 272,
-   "lat": 35.23778,
-   "lon": -115.49917,
+   "lat": 35.2358,
+   "lon": -115.5015,
    "name": "Cima",
    "cat": "hist",
    "visible": false,
@@ -127,7 +175,7 @@
    "months": null,
    "wiki": "Cima, California",
    "src": "https://en.wikipedia.org/wiki/Cima,_California",
-   "src2": "https://en.wikipedia.org/wiki/Cima_volcanic_field"
+   "src2": null
   },
   {
    "state": "CA",
@@ -148,18 +196,18 @@
   {
    "state": "CA",
    "exit": 281,
-   "lat": 35.47861,
-   "lon": -115.5325,
+   "lat": 35.4803,
+   "lon": -115.5359,
    "name": "Mountain Pass rare earth mine",
    "cat": "hist",
    "visible": false,
-   "text": "This open pit is the only rare earth mine and processing site in the United States. Prospectors looking for uranium noticed strange radioactivity in 1949 and found rare earth minerals instead. In the 1960s the mine supplied europium, the element that made red glow on color television screens.",
-   "more": "The ore is mostly bastnasite in a rock 1.4 billion years old. Gold mining began here in 1936, and small scale rare earth production started in 1952. The mine closed in 2002 after a toxic waste spill. Molycorp reopened it in 2012 and went bankrupt in 2015. MP Materials bought it in July 2017, and work resumed in January 2018.",
+   "text": "This open pit mine is described as the only rare earth mining and processing site in the United States. Prospectors looking for uranium noticed strange radioactivity in 1949 and found rare earth minerals instead. In the 1960s the mine supplied europium, the element that made red glow on color television screens.",
+   "more": "The ore is mostly bastnasite in a rock 1.4 billion years old. The mine closed in 2002 after a toxic waste spill. MP Materials bought it out of bankruptcy in July 2017, and work resumed in January 2018. In July 2025 MP announced a deal in which the Department of Defense would buy 400 million dollars of its preferred stock, making it the largest shareholder, and lend 150 million dollars for heavy rare earth separation here.",
    "spot": null,
    "months": null,
    "wiki": "Mountain Pass rare earth mine",
    "src": "https://en.wikipedia.org/wiki/Mountain_Pass_rare_earth_mine",
-   "src2": "https://en.wikipedia.org/wiki/Mountain_Pass,_California"
+   "src2": "https://mpmaterials.com/news/mp-materials-announces-transformational-public-private-partnership-with-the-department-of-defense-to-accelerate-u-s-rare-earth-magnet-independence/"
   },
   {
    "state": "CA",
@@ -170,28 +218,12 @@
    "cat": "nature",
    "visible": true,
    "text": "Clark Mountain rises to 7,933 feet, the highest point of the Mojave National Preserve and of the Mojave Desert's ranges. Snow can fall on its high peaks in winter, even though the desert below gets little rain. Its upper slopes form a sky island, with pine, juniper and white fir above desert shrubs.",
-   "more": "The mountain stands just north of Mountain Pass and the freeway. Joshua trees grow on its foothills. Single leaf pinyon pine and Utah juniper grow higher up. The rare earth mine sits on the south flank of the Clark Mountain Range. Rock climbing routes have been developed on the mountain since 1992.",
+   "more": "The mountain stands north of Mountain Pass and the freeway, and motorists crossing Ivanpah Dry Lake can see it. Joshua trees grow on its foothills. Single leaf pinyon pine and Utah juniper grow higher up. Rock climbing routes have been developed on the mountain since 1992.",
    "spot": "Look for a tall, rugged mountain with a high ridge, sometimes snowy in winter.",
    "months": null,
    "wiki": "Clark Mountain (California)",
    "src": "https://en.wikipedia.org/wiki/Clark_Mountain_(California)",
-   "src2": "https://en.wikipedia.org/wiki/Mountain_Pass_rare_earth_mine"
-  },
-  {
-   "state": "CA",
-   "exit": 286,
-   "lat": null,
-   "lon": null,
-   "name": "Ivanpah Dry Lake",
-   "cat": "nature",
-   "visible": true,
-   "text": "Ivanpah Dry Lake is a flat lake bed of about 13 square miles on the California and Nevada line, near Primm. The smooth surface is popular for land sailing, and on March 26, 2009, a wind powered car called Greenbird reached 126.1 miles an hour here.",
-   "more": "From the 1980s, a pipeline carried wastewater from the Mountain Pass mine to ponds on or near the lake. A federal investigation found about 60 spills between 1984 and 1998. About 600,000 gallons of waste reached the desert. The mine's owner then, Unocal, paid more than 1.4 million dollars in fines and settlements. In 2008 the mine was sold to Molycorp Minerals.",
-   "spot": "Look for a wide, flat, pale dry lake bed.",
-   "months": null,
-   "wiki": "Ivanpah Lake",
-   "src": "https://en.wikipedia.org/wiki/Ivanpah_Dry_Lake",
-   "src2": "https://en.wikipedia.org/wiki/Mountain_Pass_rare_earth_mine"
+   "src2": null
   },
   {
    "state": "CA",
@@ -202,28 +234,44 @@
    "cat": "hist",
    "visible": false,
    "text": "Nipton Road leads to Nipton, a tiny desert town of about 15 to 20 people. It began February 9, 1905, when the first train of the San Pedro, Los Angeles and Salt Lake Railroad arrived. It started as a mining camp called Nippeno Camp, after a nearby gold find. A five room adobe hotel was built in 1910.",
-   "more": "The name became Nipton around 1910, when the railroad merged into Union Pacific. A family held the town under a homestead title from 1940 to 1956. Jerry Freeman and Roxanne Lang bought it in 1985 for about 200,000 dollars and restored the cafe and hotel. It has since been sold several times, most recently in 2023, to Spiegelworld, for 2.5 million dollars.",
+   "more": "The name became Nipton around 1910, when the railroad merged into Union Pacific. A family held the town from 1940 to 1956. Jerry Freeman and Roxanne Lang bought it in 1985 for about 200,000 dollars and restored the cafe and hotel. It has since been sold several times. In January 2023 the Las Vegas show company Spiegelworld announced it had bought the town, reported at 2.5 million dollars.",
    "spot": null,
    "months": null,
    "wiki": "Nipton, California",
    "src": "https://en.wikipedia.org/wiki/Nipton,_California",
-   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_California"
+   "src2": "https://knpr.org/news-88-9-knpr/2023-01-04/group-behind-hit-las-vegas-shows-turning-desert-town-into-circus-town"
   },
   {
    "state": "CA",
    "exit": 291,
-   "lat": 35.57,
-   "lon": -115.47,
+   "lat": 35.529,
+   "lon": -115.413,
+   "name": "Ivanpah Dry Lake",
+   "cat": "nature",
+   "visible": true,
+   "text": "Ivanpah Dry Lake is a flat lake bed of about 13 square miles, mostly in California, near Primm. The smooth surface is popular for land sailing, and on March 26, 2009, a wind powered car called Greenbird reached 126.1 miles an hour here.",
+   "more": "From the 1980s, a pipeline carried wastewater from the Mountain Pass mine up to 14 miles to ponds near the lake. A federal investigation found about 60 spills between 1984 and 1998. About 600,000 gallons of waste reached the desert. The mine's operator then, Unocal, paid more than 1.4 million dollars in fines and settlements. In 2008 Chevron sold the mine to Molycorp Minerals.",
+   "spot": "Look for a wide, flat, pale dry lake bed.",
+   "months": null,
+   "wiki": "Ivanpah Lake",
+   "src": "https://en.wikipedia.org/wiki/Ivanpah_Dry_Lake",
+   "src2": "https://en.wikipedia.org/wiki/Mountain_Pass_rare_earth_mine"
+  },
+  {
+   "state": "CA",
+   "exit": 291,
+   "lat": 35.5677,
+   "lon": -115.4811,
    "name": "Ivanpah Solar Electric Generating System",
    "cat": "stop",
    "visible": true,
    "text": "Three solar towers, each 459 feet tall, rise from a field of 173,500 mirror stations called heliostats, each with two mirrors, that aim sunlight at the towers. The plant has a gross capacity of 392 megawatts, and it was formally opened on February 13, 2014. It covers about 3,500 acres of public land.",
-   "more": "The plant is at the base of Clark Mountain, close to the state line. NRG Energy, BrightSource Energy and Google invested, and the federal government guaranteed a 1.6 billion dollar loan. Total cost was about 2.2 billion dollars. Birds have died from the heat near the towers, and estimates have ranged from about 3,500 to about 6,000 a year.",
+   "more": "The plant is at the base of Clark Mountain, close to the state line. NRG Energy, BrightSource Energy and Google invested, and the federal government guaranteed a 1.6 billion dollar loan. In January 2025, PG&E and the owners agreed to end PG&E's contracts for two of the three units. In December 2025 the California Public Utilities Commission rejected that deal, so the plant's future is still unsettled.",
    "spot": "Look for three tall towers surrounded by a huge field of mirrors.",
    "months": null,
    "wiki": "Ivanpah Solar Power Facility",
    "src": "https://en.wikipedia.org/wiki/Ivanpah_Solar_Power_Facility",
-   "src2": null
+   "src2": "https://www.pge.com/en/newsroom/currents/energy-savings/pg-e-agrees-to-end-power-purchases-from-ivanpah-solar-project.html"
   },
   {
    "state": "NV",
@@ -233,13 +281,13 @@
    "name": "Primm",
    "cat": "town",
    "visible": false,
-   "text": "Primm sits on the Nevada side of the state line, on Ivanpah Dry Lake. It was called State Line until 1996, when it was renamed for casino builder Ernest Jay Primm. It also avoided mix ups with Stateline in northern Nevada. About 646 people lived here at the 2020 census, at 2,618 feet.",
-   "more": "Gary Primm, Ernest's son, expanded the casinos, MGM Grand bought them in 1998, and Affinity Gaming bought them in 2007. Whiskey Pete's closed in 2024 and Buffalo Bill's in 2025. In 2004, 52 apartment buildings were built for casino workers. An outlet mall of 370,000 square feet had become nearly empty by 2023.",
+   "text": "Primm sits on the Nevada side of the state line, at the north edge of Ivanpah Dry Lake. It was called State Line until 1996, when it was renamed for casino builder Ernest Jay Primm. About 646 people lived here at the 2020 census, at 2,618 feet.",
+   "more": "MGM Grand bought the casinos in 1998, and Affinity Gaming bought them in 2007. Whiskey Pete's closed in 2024 and Buffalo Bill's in 2025. On July 5, 2026, the company Terrible's took over management of the Primm casinos. Primm Valley Resort was the only one open before that change. In 2004, 52 apartment buildings were built for casino workers.",
    "spot": null,
    "months": null,
    "wiki": "Primm, Nevada",
    "src": "https://en.wikipedia.org/wiki/Primm,_Nevada",
-   "src2": "https://en.wikipedia.org/wiki/Interstate_15_in_Nevada"
+   "src2": "https://www.fox5vegas.com/2026/07/05/terribles-takes-over-primm-casino-operations-after-affinity-interactive-exit/"
   },
   {
    "state": "NV",
@@ -250,12 +298,12 @@
    "cat": "hist",
    "visible": false,
    "text": "Whiskey Pete's opened in 1977, built by Ernest Jay Primm. It was named for Pete MacIntyre, a gas station owner nicknamed Whiskey Pete. Legend says he died in 1933 and was buried standing up. The casino closed on December 20, 2024, and Clark County approved a closure of up to three years in March 2025.",
-   "more": "A 1993 expansion added a hotel tower. For years the lobby displayed a car presented as the Bonnie and Clyde death car. After the pandemic it was moved to Buffalo Bill's, and then to the Primm Valley Resort after Buffalo Bill's closed.",
+   "more": "A 1993 expansion added a hotel tower. For years the lobby displayed a car presented as the Bonnie and Clyde death car. It moved to Buffalo Bill's in 2022, and back to Primm Valley Resort in 2025. A June 2026 report said plans for a partial reopening of Whiskey Pete's were only preliminary.",
    "spot": null,
    "months": null,
    "wiki": "Whiskey Pete's",
    "src": "https://en.wikipedia.org/wiki/Whiskey_Pete%27s",
-   "src2": "https://en.wikipedia.org/wiki/Primm,_Nevada"
+   "src2": "https://thenevadaindependent.com/article/gaming-regulators-approve-terribles-to-take-over-primm-operations"
   },
   {
    "state": "NV",
@@ -265,13 +313,13 @@
    "name": "Desperado roller coaster",
    "cat": "odd",
    "visible": false,
-   "text": "The Desperado roller coaster opened on August 11, 1994, at Buffalo Bill's in Primm. At 209 feet, it opened as the tallest roller coaster in the world. Its top speed is 80 miles an hour. It has been closed since February 2020, and the casino has said it hopes to reopen it someday.",
-   "more": "Guinness World Records recognized it as the world's tallest roller coaster in its 1996 edition. Primm added family rides in 1994, including the Adventure Canyon Log Flume. As of the latest reports it is not running, and the hotel it belongs to has also closed.",
+   "text": "The Desperado roller coaster opened on August 11, 1994, at Buffalo Bill's in Primm. At 209 feet, it opened as the tallest roller coaster in the world. Its top speed is 80 miles an hour. It has been closed since around the start of 2020, and a June 2026 report said any reopening depends on life safety issues.",
+   "more": "Guinness World Records recognized it as the world's tallest roller coaster in its 1996 edition. Buffalo Bill's closed in 2025. A 2025 report said Primm's owners had not said what would happen to the ride, and a rumored sale to a coaster renovator was denied.",
    "spot": null,
    "months": null,
    "wiki": "Desperado (roller coaster)",
    "src": "https://en.wikipedia.org/wiki/Desperado_(roller_coaster)",
-   "src2": "https://en.wikipedia.org/wiki/Primm,_Nevada"
+   "src2": "https://thenevadaindependent.com/article/gaming-regulators-approve-terribles-to-take-over-primm-operations"
   }
  ],
  "zones": [
@@ -316,7 +364,7 @@
  "trivia": [
   {
    "state": "CA",
-   "exit": 245,
+   "exit": 246,
    "q": "The World's Tallest Thermometer in Baker is how many feet tall?",
    "choices": [
     "100 feet",
@@ -327,6 +375,20 @@
    "answer": 1,
    "why": "The 134 feet matches the 134 degree reading recorded in Death Valley on July 10, 1913.",
    "src": "https://en.wikipedia.org/wiki/World%27s_Tallest_Thermometer"
+  },
+  {
+   "state": "CA",
+   "exit": 246,
+   "q": "When did the current Kelso Depot building open?",
+   "choices": [
+    "1905",
+    "1924",
+    "1962",
+    "2005"
+   ],
+   "answer": 1,
+   "why": "The Park Service says the depot opened in 1924, and it became the preserve's visitor center in 2005.",
+   "src": "https://home.nps.gov/moja/learn/historyculture/kelso-depot.htm"
   },
   {
    "state": "CA",

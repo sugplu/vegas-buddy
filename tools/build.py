@@ -309,6 +309,13 @@ def main():
         if m is None:
             warn.append(f"no position ({p.get('name')}, {p['_file']})")
             continue
+        # a place at the very start (an exit number below the road's first mile, or just past its last) is put on the
+        # road, so it can be announced and stamped
+        if m < start + 0.05 or m > end - 0.05:
+            if m < start - 3 or m > end + 3:
+                warn.append(f"off the ends of the road, left out ({p.get('name')}, {p['_file']}): mile {m:.1f}")
+                continue
+            m = min(max(m, start + 0.05), end - 0.05)
         vis = bool(p.get("visible")) and not det
         if vis and dist is not None and dist > 12 and cat != "nature":
             vis = False
