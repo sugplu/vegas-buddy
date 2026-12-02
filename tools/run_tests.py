@@ -66,6 +66,7 @@ def serve():
 # (name, page+query, virtual time budget ms, window size, quick? [, extra Chrome flags])
 SUITE = [
     ("geometry", "test.html", 15000, "500,800", True),
+    ("far places", "test-far.html", 30000, "500,800", True),
     # the natural voice (3.0): speech units, clip names, the clip player with fake clips (nothing fetched or heard)
     ("voice", "test-voice.html", 60000, "900,960", True),
     # (no recorded voice in Vegas Buddy 1.0: I-5 Buddy's ?real=1 mode, which decoded the real clips, is gone from the page)

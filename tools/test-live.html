@@ -584,7 +584,7 @@ const SCENARIOS = {
     let st = api.live.status();
     log("status", st);
     log("requests", net.calls.map(c => c.url.replace(/^https:\/\//, "")));
-    check("192 southbound: District 8's signs (40 miles ahead); chain controls from Districts 8 and 11 (150 miles ahead)", st.cms.join() === "08" && st.cc.includes("08") && (st.cc.includes("11") || st.skip.some(u => /ccStatusD11/.test(u))), JSON.stringify([st.cc, st.cms, st.skip]));
+    check("192 southbound: District 8's signs (40 miles ahead); chain controls from District 8 only (75 miles ahead stays in District 8)", st.cms.join() === "08" && st.cc.join() === "08", JSON.stringify([st.cc, st.cms, st.skip]));
     check("two-page closure sign shown", /SR-138 TO CLOSE AT/.test(txt($(doc, ".lv-cms-face"))) && /TUNE TO 1610 AM/.test(txt($(doc, ".lv-cms-face"))), txt($(doc, ".lv-cms-face")));
     check("sign has two pages", $(doc, ".lv-cms-face") && $(doc, ".lv-cms-face").dataset.pages === "2");
     check("its caption: 1.1 miles south of Yermo Rd, Barstow", /^1\.1 miles south of Yermo Rd, Barstow · \d+(\.\d)? mi$/.test(txt($(doc, ".lv-cms-cap"))), txt($(doc, ".lv-cms-cap")));
@@ -915,10 +915,11 @@ const SCENARIOS = {
     }
     log("chain announcements:", cc().map(s => s.text.replace(/ Chains are required.*$/, "")));
     log("towns the strip showed on the way:", [...towns]);
-    check("100 to 146 northbound over Cajon Pass: two announcements, not one per checkpoint", cc().length === 2, String(cc().length));
+    // 1.0.0: chain controls are announced from 75 miles away, not 150: the Baker grade, 120 miles on, waits until it is nearer
+    check("100 to 146 northbound over Cajon Pass: one announcement, not one per checkpoint", cc().length === 1, String(cc().length));
     check("first: R 1 at Devore (San Bernardino in Caltrans' words), then R 2 at Cajon Junction", cc()[0] && /^Chain controls ahead\. R 1 near San Bernardino.*Then R 2 near Cajon Junction/.test(cc()[0].text), cc()[0] && cc()[0].text);
-    check("second: the separate area from Halloran Springs to Mountain Pass, 120 miles on", cc()[1] && /R 2 near Baker, in about 1[12]\d miles/.test(cc()[1].text), cc()[1] && cc()[1].text);
-    check("the strip still names each place on the way", ["San Bernardino", "Cajon Junction", "Oak Hills", "Baker"].every(t => towns.has(t)), [...towns].join());
+    check("the separate area from Halloran Springs to Mountain Pass, 120 miles on, is not announced yet", cc().every(x => !/Baker/.test(x.text)), cc().map(x => x.text).join(" | "));
+    check("the strip still names each place on the way", ["San Bernardino", "Cajon Junction", "Oak Hills"].every(t => towns.has(t)), [...towns].join());
   },
   /* A full closure at one of the road's two mountain stretches (live.js PASSES: Cajon Pass, and the Baker Grade and
      Mountain Pass) shows from 150 miles away (other traffic from 60), as a red row first. Neither has a web page. */
@@ -963,7 +964,7 @@ const SCENARIOS = {
     log("chain announcements:", cc().map(s => s.text.replace(/ Chains are required.*$/, "")));
     check("the chains come from vegas.dominares.org/api/chains", net.chainsCalls >= 1, String(net.chainsCalls));
     check("no Caltrans cc or cms feed fetched by the phone", !net.calls.some(c => /\/(cc|cms)\/(cc|cms)Status/.test(c.url)), net.calls.filter(c => /cwwp2/.test(c.url)).map(c => c.url).join(" "));
-    check("100 to 146 northbound: two announcements, the same as from the feeds", cc().length === 2 && /^Chain controls ahead\. R 1 near San Bernardino.*Then R 2 near Cajon Junction/.test(cc()[0].text) && /R 2 near Baker/.test(cc()[1].text), cc().map(s => s.text.slice(0, 80)).join(" | "));
+    check("100 to 146 northbound: one announcement, the same as from the feeds", cc().length === 1 && /^Chain controls ahead\. R 1 near San Bernardino.*Then R 2 near Cajon Junction/.test(cc()[0].text), cc().map(s => s.text.slice(0, 80)).join(" | "));
     check("the sign ahead is there too", !!api.live.snapshot().sign || net.signs.length > 0);
   },
   /* NWS gives each update a new id. The same warning is spoken once; an upgrade (a different event) is spoken. */

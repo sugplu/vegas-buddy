@@ -28,7 +28,7 @@ import * as i18n from "./i18n.js";
 const WX_AHEAD = [25, 90];            // forecast points, corridor miles ahead
 const ALERT_AHEAD = [10, 50, 120];    // alert query points
 const WX_SNAP = 5;                    // weather points are counted from the nearest mark this many miles apart
-const CC_RANGE = 150;                 // chain controls this far ahead
+const CC_RANGE = 75;                  // chain controls this far ahead (150 on I-5; on this road that reached from Cajon Summit to Baker)
 const CMS_RANGE = 40;                 // the next freeway sign within this
 const CMS_SAY = 3;                    // read the sign aloud within this
 const CAM_N = 3, CAM_RANGE = 60;      // cameras in the strip

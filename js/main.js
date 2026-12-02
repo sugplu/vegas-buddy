@@ -247,6 +247,15 @@ function pastEnd() {
   if (S.lat == null || S.m == null || !R.length) return null;
   if (S.lat > R[R.length - 1][1] && S.m > MAX_M - 3) return ENDS.N;
   if (S.lat < R[0][1] && S.m < R[0][0] + 3) return ENDS.S;
+  // Leaving an end sideways (I-515 southeast from the north end never gets north of it): the last mile on the road
+  // was at the end, and the closest point of the line to where the car is now is the end point itself.
+  if (S.lon != null && (S.m > MAX_M - 3 || S.m < R[0][0] + 3)) {
+    const hit = geo.locate(S.lat, S.lon, S.m);
+    if (hit && hit.m != null && hit.dist > 0.3) {
+      if (S.m > MAX_M - 3 && hit.m >= MAX_M - 0.05) return ENDS.N;
+      if (S.m < R[0][0] + 3 && hit.m <= R[0][0] + 0.05) return ENDS.S;
+    }
+  }
   return null;
 }
 /** The end of the road we are past right now, or null (only while GPS has us off the road). */
@@ -334,7 +343,11 @@ function onFix(pos) {
   // still in Mexico, though within the on-road radius of the road's first point.
   const R = data.ROUTE, LAT_200M = 0.0018;
   const pastLine = R.length > 1 && (c.latitude < R[0][1] - LAT_200M || c.latitude > R[R.length - 1][1] + LAT_200M);
-  const far = hit.m == null || pastLine || hit.dist > Math.max(1.2, (c.accuracy || 0) / 1609 * 1.5);
+  // Within 2 miles of an end of the road another freeway leaves it (US-95 and I-515 at the north end, I-8 at the south
+  // end): there a fix a third of a mile off the line is already off the road. With the usual 1.2 miles the car on US-95
+  // west was snapped back onto I-15 for a mile and a half, read as turned around, and heard landmarks behind it.
+  const nearEnd = hit.m != null && R.length > 1 && (hit.m > MAX_M - 2 || hit.m < R[0][0] + 2);
+  const far = hit.m == null || pastLine || hit.dist > Math.max(nearEnd ? 0.3 : 1.2, (c.accuracy || 0) / 1609 * 1.5);
   // A turn-off place (a mission a few miles off I-15) is stamped when GPS really gets there, on I-15 or off it.
   stampNear(c.latitude, c.longitude, c.accuracy);
   // Every fix goes to the modules, also off I-15 (js/missions.js: the visit card at a mission far from the road).

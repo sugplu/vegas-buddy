@@ -211,12 +211,13 @@ async function run() {
       return s;
     };
     const baker = foot(236, 256), cB = climbAt(baker - 1, "N"), topB = cB && Number(cB.o.id.split(":")[1]);
-    ok(!!cB && topB > baker + 6 && topB <= baker + 14 && /^The road climbs about [\d,]+ feet over the next \d+ miles, to roughly [\d,]+ feet\.$/.test(cB.text),
+    // (1.0.0: the warning names the real top of the grade, up to 25 miles on, not the edge of a 12-mile look-ahead)
+    ok(!!cB && topB > baker + 6 && topB <= baker + 26 && E[topB] >= Math.max(...E.slice(baker, baker + 26)) - 1 && /^The road climbs about [\d,]+ feet over the next \d+ miles, to roughly [\d,]+ feet\.$/.test(cB.text),
       `the climb warning is asked for at the foot of the Baker grade (mile ${baker}, ${E[baker]} ft): "${cB && cB.text}"`);
     const ivan = foot(284, Math.floor(CA_END)), cS = climbAt(ivan, "S"), topS = cS && Number(cS.o.id.split(":")[1]);
     ok(!!cS && topS < ivan - 6 && topS >= ivan - 14 && E[topS] > 4000, `southbound out of the Ivanpah Valley (mile ${ivan}), the climb to Mountain Pass: "${cS && cS.text}"`);
     const devore = foot(116, 124), s = climbAt(devore - 1, "N");
-    ok(!!s && Number(s.o.id.split(":")[1]) > devore + 6, `the climb warning is asked for ahead of Cajon Pass (from mile ${devore - 1}): "${s && s.text}"`);
+    ok(!!s && Number(s.o.id.split(":")[1]) > devore + 6 && E[Number(s.o.id.split(":")[1])] > 3900, `the climb warning ahead of Cajon Pass names the summit itself, not a point half way up (from mile ${devore - 1}): "${s && s.text}"`);
     api.stopAll(false); api.setMode("demo");
     api.setPosition(devore + 0.5, { dir: "N", speed: 65, jumped: true });
     ok(!!s && typeof s.o.check === "function" && typeof s.o.fresh === "function", "[summit-stale] the climb warning has a check and fresh text, so it can't play after the climb has been passed");

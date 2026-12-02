@@ -741,8 +741,7 @@
      },
      "why": "only the goodbye may be said after leaving the road at its end"
     }
-   ],
-   "known_bug": "2026-12-01: leaving the north end on US-95 west, the first mile and a half is inside the on-road radius; the closest point on I-15 moves back south, the direction flips to S and landmarks behind the car are announced (\"In about a mile, off to your right: Red Rock Canyon\") before the goodbye."
+   ]
   },
   {
    "name": "f-north-end-onto-i515-southeast",
@@ -811,8 +810,7 @@
      },
      "why": "left the road at its last point"
     }
-   ],
-   "known_bug": "2026-12-01: main.js pastEnd() decides 'past the end' by latitude alone (I-5's ends are east-west borders). I-515 leaves the north end heading southeast, so the app shows OFF I-15 FOR NOW (paused until you are back) and never says the goodbye. The same holds for any exit that leaves an end sideways or backwards."
+   ]
   },
   {
    "name": "f-north-las-vegas-start-heading-south",

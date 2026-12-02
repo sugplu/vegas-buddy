@@ -178,8 +178,18 @@ function onPos(e) {
   // a big climb ahead. 3.0.7 (road test): queued behind a long story, this line played 4 to 6 miles late, with most of the
   // climb already behind the car. Now it is worded again from where the car is when it starts (fresh), and dropped once
   // the top is less than 2 miles ahead or less than 300 feet of climb is left (check; voice.prune runs it on every fix).
-  const sum = summitAhead(m, dir, 12);
-  if (sum && sum.ft > 2500 && (!lastSummit || Math.abs(lastSummit - sum.m) > 15) && !jumped) {
+  // The top must be a real top. When the highest mile in the 12-mile window is its far edge and the road keeps climbing
+  // past it, the pass is farther on (northbound at mile 113 the edge was mile 125, half way up to Cajon Summit: that
+  // line came early and then silenced the pass itself). Follow the climb to its real top: within 25 miles it is the
+  // one announced; farther away, wait.
+  let sum = summitAhead(m, dir, 12), stillClimbing = false;
+  if (sum) {
+    const step = dir === "N" ? 1 : -1;
+    let top = sum.m;
+    while (Math.abs(top + step - m) <= 30 && top + step >= MIN_M && top + step <= MAX_M && elevAt(top + step) > elevAt(top)) top += step;
+    if (top !== sum.m) { if (Math.abs(top - m) <= 25) sum = { m: top, ft: elevAt(top) }; else stillClimbing = true; }
+  }
+  if (sum && !stillClimbing && sum.ft > 2500 && (!lastSummit || Math.abs(lastSummit - sum.m) > 15) && !jumped) {
     lastSummit = sum.m;
     const top = sum.m, ft = sum.ft;
     const climbLine = at => {

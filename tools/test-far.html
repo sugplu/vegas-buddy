@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8">
+<script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
+<title>far places</title>
+<body><pre id="out">running</pre>
+<iframe id="f" src="../index.html?silent=1" style="display:none"></iframe>
+<script>
+// A place miles from the road is never "on your right": the narrator says how far off it is (js/narrator.js whereWords).
+document.getElementById("f").onload = async () => {
+  const win = document.getElementById("f").contentWindow;
+  for (let i = 0; i < 300 && !(win.VBUDDY && win.VBUDDY.api && win.VBUDDY.api.narrator); i++) await new Promise(r => setTimeout(r, 100));
+  const api = win.VBUDDY.api, N = api.narrator, P = api.data.PLACES;
+  const lines = []; let fails = 0;
+  const check = (ok, msg) => { if (!ok) fails++; lines.push(`${ok ? "PASS" : "FAIL"} ${msg}`); };
+  const far = P.filter(p => p.side && !p.detour && typeof p.off === "number" && p.off >= 3);
+  const near = P.filter(p => p.side && !p.detour && typeof p.off === "number" && p.off < 3);
+  check(far.length >= 5 && near.length >= 5, `the data has far places (${far.length}) and near ones (${near.length})`);
+  for (const dir of ["N", "S"]) {
+    const bad = far.filter(p => { const w = N.whereWords(p, dir); return !new RegExp(`^about ${Math.round(p.off)} miles off to your (left|right)$`).test(w); });
+    check(!bad.length, `${dir}: every place 3 or more miles away says "about N miles off to your left/right" (${bad.slice(0, 3).map(p => p.name + ": " + N.whereWords(p, dir)).join("; ") || "all " + far.length})`);
+    const bad2 = near.filter(p => /miles off/.test(N.whereWords(p, dir)) || !/^(on|off to) your (left|right)$/.test(N.whereWords(p, dir)));
+    check(!bad2.length, `${dir}: a place under 3 miles away keeps "on your ..." or "off to your ..." (${bad2.slice(0, 3).map(p => p.name + ": " + N.whereWords(p, dir)).join("; ") || "all " + near.length})`);
+  }
+  const p = far.slice().sort((a, b) => b.off - a.off)[0];
+  const said = N.announceText(p, 2);
+  check(/miles off to your (left|right)/.test(said) && !/\bon your (left|right)/.test(said), `the spoken heads-up for the farthest one (${p.name}, ${p.off} mi): "${String(said).slice(0, 90)}"`);
+  check(N.whereWords(p, "N") !== N.whereWords(p, "S"), "the side flips with the direction of travel");
+  document.getElementById("out").textContent = (fails ? `FAILED ${fails}` : "ALL PASS") + "\n" + lines.join("\n");
+  document.title = fails ? `FAILED ${fails}` : "ALL PASS";
+};
+</script>
