@@ -607,7 +607,9 @@ function setPill(s, text) { const p = $("statusPill"); p.dataset.s = s; p.textCo
 let tab = "drive";
 
 // A sample uses the same story, recordings and captions as the road guide, without starting a trip.
-const previewPlace = placeById("ca678-sundial-bridge");
+// The engine could offer one landmark's story on the first screen ("Hear the story"). Vegas Buddy has none picked
+// yet: name a place id from data/road.js here to turn it on (its name becomes the title).
+const previewPlace = placeById("");
 const previewButton = $("previewStory");
 const previewId = "welcome-story";
 if (previewPlace) {
@@ -1175,11 +1177,11 @@ $("resetYes").onclick = () => {
 $("dataVersion").textContent = t("main.data_version_version", { version: data.D.version });
 // Settings > About: the app's own version (3.0.1), and in the iPhone app a Rate row that opens the App Store's review
 // page when tapped (Apple's way for a button; the automatic ask is review.js, through Apple's own prompt).
-export const APP_VERSION = "3.1.7";
+export const APP_VERSION = "1.0.0";
 $("appVersion").textContent = t("main.vegas_buddy_app_version_x1", { APP_VERSION, x1: native.NATIVE ? t("main.for_iphone") : "" });
-if (native.NATIVE) {
+if (native.NATIVE && native.STORE_ID) {
   const a = el("a", "secondary rate-open", t("main.rate_vegas_buddy"));
-  a.href = "https://apps.apple.com/app/id6834991531?action=write-review"; a.target = "_blank"; a.rel = "noopener";
+  a.href = "https://apps.apple.com/app/id" + native.STORE_ID + "?action=write-review"; a.target = "_blank"; a.rel = "noopener";
   $("rateRow").append(a, el("small", "hint", t("main.a_rating_in_the_app_store_helps_other")));
   $("rateRow").hidden = false;
 }
@@ -1198,7 +1200,7 @@ if (native.NATIVE) {
 // one plain link to the app's App Store page. The badge is Apple's artwork, unmodified (icons/app-store-badge.svg,
 // cached with the app), never under 40 px tall, with a quarter of its height clear around it (app.css). Never inside
 // the iPhone app itself.
-const APP_STORE = "https://apps.apple.com/us/app/i-5-buddy/id6834991531";
+const APP_STORE = native.STORE_URL;   // "" until Vegas Buddy has an App Store listing: no badge anywhere
 const APPLE_TM = t("main.apple_the_apple_logo_and_iphone_are");
 const APP_MODES = ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"];
 let installedHere = false; // the browser said "appinstalled" in this tab, or the person accepted its install dialog
@@ -1240,7 +1242,7 @@ function updateInstall() {
   const offer = installed ? null : window.__vbInstall || null;
   const busy = asking && !installed;
   const iphone = onIOS(), ios = !installed && iphone, inApp = ios && inAppBrowser();
-  updateAppRow(iphone);
+  updateAppRow(iphone && !!APP_STORE);
   const was = document.activeElement; // an Install app button with the focus, which may go away below
   const hadFocus = was && (was.id === "installApp" || !!was.closest?.(".welcome-install")) ? was : null;
   const btn = $("installApp");
@@ -1253,7 +1255,7 @@ function updateInstall() {
   const slot = document.querySelector("#nextCard .welcome-install");
   if (slot) {
     // an iPhone or iPad (even with the page on the Home Screen) gets the iPhone app; it never has an install offer
-    const want = offer || busy ? "offer" : iphone ? "store" : "";
+    const want = offer || busy ? "offer" : iphone && APP_STORE ? "store" : "";
     if (slot.dataset.show !== want) {
       slot.dataset.show = want; slot.innerHTML = "";
       if (want === "offer") {
@@ -1376,6 +1378,7 @@ if (native.NATIVE) { // the iPhone app carries every file, photos and the voice 
 // A new id shows the card once more to everyone who saw the 3.0 one ("3.0.0-voice-gps"). The Ask Buddy line and title
 // need voice commands (speech recognition, and not turned off in the iPhone app: the same test as listen.js init).
 const NEW_ID = "3.0.7-ask-buddy";
+const FIRST_RELEASE = true;
 export const WHATS_NEW = {
   title: t("main.new_in_vegas_buddy_3_0_7_ask_about_the"),
   titleNoMic: t("main.new_in_vegas_buddy_3_0_7_calmer"),
@@ -1391,6 +1394,10 @@ function whatsNew() {
   const box = $("whatsNew");
   if (!box) return;
   const seen = store.get("whatsNew", null);
+  // Vegas Buddy 1.0.0 is the first release: there is nothing "new" to tell anyone. The card (the engine's, with I-5
+  // Buddy's 3.0.7 lines in WHATS_NEW) stays for the first update that has news: set FIRST_RELEASE to false then and
+  // write the lines.
+  if (FIRST_RELEASE) { if (seen !== NEW_ID) store.set("whatsNew", NEW_ID); box.hidden = true; return; }
   if (!RETURNING) { if (seen !== NEW_ID) store.set("whatsNew", NEW_ID); box.hidden = true; return; } // a first visit: never
   if (seen === NEW_ID) { box.hidden = true; return; }
   const done = () => { store.set("whatsNew", NEW_ID); box.hidden = true; box.textContent = ""; };

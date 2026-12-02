@@ -1,3 +1,2 @@
 User-agent: *
 Allow: /
-Sitemap: https://vegas.dominares.org/sitemap.xml

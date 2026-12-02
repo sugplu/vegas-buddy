@@ -171,8 +171,12 @@ const VOICE_CACHE = "vgb-voice-" + VOICE_ID;   // sw.js keeps this cache across 
 export const NATURAL_URI = "buddy:" + VOICE_ID;
 const NATURAL = { name: t("voice.vegas_buddy_voice"), voiceURI: NATURAL_URI, lang: IS_ES ? "es-US" : "en-US", localService: true, default: true, natural: true };
 let VBASE = null;
-try { if (VOICE_ID) VBASE = new URL("../voice/" + VOICE_ID + "/", import.meta.url); } catch {}
 const CLIPTEST = () => { try { return window.top.__BUDDY_CLIPTEST__ || null; } catch { return null; } };
+// Vegas Buddy 1.0 has no recorded clips (no voice/ folder): every line is read by the device's own voice. Set RECORDED
+// to true once tools/voice/make.py has recorded voice/<id>/ (see README); until then nothing is fetched from voice/.
+// (The clip tests bring their own clips through __BUDDY_CLIPTEST__, so the player stays tested.)
+const RECORDED = false;
+try { if (VOICE_ID && (RECORDED || CLIPTEST())) VBASE = new URL("../voice/" + VOICE_ID + "/", import.meta.url); } catch {}
 let manifest = null, manifestP = null, manifestTried = 0;
 const raw = new Map();   // clip key -> Promise<ArrayBuffer> (compressed; most recent last)
 const RAW_MAX = 400;

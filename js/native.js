@@ -23,7 +23,7 @@
 //   locationOffText(err)  what to say when location is off for the app (the browser wording talks about site settings)
 //   micOffText(code)      the same for the microphone and speech recognition (listen.js)
 //   storeUpdate()         the iPhone app only, at most once a day: asks Apple's public App Store lookup
-//                         (itunes.apple.com/lookup?id=6834991531) for the app's current version, 10 s timeout, quiet on
+//                         (itunes.apple.com/lookup?id=<STORE_ID>; never while STORE_ID is empty) for the app's current version, 10 s timeout, quiet on
 //                         failure. Resolves {version, url} when the App Store has a newer version than this app (and the
 //                         person has not tapped Not now for that version), else null. storeUpdateLater(v): Not now.
 // Nothing here sends anything about the person: the App Store lookup asks only for the app's own public listing.
@@ -497,8 +497,10 @@ export function statusBar(theme) {
 }
 
 /* ---------- a newer version in the App Store? ---------- */
-const STORE_ID = "6834991531";
-const STORE_URL = "https://apps.apple.com/us/app/i-5-buddy/id" + STORE_ID;
+// Vegas Buddy has no App Store listing yet: STORE_ID is empty, so the app never asks Apple's lookup, shows no
+// "update is ready" row, no "Get the iPhone app" badge and no Rate row. Put the listing's id here when there is one.
+export const STORE_ID = "";
+export const STORE_URL = STORE_ID ? "https://apps.apple.com/us/app/vegas-buddy/id" + STORE_ID : "";
 const LOOKUP = "https://itunes.apple.com/lookup?id=" + STORE_ID;
 const DAY = 24 * 3600e3;
 const ls = {
@@ -539,7 +541,7 @@ async function lookup() {
   return Promise.race([ask, timeout]);
 }
 export async function storeUpdate(force = false) {
-  if (!NATIVE) return null;
+  if (!NATIVE || !STORE_ID) return null;
   try {
     const mine = await ownVersion();
     let c = ls.get("storeCheck");

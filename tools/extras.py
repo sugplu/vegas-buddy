@@ -139,7 +139,8 @@ def services():
                 if pr["dist"] > 0.3:
                     continue
                 rest.append({"m": round(pr["val"], 2), "name": t.get("name") or ("Rest area" if kind == "rest_area" else "Services"),
-                             "side": pr["side"], "kind": kind,
+                             # an area mapped as one shape across both carriageways sits on the line: it serves both ways
+                             "side": pr["side"] if pr["dist"] > 0.05 else 0, "kind": kind,
                              "toilets": t.get("toilets") != "no", "lat": round(lat, 5), "lon": round(lon, 5)})
                 continue
             # nearest exit within 1.3 mi

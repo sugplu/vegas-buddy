@@ -12,10 +12,10 @@
                  demo-live (the app's real demo drive and voice) |
                  card | card-gps | card-all (the PNG at full size: use --window-size=1080,1350) |
                  auto (130+ assertions; results in the console and beside the app; use --window-size=1100,960 and a 120000 budget).
-                 auto runs on the road in the data (California only since 2026-11-11: Mexico to the Oregon line), including
-                 driving off the end of it, then boots the app on progress saved by the version that covered Oregon and
-                 Washington, and runs a second copy of js/trip.js on a whole-road dataset (CA, OR, WA) for the badges
-                 that need more than one state
+                 auto runs on the road in the data (I-15, San Diego to Las Vegas, California and Nevada: miles about
+                 5.6 to 338.2), including driving off the end of it, then boots the app on progress saved for a longer
+                 road (miles past the end, places and badges this road does not have), and runs a second copy of
+                 js/trip.js on a made-up three-state road for the badges that need more states or more miles
   &theme=dark|light   &y=<scroll px inside the app>   &w=<iframe width, default 430>   &h=<iframe height, default 932>
   Screenshot: Chrome --headless=new --window-size=460,960 --virtual-time-budget=8000 --screenshot=... "<this page>?s=passport"
   The page clears the app's "vgb:" storage first, runs a fake clock (api.trip.setClock) and stubs speech, except in demo-live.
@@ -136,7 +136,7 @@ function gpsTrip(from, to, opts) { api.setMode("gps"); drive(from, to, opts); }
 function endTrip() { api.stopAll(); }
 /** A fake GPS (main.js reads window.__VB_FAKE_GEO__), so fixes go through the app's own pipeline: jump detection,
     direction votes, off-route and end-of-road handling, then the "pos" event. Returns fix(m): one GPS fix at corridor
-    mile m, stamped with the fake clock; fix.at(lat, lon) is a fix anywhere (off the road, past the Oregon line). */
+    mile m, stamped with the fake clock; fix.at(lat, lon) is a fix anywhere (off the road, past its end). */
 function fakeGps() {
   let cb = null;
   W.__VB_FAKE_GEO__ = { watchPosition(okFn) { cb = okFn; return 7; }, clearWatch() { cb = null; } };
@@ -191,11 +191,11 @@ function tappable(el) {
 
 async function seedPassport() {
   T = new Date(2026, 10, 3, 6, 5).getTime();       // early morning: Early bird
-  gpsTrip(128, 312); endTrip();                      // over the Grapevine: Century
+  gpsTrip(60, 200); endTrip();                       // over Cajon Pass: Century
   T = new Date(2026, 10, 5, 21, 50).getTime();     // late: Night owl
-  gpsTrip(312, 560); endTrip();
+  gpsTrip(200, 320); endTrip();                      // over Mountain Pass and the state line
   T = new Date(2026, 10, 8, 14, 0).getTime();
-  api.setMode("demo"); drive(560, 640); endTrip();  // a demo drive
+  api.setMode("demo"); drive(250, 330); endTrip();  // a demo drive
   api.store.set("trivia", { right: 4 });
   T = new Date(2026, 10, 9, 16, 30).getTime();
 }
@@ -208,12 +208,12 @@ async function show(tab) {
 
 const scenarios = {
   async "drive-none"() { await show("drive"); },
-  async "drive-nopos"() { api.trip.setDest("Redding"); await show("drive"); },
+  async "drive-nopos"() { api.trip.setDest("Baker"); await show("drive"); },
   async "drive-dest"() {
-    api.setPosition(135, { dir: "N", jumped: true });
+    api.setPosition(60, { dir: "N", jumped: true });
     api.setMode("gps");
-    api.trip.setDest("Redding");
-    drive(135, 262);
+    api.trip.setDest("Baker");
+    drive(60, 150);
     await show("drive");
   },
   async "drive-behind"() {
@@ -224,9 +224,9 @@ const scenarios = {
   },
   async "drive-party"() {
     T = new Date(2026, 10, 9, 9, 0).getTime();
-    api.trip.setDest("Sacramento");
+    api.trip.setDest("Victorville");
     api.setMode("gps");
-    drive(410, 519.3);
+    drive(60, 150.3);
     await show("drive");
     await sleep(400);
   },
@@ -236,19 +236,19 @@ const scenarios = {
     await show("drive");
   },
   async sheet() {
-    api.setPosition(300, { dir: "N", jumped: true });
-    api.trip.setDest("Sacramento");
+    api.setPosition(100, { dir: "N", jumped: true });
+    api.trip.setDest("Victorville");
     await show("drive");
     api.trip.openDest();
     await nextFrame();
   },
   async passport() { await seedPassport(); await show("passport"); },
   async "passport-empty"() { await show("passport"); },
-  // the app's own demo drive with the real voice module: 40x from mile 512 to Sacramento (519)
+  // the app's own demo drive with the real voice module: 40x from mile 143 to Victorville (150)
   async "demo-live"() {
     api.trip.setClock(() => Date.now());
-    api.setPosition(512, { dir: "N", jumped: true });
-    api.trip.setDest("Sacramento");
+    api.setPosition(143, { dir: "N", jumped: true });
+    api.trip.setDest("Victorville");
     api.startDemo();
     doc.querySelector('#demoBar [data-x="40"]').click();
     for (let i = 0; i < 80 && !doc.querySelector("#destStrip .trip-party"); i++) await sleep(250);
@@ -260,7 +260,7 @@ const scenarios = {
     await seedPassport();
     await show("passport");
     const asked = instantScroll();
-    doc.querySelector('#view-passport [data-k="region:sv"]').click();   // Sacramento Valley: some stamped, some not
+    doc.querySelector('#view-passport [data-k="region:lv"]').click();   // Primm to Las Vegas: some stamped, some not
     await settleScroll();
     asked.restore();
     const chip = doc.querySelector("#view-passport .pp-chip");
@@ -293,8 +293,8 @@ const scenarios = {
   async "card-gps"() {
     await seedPassport();
     T = new Date(2026, 10, 9, 15, 0).getTime();
-    api.trip.setDest("Redding");
-    gpsTrip(640, 700);                                 // up the Sacramento Valley, arriving in Redding
+    api.trip.setDest("Barstow");
+    gpsTrip(125, 185);                                 // over Cajon Pass and across the High Desert, arriving in Barstow
     endTrip();
     await showCard("trip");
   },
@@ -362,8 +362,11 @@ async function auto() {
   await nextFrame();
   ok(/Where to\?/.test(strip()), "Drive strip offers Where to? with no destination");
 
-  // the road in the data: California only since 2026-11-11, Mexico to the Oregon line (data.ENDS, data.STATES)
-  const ENDS = api.data.ENDS, MAXM = api.data.MAX_M, STS = api.data.STATES, oneState = STS.length === 1;
+  // the road in the data: I-15 from San Diego to Las Vegas, California and Nevada (data.ENDS, data.STATES); it starts at
+  // data.MIN_M (about 5.6), not at mile 0, so "of N miles" and "halfway" count from there
+  const ENDS = api.data.ENDS, MAXM = api.data.MAX_M, MINM = api.data.MIN_M, LEN = api.data.LEN_M, STS = api.data.STATES, oneState = STS.length === 1;
+  const ROAD_MI = Math.round(LEN), lastSt = STS[STS.length - 1].id;
+  ok(STS.map(s => s.id).join() === "CA,NV" && MINM > 5 && MINM < 7 && MAXM > 337 && MAXM < 340 && Math.abs(LEN - (MAXM - MINM)) < 0.01, `the road: ${STS.map(s => s.id).join(" + ")}, mile ${MINM.toFixed(1)} to ${MAXM.toFixed(1)}, ${LEN.toFixed(1)} miles long`);
   const endToEnd = `${ENDS.S.short} to ${ENDS.N.short}`, roadName = oneState ? `I-15 in ${STS[0].name}` : "I-15";
   api.ui.go("passport"); await nextFrame();
   const since0 = (doc.querySelector("#view-passport .pp-since") || {}).textContent || "";
@@ -371,66 +374,89 @@ async function auto() {
   const rib = [...doc.querySelectorAll("#view-passport .pp-rib-lbl span")].map(s => s.textContent);
   ok(rib.join() === (oneState ? [ENDS.S.short, STS[0].name, ENDS.N.short].map(x => x.toUpperCase()) : STS.map(s => s.id)).join(), `the road ribbon is labelled ${rib.join(" · ")}`);
   const blist = api.trip.badgeList(), hintOf = id => (blist.find(b => b.id === id) || {}).hint, bids = blist.map(b => b.id);
-  ok(!oneState || !bids.some(id => ["three-states", "state-line", "summit"].includes(id)),
-    `one state: no Three-state run, State line or Siskiyou Summit to chase (road badges: ${blist.filter(b => b.group === "road").map(b => b.id).join(", ")})`);
-  ok(["grapevine", "halfway", "century", "long-haul", "border-to-border", "night-owl", "early-bird"].every(id => bids.includes(id)), "the California road badges are all offered");
-  ok(hintOf("border-to-border") === `Drive 95% of ${roadName}, ${endToEnd}`, `Border to border: "${hintOf("border-to-border")}"`);
-  ok(hintOf("halfway") === `Cross the middle of ${roadName}, mile ${Math.round(MAXM / 2)}`, `Halfway there: "${hintOf("halfway")}"`);
+  ok(!bids.some(id => ["three-states", "long-haul", "grapevine"].includes(id)),
+    `two states and ${ROAD_MI} miles: no Three-state run, no 500-mile Long haul and no I-5 badge to chase (road badges: ${blist.filter(b => b.group === "road").map(b => b.id).join(", ")})`);
+  ok(["cajon-pass", "summit", "state-line", "halfway", "century", "border-to-border", "night-owl", "early-bird"].every(id => bids.includes(id)), "the I-15 road badges are all offered");
+  ok(roadName === "I-15" && hintOf("border-to-border") === `Drive 95% of I-15, ${endToEnd} or back` && (blist.find(b => b.id === "border-to-border") || {}).name === "The whole road", `The whole road: "${hintOf("border-to-border")}"`);
+  ok(hintOf("halfway") === `Cross the middle of I-15, mile ${Math.round(MINM + LEN / 2)}`, `Halfway there, from the road's first mile: "${hintOf("halfway")}"`);
+  const cj = /^Drive Cajon Pass in one trip, mile (\d+) to mile (\d+), up or down$/.exec(hintOf("cajon-pass") || "") || [];
+  ok(+cj[1] >= 120 && +cj[1] <= 126 && +cj[2] >= 134 && +cj[2] <= 140, `Over Cajon Pass, from Devore to the summit, found in the data: "${hintOf("cajon-pass")}"`);
+  const mp = /^Cross Mountain Pass, (\d),(\d\d\d) ft, near mile (\d+)$/.exec(hintOf("summit") || "") || [];
+  const elev = api.data.ELEV, topFt = Math.max(...elev.filter(x => typeof x === "number"));
+  ok(+mp[3] >= 278 && +mp[3] <= 283 && +(mp[1] + mp[2]) === topFt && elev[+mp[3]] === topFt, `Highest point of the road is the highest mile in the elevation data: "${hintOf("summit")}"`);
+  ok(hintOf("state-line") === `Drive across the ${STS[0].name} and ${STS[1].name} state line` && (blist.find(b => b.id === "state-line") || {}).name === "Crossed the state line", `Crossed the state line: "${hintOf("state-line")}"`);
+  const rb = blist.filter(b => b.group === "region").map(b => b.name);
+  ok(rb.length === api.data.REGIONS.length && api.data.REGIONS.map(r => r.id).join() === "sd,ie,hd,mj,lv", `a badge for each of the five I-15 regions (${rb.join(" · ")})`);
   const bnote = [...doc.querySelectorAll("#view-passport .pp-head")].find(x => /^Badges/.test(x.textContent));
   ok(!!bnote && bnote.querySelector(".pp-head-note").textContent === `0 of ${blist.length}`, `the Passport counts only the badges this road offers (${bnote && bnote.querySelector(".pp-head-note").textContent})`);
   api.ui.go("drive"); await nextFrame();
 
-  ok(api.trip.setDest("Yreka") === true, "setDest by name");
-  ok(api.S.dest && api.S.dest.name === "Yreka" && api.S.dest.m === 776, "S.dest = {name, m}");
-  ok(api.store.get("dest", null)?.name === "Yreka", "destination saved in store 'dest'");
+  const barstow = api.data.DESTS.find(d => d.name === "Barstow");
+  ok(api.trip.setDest("Barstow") === true, "setDest by name");
+  ok(api.S.dest && api.S.dest.name === "Barstow" && barstow && api.S.dest.m === barstow.m, "S.dest = {name, m}");
+  ok(api.store.get("dest", null)?.name === "Barstow", "destination saved in store 'dest'");
   await nextFrame();
-  ok(/Yreka/.test(strip()) && /Start GPS/.test(strip()), `strip without a position asks to start GPS [${strip()}] S.m=${api.S.m}`);
+  ok(/Barstow/.test(strip()) && /Start GPS/.test(strip()), `strip without a position asks to start GPS [${strip()}] S.m=${api.S.m}`);
 
-  // demo trip over the Grapevine: logged and marked demo; a demo is pretend, so it stamps nothing and unlocks no badge
+  // demo trip over Cajon Pass: logged and marked demo; a demo is pretend, so it stamps nothing and unlocks no badge
   // (3.0.1, first-run audit: a 95 s demo used to hand out 13 stamps and the First stamp badge)
   T = new Date(2026, 10, 1, 12, 0).getTime();
-  api.setMode("demo"); drive(200, 216);
+  api.setMode("demo"); drive(121, 139);
   let c = api.trip.current();
-  ok(c && c.mode === "demo" && Math.abs(c.miles - 16) < 0.3, `demo trip miles ${c && c.miles.toFixed(2)} (want about 16)`);
+  ok(c && c.mode === "demo" && Math.abs(c.miles - 18) < 0.3, `demo trip miles ${c && c.miles.toFixed(2)} (want about 18)`);
   endTrip();
   let trips = api.trip.trips();
   ok(trips.length === 1 && trips[0].demo === true && trips[0].mode === "demo", "demo trip saved, marked demo");
   ok(trips[0].stamps.length === 0, `a demo trip records no stamps (${trips[0].stamps.length})`);
-  ok(!badges().grapevine, "demo drive does not unlock Over the Grapevine");
+  ok(!badges()["cajon-pass"], "demo drive does not unlock Over Cajon Pass");
   ok(!badges().first, "a demo drive unlocks no stamp badge");
 
-  // GPS trip over the Grapevine
+  // GPS trip over Cajon Pass, downhill (the badge counts either way); half of it is not enough
   T = new Date(2026, 10, 1, 15, 0).getTime();
-  gpsTrip(200, 216);
-  ok(!!badges().grapevine, "GPS drive through miles 205-215 unlocks Over the Grapevine");
+  gpsTrip(139, 130);
+  ok(!badges()["cajon-pass"], "half of Cajon Pass does not unlock Over Cajon Pass");
+  drive(130, 121);
+  ok(!!badges()["cajon-pass"], `GPS drive down through miles ${cj[2]} to ${cj[1]} unlocks Over Cajon Pass`);
   ok(!!badges().first, "stamp badges come from a GPS trip");
   ok(emitted.includes("first"), "bus 'badge' emitted on unlock");
-  ok(api.trip.coverage().miles === 16, `16 miles driven cover 16 miles of road, the same as the trip's count (${api.trip.coverage().miles})`);
+  ok(api.trip.coverage().miles === 18 && api.trip.coverage().of === ROAD_MI, `18 miles driven cover 18 miles of road, the same as the trip's count (${api.trip.coverage().miles} of ${api.trip.coverage().of})`);
   ok(api.trip.current().states.join() === "CA", "trip states visited");
   let before = api.trip.current().miles;
-  api.setPosition(400, { jumped: true });
+  api.setPosition(200, { jumped: true });
   ok(api.trip.current().miles === before, "a jumped position adds no miles");
-  T += 1000; api.setPosition(460, { speed: 60 });
+  T += 1000; api.setPosition(260, { speed: 60 });
   ok(api.trip.current().miles === before, "an impossible GPS leap (60 mi in 1 s) adds no miles");
-  for (let i = 0; i < 300; i++) { T += 1000; api.setPosition(460 + (i % 2 ? 0.012 : -0.012), { speed: 0 }); }
+  for (let i = 0; i < 300; i++) { T += 1000; api.setPosition(260 + (i % 2 ? 0.012 : -0.012), { speed: 0 }); }
   ok(api.trip.current().miles - before < 0.06, `parked GPS jitter adds no miles (+${(api.trip.current().miles - before).toFixed(3)})`);
-  api.setPosition(460, { offRoute: true, jumped: true });
-  api.setPosition(470, { offRoute: true });
+  api.setPosition(260, { offRoute: true, jumped: true });
+  api.setPosition(270, { offRoute: true });
   ok(api.trip.current().miles - before < 0.06, "off-route positions add no miles");
   endTrip();
 
-  // halfway and Century (State line, Siskiyou Summit and Three-state run need Oregon: the whole-road copy at the end tests them)
-  const half = MAXM / 2;
+  // halfway (the middle of the road is MIN_M + LEN_M / 2, not MAX_M / 2) and Century
+  const half = MINM + LEN / 2;
+  gpsTrip(MAXM / 2 - 2, MAXM / 2 + 2);
+  ok(!badges().halfway, `crossing MAX_M / 2 (mile ${(MAXM / 2).toFixed(1)}) is not halfway on a road that starts at mile ${MINM.toFixed(1)}`);
+  endTrip();
   gpsTrip(half - 15, half + 5);
-  ok(!!badges().halfway, `crossing MAX_M / 2 (mile ${half.toFixed(1)}) unlocks Halfway there`);
+  ok(!!badges().halfway, `crossing MIN_M + LEN_M / 2 (mile ${half.toFixed(1)}) unlocks Halfway there`);
   drive(half + 5, half + 95);
   ok(!!badges().century, "100 miles in one trip unlocks Century");
-  ok(!badges()["long-haul"], "Long haul still locked");
+  ok(!badges().summit && !badges()["state-line"], "Highest point and Crossed the state line still locked");
   ok(api.trip.current().states.join() === STS[0].id, `trip states ${api.trip.current().states.join()}`);
   endTrip();
 
-  // the end of the road: GPS up to the Oregon line, on past it, and back, through main.js's own pipeline (fake GPS)
-  if (oneState) {
+  // Mountain Pass, the highest point (southbound), then across the state line into Nevada
+  T = new Date(2026, 10, 1, 17, 0).getTime();
+  gpsTrip(+mp[3] + 4, +mp[3] - 4);
+  ok(!!badges().summit && !badges()["state-line"], `GPS drive over mile ${mp[3]} unlocks Highest point of the road`);
+  endTrip();
+  gpsTrip(STS[0].to - 3, STS[0].to + 3);
+  ok(!!badges()["state-line"] && api.trip.current().states.join() === "CA,NV" && emitted.includes("state-line"), `crossing mile ${STS[0].to.toFixed(1)} unlocks Crossed the state line (states ${api.trip.current().states.join()})`);
+  endTrip();
+
+  // the end of the road: GPS up to downtown Las Vegas, on past it, and back, through main.js's own pipeline (fake GPS)
+  {
     api.settings.narr = true;
     said.length = 0;
     T = new Date(2026, 10, 1, 19, 0).getTime();               // (before the arrival trips below: trips()[0] is the newest)
@@ -438,18 +464,18 @@ async function auto() {
     for (let m = MAXM - 10; m <= MAXM - 0.2; m += 0.4) { T += 0.4 / 62 * 3.6e6; gps(m); }
     const atLine = api.trip.current().miles;
     const [elat, elon] = W.VBUDDY.coordAt(MAXM);
-    for (let k = 1; k <= 8; k++) { T += 80e3; gps.at(elat + k * 0.02, elon + k * 0.002); }   // about 1.4 miles a fix, on north into Oregon
+    for (let k = 1; k <= 8; k++) { T += 80e3; gps.at(elat + k * 0.02, elon + k * 0.002); }   // about 1.4 miles a fix, on north past the end of the road
     await nextFrame(); await sleep(300);
     const status = doc.getElementById("statusText").textContent, pill = doc.getElementById("statusPill").textContent;
     ok(api.S.offRoute === true && api.trip.current().miles - atLine < 0.3, `past ${ENDS.N.long}: off the road, no miles counted after it (+${(api.trip.current().miles - atLine).toFixed(2)})`);
     ok(pill === "THE END" && status.includes(ENDS.N.long), `...the status line says where we are: ${pill} · ${status}`);
     const bye = said.filter(s => s.text.includes(ENDS.N.long) && /end of the road/i.test(s.text));
     ok(bye.length === 1, `...and says goodbye once: ${bye.map(s => `"${s.text}"`).join(" / ") || "nothing"}`);
-    ok(api.trip.current().states.join() === STS[0].id && !badges()["state-line"], `...this trip is still in one state (${api.trip.current().states.join()}), and no badge for leaving it`);
+    ok(api.trip.current().states.join() === lastSt, `...this trip is still in one state (${api.trip.current().states.join()})`);
     T += 5 * 60e3; gps(MAXM - 0.5);                            // turned around: back on I-15 at the line, then south
     for (let m = MAXM - 1; m >= MAXM - 6.01; m -= 0.5) { T += 0.5 / 62 * 3.6e6; gps(m); }
     const back = api.trip.current().miles - atLine;
-    ok(!api.S.offRoute && Math.abs(back - 5.5) < 0.6, `back on I-15 heading south: the trip goes on, the detour into Oregon counts nothing (+${back.toFixed(2)} mi, want about 5.5)`);
+    ok(!api.S.offRoute && Math.abs(back - 5.5) < 0.6, `back on I-15 heading south: the trip goes on, the miles past the end count nothing (+${back.toFixed(2)} mi, want about 5.5)`);
     endTrip();
     delete W.__VB_FAKE_GEO__;
     api.settings.narr = false;
@@ -462,54 +488,54 @@ async function auto() {
   const nested = pbs.filter(b => b.closest("button"));
   const decor = doc.querySelectorAll('#view-passport .pp-bprog .pp-bar[aria-hidden="true"]').length;
   ok(!unnamed.length && !nested.length && decor > 0, `progress bars: ${pbs.length} named, ${unnamed.length} unnamed, ${nested.length} inside buttons, ${decor} badge bars hidden as decoration beside their text`);
-  const regionBtn = doc.querySelector('#view-passport [data-k="region:la"]');
-  ok(regionBtn && /^Los Angeles & the Grapevine, \d+ of \d+ stamps$/.test(regionBtn.getAttribute("aria-label") || ""), `region buttons say what they hold [${regionBtn && regionBtn.getAttribute("aria-label")}]`);
+  const regionBtn = doc.querySelector('#view-passport [data-k="region:ie"]');
+  ok(regionBtn && /^Temecula & the Inland Empire, \d+ of \d+ stamps$/.test(regionBtn.getAttribute("aria-label") || ""), `region buttons say what they hold [${regionBtn && regionBtn.getAttribute("aria-label")}]`);
   api.ui.go("drive");
 
   // arrival, spoken once, with a celebration
   api.settings.narr = true;
-  api.trip.setDest("Sacramento");
+  api.trip.setDest("Victorville");   // mile 150
   T = new Date(2026, 10, 2, 9, 0).getTime();
-  gpsTrip(500, 517.4);
+  gpsTrip(131, 148.4);
   ok(!said.some(s => /We made it/.test(s.text)), "no arrival 1.6 mi out");
-  drive(517.4, 523);
+  drive(148.4, 154);
   await nextFrame();
-  const arrivals = said.filter(s => /We made it to Sacramento/.test(s.text));
+  const arrivals = said.filter(s => /We made it to Victorville/.test(s.text));
   ok(arrivals.length === 1, `arrival spoken once (${arrivals.length})`);
   ok(/WE MADE IT TO/i.test(strip()) && doc.querySelector("#destStrip .trip-confetti"), `celebration shows in the strip [${strip()}]`);
-  drive(523, 519); drive(519, 523);
-  ok(said.filter(s => /We made it to Sacramento/.test(s.text)).length === 1, "driving around the destination does not repeat it");
+  drive(154, 150); drive(150, 154);
+  ok(said.filter(s => /We made it to Victorville/.test(s.text)).length === 1, "driving around the destination does not repeat it");
   endTrip();
-  ok(api.trip.trips()[0].dest === "Sacramento", "the trip remembers where it arrived");
+  ok(api.trip.trips()[0].dest === "Victorville", "the trip remembers where it arrived");
   api.settings.narr = false;
 
   // starting a trip at the destination does not announce arrival
   said.length = 0;
-  api.trip.setDest("Stockton");
-  gpsTrip(473.2, 473.6);
+  api.trip.setDest("Temecula");   // mile 58
+  gpsTrip(58.2, 58.6);
   ok(!said.some(s => /We made it/.test(s.text)), "no arrival when the trip starts at the destination");
   endTrip();
 
   // arrival when the stretch between two GPS fixes crosses the destination (the phone was locked for 5 minutes),
-  // end to end through main.js with a fake GPS: fixes up to mile 515.5, then one at 520.67
+  // end to end through main.js with a fake GPS: fixes up to mile 146.5, then one at 151.67
   api.settings.narr = true;
   said.length = 0;
-  api.trip.setDest("Sacramento");
+  api.trip.setDest("Victorville");
   T = new Date(2026, 10, 2, 10, 0).getTime();
   let fix = fakeGps();
-  for (let m = 495; m <= 515.5; m += 0.5) { T += 0.5 / 62 * 3.6e6; fix(m); }
-  T += 5 * 60e3; fix(520.67);
+  for (let m = 126; m <= 146.5; m += 0.5) { T += 0.5 / 62 * 3.6e6; fix(m); }
+  T += 5 * 60e3; fix(151.67);
   await nextFrame();
-  const gapSaid = said.filter(s => /We made it to Sacramento/.test(s.text)).length;
+  const gapSaid = said.filter(s => /We made it to Victorville/.test(s.text)).length;
   ok(gapSaid === 1 && !!api.trip.current().arrived, `passing the destination between two fixes still arrives (said ${gapSaid} time(s), arrived: ${api.trip.current().arrived})`);
   ok(/WE MADE IT TO/i.test(strip()) && !/behind us/.test(strip()), `...with the celebration, not a turn-around note [${strip().slice(0, 60)}]`);
   endTrip();
   // a trip that starts at the destination and leaves it during a gap has not arrived anywhere
   said.length = 0;
-  api.trip.setDest("Stockton");
+  api.trip.setDest("Temecula");
   T += 3600e3;
   fix = fakeGps();
-  fix(472.6); T += 5 * 60e3; fix(478.5);
+  fix(57.6); T += 5 * 60e3; fix(63.5);
   ok(!said.some(s => /We made it/.test(s.text)) && !api.trip.current().arrived, "leaving the destination during a gap is not an arrival");
   endTrip();
   delete W.__VB_FAKE_GEO__;
@@ -517,7 +543,7 @@ async function auto() {
 
   // wrong direction
   api.trip.setDest("San Diego");
-  gpsTrip(300, 302);
+  gpsTrip(100, 102);
   await nextFrame();
   ok(/behind us/.test(strip()), `destination behind: the strip says so [${strip()}]`);
   endTrip();
@@ -525,8 +551,8 @@ async function auto() {
   ok(!/behind us/.test(strip()), "not driving: no wrong-way note");
 
   // progress bar from the trip start
-  api.trip.setDest("Redding");
-  gpsTrip(477, 577);
+  api.trip.setDest("Baker");   // mile 246: 100 of the 200 miles from mile 46
+  gpsTrip(46, 146);
   await nextFrame();
   const bar = doc.querySelector("#destStrip .trip-bar");
   ok(bar && Math.abs(+bar.getAttribute("aria-valuenow") - 50) <= 1, `progress from the trip start (${bar && bar.getAttribute("aria-valuenow")}%)`);
@@ -535,40 +561,40 @@ async function auto() {
 
   // Night owl and Early bird
   T = new Date(2026, 10, 2, 23, 0).getTime();
-  gpsTrip(560, 600, { mph: 60 });
+  gpsTrip(200, 240, { mph: 60 });
   ok(!!badges()["night-owl"], "40 minutes after 11 pm unlocks Night owl");
   endTrip();
   T = new Date(2026, 10, 3, 5, 30).getTime();
-  gpsTrip(600, 610, { mph: 50 });
+  gpsTrip(240, 250, { mph: 50 });
   ok(!!badges()["early-bird"], "12 minutes after 5:30 am unlocks Early bird");
   endTrip();
 
   // driving time when fixes come minutes apart (locked screen, app in the background)
   T = new Date(2026, 10, 2, 23, 0).getTime();
-  gpsTrip(300, 370, { mph: 60, step: 5 });                    // one fix every 5 minutes for 70 minutes
+  gpsTrip(100, 170, { mph: 60, step: 5 });                    // one fix every 5 minutes for 70 minutes
   ok(Math.abs(api.trip.current().nightMinutes - 70) < 1, `fixes 5 minutes apart still count all 70 night minutes (${api.trip.current().nightMinutes.toFixed(1)})`);
   endTrip();
   T = new Date(2026, 10, 2, 21, 25).getTime();
-  api.setMode("gps"); api.setPosition(300, { dir: "N", speed: 60, jumped: true });
-  T += 60 * 60e3; api.setPosition(355, { speed: 60 });        // the next fix an hour later: 9:25 to 10:25 pm
+  api.setMode("gps"); api.setPosition(100, { dir: "N", speed: 60, jumped: true });
+  T += 60 * 60e3; api.setPosition(155, { speed: 60 });        // the next fix an hour later: 9:25 to 10:25 pm
   const nm1 = api.trip.current().nightMinutes;
   ok(Math.abs(nm1 - 25) < 1, `an hour-long gap counts only its 25 minutes after 10 pm (${nm1.toFixed(1)})`);
-  T += 60 * 60e3; api.setPosition(355.4, { speed: 0 });       // parked for an hour, then 0.4 mi
+  T += 60 * 60e3; api.setPosition(155.4, { speed: 0 });       // parked for an hour, then 0.4 mi
   ok(api.trip.current().nightMinutes - nm1 <= 2.01, `an hour parked between two fixes is not driving time (+${(api.trip.current().nightMinutes - nm1).toFixed(1)} min)`);
   endTrip();
 
   // a trip cut short by a closed tab resumes (the module checks the leftover at init with the real clock,
   // so this part runs the fake clock just behind real time)
   T = Date.now() - 40 * 60e3;
-  gpsTrip(300, 330);
-  T += 11e3; api.setPosition(330.2, { speed: 62 });          // let the throttled save run
+  gpsTrip(100, 130);
+  T += 11e3; api.setPosition(130.2, { speed: 62 });          // let the throttled save run
   const saved = api.store.get("tripCur", null);
   ok(saved && saved.mode === "gps" && saved.miles > 29, "trip in progress saved to store 'tripCur'");
   const id = saved && saved.id;
   const nTrips = api.trip.trips().length;
   await boot();                                              // the tab was closed and reopened
   T += 5 * 60e3;
-  gpsTrip(331, 341);
+  gpsTrip(131, 141);
   c = api.trip.current();
   ok(c && c.id === id && c.miles > 39, `restarting within 45 min resumes the same trip (${c && c.miles.toFixed(1)} mi)`);
   endTrip();
@@ -585,18 +611,25 @@ async function auto() {
   api.setMode("gps"); api.setPosition(50, { jumped: true }); endTrip();
   ok(api.trip.trips()[0].id === n0, "an empty trip is not logged");
 
-  // the whole road, Mexico to the Oregon line: Long haul, Border to border (and with one state there is no Three-state run)
+  // the whole road, San Diego to Las Vegas (from its first mile, data.MIN_M): The whole road; no Three-state run or Long haul here
   T = new Date(2026, 10, 5, 8, 0).getTime();
-  gpsTrip(0, MAXM, { step: 0.7 });
-  ok(oneState ? !("three-states" in badges()) : !!badges()["three-states"], oneState ? "one state: driving all of it earns no Three-state run (there is none)" : "CA, OR and WA unlock Three-state run");
-  ok(!!badges()["long-haul"], "500 miles in one trip unlocks Long haul");
-  ok(!!badges()["border-to-border"] && api.trip.coverage().of === Math.ceil(MAXM), `95% coverage unlocks Border to border (${api.trip.coverage().miles} of ${api.trip.coverage().of})`);
+  ok(!badges()["border-to-border"], "The whole road is still locked before the end-to-end drive");
+  gpsTrip(MINM, MAXM, { step: 0.7 });
+  ok(!("three-states" in badges()) && !("long-haul" in badges()), "two states, 333 miles: driving all of it earns no Three-state run and no Long haul (there are none)");
+  ok(Math.abs(api.trip.current().miles - LEN) < 0.5, `the end-to-end trip counts ${api.trip.current().miles.toFixed(1)} miles (the road is ${LEN.toFixed(1)})`);
+  ok(!!badges()["border-to-border"] && api.trip.coverage().of === ROAD_MI && api.trip.coverage().miles === ROAD_MI, `95% coverage unlocks The whole road (${api.trip.coverage().miles} of ${api.trip.coverage().of})`);
   endTrip();
-  ok(api.store.get("coverage", "").length > 100 && api.store.get("coverage", "").length < 400, `coverage stored compactly as base64 (${api.store.get("coverage", "").length} characters)`);
+  api.ui.go("passport"); await nextFrame();
+  const covLine = (doc.querySelector("#view-passport .pp-cov-txt") || {}).textContent || "";
+  ok(covLine.includes("100% of I-15 driven") && covLine.includes(`${ROAD_MI} of ${ROAD_MI} miles`), `the Passport cover says "${covLine}"`);
+  api.ui.go("drive");
+  ok(api.store.get("coverage", "").length >= 40 && api.store.get("coverage", "").length < 120, `coverage stored compactly as base64 (${api.store.get("coverage", "").length} characters)`);
 
   // region badges come with complete regions, and only for this road's regions
   const regionDone = Object.keys(badges()).filter(k => k.startsWith("region-"));
-  ok(regionDone.length === api.trip.badgeList().filter(b => b.group === "region").length && regionDone.length > 0, `region badges for every region with landmarks (${regionDone.join(", ")})`);
+  // (a landmark the end-to-end drive did not stamp is named here: one placed before data.MIN_M, the road's first mile, can never be passed)
+  const unstamped = api.data.PLACES.filter(p => !p.detour && !api.S.stamps[p.id]).map(p => `${p.id} at mile ${p.m}`);
+  ok(regionDone.length === api.trip.badgeList().filter(b => b.group === "region").length && regionDone.length > 0, `region badges for every region with landmarks (${regionDone.join(", ")})${unstamped.length ? `; not stamped by driving the whole road: ${unstamped.join(", ")}` : ""}`);
   const regionIds = api.trip.badgeList().filter(b => b.group === "region").map(b => b.id.slice(7));
   ok(regionIds.every(id => api.data.REGIONS.some(r => r.id === id)) && api.data.REGIONS.every(r => regionIds.includes(r.id) || !api.data.PLACES.some(p => api.data.regionAt(p.m).id === r.id)),
     `region badges for exactly the regions on this road that have landmarks (${regionIds.join(", ")})`);
@@ -698,7 +731,7 @@ async function auto() {
   frame.style.width = "375px"; frame.style.height = "667px";
   api.ui.go("passport"); await nextFrame();
   const asked = instantScroll();
-  doc.querySelector('#view-passport [data-k="region:dc"]').click();
+  doc.querySelector('#view-passport [data-k="region:hd"]').click();
   await settleScroll();
   const barBottom = () => doc.querySelector("header.top").getBoundingClientRect().bottom;
   let secTop = doc.getElementById("ppStamps").getBoundingClientRect().top;
@@ -716,7 +749,7 @@ async function auto() {
   frame.style.width = width + "px"; frame.style.height = height + "px";
 
   // no horizontal scroll at phone widths, on Drive (destination strip) and on the Passport
-  api.trip.setDest("Downtown Los Angeles");   // the longest name in "Where to?"
+  api.trip.setDest("Downtown Las Vegas");   // one of the longest names in "Where to?"
   const overflow = [];
   for (const w of [360, 430, 600]) {
     frame.style.width = w + "px";
@@ -747,47 +780,52 @@ async function auto() {
   ok(api.trip.trips().length === 0 && Object.keys(badges()).length === 0 && api.trip.coverage().miles === 0, `Clear passport clears trips, badges and coverage (${api.trip.trips().length} trips, badges ${Object.keys(badges()).join(",")}, ${api.trip.coverage().miles} mi)`);
   ok(api.store.get("trips", null) == null && api.store.get("badges", null) == null && api.store.get("coverage", null) == null, "...and their store keys");
 
-  // a destination set by another module (listen.js does this for "how far to Dunsmuir"), even one not in "Where to?"
+  // a destination set by another module (listen.js does this for "how far to Devore"), even one not in "Where to?"
   api.ui.go("drive");
-  api.S.dest = { name: "Dunsmuir", m: 730 };
+  api.S.dest = { name: "Devore", m: 122.6 };
   api.store.set("dest", api.S.dest);
   api.bus.emit("dest", api.S.dest);
   await nextFrame();
-  ok(/Dunsmuir/.test(strip()), `a destination set by another module shows in the strip [${strip().slice(0, 60)}]`);
-  // ...but nothing counts down to a place past the end of the road (Eugene is 194 miles into Oregon)
-  api.S.dest = { name: "Eugene", m: 991 };
+  ok(/Devore/.test(strip()), `a destination set by another module shows in the strip [${strip().slice(0, 60)}]`);
+  // ...but nothing counts down to a place past the end of the road (a made-up mile 80 miles past Las Vegas), or before its start
+  api.S.dest = { name: "Mesquite", m: MAXM + 80 };
   api.bus.emit("dest", api.S.dest);
   await nextFrame();
-  ok(MAXM > 992 || (!/Eugene/.test(strip()) && /Where to\?/.test(strip())), `a destination past ${ENDS.N.long} gets no countdown [${strip().slice(0, 40)}]`);
-  ok(MAXM > 1271 || api.trip.setDest({ name: "Seattle", m: 1270.5 }) === false, "setDest refuses a place past the end of the road");
+  ok(!/Mesquite/.test(strip()) && /Where to\?/.test(strip()), `a destination past ${ENDS.N.long} gets no countdown [${strip().slice(0, 40)}]`);
+  ok(api.trip.setDest({ name: "Salt Lake City", m: MAXM + 420 }) === false, "setDest refuses a place past the end of the road");
+  ok(api.trip.setDest({ name: "Tijuana", m: MINM - 20 }) === false, "setDest refuses a place before the start of the road");
 
   ok(api.trip.setDest("Nowhere City") === false, "unknown destination is refused");
   api.trip.clearDest();
   await nextFrame();
   ok(api.S.dest === null && api.store.get("dest", null) == null && /Where to\?/.test(strip()), "clearDest");
 
-  // progress saved by the version that covered Oregon and Washington (until 2026-11-11): boot the app on it
-  if (oneState) {
+  // progress saved for a longer road (what a version of the app that covered more of I-15 would leave behind: miles past
+  // the end, places and badges this road does not have): boot the app on it. (I-5 Buddy had this for its Oregon and
+  // Washington miles; Vegas Buddy has no older version, the check keeps the same robustness for its own storage.)
+  {
     const t0 = new Date(2026, 9, 20, 9, 0).getTime();
-    const real = api.data.PLACES.find(p => p.m > 700 && p.m < 780);   // a stamp that is still on the road
-    const oldBits = new Uint8Array(173);                              // the old road: 1382 miles
+    const real = api.data.PLACES.find(p => p.m > 250 && p.m < 290);   // a stamp that is on the road
+    const oldBits = new Uint8Array(100);                              // a road of 800 miles
     const setBit = k => { oldBits[k >> 3] |= 1 << (k & 7); };
+    for (let k = 0; k < 3; k++) setBit(k);                            // miles before the road's first mile: not this road
     for (let k = 100; k < 110; k++) setBit(k);
-    for (let k = 790; k < 1300; k++) setBit(k);                       // the last California miles, then Oregon and Washington
-    api.store.set("stamps", { [real.id]: t0, "or303-wolf-creek-inn": t0 + 1, "wa1170-mount-st-helens": t0 + 2 });
-    api.store.set("badges", { first: t0, "three-states": t0, summit: t0, "state-line": t0, "region-wv": t0, "region-ps": t0 });
+    for (let k = 330; k < 700; k++) setBit(k);                        // the last miles into Las Vegas, then 361 miles past the end
+    const onRoadBits = 10 + (Math.ceil(MAXM) - 330);
+    api.store.set("stamps", { [real.id]: t0, "ut10-not-a-place": t0 + 1, "ut99-not-a-place": t0 + 2 });
+    api.store.set("badges", { first: t0, "three-states": t0, grapevine: t0, "long-haul": t0, "region-wv": t0, "region-ps": t0 });
     api.store.set("trips", [
-      { id: "told2", start: t0 + 864e5, end: t0 + 864e5 + 3 * 3.6e6, mode: "gps", demo: false, startM: 1110, lastM: 1260, miles: 150,
-        stamps: ["wa1170-mount-st-helens", "wa1190-fake"], states: ["WA"], maxSpeed: 70, nightMinutes: 0, dest: "Seattle" },
-      { id: "told1", start: t0, end: t0 + 3.6e6, mode: "gps", demo: false, startM: 760, lastM: 900, miles: 140,
-        stamps: [real.id, "or303-wolf-creek-inn"], states: ["CA", "OR"], maxSpeed: 70, nightMinutes: 0 },
+      { id: "told2", start: t0 + 864e5, end: t0 + 864e5 + 3 * 3.6e6, mode: "gps", demo: false, startM: 400, lastM: 600, miles: 200,
+        stamps: ["ut10-not-a-place", "ut99-not-a-place"], states: ["UT"], maxSpeed: 70, nightMinutes: 0, dest: "Salt Lake City" },
+      { id: "told1", start: t0, end: t0 + 3.6e6, mode: "gps", demo: false, startM: 250, lastM: 420, miles: 170,
+        stamps: [real.id, "ut10-not-a-place"], states: ["CA", "NV", "UT"], maxSpeed: 70, nightMinutes: 0 },
     ]);
-    api.store.set("tripStats", { count: 2, demo: 0, miles: 290, demoMiles: 0, best: 150, states: ["CA", "OR", "WA"], since: t0 });
+    api.store.set("tripStats", { count: 2, demo: 0, miles: 370, demoMiles: 0, best: 200, states: ["CA", "NV", "UT"], since: t0 });
     api.store.set("coverage", btoa(String.fromCharCode(...oldBits)));
-    api.store.set("dest", { name: "Seattle", m: 1270.5 });
-    api.store.set("destDone", { name: "Seattle", m: 1270.5, t: t0, miles: 150, start: t0, stamps: 2 });
-    api.store.set("destFrom", 1110);
-    api.store.set("m", 1260);                                         // the phone last knew mile 1260, near Seattle
+    api.store.set("dest", { name: "Salt Lake City", m: 760 });
+    api.store.set("destDone", { name: "Salt Lake City", m: 760, t: t0, miles: 200, start: t0, stamps: 2 });
+    api.store.set("destFrom", 400);
+    api.store.set("m", 700);                                          // the phone last knew mile 700, far past the end
     api.store.del("trivia");                                          // (an earlier step's 10 right answers would unlock Trivia whiz)
     await boot();
     T = new Date(2026, 10, 9, 10, 0).getTime();
@@ -795,48 +833,50 @@ async function auto() {
     W.console.warn = (...a) => { warns.push(a.map(String).join(" ")); cw.apply(W.console, a); };
     W.console.error = (...a) => { warns.push(a.map(String).join(" ")); ce.apply(W.console, a); };
     api.ui.go("drive"); await nextFrame();
-    ok(api.S.dest == null && api.store.get("dest", null) == null && /Where to\?/.test(strip()), `old version: the saved destination past ${ENDS.N.long} (Seattle) is dropped [${strip().slice(0, 30)}]`);
+    ok(api.S.dest == null && api.store.get("dest", null) == null && /Where to\?/.test(strip()), `longer road: the saved destination past ${ENDS.N.long} (Salt Lake City) is dropped [${strip().slice(0, 30)}]`);
     const kept = api.store.get("badges", {}), shown = Object.keys(api.trip.badges());
-    ok(shown.join() === "first" && !!kept["three-states"] && !!kept["region-wv"], `old version: badges this road doesn't offer stay in storage but aren't shown or counted (shown: ${shown.join()})`);
+    ok(shown.join() === "first" && !!kept["three-states"] && !!kept["region-wv"] && !!kept.grapevine, `longer road: badges this road doesn't offer stay in storage but aren't shown or counted (shown: ${shown.join()})`);
     api.ui.go("passport"); await nextFrame(); await sleep(30);
     const pv = doc.getElementById("view-passport");
     const row = label => { const r = [...pv.querySelectorAll(".pp-dist-row")].find(x => x.querySelector("dt").textContent === label); return r ? r.querySelector("dd").textContent.replace(/\s+/g, "") : ""; };
     const nb = api.trip.badgeList().length;
     ok(row("Stamps") === `1of${api.data.PLACES.length}` && row("Badges") === `1of${nb}` && pv.querySelectorAll(".pp-badge.on").length === 1,
-      `old version: the cover counts what is on this road (stamps ${row("Stamps")}, badges ${row("Badges")}, ${pv.querySelectorAll(".pp-badge.on").length} badge in color)`);
+      `longer road: the cover counts what is on this road (stamps ${row("Stamps")}, badges ${row("Badges")}, ${pv.querySelectorAll(".pp-badge.on").length} badge in color)`);
     const stampIds = [...pv.querySelectorAll('.pp-stamp[data-k^="stamp:"]')].map(b => b.dataset.k.slice(6));
     ok(stampIds.length > 0 && stampIds.every(id => api.data.placeById(id)) && pv.querySelectorAll(".pp-stamp.got").length === 1,
-      `old version: no stamp tiles for places that are gone (${pv.querySelectorAll(".pp-stamp.got").length} stamped tile)`);
+      `longer road: no stamp tiles for places that are not on it (${pv.querySelectorAll(".pp-stamp.got").length} stamped tile)`);
     const seen = el => [...el.childNodes].filter(n => !(n.classList && n.classList.contains("trip-sr"))).map(n => n.textContent).join("");
     const routes = [...pv.querySelectorAll(".pp-trip .pp-troute")].map(seen);
-    ok(routes.join(" | ") === "On I-15 | Shasta Country", `old version: trips past the Oregon line get no made-up region (${routes.join(" | ")})`);
+    ok(routes.join(" | ") === `On I-15 | ${api.data.regionAt(250).name}`, `longer road: trips past the end get no made-up region (${routes.join(" | ")})`);
     const cov = api.trip.coverage(), covTxt = (pv.querySelector(".pp-cov-txt") || {}).textContent || "";
-    ok(cov.miles === 17 && cov.of === Math.ceil(MAXM) && covTxt.includes(`17 of ${Math.ceil(MAXM)} miles`) && covTxt.includes(`of ${roadName} driven`),
-      `old version: coverage counts this road's miles only (${cov.miles} of ${cov.of}: "${covTxt}")`);
+    ok(cov.miles === onRoadBits && cov.of === ROAD_MI && covTxt.includes(`${onRoadBits} of ${ROAD_MI} miles`) && covTxt.includes(`of ${roadName} driven`),
+      `longer road: coverage counts this road's miles only, not the ones before its start or past its end (${cov.miles} of ${cov.of}: "${covTxt}")`);
     const lt = await cardTexts(W, () => api.trip.card("trip"));
     const summ = api.trip.summary("trip");
-    ok(!!lt.blob && lt.whole.includes("Interstate 15") && !api.data.REGIONS.some(r => lt.whole.includes(r.name) || summ.includes(r.name)) && /150 miles/.test(summ),
-      `old version: a share card for the Washington trip draws, without a California region on it ("${summ.slice(0, 70)}")`);
+    ok(!!lt.blob && lt.whole.includes("Interstate 15") && !api.data.REGIONS.some(r => lt.whole.includes(r.name) || summ.includes(r.name)) && /200 miles/.test(summ),
+      `longer road: a share card for the trip past the end draws, without a region on it ("${summ.slice(0, 70)}")`);
     api.trip.openDest(); await nextFrame();
-    ok(api.S.m <= MAXM + 1 || !doc.querySelector("#tripDestSheet .trip-here"), `old version: "Where to?" doesn't place you at the stale mile ${api.S.m}`);
+    ok(api.S.m <= MAXM + 1 || !doc.querySelector("#tripDestSheet .trip-here"), `longer road: "Where to?" doesn't place you at the stale mile ${api.S.m}`);
     api.ui.closeSheet();
-    gpsTrip(200, 205); endTrip();                                     // new miles: the old ones past the line stay in storage
+    gpsTrip(200, 205); endTrip();                                     // new miles: the old ones past the end stay in storage
     const raw = atob(api.store.get("coverage", "")), has = k => !!(raw.charCodeAt(k >> 3) & (1 << (k & 7)));
-    ok(api.trip.coverage().miles === 22 && raw.length === 173 && has(1000) && has(1299) && has(202) && !has(1300),
-      `old version: new miles add up (${api.trip.coverage().miles} of ${api.trip.coverage().of}) and the old coverage past the line is written back as it was (${raw.length} bytes)`);
+    ok(api.trip.coverage().miles === onRoadBits + 5 && raw.length === 100 && has(500) && has(699) && has(202) && !has(700),
+      `longer road: new miles add up (${api.trip.coverage().miles} of ${api.trip.coverage().of}) and the old coverage past the end is written back as it was (${raw.length} bytes)`);
     W.console.warn = cw; W.console.error = ce;
-    ok(!warns.some(w => /\[trip\]/.test(w)), "old version: the trip module logged no errors" + (warns.length ? `: ${warns.slice(0, 2).join("; ")}` : ""));
+    ok(!warns.some(w => /\[trip\]/.test(w)), "longer road: the trip module logged no errors" + (warns.length ? `: ${warns.slice(0, 2).join("; ")}` : ""));
     api.ui.go("drive");
   }
 
-  // a second copy of js/trip.js on the whole road (tools/build.py with SCOPE = ["CA", "OR", "WA"]): the badges that need Oregon and Washington
+  // a second copy of js/trip.js on a made-up three-state road, 1,382 miles from mile 0 (no MIN_M in its data): the badges
+  // the real road is too short for (Three-state run, Long haul), a highest point in the second state, and no Cajon Pass
+  // (I-5 Buddy ran this on its whole road, California to Washington; the same engine checks, with neutral names)
   {
     const whole = await import("../js/trip.js?whole");
-    const ST = [{ id: "CA", name: "California", from: 0, to: 796.973 }, { id: "OR", name: "Oregon", from: 796.973, to: 1105.4 }, { id: "WA", name: "Washington", from: 1105.4, to: 1381.8 }];
+    const ST = [{ id: "AA", name: "Alpha", from: 0, to: 796.973 }, { id: "BB", name: "Beta", from: 796.973, to: 1105.4 }, { id: "CC", name: "Gamma", from: 1105.4, to: 1381.8 }];
     const reg = (id, name, st, a, b) => { const s = ST.find(x => x.id === st); return { id, name, st, from: s.from + a, to: b == null ? s.to : s.from + b }; };
-    const RG = [...api.data.REGIONS.filter(r => r.st === "CA").map(r => ({ ...r, to: Math.min(r.to, 796.973) })),
-      reg("rv", "Siskiyous & Rogue Valley", "OR", 0, 100), reg("um", "Umpqua & the Calapooyas", "OR", 100, 200), reg("wv", "Willamette Valley", "OR", 200),
-      reg("sw", "Southwest Washington", "WA", 0, 100), reg("ps", "Puget Sound", "WA", 100, 190), reg("ns", "North Sound & Skagit", "WA", 190)];
+    const RG = [reg("a1", "Alpha South", "AA", 0, 400), reg("a2", "Alpha North", "AA", 400),
+      reg("b1", "Beta South", "BB", 0, 150), reg("b2", "Beta North", "BB", 150),
+      reg("c1", "Gamma South", "CC", 0, 140), reg("c2", "Gamma North", "CC", 140)];
     RG[RG.length - 1].to = 1381.81;
     const stateAt = m => ST.find(s => m < s.to) || ST[2], regionAt = m => RG.find(r => m >= r.from && m < r.to) || RG[RG.length - 1];
     const PL = RG.map(r => ({ id: "w-" + r.id, m: r.from + 3, st: r.st, name: "A place in " + r.name, cat: "town", ex: 3 }));
@@ -845,19 +885,19 @@ async function auto() {
     const wbus = { on(e, f) { (handlers[e] ||= []).push(f); return () => {}; }, emit(e, d) { for (const f of handlers[e] || []) f(d); } };
     const wS = { mode: "off", m: null, dir: "N", stamps: {}, dest: null };
     const fake = { S: wS, settings: { narr: false }, bus: wbus, store: memStore(), voice: {}, ui: {},
-      data: { STATES: ST, REGIONS: RG, PLACES: PL, DESTS: [{ name: "Sacramento", m: 519 }, { name: "Seattle", m: 1270.5 }], MAX_M: 1381.8, ELEV,
-        ENDS: { S: { short: "Mexico", long: "the Mexico border" }, N: { short: "Canada", long: "the Canadian border" } },
+      data: { STATES: ST, REGIONS: RG, PLACES: PL, DESTS: [{ name: "Midway", m: 519 }, { name: "Far City", m: 1270.5 }], MAX_M: 1381.8, ELEV,
+        ENDS: { S: { short: "Southby", long: "the south end in Southby" }, N: { short: "Northby", long: "the north end in Northby" } },
         stateAt, regionAt, localMile: m => ({ st: stateAt(m).id, mi: Math.max(0, m - stateAt(m).from) }), placeById: id => PL.find(p => p.id === id) } };
     whole.init(fake);
     const wt = fake.trip;
     let TW = new Date(2026, 10, 6, 9, 0).getTime();
     wt.setClock(() => TW);
     const wl = wt.badgeList(), wh = id => (wl.find(b => b.id === id) || {}).hint;
-    ok(["three-states", "state-line", "summit", "grapevine", "region-rv", "region-ns"].every(id => wh(id)),
-      `whole road: Three-state run, State line, Highest point and the Oregon and Washington regions are offered again (${wl.length} badges)`);
-    ok(wh("three-states") === "Drive in California, Oregon and Washington" && wh("border-to-border") === "Drive 95% of I-15, Mexico to Canada" &&
-      wh("summit") === "Cross Siskiyou Summit, 4,310 ft, OR miles 3 to 7" && wh("halfway") === "Cross the middle of I-15, mile 691",
-      `whole road wording: "${wh("three-states")}" · "${wh("border-to-border")}" · "${wh("summit")}" · "${wh("halfway")}"`);
+    ok(["three-states", "state-line", "summit", "long-haul", "region-a1", "region-c2"].every(id => wh(id)) && !wh("cajon-pass"),
+      `three-state road: Three-state run, Long haul, State line, Highest point and its own regions are offered, Cajon Pass is not (${wl.length} badges)`);
+    ok(wh("three-states") === "Drive in Alpha, Beta and Gamma" && wh("border-to-border") === "Drive 95% of I-15, Southby to Northby or back" &&
+      wh("summit") === "Cross Mountain Pass, 4,310 ft, near BB mile 5" && wh("halfway") === "Cross the middle of I-15, mile 691" && wh("state-line") === "Drive across a state line",
+      `three-state road wording: "${wh("three-states")}" · "${wh("border-to-border")}" · "${wh("summit")}" · "${wh("halfway")}" · "${wh("state-line")}"`);
     const driveW = (a, b, step = 0.5) => {
       const dir = b >= a ? "N" : "S";
       wS.m = a; wbus.emit("pos", { m: a, prevM: null, dir, speed: 62, offRoute: false, jumped: true });
@@ -871,20 +911,20 @@ async function auto() {
     wS.mode = "gps"; wbus.emit("mode", "gps");
     driveW(680, 810);
     const w1 = wt.badges();
-    ok(!!(w1.halfway && w1["state-line"] && w1.summit) && !w1["three-states"] && wt.current().states.join() === "CA,OR",
-      `whole road: 680 to 810 crosses the middle (mile 691), the Oregon line and Siskiyou Summit [${Object.keys(w1).join(", ")}; states ${wt.current().states.join()}]`);
+    ok(!!(w1.halfway && w1["state-line"] && w1.summit) && !w1["three-states"] && wt.current().states.join() === "AA,BB",
+      `three-state road: 680 to 810 crosses the middle (mile 691), a state line and the highest point [${Object.keys(w1).join(", ")}; states ${wt.current().states.join()}]`);
     wS.mode = "off"; wbus.emit("mode", "off");
     TW += 3600e3;
     wS.mode = "gps"; wbus.emit("mode", "gps");
     driveW(0, 1381.8, 0.7);
     const w2 = wt.badges();
-    ok(!!(w2["three-states"] && w2["long-haul"] && w2["border-to-border"]) && wt.coverage().of === 1382 && wt.current().states.join() === "CA,OR,WA",
-      `whole road: Mexico to Canada unlocks Three-state run, Long haul and Border to border (${wt.coverage().miles} of ${wt.coverage().of} miles)`);
+    ok(!!(w2["three-states"] && w2["long-haul"] && w2["border-to-border"]) && wt.coverage().of === 1382 && wt.current().states.join() === "AA,BB,CC",
+      `three-state road: end to end unlocks Three-state run, Long haul and The whole road (${wt.coverage().miles} of ${wt.coverage().of} miles)`);
     wS.mode = "off"; wbus.emit("mode", "off");
     const wc = await cardTexts(window, () => wt.card("all"));
-    ok(!!wc.blob && wc.whole.includes("Mexico to Canada") && wc.spaced.includes("CAORWA"),
-      `whole road: the all-time card says Mexico to Canada, with CA, OR and WA under the road (${wc.spaced.filter(s => /^[A-Z]{4,}$/.test(s)).join(" | ")})`);
-    ok(wt.setDest("Seattle") === true && wS.dest && wS.dest.m === 1270.5, "whole road: Seattle is a destination again");
+    ok(!!wc.blob && wc.whole.includes("Southby to Northby") && wc.spaced.includes("AABBCC"),
+      `three-state road: the all-time card says Southby to Northby, with the three state ids under the road (${wc.spaced.filter(s => /^[A-Z]{4,}$/.test(s)).join(" | ")})`);
+    ok(wt.setDest("Far City") === true && wS.dest && wS.dest.m === 1270.5, "three-state road: a destination 1,270 miles up the road can be set");
   }
 
   // never throws: an empty api, no containers, no data, odd events
