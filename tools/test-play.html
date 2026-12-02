@@ -10,13 +10,13 @@
   URL params:
     s      scenario:
              check          logic tests for bingo, trivia, I spy, speech politeness, accessibility (ALL PASS at the end),
-                            plus the bingo areas on the road in the data (California only) against a whole-road dataset,
-                            and cards saved when the app covered Oregon and Washington
+                            plus the bingo areas on the road in the data (the five I-15 regions), a copy of the module on
+                            a road with only two of them, and saved cards holding squares this road does not have
              speech         game speech never cancels or drops the guide's speech (real voice.js queue, timed fake synth)
-             cluster        real data: Kid mode drive through the Mount Shasta cluster; the top card matches the voice
-                            (about 125 s of page time before the result line: use --virtual-time-budget=180000)
+             cluster        real data: Kid mode drive past the three I spy places at the south end of the Strip; the top
+                            card matches the voice (about 75 s of page time before the result line: use --virtual-time-budget=180000)
              legacy         old storage
-             bingo, bingo-win, bingo-full, bingo-mix, bingo-north (near the Oregon line), bingo-confirm
+             bingo, bingo-win, bingo-full, bingo-mix, bingo-north (near the north end of the road), bingo-confirm
              trivia, trivia-right, trivia-wrong, trivia-empty, trivia-ask, trivia-wait
              spy-off, spy-on, spy-live, spy-cards, spy-quick-found
              drive-spot, drive-spot-found, drive-spot-again, drive-spot-gone, drive-spots
@@ -48,13 +48,15 @@ function log(...a) { const s = a.join(" "); logEl.textContent += s + "\n"; conso
 
 // Fresh state for every run (the app shares this origin's localStorage). Seeded again if the app reloads itself.
 const SPOTS = (window.ROADDATA ? ROADDATA.places : []).filter(p => p.spot && p.vis).sort((a, b) => a.m - b.m);
+// the I spy places close together at the south end of the Las Vegas Strip (three within about 3 miles)
+const CLUSTER = SPOTS.filter(p => p.m > 330);
 const kid = /^(spy-on|spy-quick|spy-live|spy-cards|drive-spot|cluster)/.test(SCEN) || SCEN === "check" || SCEN === "speech";
 const narr = ["check", "speech", "cluster"].includes(SCEN);
 function seed() {
   try { localStorage.clear(); } catch (e) {}
   localStorage.setItem("vgb:settings", JSON.stringify({ theme: THEME, kid, narr, chime: true }));
   if (SCEN === "legacy") {   // what the old app (v1) left behind, plus junk: the module must cope
-    localStorage.setItem("vgb:bingo", JSON.stringify({ cells: ["Oil pumpjack", "Almond orchard", "FREE: I-15 shield"], on: [true, false, true] }));
+    localStorage.setItem("vgb:bingo", JSON.stringify({ cells: ["Oil pumpjack", "Fruit stand", "FREE: I-15 shield"], on: [true, false, true] }));
     localStorage.setItem("vgb:trivia", JSON.stringify({ right: 3, asked: 5 }));
     localStorage.setItem("vgb:spy", JSON.stringify({ points: "lots", found: "nope", missed: [1, 2, "x"] }));
     localStorage.setItem("vgb:playGame", JSON.stringify("chess"));
@@ -63,14 +65,14 @@ function seed() {
     const ids = SPOTS.slice(0, 6).map(p => p.id);
     localStorage.setItem("vgb:spy", JSON.stringify({ points: 45, found: SCEN === "spy-off" ? [] : ids.slice(0, 4), missed: ids.slice(4, 5) }));
   }
-  if (SCEN === "trivia-stale") {   // the reviewer's case: Trivia was the last game, the phone last knew mile 790 (near the Oregon line)
+  if (SCEN === "trivia-stale") {   // the reviewer's case: Trivia was the last game, the phone last knew mile 335 (in Las Vegas)
     localStorage.setItem("vgb:playGame", JSON.stringify("trivia"));
-    localStorage.setItem("vgb:m", "790");
+    localStorage.setItem("vgb:m", "335");
     localStorage.setItem("vgb:dir", JSON.stringify("N"));
   }
   if (SCEN === "drive-spot-again" || SCEN === "cluster") {   // found on an earlier trip: still gets a card (and points once per trip)
-    const shasta = SPOTS.find(p => /mount-shasta/.test(p.id));
-    localStorage.setItem("vgb:spy", JSON.stringify({ points: 120, found: shasta ? [shasta.id] : [], missed: [] }));
+    const first = CLUSTER[0];
+    localStorage.setItem("vgb:spy", JSON.stringify({ points: 120, found: first ? [first.id] : [], missed: [] }));
   }
 }
 seed();
@@ -140,8 +142,8 @@ function hookServiceWorker() {
   const tick = () => {
     try {
       const w = f.contentWindow;
-      if (w && /index\.html/.test(w.location.href) && !w.__i5test) {   // a new app window: hook it once, then stop
-        w.__i5test = true;
+      if (w && /index\.html/.test(w.location.href) && !w.__vbtest) {   // a new app window: hook it once, then stop
+        w.__vbtest = true;
         if (w.navigator.serviceWorker) w.navigator.serviceWorker.register = () => new Promise(() => {});
         // errors while the app boots (a failed module fetch only shows up in the capture phase)
         w.addEventListener("error", e => { if (!w.VBUDDY && P.get("debug")) log("BOOT ERROR", e.message || (e.target && (e.target.src || e.target.href)) || "?", e.filename || "", e.lineno || ""); }, true);
@@ -262,23 +264,27 @@ function tooNew(s) {
 }
 // Labels that are one sighting: a card may hold at most one from each group (independent of play.js's own tags).
 const OVERLAP = [
-  ["Airplane", "Plane landing", "Jet taking off", "Big jet overhead", "Crop duster"],
-  ["Freight train", "Train in the canyon"],
-  ["Bridge over a river", "Tall bridge", "Double-deck bridge", "Drawbridge", "Train bridge"],
-  ["Ducks", "Ducks on water"],
-  ["Cattle", "Dairy cows", "Smelly feedlot"],
-  ["Big ship", "Cargo ship"],
-  ["Snow-capped peak", "Snowy peak far off"],
-  ["Snow-capped peak", "Mount Hood"], ["Snow-capped peak", "Mount Rainier"], ["Snow-capped peak", "Mount Baker"],
-  ["Snowy peak far off", "Mount Hood"], ["Snowy peak far off", "Mount Rainier"], ["Snowy peak far off", "Mount Baker"],
-  ["Lake", "Houseboat"], ["Rice field", "Flooded field"], ["Douglas fir", "Evergreen trees", "Pine forest"],
+  ["Airplane", "Plane landing", "Small plane"],
+  ["Freight train", "Long freight train"],
+  ["Bridge over a river", "Lake Hodges bridge"],
+  ["Lake", "Lake Elsinore"],
 ];
-// Squares only Oregon or Washington have (independent of play.js's own pools): none on a California-only road.
-const NORTH_ONLY = ["Douglas fir", "Covered bridge sign", "Hazelnut orchard", "Grass seed field", "Christmas tree farm", "River rafters",
+// Squares from the engine's I-5 pools (independent of play.js's own pools): Vegas Buddy never deals one.
+const OLD_ONLY = ["Almond orchard", "Oil pumpjack", "Aqueduct", "Tomato truck", "Crop duster", "Cotton field", "Rice field", "Capitol dome", "Sutter Buttes",
+  "Log truck", "Houseboat", "Douglas fir", "Covered bridge sign", "Hazelnut orchard", "Grass seed field", "Christmas tree farm", "River rafters",
   "Rain", "Beaver logo", "Duck logo", "Gas attendant", "Mount Hood", "Marionberry sign", "Blueberry farm", "Lumber mill", "Brewery sign",
   "Hops on poles", "Elk crossing sign", "Salmon sign", "Ferry sign", "Mount Rainier", "Evergreen trees", "Tulip field", "Coffee stand",
   "Space Needle", "Port cranes", "Light rail train", "Double-deck bridge", "BC license plate", "Snow geese", "Big jet overhead",
-  "Apple stand", "Mossy trees", "Puget Sound view", "Mount Baker"];
+  "Apple stand", "Mossy trees", "Puget Sound view", "Mount Baker", "Old barn", "Deer crossing sign", "Ocean view", "Dairy cows"];
+// Squares only one I-15 region has (again the test's own list): they tell which pools a card drew from.
+const ONLY = {
+  sd: ["Avocado grove", "Lake Hodges bridge", "Express lanes sign", "Small plane", "Golf course", "Checkpoint sign", "Boulder hill", "Eucalyptus trees"],
+  ie: ["Vineyard", "Hot-air balloon", "Lake Elsinore", "Giant warehouse", "Commuter train", "Outlet mall", "Winery sign"],
+  hd: ["Long freight train", "Route 66 sign", "Slanted rocks", "Slow truck on a hill", "Dry riverbed", "Fog in the pass"],
+  mj: ["Zzyzx Road sign", "Giant thermometer", "Next services sign", "Solar towers", "Mine on a hill", "Ghost town sign", "Casino billboard"],
+  lv: ["Strip skyline", "Roller coaster", "Show billboard", "Limo", "Painted boulders", "Casino sign", "Giant hotel", "Pyramid building", "Tall tower",
+    "Neon sign", "Wedding chapel ad", "Taxi", "Giant Ferris wheel"],
+};
 /** A store in memory, for a second copy of play.js run beside the app. */
 function memStore(seed = {}) {
   const mem = new Map(Object.entries(seed).map(([k, v]) => [k, JSON.stringify(v)]));
@@ -298,30 +304,32 @@ async function check() {
   };
   const card = () => JSON.parse(W.localStorage.getItem("vgb:bingo"));
   const spyStore = () => JSON.parse(W.localStorage.getItem("vgb:spy") || "{}");
-  const AREA = { sd: "socal", la: "socal", ws: "westside", dc: "delta", sv: "valley", sh: "shasta", rv: "oregon", um: "oregon", wv: "oregon", sw: "washington", ps: "washington", ns: "washington" };
-  const plain = t => t.replace(/\u00AD/g, "");
-  const northSq = c => c.cells.filter(x => !x.free).map(x => plain(x.t)).filter(t => NORTH_ONLY.includes(t));   // Oregon or Washington squares on a card
+  const plain = t => t.replace(/­/g, "");
+  const oldSq = c => c.cells.filter(x => !x.free).map(x => plain(x.t)).filter(t => OLD_ONLY.includes(t));   // I-5 squares on a card
+  const only = (c, id) => c.cells.filter(x => !x.free).map(x => plain(x.t)).filter(t => ONLY[id].includes(t));   // squares only that region has
 
-  // bingo deals (the road in the data: since 2026-11-11 California only, Mexico to the Oregon line)
-  const END = api.data.MAX_M;
-  const northRoad = api.data.REGIONS.some(r => r.st !== "CA");   // false unless tools/build.py covers Oregon or Washington again
+  // bingo deals (the road in the data: I-15, miles about 5.6 to 338.2, five regions; a bingo area is a passport region)
+  const END = api.data.MAX_M, START = api.data.MIN_M;
+  ok(api.data.REGIONS.map(r => r.id).join() === "sd,ie,hd,mj,lv" && START > 5 && START < 7 && END > 337 && END < 340, "the road in the data has the five I-15 regions", api.data.REGIONS.map(r => r.id).join());
   ok(!!card() && card().cells.length === 25 && card().cells[12].free, "card at boot has 25 cells, free center");
   ok(card().area === "mix", "no position -> whole road mix", card().area);
-  for (const m of [40, 150, 309, 500, 600, 720, END - 1]) {
+  for (const m of [START + 0.5, 30, 80, 150, 240, 310, END - 1]) {
     api.setPosition(m, { dir: "N", jumped: true });
     game("bingo");
     $(".pl-new").click();
     if (!$(".pl-confirm").hidden) $(".pl-confirm .primary").click();
     const c = card();
     const labels = c.cells.filter(x => !x.free).map(x => x.t);
+    const rid = api.data.regionAt(m).id;
     ok(new Set(labels).size === 24, `m=${m}: 24 unique squares`);
-    ok(c.area === AREA[api.data.regionAt(m).id], `m=${m}: area ${c.area}`, api.data.regionAt(m).name);
+    ok(c.area === rid && only(c, rid).length >= 2, `m=${m}: area ${c.area}, with squares only that region has`, `${api.data.regionAt(m).name}: ${only(c, rid).join(", ")}`);
+    ok(($("#pl-bingo .pl-area b") || {}).textContent === api.data.regionAt(m).name, `m=${m}: the card is titled with the region's name`, ($("#pl-bingo .pl-area b") || {}).textContent);
   }
-  // one sighting never marks two squares; every emoji draws on Android 8+; no Oregon or Washington squares on this road
+  // one sighting never marks two squares; every emoji draws on Android 8+; no I-5 squares, no brand names
   {
     let clash = 0, deals = 0, newEmoji = new Set(), example = "";
-    const emojis = new Set(), north = new Set();
-    const positions = [null, 0.5, 20, 100, 150, 250, 400, 470, 540, 600, 650, 700, 740, 780, END - 0.5];
+    const emojis = new Set(), old = new Set(), all = new Set();
+    const positions = [null, START + 0.5, 20, 53, 55, 100, 122, 124, 150, 183, 185, 250, 290, 296, 310, END - 0.5];
     for (const m of positions) {
       for (const dir of ["N", "S"]) {
         if (m == null) api.S.m = null; else api.setPosition(m, { dir, jumped: true });
@@ -329,7 +337,7 @@ async function check() {
           api.play.newBingoCard();
           const labels = new Set(card().cells.filter(x => !x.free).map(x => plain(x.t)));
           for (const c of card().cells) if (c.e) { emojis.add(c.e); if (tooNew(c.e)) newEmoji.add(c.e + " " + plain(c.t)); }
-          for (const t of labels) if (NORTH_ONLY.includes(t)) north.add(`${t} (m=${m} ${dir})`);
+          for (const t of labels) { all.add(t); if (OLD_ONLY.includes(t)) old.add(`${t} (m=${m} ${dir})`); }
           deals++;
           for (const grp of OVERLAP) {
             const hit = grp.filter(t => labels.has(t));
@@ -340,51 +348,62 @@ async function check() {
     }
     ok(clash === 0, `no card holds two squares for one sighting (${deals} deals)`, example);
     ok(newEmoji.size === 0, `all ${emojis.size} square emoji are Unicode 9 or older`, [...newEmoji].join(", "));
-    ok(northRoad || north.size === 0, `a California-only road deals no Oregon or Washington squares, also in the whole-road mix and at the Oregon line (${deals} deals)`, [...north].slice(0, 4).join(", "));
+    ok(old.size === 0, `no card holds a square from the I-5 pools, also in the whole-road mix and at both ends of the road (${deals} deals)`, [...old].slice(0, 4).join(", "));
+    // no casino or hotel brand on a square: the places' own names in the data (which do name them) never appear as a label
+    const brands = api.data.PLACES.filter(p => p.st === "NV").map(p => p.name.toLowerCase());
+    const branded = [...all].filter(t => brands.includes(t.toLowerCase()) && !/^(las vegas|primm|jean|sloan|henderson)$/i.test(t));
+    ok(all.size > 100 && !branded.length, `${all.size} different squares dealt, none named after a Nevada landmark in the data`, branded.join(", "));
+  }
+  // near the next region, the card adds a few squares for the road ahead (45 miles on), in either direction
+  {
+    const deal = (m, dir) => { api.setPosition(m, { dir, jumped: true }); api.play.newBingoCard(); return card(); };
+    // (the three squares for the road ahead are drawn at random from that region's pool, which also holds squares other
+    //  regions have: over eight cards some carry one only that region has; never one from a region farther away)
+    const eight = [0, 1, 2, 3, 4, 5, 6, 7];
+    const north = eight.map(() => deal(270, "N")), south = eight.map(() => deal(320, "S")), far = [0, 1, 2].map(() => deal(230, "N"));
+    ok(north.every(c => c.area === "mj" && !only(c, "hd").length && !only(c, "ie").length) && north.some(c => only(c, "lv").length > 0), "Mojave cards 26 miles before the state line, northbound, add squares for Nevada ahead", north.map(c => only(c, "lv").join("/")).join(" | "));
+    ok(south.every(c => c.area === "lv" && !only(c, "hd").length) && south.some(c => only(c, "mj").length > 0), "Nevada cards, southbound, add squares for the Mojave ahead", south.map(c => only(c, "mj").join("/")).join(" | "));
+    ok(far.every(c => !only(c, "lv").length && !only(c, "hd").length), "a card dealt deep in the Mojave has no squares only another region has", far.map(c => [...only(c, "lv"), ...only(c, "hd")].join("/")).join(" | "));
   }
   // the quick I spy challenge draws from the same squares
   {
     api.S.m = null;
     game("spy");
-    const seen = new Set(), north = [];
+    const seen = new Set(), old = [];
     for (let k = 0; k < 80; k++) {
       const t = plain($(".pl-quick-main b").textContent);
       seen.add(t);
-      if (NORTH_ONLY.includes(t)) north.push(t);
+      if (OLD_ONLY.includes(t)) old.push(t);
       [...$$(".pl-quick button")].find(b => /New one/.test(b.textContent)).click();
     }
-    ok(seen.size > 20 && (northRoad || !north.length), `quick challenges with no position: ${seen.size} different, none only Oregon or Washington have`, north.join(", "));
+    ok(seen.size > 20 && !old.length, `quick challenges with no position: ${seen.size} different, none from the I-5 pools`, old.join(", "));
   }
-  // the same module on the whole road (tools/build.py with SCOPE = ["CA", "OR", "WA"]): Oregon and Washington cards come back
+  // the same module on a road whose data has only two of the regions (the Mojave and Nevada): only their pools are used
+  // (I-5 Buddy ran this the other way, on a whole-road dataset that brought the Oregon and Washington pools back)
   {
-    const mod = await import("../js/play.js?whole");
-    const ST = [{ id: "CA", name: "California", from: 0, to: 796.973 }, { id: "OR", name: "Oregon", from: 796.973, to: 1105.4 }, { id: "WA", name: "Washington", from: 1105.4, to: 1381.8 }];
-    const reg = (id, st, a, b) => { const s = ST.find(x => x.id === st); return { id, name: id, st, from: s.from + a, to: b == null ? s.to : s.from + b }; };
-    const RG = [...api.data.REGIONS.filter(r => r.st === "CA").map(r => ({ ...r, to: Math.min(r.to, 796.973) })),
-      reg("rv", "OR", 0, 100), reg("um", "OR", 100, 200), reg("wv", "OR", 200), reg("sw", "WA", 0, 100), reg("ps", "WA", 100, 190), reg("ns", "WA", 190)];
-    RG[RG.length - 1].to = 1381.81;
-    const stateAt = m => ST.find(s => m < s.to) || ST[2];
+    const mod = await import("../js/play.js?part");
+    const RG = api.data.REGIONS.filter(r => r.id === "mj" || r.id === "lv"), ST = api.data.STATES;
+    const stateAt = m => ST.find(s => m < s.to) || ST[ST.length - 1];
     const fs = memStore(), fakeS = { mode: "manual", m: null, dir: "N" };
     const fake = { S: fakeS, settings: {}, bus: quietBus(), store: fs, voice: {}, ui: {},
-      data: { STATES: ST, REGIONS: RG, MAX_M: 1381.8, PLACES: [], TRIVIA: [], stateAt, regionAt: m => RG.find(r => m >= r.from && m < r.to) || RG[RG.length - 1],
+      data: { STATES: ST, REGIONS: RG, MIN_M: RG[0].from, MAX_M: END, PLACES: [], TRIVIA: [], stateAt, regionAt: m => RG.find(r => m >= r.from && m < r.to) || RG[RG.length - 1],
         localMile: m => ({ st: stateAt(m).id, mi: Math.max(0, m - stateAt(m).from) }) } };
     mod.init(fake);
     const deal = (m, dir = "N") => { fakeS.m = m; fakeS.dir = dir; fake.play.newBingoCard(); return fs.get("bingo", null); };
-    const orC = deal(950), waC = deal(1240);
-    ok(orC.area === "oregon" && northSq(orC).length >= 8 && waC.area === "washington" && northSq(waC).length >= 8,
-      "whole road: a card dealt in Oregon, or Washington, is mostly theirs", `${orC.area} ${northSq(orC).length}, ${waC.area} ${northSq(waC).length}`);
-    let mixN = 0;
-    for (let k = 0; k < 20; k++) mixN += northSq(deal(null)).length;
-    ok(mixN >= 10, `whole road, no position: the mix has Oregon and Washington squares again (${mixN} in 20 cards)`);
-    const nearLine = [0, 1, 2].map(() => deal(780, "N"));
-    ok(nearLine.every(c => c.area === "shasta") && nearLine.some(c => northSq(c).length > 0), "whole road: a Shasta card near the Oregon line, northbound, adds squares for the road ahead",
-      nearLine.map(c => northSq(c).join("/")).join(" | "));
+    const mjC = deal(240), lvC = deal(320);
+    ok(mjC.area === "mj" && only(mjC, "mj").length >= 2 && lvC.area === "lv" && only(lvC, "lv").length >= 5,
+      "two-region road: a card dealt in the Mojave, or in Nevada, is mostly theirs", `${mjC.area} ${only(mjC, "mj").length}, ${lvC.area} ${only(lvC, "lv").length}`);
+    let other = 0, own = 0;
+    for (let k = 0; k < 20; k++) { const c = deal(null); other += only(c, "sd").length + only(c, "ie").length + only(c, "hd").length; own += only(c, "mj").length + only(c, "lv").length; }
+    ok(other === 0 && own >= 20, `two-region road, no position: the mix draws only from the regions in the data (${own} of theirs, ${other} of the others in 20 cards)`);
+    const before = deal(100);   // a mile before this road's first mile (its MIN_M is the Mojave's start): no position
+    ok(before.area === "mix" && before.m === null, "two-region road: a mile before the road's first mile is not a position", `${before.area} ${before.m}`);
   }
-  // cards and finds saved when the app covered Oregon and Washington, read by this road's data
-  if (northRoad) log("note: the road in the data reaches Oregon or Washington; the saved-card checks for a California-only road are skipped");
-  else {
-    const CA_SQ = ["RV", "Horse", "School bus", "Dog in a car", "Fire truck", "Old barn", "Water tower", "Giant flag", "Orange cones", "Yellow car",
-      "Purple car", "Rainbow", "Sports car", "Moving truck", "Log truck", "Deer", "Burned trees", "Osprey nest"];
+  // cards and finds saved with squares, areas and places this road does not have (what another version of the app
+  // would leave in storage; I-5 Buddy checked the same for its Oregon and Washington cards)
+  {
+    const HOME_SQ = ["RV", "Horse", "School bus", "Dog in a car", "Fire truck", "Water tower", "Giant flag", "Orange cones", "Yellow car",
+      "Purple car", "Rainbow", "Sports car", "Moving truck", "Highway patrol", "Rest area", "Gas price sign", "Burger sign", "Birds on a wire"];
     const cellsOf = labels => { const c = labels.map(t => ({ e: "🚗", t })); c.splice(12, 0, { free: true, e: "", t: "Free" }); return c; };
     const run = async (tag, seed, m = null) => {
       const mod = await import("../js/play.js?" + tag);
@@ -396,13 +415,13 @@ async function check() {
     const ORSQ = ["Douglas fir", "Covered bridge sign", "Hazelnut orchard", "Grass seed field", "Christmas tree farm", "River rafters", "Rain", "Beaver logo",
       "Duck logo", "Gas attendant", "Mount Hood", "Marionberry sign", "Blueberry farm", "Lumber mill", "Brewery sign", "Hops on poles", "Elk crossing sign",
       "Salmon sign", "Vineyard", "Sheep", "Log truck", "Dairy cows", "Ferry sign", "Coffee stand"];
-    // (1) a card dealt in Oregon: dealt again
+    // (1) a card dealt for an area this road does not have: dealt again
     const onOR = cellsOf(ORSQ);
     const r1 = await run("legacy1", { bingo: { v: 2, area: "oregon", m: 950, at: 1, cells: onOR, on: onOR.map((_, i) => i === 12 || i < 3), won: [], full: false } });
-    ok(r1.c.area === "mix" && r1.c.cells.length === 25 && !northSq(r1.c).length, "a saved Oregon card is dealt again for this road", `${r1.c.area}: ${northSq(r1.c).join(", ")}`);
-    // (2) a whole-road mix with Oregon and Washington squares: the unmarked ones are swapped, marks stay
+    ok(r1.c.area === "mix" && r1.c.cells.length === 25 && !oldSq(r1.c).length, "a saved card for an area this road does not have is dealt again", `${r1.c.area}: ${oldSq(r1.c).join(", ")}`);
+    // (2) a whole-road mix with six squares this road does not have: the unmarked ones are swapped, marks stay
     const N6 = ["Mount Hood", "Space Needle", "Ferry sign", "Beaver logo", "Gas attendant", "Puget Sound view"];
-    const mixCells = cellsOf([...CA_SQ.slice(0, 9), ...N6, ...CA_SQ.slice(9)]);
+    const mixCells = cellsOf([...HOME_SQ.slice(0, 9), ...N6, ...HOME_SQ.slice(9)]);
     const mixOn = mixCells.map((x, i) => i === 12 || ["Mount Hood", "Space Needle", "RV", "Horse", "Rainbow"].includes(x.t));
     const r2 = await run("legacy2", { bingo: { v: 2, area: "mix", m: null, at: 2, cells: mixCells, on: mixOn, won: [], full: false } });
     const after = r2.c.cells.filter(x => !x.free).map(x => plain(x.t));
@@ -410,15 +429,15 @@ async function check() {
     let clash2 = "";
     for (const grp of OVERLAP) { const hit = grp.filter(t => after.includes(t)); if (hit.length > 1) clash2 = hit.join(" + "); }
     ok(r2.c.area === "mix" && JSON.stringify(r2.c.on) === JSON.stringify(mixOn) && after.includes("Mount Hood") && after.includes("Space Needle") &&
-      swapped.length === 4 && !swapped.some(t => NORTH_ONLY.includes(t)) && new Set(after).size === 24 && !clash2,
-      "a saved mix card keeps its marks (and the marked Mount Hood and Space Needle); the 4 unmarked northern squares are swapped for California ones",
+      swapped.length === 4 && !swapped.some(t => OLD_ONLY.includes(t)) && new Set(after).size === 24 && !clash2,
+      "a saved mix card keeps its marks (also the two marked squares this road does not have); the 4 unmarked ones are swapped for squares from here",
       `swapped in: ${swapped.join(", ")}${clash2 ? "; clash " + clash2 : ""}`);
-    // (3) a Shasta card dealt northbound near the Oregon line, with squares for the Oregon road ahead
-    const sh = cellsOf([...CA_SQ, "Mount Hood", "Marionberry sign", "Salmon sign", "Pine forest", "Snow-capped peak", "Chain-up area"]);
-    const r3 = await run("legacy3", { bingo: { v: 2, area: "shasta", m: 780, at: 3, cells: sh, on: sh.map((_, i) => i === 12), won: [], full: false } }, 780);
-    ok(r3.c.area === "shasta" && r3.c.m === 780 && !northSq(r3.c).length && plain(r3.c.cells.map(x => x.t).join("|")).includes("Snow-capped peak"),
-      "a saved Shasta card loses its Oregon squares and keeps the rest", northSq(r3.c).join(", "));
-    // (4) I spy finds of places that are no longer on the road: not counted
+    // (3) a Mojave card with three squares this road does not have: they go, the rest stays
+    const mjCells = cellsOf([...HOME_SQ, "Mount Hood", "Marionberry sign", "Salmon sign", "Joshua tree", "Dry lake bed", "Dust devil"]);
+    const r3 = await run("legacy3", { bingo: { v: 2, area: "mj", m: 250, at: 3, cells: mjCells, on: mjCells.map((_, i) => i === 12), won: [], full: false } }, 250);
+    ok(r3.c.area === "mj" && r3.c.m === 250 && !oldSq(r3.c).length && plain(r3.c.cells.map(x => x.t).join("|")).includes("Joshua tree"),
+      "a saved Mojave card loses the squares this road does not have and keeps the rest", oldSq(r3.c).join(", "));
+    // (4) I spy finds of places that are not on the road: not counted
     const real = SPOTS[0];
     const r4 = await run("legacy4", { spy: { points: 30, found: [real.id, "or303-wolf-creek", "wa1170-fake"], missed: ["or310-fake"] } });
     const sc = r4.fake.play.score();
@@ -537,9 +556,9 @@ async function check() {
   // trivia follows you: a waiting question picked somewhere else gives way to the closest one
   {
     const near = (m, dir) => api.data.TRIVIA.map(t => ({ t, d: dir === "S" ? m - t.m : t.m - m })).filter(x => x.d >= -1).sort((a, b) => a.d - b.d)[0].t;
-    // (1) last game Trivia, last position mile 790 (near the Oregon line), new trip at mile 43.5
+    // (1) last game Trivia, last position mile 335 (in Las Vegas), new trip at mile 43.5
     api.setMode("manual");
-    api.setPosition(790, { dir: "N", jumped: true });
+    api.setPosition(335, { dir: "N", jumped: true });
     game("trivia"); api.play.nextTrivia();
     const before = currentQ();
     api.ui.go("drive");
@@ -678,7 +697,7 @@ async function check() {
   api.bus.emit("trip:end", {});
   api.settings.narr = false;
   api.setMode("demo");
-  const target = api.data.PLACES.find(x => x.spot && x.vis && x.m > 700) || real;
+  const target = api.data.PLACES.find(x => x.spot && x.vis && x.m > 270) || real;
   api.setPosition(target.m - 6, { dir: "N", speed: 65, jumped: true });
   ok(!cardIds().includes(target.id), "narration off: nothing while it's far away");
   for (let m = target.m - 6; m < target.m - 1; m += 0.25) api.setPosition(m, { dir: "N", speed: 65 });
@@ -716,7 +735,7 @@ async function check() {
   // empty data: every game still renders
   api.data.PLACES.splice(0); api.data.TRIVIA.splice(0);
   threw = false;
-  try { for (const g of ["bingo", "trivia", "spy"]) game(g); api.play.nextTrivia(); api.play.askTrivia(); $(".pl-new").click(); api.setMode("demo"); api.setPosition(740, { dir: "N", speed: 65 }); } catch (e) { threw = e; }
+  try { for (const g of ["bingo", "trivia", "spy"]) game(g); api.play.nextTrivia(); api.play.askTrivia(); $(".pl-new").click(); api.setMode("demo"); api.setPosition(140, { dir: "N", speed: 65 }); } catch (e) { threw = e; }
   ok(!threw && /No trivia/.test($("#pl-trivia").textContent), "no places and no trivia: still renders", threw && threw.message);
 
   log(fail ? `FAILED ${fail} of ${pass + fail}` : `ALL PASS (${pass})`);
@@ -738,7 +757,7 @@ async function speech() {
   const said = () => SYNTH.said.map(r => r.text);
   const mark = () => SYNTH.said.length;
   const since = k => SYNTH.said.slice(k);
-  const LONG = "Coming up on your left: the California Aqueduct, which carries water four hundred miles south from the Delta.";
+  const LONG = "Coming up on your left: a made-up landmark for this test, with a sentence that takes a good few seconds to say out loud.";
   const spoke = (k, re) => since(k).find(r => re.test(r.text));
   const fullySpoken = (k, re) => { const r = spoke(k, re); return !!r && !r.cut && r.end != null; };
   const order = (k, ...res) => { const xs = since(k); let i = 0; for (const r of xs) if (i < res.length && res[i].test(r.text)) i++; return i === res.length; };
@@ -752,44 +771,44 @@ async function speech() {
   game("trivia");
   let q = currentQ();
   let k = mark();
-  const pLand = V.say(LONG, { id: "ca300-aqueduct", prio: 1 });
-  await until(() => V.currentId() === "ca300-aqueduct");
-  const pAlert = V.say("Chain controls on the Grapevine. Chains are required.", { id: "cc:grapevine", prio: 3, chime: "alert" });
+  const pLand = V.say(LONG, { id: "test-landmark-0", prio: 1 });
+  await until(() => V.currentId() === "test-landmark-0");
+  const pAlert = V.say("Chain controls on Cajon Pass. Chains are required.", { id: "cc:cajon", prio: 3, chime: "alert" });
   D.getElementById("toast").hidden = true;
   $$(".pl-tool")[0].click();
-  ok(V.currentId() === "ca300-aqueduct", "Read it out loud does not cut off the landmark");
-  ok(V.queued().includes("cc:grapevine") && V.queued().some(id => /^play:trivia:q:/.test(id)), "the chain alert stays queued, the question waits", V.queued().join());
+  ok(V.currentId() === "test-landmark-0", "Read it out loud does not cut off the landmark");
+  ok(V.queued().includes("cc:cajon") && V.queued().some(id => /^play:trivia:q:/.test(id)), "the chain alert stays queued, the question waits", V.queued().join());
   ok(!D.getElementById("toast").hidden && /right after this/.test(D.getElementById("toast").textContent), "the button says it will read after the guide", D.getElementById("toast").textContent);
   await idle();
   ok(await pAlert === true && await pLand === true, "landmark and chain alert were both spoken");
-  ok(order(k, /Aqueduct/, /Chain controls/, new RegExp(q.q.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))), "order: landmark, alert, then the question", since(k).map(r => r.text.slice(0, 24)).join(" | "));
-  ok(fullySpoken(k, /Aqueduct/), "the landmark was not cut");
+  ok(order(k, /made-up landmark/, /Chain controls/, new RegExp(q.q.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))), "order: landmark, alert, then the question", since(k).map(r => r.text.slice(0, 24)).join(" | "));
+  ok(fullySpoken(k, /made-up landmark/), "the landmark was not cut");
 
   // 2. answering a read question while a landmark speaks and a severe-weather warning waits
   k = mark();
-  V.say(LONG, { id: "ca301-aqueduct", prio: 1 });
-  await until(() => V.currentId() === "ca301-aqueduct");
+  V.say(LONG, { id: "test-landmark-1", prio: 1 });
+  await until(() => V.currentId() === "test-landmark-1");
   const pWx = V.say("A winter storm warning is in effect ahead.", { id: "wx:1", prio: 2, chime: "alert" });
   $$(".pl-opt")[q.answer].click();
-  ok(V.currentId() === "ca301-aqueduct" && V.queued()[0] === "wx:1", "the verdict waits behind the warning", V.queued().join());
+  ok(V.currentId() === "test-landmark-1" && V.queued()[0] === "wx:1", "the verdict waits behind the warning", V.queued().join());
   await idle();
-  ok(await pWx === true && order(k, /Aqueduct/, /winter storm/, /That's right/), "order: landmark, warning, verdict", since(k).map(r => r.text.slice(0, 24)).join(" | "));
+  ok(await pWx === true && order(k, /made-up landmark/, /winter storm/, /That's right/), "order: landmark, warning, verdict", since(k).map(r => r.text.slice(0, 24)).join(" | "));
 
   // 3. Next question (auto-read) while a landmark speaks and another landmark waits
   k = mark();
-  V.say(LONG, { id: "ca302-aqueduct", prio: 1 });
-  await until(() => V.currentId() === "ca302-aqueduct");
-  const pNext = V.say("In about 2 miles: Kettleman City.", { id: "ca309-kettleman", prio: 1 });
+  V.say(LONG, { id: "test-landmark-2", prio: 1 });
+  await until(() => V.currentId() === "test-landmark-2");
+  const pNext = V.say("In about 2 miles: Baker.", { id: "ca246-baker", prio: 1 });
   $(".pl-next").click();
   q = currentQ();
   await idle();
   ok(await pNext === true, "the waiting landmark is still spoken");
-  ok(order(k, /Aqueduct/, new RegExp(q.q.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), /Kettleman/), "the question goes ahead of ordinary narration, after the current item", since(k).map(r => r.text.slice(0, 24)).join(" | "));
+  ok(order(k, /made-up landmark/, new RegExp(q.q.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), /Baker/), "the question goes ahead of ordinary narration, after the current item", since(k).map(r => r.text.slice(0, 24)).join(" | "));
 
   // 4. a queued read for a question you skipped is dropped, not read late
   k = mark();
-  V.say(LONG, { id: "ca303-aqueduct", prio: 1 });
-  await until(() => V.currentId() === "ca303-aqueduct");
+  V.say(LONG, { id: "test-landmark-3", prio: 1 });
+  await until(() => V.currentId() === "test-landmark-3");
   const skipped = currentQ();
   $(".pl-skip").click();   // spoken mode: the next one is read instead
   const newer = currentQ();
@@ -840,16 +859,16 @@ async function speech() {
   // 7. quick challenge speaker while a landmark speaks
   game("spy");
   k = mark();
-  V.say(LONG, { id: "ca304-aqueduct", prio: 1 });
-  await until(() => V.currentId() === "ca304-aqueduct");
+  V.say(LONG, { id: "test-landmark-4", prio: 1 });
+  await until(() => V.currentId() === "test-landmark-4");
   const pQueued = V.say("In about a mile: Coalinga.", { id: "ca305-coalinga", prio: 1 });
   $(".pl-quick .pl-icon-btn").click();
   await idle();
-  ok(await pQueued === true && fullySpoken(k, /Aqueduct/) && !!spoke(k, /I spy with my little eye/), "quick challenge waits its turn, nothing dropped", since(k).map(r => r.text.slice(0, 24)).join(" | "));
+  ok(await pQueued === true && fullySpoken(k, /made-up landmark/) && !!spoke(k, /I spy with my little eye/), "quick challenge waits its turn, nothing dropped", since(k).map(r => r.text.slice(0, 24)).join(" | "));
   // a quick challenge you replaced while it waited is not said
   k = mark();
-  V.say(LONG, { id: "ca306-aqueduct", prio: 1 });
-  await until(() => V.currentId() === "ca306-aqueduct");
+  V.say(LONG, { id: "test-landmark-6", prio: 1 });
+  await until(() => V.currentId() === "test-landmark-6");
   const oldQuick = $(".pl-quick-main b").textContent.replace(/\u00AD/g, "").toLowerCase();
   $(".pl-quick .pl-icon-btn").click();
   [...$$(".pl-quick button")].find(b => /New one/.test(b.textContent)).click();
@@ -880,7 +899,7 @@ async function speech() {
   document.title = fail ? "FAIL" : "PASS";
 }
 
-/* ---------- real data: a Kid mode drive through the Mount Shasta cluster ---------- */
+/* ---------- real data: a Kid mode drive past the three I spy places at the south end of the Strip (CLUSTER) ---------- */
 async function cluster() {
   let pass = 0, fail = 0;
   const g = runGen;
@@ -902,16 +921,18 @@ async function cluster() {
   });
   let maxCards = 0;
   api.setMode("off");
-  api.setPosition(734, { dir: "N", jumped: true });
+  const startAt = 329;
+  api.setPosition(startAt, { dir: "N", jumped: true });
   api.setMode("demo");
   api.ui.go("drive");
-  const stopAt = +P.get("to") || 746.2;
-  for (let m = 734; m <= stopAt; m += 0.05) {
+  const stopAt = +P.get("to") || 336.2;
+  for (let m = startAt; m <= stopAt; m += 0.05) {
     api.setPosition(m, { dir: "N", speed: 65 });
     maxCards = Math.max(maxCards, cards().length);
     await sleep(500);
   }
-  const want = SPOTS.filter(p => p.m > 735 && p.m < stopAt + 1.9).map(p => p.id);
+  const want = SPOTS.filter(p => p.m > startAt + 1 && p.m < stopAt + 1.9).map(p => p.id);
+  ok(want.length >= 3, "three I spy places lie close together on this stretch", want.join());
   ok(want.every(id => id in announcedAt), "every I spy place on this stretch was announced", want.filter(id => !(id in announcedAt)).join());
   ok(lags.length === 0, "each card shows the moment its challenge is announced", lags.join(", "));
   ok(mismatches.length === 0, "whenever a challenge is spoken, its card is the big one on top", mismatches.join("; "));
@@ -943,7 +964,7 @@ async function run(a) {
   }
 
   if (s.startsWith("bingo")) {
-    const m = { "bingo-mix": null, "bingo-north": api.data.MAX_M - 4 }[s];   // bingo-north: a Shasta card at the Oregon line
+    const m = { "bingo-mix": null, "bingo-north": api.data.MAX_M - 4 }[s];   // bingo-north: a Las Vegas card near the north end of the road
     if (m !== null) { api.setMode("manual"); api.setPosition(m || 309, { dir: "N", jumped: true }); }
     game("bingo");
     if (s !== "bingo-mix") $(".pl-new").click();
@@ -972,7 +993,7 @@ async function run(a) {
       $(".pl-win") && $(".pl-win").click();
       at(WHEN, () => sq(7));
     }
-    if (s === "bingo-mix") api.setPosition(700, { dir: "N", jumped: true });   // shows the "new area" banner
+    if (s === "bingo-mix") api.setPosition(250, { dir: "N", jumped: true });   // shows the "new area" banner
     return finish();
   }
 
@@ -983,7 +1004,7 @@ async function run(a) {
     api.play.askTrivia();
     const q = currentQ();
     const near = api.data.TRIVIA.filter(t => t.m >= 42.5).sort((a, b) => a.m - b.m)[0];
-    log(boot && boot.m > 700 ? "PASS" : "FAIL", "at boot the waiting question is from near mile 790", boot && boot.m);
+    log(boot && boot.m > 300 ? "PASS" : "FAIL", "at boot the waiting question is from near mile 335", boot && boot.m);
     log(q && q === near ? "PASS" : "FAIL", "new trip at mile 43.5: ask me trivia reads the question just ahead", q && q.m, near && near.m);
     return finish();
   }
@@ -997,9 +1018,9 @@ async function run(a) {
     if (q && s === "trivia-right") $$(".pl-opt")[q.answer].click();
     if (q && s === "trivia-wrong") $$(".pl-opt")[(q.answer + 2) % q.choices.length].click();
     if (s === "trivia-wait") {   // the guide is talking: the question waits, and the toast says so
-      api.voice.say("Coming up on your left: the California Aqueduct, which carries water four hundred miles south from the Delta. " +
-        "It is one of the largest water projects in the world.", { id: "ca300-aqueduct", prio: 1 });
-      await until(() => api.voice.currentId() === "ca300-aqueduct", 3000);
+      api.voice.say("Coming up on your left: a made-up landmark for this test, with a sentence that takes a good few seconds to say out loud. " +
+        "And a second sentence, so the guide is still talking.", { id: "test-landmark-0", prio: 1 });
+      await until(() => api.voice.currentId() === "test-landmark-0", 3000);
       $$(".pl-tool")[0].click();
       log("queued:", api.voice.queued().join(), "toast:", D.getElementById("toast").textContent);
     }
@@ -1008,7 +1029,7 @@ async function run(a) {
 
   if (s.startsWith("spy")) {
     api.setMode("manual");
-    api.setPosition(740, { dir: "N", jumped: true });
+    api.setPosition(240, { dir: "N", jumped: true });
     game("spy");
     if (s === "spy-quick-found") $(".pl-quick .pl-found").click();
     if (s === "spy-live") {
@@ -1016,10 +1037,10 @@ async function run(a) {
       api.bus.emit("place:announce", { place: fakeSpot(301.4, "a giant red barn with a white X on the door"), d: 1.4 });
     }
     if (s === "spy-cards") {
-      api.setPosition(739.2, { dir: "N", jumped: true });
-      const shasta = SPOTS.find(p => /mount-shasta/.test(p.id)), butte = SPOTS.find(p => /black-butte/.test(p.id));
-      api.bus.emit("place:announce", { place: shasta, d: 0.8 });
-      api.bus.emit("place:announce", { place: butte, d: 3 });
+      const [one, two] = CLUSTER;
+      api.setPosition(one.m - 0.8, { dir: "N", jumped: true });
+      api.bus.emit("place:announce", { place: one, d: 0.8 });
+      api.bus.emit("place:announce", { place: two, d: two.m - one.m + 0.8 });
     }
     return finish();
   }
@@ -1027,23 +1048,23 @@ async function run(a) {
   if (s.startsWith("drive-spot")) {
     api.setMode("manual");
     api.ui.go("drive");
-    if (s === "drive-spots") {   // two challenges in view at once (the Mount Shasta cluster)
-      api.setPosition(740.6, { dir: "N", jumped: true });
-      const shasta = SPOTS.find(p => /mount-shasta/.test(p.id)), butte = SPOTS.find(p => /black-butte/.test(p.id)), tina = SPOTS.find(p => /shastina/.test(p.id));
-      api.bus.emit("place:announce", { place: shasta, d: 0 });
-      api.bus.emit("place:announce", { place: butte, d: 1.6 });
-      api.bus.emit("place:announce", { place: tina, d: 2.4 });
+    if (s === "drive-spots") {   // three challenges in view at once (the south end of the Strip)
+      const [one, two, three] = CLUSTER;
+      api.setPosition(one.m, { dir: "N", jumped: true });
+      api.bus.emit("place:announce", { place: one, d: 0 });
+      api.bus.emit("place:announce", { place: two, d: two.m - one.m });
+      api.bus.emit("place:announce", { place: three, d: three.m - one.m });
       if (P.get("answer")) cardIds()[1] && $$("#spotCard .pl-spot")[1].querySelector(P.get("answer") === "missed" ? ".pl-missed" : ".pl-found").click();
       W.scrollTo(0, +P.get("y") || 330);
       overflow();
       return log("DONE", SCEN, THEME);
     }
     if (s === "drive-spot-again") {
-      const shasta = SPOTS.find(p => /mount-shasta/.test(p.id));
-      api.setPosition(shasta.m - 1.2, { dir: "N", jumped: true });
-      api.bus.emit("place:announce", { place: shasta, d: 1.2 });
+      const first = CLUSTER[0];
+      api.setPosition(first.m - 1.2, { dir: "N", jumped: true });
+      api.bus.emit("place:announce", { place: first, d: 1.2 });
       at(WHEN - 3000, () => cards()[0].querySelector(".pl-found").click());
-      at(WHEN, () => { api.bus.emit("place:announce", { place: shasta, d: 1 }); cards()[0].querySelector(".pl-found").click(); });
+      at(WHEN, () => { api.bus.emit("place:announce", { place: first, d: 1 }); cards()[0].querySelector(".pl-found").click(); });
       W.scrollTo(0, +P.get("y") || 330);
       return;
     }

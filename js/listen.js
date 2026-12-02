@@ -1,15 +1,16 @@
 // Vegas Buddy: push-to-talk voice commands. Tap the mic, say "what's on my left", "next gas",
-// "how far to Redding", "how much time is left", "tell me about Harris Ranch", "what's that castle",
-// "what's growing here", "be quiet"... The microphone is only on while the listening panel is open (never
-// always-on). Replies are spoken and captioned under the header. "That castle" or "those trees" only ever means a
-// place near us; narration that comes up while the mic is open waits and plays after the reply.
+// "how far to Barstow", "how far to Vegas", "how much time is left", "tell me about the thermometer",
+// "what's that pyramid", "what's out here", "be quiet"... The microphone is only on while the listening panel is
+// open (never always-on). Replies are spoken and captioned under the header. "That pyramid" or "those towers" only
+// ever means a place near us; narration that comes up while the mic is open waits and plays after the reply.
 //
 // parseCommand(), chooseCommand() and parseAnswer() are pure (no DOM, no api) and are tested in
 // tools/test-listen.html. Everything that touches the page runs only after init(api).
 //
-// Spanish (3.1.0): voice commands and Ask Buddy stay English in this build: the recognizer listens for English, the
-// answers are data/ask.js's English ones, and names are matched in English (p.en.name when the Spanish data renamed a
-// place). In Spanish the mic button and the panel say so (t("listen.*")). Spanish voice commands are a follow-up.
+// The road is I-15 from San Diego to Las Vegas (data.DESTS, data.STATES: California and Nevada; data.ENDS names the
+// ends). The engine this was forked from (I-5 Buddy) also had "Ask Buddy", pre-written answers from a file data/ask.js.
+// Vegas Buddy has no such file: nothing here requests it, and a question that names a place reads that place's story.
+// Voice commands are English; the Spanish phrases a bilingual family mixes in are still understood (SPANISH below).
 import { t, IS_ES } from "./i18n.js";
 
 /* =========================================================================================
@@ -47,7 +48,7 @@ const ASR_FIX = [
   [/\b(youre|were) (are|talking|done|almost|home|parked|exhausted|going|meeting|driving)\b/g, (m, a, b) => (a === "youre" ? "you are " : "we are ") + b],
   [/\b(were|wear|we are) are we\b/g, "where are we"], [/\bwherearewe\b/g, "where are we"], [/\bwhatsonmy(left|right)\b/g, "what is on my $1"],
   [/\bhow far a\b/g, "how far to"], [/^far to\b/, "how far to"], [/\bhowmuch\b/g, "how much"],
-  [/\bbe quite\b/g, "be quiet"], [/\bnex\b/g, "next"], [/\bmor\b/g, "more"], [/\bagane\b/g, "again"], [/\btank you\b/g, "thank you"],
+  [/\bbe quite\b/g, "be quiet"], [/\bboarder\b/g, "border"], [/\bnex\b/g, "next"], [/\bmor\b/g, "more"], [/\bagane\b/g, "again"], [/\btank you\b/g, "thank you"],
   [/\b(kwiz|quizz)\b/g, "quiz"], [/\bmapp\b/g, "map"], [/\bsettins\b/g, "settings"], [/\b(wheather|wether)\b/g, "weather"],
   [/\b(bathrooom|bath room|banyo|bano|bao)\b/g, "bathroom"], [/\bwrest stop\b/g, "rest stop"], [/\b(moat tell|moe tell|moat el|ho tel|hotell)\b/g, "motel"],
   [/\b(gaz|gass)\b/g, "gas"], [/\btuck stop\b/g, "truck stop"], [/\bfillup\b/g, "fill up"], [/\bdamo\b/g, "demo"], [/\bstarter demo\b/g, "start the demo"],
@@ -59,7 +60,7 @@ const SPANISH = [
   [/\b(cuanto|que tan) (falta|lejos|tiempo mas|tiempo) (para llegar|pa llegar)\b/g, "how much longer"],
   [/\b(cuanto falta|que tan lejos esta|que tan lejos es|que tan lejos|cuantas millas|cuanto tiempo mas|cuanto tiempo) (para|pa|a|to|hasta)? ?/g, "how far to "],
   [/\b(cuanto falta|que tan lejos)$/g, "how much longer"], [/\ba que hora llegamos a\b/g, "what time will we get to"], [/\bya llegamos\b/g, "are we there yet"],
-  [/\b(llevame|llevanos) a\b/g, "take me to"], [/\bla frontera( de mexico)?\b/g, "the mexico border"],
+  [/\b(llevame|llevanos) a\b/g, "take me to"], [/\bla frontera de mexico\b/g, "mexico"], [/\bla (frontera|linea)( (del|de) estado)?\b/g, "the state line"],
   [/\b(necesito|quiero ir al|donde hay un|hay un) (un )?bathroom\b/g, "i need a bathroom"], [/\bel bathroom\b/g, "the bathroom"],
   [/\b(gasolinera|gasolina|llenar el tanque|el tanque esta)\b/g, "gas"], [/\b(estacion de carga|cargador electrico|cargador)\b/g, "ev charger"],
   [/\b(tengo hambre|comida|comer|restaurantes?)\b/g, "food"], [/\b(donde dormir|un hotel|un motel)\b/g, "a hotel"],
@@ -92,7 +93,7 @@ function prep(t) {
 }
 
 // Wake words and politeness around a command ("hey buddy, could you tell me more please").
-const LEAD = /^(?:hey|hi|hello|ok|okay|yo|so|um+|uh+|uhm|er+|erm|hmm+|well|please|buddy|oh|ah|nah|oops|sorry|dude|mom|mommy|dad|daddy|excuse me|i ?5 buddy|i five buddy|can you|could you|would you|will you|can i|could i|may i|i want to|i would like to|i wanna|i need you to|let us|just|and|now|alright|all right) /;
+const LEAD = /^(?:hey|hi|hello|ok|okay|yo|so|um+|uh+|uhm|er+|erm|hmm+|well|please|buddy|oh|ah|nah|oops|sorry|dude|mom|mommy|dad|daddy|excuse me|vegas buddy|las vegas buddy|i ?15 buddy|i fifteen buddy|can you|could you|would you|will you|can i|could i|may i|i want to|i would like to|i wanna|i need you to|let us|just|and|now|alright|all right) /;
 const TAIL = / (?:please|buddy|thanks|thank you|for me|for us|real quick|ok|okay)$/;
 function stripFill(t) {
   for (let i = 0; i < 6; i++) {
@@ -169,51 +170,46 @@ export function numWords(t) {
    ========================================================================================= */
 
 // How people say (and recognizers spell) the cities in DESTS. Keys are normText(name). Places past the road the app
-// covers (Seattle, the Canadian border...) stay listed: they find those places in WHOLE_ROAD below, and the real
-// destinations again when tools/build.py covers more of I-15.
+// covers (Salt Lake City, Tijuana...) are listed too: they find those places in WHOLE_ROAD below.
 const DEST_ALIASES = {
-  "mexico border": ["mexico", "mexican border", "us mexico border", "tijuana", "san ysidro", "the mexican border"],
-  "canadian border": ["canada", "canada border", "us canada border", "blaine", "british columbia", "bc", "b c", "peace arch", "vancouver bc", "vancouver b c", "vancouver canada"],
-  "downtown los angeles": ["los angeles", "la", "l a", "downtown la", "downtown l a"],
-  "vancouver wa": ["vancouver", "vancouver washington"],
-  "mount shasta": ["mt shasta", "mount shasta city", "mt shasta city"],
-  "mount vernon": ["mt vernon"],
-  "kettleman city": ["kettleman"],
-  "yreka": ["why reka", "y reka", "eureka", "wireka", "yrika"],
-  "redding": ["reading", "reding"],
-  "grapevine": ["tejon pass", "grapevine pass"],
-  "sacramento": ["sac", "sacto", "sac town", "sactown"],
-  "los banos": ["los banyos", "lost banos", "los bonos"],
-  "grants pass": ["grant pass"],
-  "coalinga": ["coal inga", "colinga", "kolinga"],
-  "roseburg": ["roseberg"],
-  "everett": ["everet", "evert"],
-  "seattle": ["seatle"],
-  "tacoma": ["takoma"],
-  "olympia": ["oly"],
-  "anaheim": ["anna heim"],
-  "mount saint helens": ["mount st helens", "mt st helens", "mt saint helens", "saint helens", "st helens"],
-  "mount rainier": ["mt rainier", "mount ranier", "mt ranier", "rainier"],
-  "crater lake": ["crater lake national park"],
-  "siskiyou summit": ["siskiyou pass"],
-  "corvallis": ["corvalis"],
+  "san diego": ["sandiego", "san diago", "san dieago", "s d"],
+  "escondido": ["escondito", "es condido", "escandido"],
+  "temecula": ["temecala", "temekula", "to mecula", "tamecula", "temacula"],
+  "lake elsinore": ["elsinore", "lake elsinor", "lake el sinore", "elsinor"],
+  "corona": ["carona", "koruna"],
+  "rancho cucamonga": ["cucamonga", "rancho cucamunga", "rancho coocamonga", "rancho cooka monga"],
+  "cajon pass": ["cajon", "the cajon pass", "cajon summit", "cahoon pass", "cajun pass", "ca hone pass", "el cajon pass"],
+  "hesperia": ["hisperia", "hesparia", "his peria"],
+  "victorville": ["victor ville", "victorvile", "victor vile"],
+  "barstow": ["bar stow", "barstowe", "bar stowe", "barrstow"],
+  "yermo": ["yurmo", "your mo", "yer mo"],
+  "mountain pass": ["mountain pass summit"],
+  "primm": ["prim", "prim nevada", "primm nevada", "primm valley"],
+  "jean": ["gene", "jean nevada", "gene nevada"],
+  "las vegas strip": ["the las vegas strip", "vegas strip", "the strip", "strip", "las vegas boulevard", "the vegas strip", "lost vegas strip"],
+  "downtown las vegas": ["las vegas", "vegas", "lost vegas", "los vegas", "las vegas nevada", "vegas nevada", "sin city", "downtown vegas", "fremont street", "las vagus", "las vegas downtown"],
+  // past the ends (WHOLE_ROAD)
+  "salt lake city": ["salt lake", "s l c"],
+  "saint george": ["st george", "saint george utah", "st george utah"],
+  "mesquite": ["mesquite nevada", "mosquito nevada"],
+  "north las vegas": ["north vegas"],
+  "zion national park": ["zion", "zion park"],
+  "tijuana": ["t j", "tia juana", "tiajuana"],
+  "mexico": ["the mexican border", "mexican border", "mexico border", "the mexico border", "us mexico border", "san ysidro"],
   "baja california": ["baja", "baja california norte"],
   "rosarito": ["rosarito beach", "playas de rosarito"],
 };
 
-// The rest of I-15, and what lies past its ends, for when the app covers only part of the road (data.STATES, from
-// tools/build.py SCOPE): "how far to Portland" then gets "Portland is past the Oregon line" instead of "I don't know".
-// The first names are the whole road's DESTS, so the same words find the real destination whenever the data has it.
-// [name, where it is: a state on I-15, or "BC" / "MX" past either end of the road]
+// What lies past the ends of the road the app covers: I-15 goes on north of Las Vegas (to Mesquite, then Arizona, Utah,
+// Idaho and Montana), and Mexico lies south of San Diego. "How far to Salt Lake City" then gets "Salt Lake City is past
+// downtown Las Vegas, the end of the road Vegas Buddy covers" instead of "I don't know".
+// [name, where it is: a state I-15 runs through north of Nevada, ">N" = past the north end inside a state the road
+//  covers (Nevada towns north of Las Vegas), "<S" = past the south end (ROAD_ORDER and pastWhichEnd() below)]
 const WHOLE_ROAD = [
-  ["Ashland", "OR"], ["Medford", "OR"], ["Grants Pass", "OR"], ["Roseburg", "OR"], ["Eugene", "OR"], ["Albany", "OR"], ["Salem", "OR"],
-  ["Portland", "OR"], ["Vancouver, WA", "WA"], ["Longview", "WA"], ["Centralia", "WA"], ["Olympia", "WA"], ["Tacoma", "WA"], ["Seattle", "WA"],
-  ["Everett", "WA"], ["Mount Vernon", "WA"], ["Bellingham", "WA"], ["Canadian border", "BC"],
-  // more towns on the road and sights near it (in no DESTS list, even for the whole road)
-  ["Siskiyou Summit", "OR"], ["Central Point", "OR"], ["Rogue River", "OR"], ["Canyonville", "OR"], ["Cottage Grove", "OR"], ["Springfield", "OR"],
-  ["Corvallis", "OR"], ["Woodburn", "OR"], ["Wilsonville", "OR"], ["Tigard", "OR"], ["Crater Lake", "OR"], ["Klamath Falls", "OR"], ["Mount Hood", "OR"],
-  ["Kelso", "WA"], ["Chehalis", "WA"], ["Burlington", "WA"], ["Mount Rainier", "WA"], ["Mount Saint Helens", "WA"],
-  ["Ensenada", "MX"], ["Rosarito", "MX"], ["Baja California", "MX"],
+  ["North Las Vegas", ">N"], ["Mesquite", ">N"], ["Moapa", ">N"], ["Valley of Fire", ">N"],
+  ["Saint George", "UT"], ["Cedar City", "UT"], ["Zion National Park", "UT"], ["Provo", "UT"], ["Salt Lake City", "UT"], ["Ogden", "UT"],
+  ["Pocatello", "ID"], ["Idaho Falls", "ID"], ["Butte", "MT"], ["Great Falls", "MT"],
+  ["Mexico", "<S"], ["Tijuana", "<S"], ["Ensenada", "<S"], ["Rosarito", "<S"], ["Baja California", "<S"],
 ];
 const WHERE = new Map(WHOLE_ROAD.map(([n, st]) => [normText(n), st]));
 let roadMemo = { key: null, list: [] };
@@ -225,7 +221,7 @@ function roadDests(names) {
   roadMemo = { key, list: names.concat(WHOLE_ROAD.map(w => w[0]).filter(n => !have.has(normText(n)))) };
   return roadMemo.list;
 }
-/** A WHOLE_ROAD place that DESTS doesn't have, named anywhere in t ("tell me about Seattle"), or null. */
+/** A WHOLE_ROAD place that DESTS doesn't have, named anywhere in t ("tell me about Salt Lake City"), or null. */
 function pastIn(t, names) {
   const have = new Set(names.map(normText));
   for (const d of destIndex(WHOLE_ROAD.map(w => w[0]).filter(n => !have.has(normText(n))))) {
@@ -241,9 +237,9 @@ function destIndex(names) {
   const idx = [];
   for (const name of names) {
     const base = normText(name);
-    const al = new Set([base, base.replace(/^downtown /, ""), base.replace(/ (wa|or|ca)$/, ""), base.replace(/ city$/, ""), base.replace(/ border$/, "")]);
+    const al = new Set([base, base.replace(/^downtown /, ""), base.replace(/^the /, ""), base.replace(/ (ca|nv)$/, ""), base.replace(/ city$/, ""), base.replace(/ border$/, "")]);
     if (/^mount /.test(base)) al.add(base.replace(/^mount /, "mt "));
-    for (const a of DEST_ALIASES[base] || []) al.add(a);
+    for (const a of DEST_ALIASES[base] || DEST_ALIASES[base.replace(/^the /, "")] || []) al.add(a);
     for (const a of al) if (a) idx.push({ alias: a, flat: a.replace(/ /g, ""), name });
   }
   idx.sort((a, b) => b.alias.length - a.alias.length);
@@ -254,22 +250,19 @@ function destIndex(names) {
 
 const BORDER_Q = /^(border|border crossing|that border)$/;
 /**
- * A city from DESTS for the spoken target ("the mexican border", "reading", "sacramento california"), or null.
- * "The border" is the one ahead: the Mexico border going south; going north, the other border in the list (the
- * Oregon border when the app covers California, the Canadian border for the whole road).
+ * A city from DESTS for the spoken target ("vegas", "bar stow", "temecula california"), or null.
+ * "The border" is not a city on this road: parseCommand reads it as the state line ahead (California / Nevada). If a
+ * road's DESTS ever has a "... border" destination, "the border" is the last one of those.
  */
 export function matchDest(q, names, dir = "N") {
   if (!q || !names || !names.length) return null;
   q = q.replace(/^(the|a) /, "");
-  if (BORDER_Q.test(q)) {
-    const borders = names.filter(n => /border$/i.test(n));
-    return (dir === "S" ? borders.find(n => /mexic/i.test(n)) : borders.filter(n => !/mexic/i.test(n)).pop()) || null;
-  }
+  if (BORDER_Q.test(q)) return names.filter(n => /border$/i.test(n)).pop() || null;
   const idx = destIndex(names), flat = q.replace(/ /g, "");
   for (const d of idx) if (d.alias === q || d.flat === flat) return d.name;
   let best = null;
   for (const d of idx) {
-    if (d.flat.length < 5) continue;
+    if (d.flat.length < 5 || flat.length < 5) continue;   // short words are matched exactly ("trip" is not "strip", "jean" not "bean")
     const L = Math.max(d.flat.length, flat.length), dist = lev(d.flat, flat);
     if (dist <= (L >= 8 ? 2 : 1) && (!best || dist < best.dist)) best = { dist, name: d.name };
   }
@@ -287,7 +280,7 @@ const STOP = new Set(("the a an of and or in on at to for by with from is are wa
   "please tell show give know about more much many some any anything something see get go going need want like just now then also too " +
   "very really okay ok yes no not have has had one ones around near nearby ahead behind today right left side sides lane way bit lot " +
   "thing things stuff kind sort over under up down out across past front coming passing looking seeing look called").split(" "));
-// Words that say what kind of place something is rather than which one ("lake", "orchards", "that tower").
+// Words that say what kind of place something is rather than which one ("lake", "vineyards", "that tower").
 // Alone they only pick out a place near us; plurals count too.
 const GENERIC = new Set(("next nearest closest rest area areas stop station gas food exit exits city town lake lakes river park state national historic " +
   "mount mt old new north south east west county valley bridge dam ranch hill hills creek falls road route freeway highway interstate " +
@@ -309,8 +302,8 @@ function placeIndex(names) {
       const spec = t.filter(x => !x.g);
       // "Weed, a windy lumber town": the part before the comma is what people call it
       const core = /, /.test(name) ? toks(normText(name.split(", ")[0])) : null;
-      return { name, toks: t, core: core && core.length ? core : null, allGen: t.length > 0 && !spec.length, // "Tower Bridge", "Mission Bay"
-        head: spec.length ? spec[spec.length - 1].w : null }; // "Lake Shasta Caverns" -> caverns
+      return { name, toks: t, core: core && core.length ? core : null, allGen: t.length > 0 && !spec.length, // a name made only of generic words: "Mountain Pass"
+        head: spec.length ? spec[spec.length - 1].w : null }; // "Calico Ghost Town" -> calico's last specific word
     }),
   };
   return placeMemo.list;
@@ -318,8 +311,8 @@ function placeIndex(names) {
 
 /**
  * Best place name for a spoken target. Returns {name, cands (all equally good names), score} or null.
- * A single word must be spelled right and be a good part of the name: "cows" is not "Crows Landing airfield", and
- * "tower" alone is not "Tower Bridge" (a name made only of generic words must be said in full).
+ * A single word must be spelled right and be a good part of the name, and "pass" alone is not "Mountain Pass" (a name
+ * made only of generic words must be said in full).
  */
 export function matchPlace(q, names, strict = false) {
   if (!q || !names || !names.length) return null;
@@ -354,7 +347,7 @@ export function matchPlace(q, names, strict = false) {
 // Too vague to pick out anything in sight ("what's that place", "this area").
 const VAGUE = new Set("place places area areas spot thing things stretch part region landmark landmarks one".split(" "));
 /**
- * A place in sight, for "what's that castle" or "those trees on the left": the word for the thing (the last one said)
+ * A place in sight, for "what's that pyramid" or "those towers on the left": the word for the thing (the last one said)
  * must be in the name of a place near us, spelled right, on the side the user named. "Next" or "nearest" means a
  * kind of stop ("the next rest area"), which the services commands answer instead.
  * @param {string} q what was said after "what's that", "tell me about"...
@@ -388,10 +381,10 @@ const DEIXIS = /^(that|this|those|these)\b/;
 // "this valley", "this town": where we are, not a landmark
 const HERE_WORDS = new Set("valley town city county state area region place road freeway highway stretch spot".split(" "));
 /**
- * A place for a spoken target, the way people say it in a car. "That castle" or "those trees" is something in sight,
+ * A place for a spoken target, the way people say it in a car. "That pyramid" or "those towers" is something in sight,
  * so only a place near us will do (or nothing, and the question falls through to "what's around"). A kind of thing
- * ("the bridge") also needs a place near us. One specific word ("the aqueduct", "Shasta") prefers a place near us,
- * then anywhere. A longer name ("Harris Ranch", "the olive pits") is looked up everywhere.
+ * ("the bridge") also needs a place near us. One specific word ("the thermometer", "Zzyzx") prefers a place near us,
+ * then anywhere. A longer name ("Calico Ghost Town", "the solar towers") is looked up everywhere.
  */
 function findPlace(q, places, near, side, strict) {
   const s0 = String(q || "").trim();
@@ -416,20 +409,21 @@ function sideSaid(t) {
   return iR < 0 || (iL >= 0 && iL < iR) ? "left" : "right";
 }
 
-const STATE_IDS = { california: "CA", oregon: "OR", washington: "WA" };
+// The states the road runs through (California, Nevada) and the ones I-15 reaches past Las Vegas.
+const STATE_IDS = { california: "CA", nevada: "NV", arizona: "AZ", utah: "UT", idaho: "ID", montana: "MT" };
+const STATE_RE = Object.keys(STATE_IDS).join("|");
 /**
- * A state line as a target: "Oregon", "the Oregon border", "Washington state", "the state line" (= the next one).
- * Whether the app covers that state is the runtime's business (stateLineText): on the California road, "Oregon" is
- * the end of the road and "Washington" lies past it.
+ * A state line as a target: "Nevada", "the Nevada border", "California state", "the state line" (= the next one).
+ * Whether the app covers that state is the runtime's business (stateLineText): "Utah" lies past the end of the road.
  */
 function stateTarget(q) {
   const s = String(q || "").replace(/^(the|a) /, "");
-  const m = s.match(/^(?:state of )?(california|oregon|washington)(?: state)?(?: (?:state )?(?:border|line|state line))?$/);
+  const m = s.match(new RegExp(`^(?:state of )?(${STATE_RE})(?: state)?(?: (?:state )?(?:border|line|state line))?$`));
   if (m) return STATE_IDS[m[1]];
-  return /^(?:next )?state ?(?:line|border)$|^next state$/.test(s) ? "next" : null;
+  return /^(?:next )?state ?(?:line|border)$|^next state$|^(?:california nevada|nevada california) (?:state )?(?:line|border)$/.test(s) ? "next" : null;
 }
 // "The end of the road", "the end of I-15": the end of the covered road in the direction of travel.
-const END_Q = /^(?:very )?end(?: of (?:the )?(?:road|line|i 5|interstate|freeway|highway))?$/;
+const END_Q = /^(?:very )?end(?: of (?:the )?(?:road|line|i 15|15|interstate|freeway|highway))?$/;
 
 /* =========================================================================================
    Command parser (pure)
@@ -441,7 +435,7 @@ const DIST_TRIG = /\b(how far|how much (longer|farther|further|more)|how long|ho
 const T_LEAD = new Set(("is it to till til until we get getting do does will would reach reaching arrive arriving arrival in at be away from here for yet " +
   "before there still more longer farther further of drive driving going go us me the a an set destination up much many miles minutes hours by are " +
   "left time close closer near almost nearly cross crossing into enter entering hit how long").split(" "));
-const T_TAIL = /(?: (?:from here|from us|from where we are|away|yet|now|still|please|left|to go|exactly|again|right now|by car|driving|is|are|located|on i 5|on the freeway|on the highway|from me|anymore))+$/;
+const T_TAIL = /(?: (?:from here|from us|from where we are|away|yet|now|still|please|left|to go|exactly|again|right now|by car|driving|is|are|located|on i 15|on the 15|on the freeway|on the highway|from me|anymore))+$/;
 function target(rest) {
   const w = String(rest || "").trim().split(" ").filter(Boolean);
   while (w.length && T_LEAD.has(w[0])) w.shift();
@@ -454,13 +448,6 @@ function distFlags(trig) {
   if (/^(what time|when|eta|arrival)/.test(trig)) f.eta = true;
   return f.ask || f.eta ? f : undefined;
 }
-// Ask Buddy steps aside for these: a distance on the trip, the next stop, live road and weather questions, services
-const DIST_STRONG = /\b(how far( away)?( is| are| to| until| till| from| do we| till we| until we| we|$)|how much (longer|farther|further|more)|how long (until|till|til|to|before|will it take|do we|till we|is the drive)|how many (more )?(miles|minutes|hours)|distance (to|from)|when (do|will|are|should|can) we|where is|where are|take me|navigate|drive me|directions|the way to|head(ing|ed)? (to|for)|we are going|going to|destination|eta|are we (there|almost|close|getting|near))\b/;
-const ASK_LIVE = /\b(weather|forecast|raining|snowing|temperature|traffic|accidents?|crash|closures?|chain control|backed up|wrecks?)\b/;
-const ASK_NOT = new RegExp("\\b(next|nearest|closest|upcoming|weather|forecast|raining|snowing|temperature|traffic|accidents?|crash|closures?|chain control|" +
-  "gas station|fuel|charger|charging|tesla|bathroom|restroom|potty|hotels?|motels?|hungry|starving|eat now|place to (eat|sleep|stay)|" +
-  "(this|the) (town|city|place|county) called|name of this|what (town|city|state|county)|are we (still )?in|kind of land|" +
-  "(anything|something) (to see|to do|cool|interesting|fun))\\b");
 const MORE_TRIG = /\b(tell me (more |a story |the story |a little |something |a bit |all )?(about|on|regarding)|(more|story|stories|history|info|information|facts?) (about|on|of|behind|regarding)|what is|what are|what was|what were|who is|who was|who were|learn about|know about|describe|explain)\b/g;
 /** "Tell me about X", "what's that X": the place named after the last trigger that names anything. */
 function moreTarget(t, o, strict, side) {
@@ -478,7 +465,7 @@ const HOWFAR = new RegExp("\\b(how far|how much (longer|farther|further|more)|ho
   "how (close|near) (are we|is it)|are we (getting )?(there|close|closer|near|nearly there|almost there)|almost there|there yet|" +
   "how many (more )?(miles|minutes|hours)|distance (to|from)|when (do|will|are|should) we (get|arrive|reach|be|cross|hit)|" +
   "what time (do|will|would|should) we|eta|(time|miles?|hours?|minutes?|how much|how long)( is| are)? left|left to go|miles to go|arrival)\\b");
-// "is Redding far", "is it much farther", "are we close"
+// "is Barstow far", "is it much farther", "are we close"
 const IS_FAR = /^(?:is|are) (.+?) (?:still )?(?:far|close|near|nearby|close by|much farther|much further|a long way)(?: away| from here| off| still)?$/;
 // Questions about the land itself: crops, trees, hills, "this area"
 const LAND = new RegExp("\\b(what (is|are) (they |we |people )?(growing|farming|planting)|what (crops?|kind of (crops?|trees?|farms?|farming|orchards?|plants?|fields?|cows|cattle))|" +
@@ -496,15 +483,14 @@ const TAB = { map: "map", maps: "map", passport: "passport", stamps: "passport",
 /**
  * Turn what was heard into a command. Pure: same input, same output.
  * @param {string} text what the recognizer heard
- * @param {string[]} destNames DESTS names ("Sacramento", "Oregon border", ...)
- * @param {{places?: string[], dir?: "N"|"S", near?: Array<{name: string, side?: string, d?: number}>, ask?: {idx, here?: string[], zone?: string}}} opts
- *   place names (for "tell me about X", "how far to X"), travel direction, the places near us (for "what's that
- *   castle"), and Ask Buddy's index with what "it" and "this area" mean (see matchAsk)
- * @returns {{cmd: string, arg: any, q?: string, partial?: boolean, cands?: string[], ask?: boolean, eta?: boolean, st?: string, past?: string, i?: number, a?: string, name?: string}}
- *   For "ask": arg = the ROADASK key, i = the question's index, q / a = its question and answer, name = the place's name.
+ * @param {string[]} destNames DESTS names ("Barstow", "Downtown Las Vegas", ...)
+ * @param {{places?: string[], dir?: "N"|"S", near?: Array<{name: string, side?: string, d?: number}>}} opts
+ *   place names (for "tell me about X", "how far to X"), travel direction and the places near us (for "what's that
+ *   pyramid")
+ * @returns {{cmd: string, arg: any, q?: string, partial?: boolean, cands?: string[], ask?: boolean, eta?: boolean, st?: string, past?: string}}
  *   cmd is "unknown" when nothing fits. For "howfar": ask = only asking (keep the destination), eta = wants a clock time,
- *   st = a state line ("CA" | "OR" | "WA" | "next") or an end of the road ("N" | "S"), past = a WHOLE_ROAD place
- *   that DESTS doesn't have ("Portland" when the app covers California).
+ *   st = a state line ("CA" | "NV" | "UT" ... | "next") or an end of the road ("N" | "S"), past = a WHOLE_ROAD place
+ *   that DESTS doesn't have ("Salt Lake City").
  */
 export function parseCommand(text, destNames = [], opts = {}) {
   const raw = prep(normText(text));
@@ -517,9 +503,9 @@ export function parseCommand(text, destNames = [], opts = {}) {
   const dir = opts && opts.dir === "S" ? "S" : "N";
   const side = sideSaid(t);
   let m;
-  // A state line ("how far to Oregon", "the state line"), an end of the road ("the border", "the end of the road"),
-  // a city ("how far to Redding"), a place past the road the app covers ("how far to Seattle") or a landmark
-  // ("where is the Olive Pit").
+  // A state line ("how far to Nevada", "the state line", "the border"), an end of the road ("the end of the road"),
+  // a city ("how far to Barstow", "how far to Vegas"), a place past the road the app covers ("how far to Salt Lake
+  // City") or a landmark ("where is the thermometer").
   const resolve = (q, flags) => {
     const f = extra => Object.assign({}, flags, extra);
     const st = stateTarget(q);
@@ -528,15 +514,15 @@ export function parseCommand(text, destNames = [], opts = {}) {
     if (END_Q.test(bare)) return out("howfar", null, f({ st: dir }));
     const border = BORDER_Q.test(bare);
     const pool = border ? dests : roadDests(dests); // "the border" is one of the road's own ends
-    const trail = bare.match(/^(.+?) (?:california|oregon|washington)$/); // "salem oregon" is Salem, not the Oregon border
+    const trail = bare.match(new RegExp(`^(.+?) (?:${STATE_RE})$`)); // "primm nevada" is Primm, not the Nevada line
     const d = (trail && matchDest(trail[1], pool, dir)) || matchDest(q, pool, dir);
     if (d && dests.includes(d)) {
-      const line = stateTarget(normText(d)); // "Oregon border": the state line at the end of the road, not a city
+      const line = stateTarget(normText(d)); // a destination named like a state line ("Nevada border") is that line, not a city
       return line ? out("howfar", null, f({ st: line })) : out("howfar", d, flags);
     }
     if (d) return out("howfar", null, f({ past: d }));
-    if (border) return out("howfar", null, f({ st: dir }));
-    // a city inside more words ("have to go to yreka", "burbank from our spot", "cool inga mom"): the longest run of
+    if (border) return out("howfar", null, f({ st: "next" })); // "the border" on this road is the state line ahead
+    // a city inside more words ("have to go to barstow", "temecula from our spot", "victor ville mom"): the longest run of
     // up to 4 words that is a destination, or a state line
     const ws = bare.split(" ");
     if (ws.length > 1) {
@@ -604,19 +590,6 @@ export function parseCommand(text, destNames = [], opts = {}) {
   }
   if (has(/\b(louder|volume|quieter|softer|speak up|turn (it |yourself |the sound )?(up|down)|can(not)? hear (you|it|anything)|too (loud|quiet|soft))\b/)) return out("volume");
 
-  // Ask Buddy (opts.ask, once data/ask.js has loaded): a question about a place, stretch or mission that has a
-  // pre-written answer, named ("how old is Mission San Juan Capistrano") or in front of us ("why is it called that",
-  // "what is this place famous for"). Not a trip distance ("how far to Lassen Peak"), a side, the next stop, a live
-  // question (weather, traffic) or "what are they growing" (the commands below). A question that does not say which
-  // place waits until no command fits (the end of this function).
-  if (opts && opts.ask && opts.ask.idx && !side) {
-    // a trip distance or a live question never; a stop, the land or "where are we" only when a place is named
-    const skip = has(DIST_STRONG) || has(HOWFAR) || IS_FAR.test(t) || has(ASK_LIVE) || has(/ (how far|how long|how much longer|eta|how many( more)? miles|distance|miles)$/);
-    const guarded = has(LAND) || has(LAND_MORE) || has(ASK_NOT);
-    const a = skip ? null : matchAsk(t, opts.ask.idx, Object.assign({}, opts.ask, { early: true, namedOnly: guarded }));
-    if (a) return out("ask", a.key, { i: a.i, q: a.q, a: a.a, name: a.name });
-  }
-
   // games and fun
   {
     // "uh B I think", "I'm gonna guess D", "it's the third one I'm pretty sure", "letter c final answer"
@@ -645,25 +618,27 @@ export function parseCommand(text, destNames = [], opts = {}) {
   if (has(/\b(miles an hour|miles per hour|mph|are we speeding|are we going (too )?fast|how fast are we going)\b/)) return out("speed");
   if (has(/\b(climbing a (mountain|pass|hill)|feet above (the )?sea|on (top of )?a mountain( right now)?|how high up are we)\b/)) return out("elevation");
   if (has(/\b(stickers|(new|another|more) stamps?|getting another stamp)\b/) || t === "stamps") return out("stamps");
-  // "Redding how far", "Grapevine eta": the place first
+  // "how long is the trip", "how far is this drive": the trip itself, not a place called that
+  if (has(/\bhow (long|far|much longer|much farther|much further) (is|will) (the|this|our|the rest of the|the rest of this) (trip|drive|ride|journey)\b/)) return out("howfar");
+  // "Barstow how far", "Cajon Pass eta": the place first
   if ((m = t.match(/^(.+?) (?:how far(?: away)?(?: is (?:it|that))?|how long|how much longer|how many (?:more )?miles|eta|distance|miles)(?: (?:mom|dad|buddy))?$/))) {
     const r = resolve(target(m[1].replace(/^(?:we are |we re |let us |my \w+ lives |we need to get to )/, "")), { ask: true });
     if (r) return r;
   }
-  // "are we almost to Stockton", "are we at Sacramento yet", "how soon do we get to Redding"
+  // "are we almost to Temecula", "are we at Barstow yet", "how soon do we get to Vegas"
   if ((m = t.match(/^(?:are we (?:almost |nearly |close |getting close )?(?:to|at|in|near) |how soon (?:do|will) we (?:get|be) (?:to|in|at) )(.+?)(?: yet)?$/))) {
     const r = resolve(target(m[1]), { ask: true });
     if (r) return r;
   }
 
-  // "is Redding far", "is it far"
+  // "is Barstow far", "is it far"
   if ((m = t.match(IS_FAR))) {
     const q = target(m[1]);
     if (!q || /^(it|that|this|there|we|us)$/.test(q)) return out("howfar");
     const r = resolve(q, { ask: true });
     if (r) return r;
   }
-  // a named city or place: "how far to Redding", "where is Harris Ranch", "tell me about the Olive Pit"
+  // a named city or place: "how far to Barstow", "where is Calico Ghost Town", "tell me about the thermometer"
   if ((m = t.match(DIST_TRIG))) {
     const q = target(t.slice(m.index + m[0].length));
     if (q) {
@@ -703,12 +678,12 @@ export function parseCommand(text, destNames = [], opts = {}) {
       has(/\b(what|whats) (is |does |did |do |are )?(that|the|this|those)( big| last| green| \w+)? signs? (just )?(say|saying|mean|said)\b|\bread (me |us )?the signs?\b|^signs?$|\b(missed|miss) (that|the) sign\b|\bwhat did (that|the) (last )?sign\b/)) return out("sign");
   if (has(/\b(weather|forecast|rain|raining|rainy|snow|snowing|snowy|temperature|how hot|how cold|hot outside|cold outside|storms?|stormy|fog|foggy|windy|wind|sunny|degrees|umbrella|ice|icy|heat|jackets?|cold out)\b/)) return out("weather");
   if (has(/\b(traffic|chains?|chain control|road conditions?|conditions|closures?|closed|accidents?|crash|road ?work|construction|alerts?|delays?|jam|congestion|warnings?|wrecks?|backed up|slowing down|going so slow|why are we stopped|stopping so much)\b/) ||
-      has(/\bis the (pass|grapevine|road|freeway|highway) open\b|\bif the pass is open\b/)) return out("road");
+      has(/\bis (the )?(pass|cajon pass|cajon|mountain pass|road|freeway|highway|15|i 15) open\b|\bif the pass is open\b/)) return out("road");
 
   if (has(/\b(elevation|altitude|how high|above sea level|how far up|feet up)\b/)) return out("elevation");
   if (has(/\b(how fast|what is (our|my|the) speed|our speed|my speed|current speed|speedometer|what speed|speed)\b/)) return out("speed");
 
-  // how far (no named city, or one I don't know): "how much time is left", "what time will we get to Redding"
+  // how far (no named city, or one I don't know): "how much time is left", "what time will we get to Vegas"
   if ((m = t.match(HOWFAR))) {
     const q = target(t.slice(m.index + m[0].length));
     const flags = distFlags(m[0]);
@@ -716,7 +691,7 @@ export function parseCommand(text, destNames = [], opts = {}) {
     return out("howfar", null, flags && flags.eta ? { eta: true } : undefined);
   }
 
-  if (has(/^(where|town)$|\bwhere (exactly |the heck |on earth )?are we\b|\bwhat place is this\b|\bare we (still )?in (california|a city|a town)\b|\bwhat town is (this|dis)\b/)) return out("where");
+  if (has(/^(where|town)$|\bwhere (exactly |the heck |on earth )?are we\b|\bwhat place is this\b|\bare we (still )?in (california|nevada|a city|a town)\b|\bwhat town is (this|dis)\b/)) return out("where");
   if (has(/\b(where are we|where am i|where (is|are) (this|here)|where we at|what (state|town|city|county|area|region|mile|milepost|mile marker|road|highway|freeway)( is this| are we( in| on| at)?| am i( in| on| at)?| is it)?|what is (this|the name of this) (town|city|county|state)|our location|my location|current location|location|whereabouts|which (state|town|city)|what milepost)\b/)) return out("where");
 
   // left / right ("right now", "all right" and "time left" are not directions)
@@ -741,13 +716,7 @@ export function parseCommand(text, destNames = [], opts = {}) {
   if (has(/\b(thanks|thank you|thank u|thx|cheers|appreciate (it|you)|good job|great job|well done|nice job|you are (great|awesome|the best))\b/)) return out("thanks");
   if (has(/^(hi|hello|hey|hey there|hi there|hello there|howdy|yo|good (morning|afternoon|evening)|buddy|are you there|you there|can you hear me|testing|test|is this working|mic check)$/) ||
       has(/\bare you (still )?(there|with us|awake|on)\b|\byou awake\b|\bhow is it going\b|^hello (there|buddy)$/)) return out("hello");
-  // Ask Buddy again, now that no command fits: a question about the place in front of us ("when was it built"), even
-  // one that does not say "it" ("who planted the vines", "can we ride the train")
-  if (opts && opts.ask && opts.ask.idx && !side) {
-    const a = matchAsk(t, opts.ask.idx, Object.assign({}, opts.ask, { loose: true }));
-    if (a) return out("ask", a.key, { i: a.i, q: a.q, a: a.a, name: a.name });
-  }
-  // a place past the road the app covers, named in any words ("tell me about Seattle"): say where the road ends
+  // a place past the road the app covers, named in any words ("tell me about Salt Lake City"): say where the road ends
   const far = pastIn(t, dests);
   if (far) return out("howfar", null, { past: far });
   return out("unknown");
@@ -763,245 +732,6 @@ export function chooseCommand(alts, destNames = [], opts = {}) {
     if (!first) first = Object.assign(c, { heard: a });
   }
   return first || { cmd: "unknown", arg: null, heard: (alts && alts[0]) || "" };
-}
-
-/* =========================================================================================
-   Ask Buddy (pure): pre-written answers to the questions passengers ask about a place, a stretch or a mission
-   ========================================================================================= */
-// data/ask.js (window.ROADASK, made by tools/ask.py) is loaded on demand, so it is not part of the service worker's
-// all-or-nothing install. Each entry: {n: name, k: "p"|"z"|"m", q: [[question, answer, "alt|alt|alt", kind], ...],
-// l?: the mission key of a mission's place on I-15}. askIndex() indexes it once; matchAsk() is the lookup.
-
-// Words that carry no meaning for picking a question ("is it", "can you tell me"), and words that alone only say
-// the kind of question (a "how far" or a "where" is a live question the commands above answer).
-const ASK_DROP = new Set(("the a an of and or in on at to for by with from is are was were be been am it its this that these those my our your " +
-  "me us i we you they them their he she his her there here these please tell know about does did could would will should just really " +
-  "okay ok so um uh like kind sort thing things stuff one ones spot buddy hey hi get got go going went yet anything something some any " +
-  "more info information details say said hear us i5 i 5 freeway highway interstate road actually even ever also then now right left " +
-  "up over under down out across past front back around near nearby ahead behind side sides lane way bit lot look looking seeing " +
-  "deal story stories history whats mom dad mommy daddy mama papa mami papi grandma grandpa guys dude bro yo hey wow super pretty kinda").split(" "));
-const ASK_WEAK = new Set("what where how when who why which far long much many close near miles minutes hours".split(" "));
-// with a place named, these ARE the question ("how long is the Santa Margarita River", "when is the almond bloom")
-// words GENERIC lists that are still a question, not a kind of thing ("how OLD is it", "what EXIT is this")
-const ASK_QWORDS = new Set("old new big little great first exit history story stories".split(" "));
-const ASK_NAMED_Q = new Set("when why far long much many big".split(" "));
-// "tell me about X", "what is X": the whole story (the "more" command), unless more is asked
-const ASK_MORE = /^(?:tell (?:me|us) (?:more )?about|what (?:is|are|was|were)|who (?:is|was|were)|describe|explain|what about|what is up with)\b|\b(?:story|what happened|tell me)$/;
-// A few word families, so "how old" finds "when was it built" less often than "how old is it" but more than nothing
-const ASK_SYN = new Map(Object.entries({
-  eat: "food", eating: "food", restaurant: "food", restaurants: "food", hungry: "food", meal: "food", lunch: "food", dinner: "food", snack: "food", snacks: "food",
-  kids: "kid", children: "kid", child: "kid", family: "kid",
-  named: "name", names: "name", called: "name", call: "name",
-  famous: "known", special: "known", cool: "known", interesting: "known", notable: "known",
-  visit: "stop", visiting: "stop", stopping: "stop", worth: "stop",
-  age: "old", older: "old", oldest: "old", years: "year",
-  build: "built", made: "built", make: "built", constructed: "built", construct: "built", founded: "built", started: "built", opened: "built", began: "built",
-  animals: "animal", wildlife: "animal", creatures: "animal",
-  grow: "growing", grows: "growing", grown: "growing", crops: "growing", crop: "growing",
-  large: "big", huge: "big", size: "big", tall: "big", height: "big", biggest: "big", largest: "big",
-  lived: "live", lives: "live", living: "live", tribe: "native", tribes: "native", indians: "native", indigenous: "native",
-  currently: "today", still: "today", anymore: "today", nowadays: "today",
-  happen: "happened", happening: "happened", reason: "why",
-}));
-const askStem = w => { const s = stem(w); return ASK_SYN.get(w) || ASK_SYN.get(s) || s; };
-function askToks(t) {
-  return String(t || "").split(" ").filter(w => w && !ASK_DROP.has(w)).map(askStem);
-}
-
-let askMemo = { key: null, idx: null };
-/** The names a place goes by: "Weed, a windy lumber town" -> Weed; "Montgomery's Silver Wing" -> Montgomery;
-    "Coronado Bridge and Chicano Park" -> each; a mission without "Mission" ("San Juan Capistrano"). */
-function askNames(e) {
-  const out = [e.n];
-  const n = e.n.replace(/^the /i, "");
-  if (/, /.test(n)) out.push(n.split(", ")[0]);
-  const pos = n.match(/^(.+?)['’]s /);
-  if (pos && !/^(california|oregon|washington|mexico|america|the nation|the state)$/i.test(pos[1])) out.push(pos[1]);
-  if (/ and /.test(n)) out.push(...n.split(", ")[0].split(" and "));
-  if (e.k === "m") out.push(n.replace(/^Mission /, ""));
-  const of = n.match(/^(?:start|end|crossing|top|foot|site|ghost|birth|heart|mouth) of (?:the )?(.+)$/i); // "Start of the West Side Freeway"
-  if (of) out.push(of[1]);
-  return [...new Set(out)];
-}
-/**
- * Index ROADASK once: every entry's name words (to find a place named in a question) and every question's word bag
- * (its own words, its other phrasings and its kind) with how rare each word is.
- * @param {{e: Object<string, {n: string, k: string, q: Array}>}} ask window.ROADASK
- */
-export function askIndex(ask) {
-  if (!ask || !ask.e) return null;
-  if (askMemo.key === ask) return askMemo.idx;
-  const ents = [], df = new Map(), byTok = new Map();
-  let nq = 0;
-  for (const [key, e] of Object.entries(ask.e)) {
-    const nm = askNames(e).map(n => toks(normText(n))).filter(x => x.length);
-    const qs = (e.q || []).map((row, i) => {
-      const bag = new Set([...askToks(normText(row[0])), ...askToks(normText(row[2] || "").replace(/\|/g, " ")), row[3] || "other"]);
-      nq++;
-      for (const w of bag) df.set(w, (df.get(w) || 0) + 1);
-      return { i, q: row[0], a: row[1], bag, own: askToks(normText(row[0])) };
-    });
-    const E = { key, name: e.n, kind: e.k, link: e.l || null, nm, nameW: new Set(nm.flat().map(x => x.w)), qs };
-    ents.push(E);
-    for (const x of new Set(nm.flat().filter(x => !x.g).map(x => x.w))) {
-      if (!byTok.has(x)) byTok.set(x, []);
-      if (!byTok.get(x).includes(E)) byTok.get(x).push(E);
-    }
-  }
-  // how rare a word is among all the questions; a word no question has (a misheard word, a stray name) counts little
-  const idf = w => (df.has(w) ? Math.log(1 + nq / (1 + df.get(w))) : 1);
-  const byKey = new Map(ents.map(E => [E.key, E]));
-  // a name word that the questions and answers also write in lower case ("orange trees", "empty", "signs") is an
-  // everyday word, not a proper name ("Lassen", "Kumeyaay"): alone it can't name a place
-  const lower = new Map(), upper = new Map();
-  const bump = (M, w) => M.set(w, (M.get(w) || 0) + 1);
-  for (const e of Object.values(ask.e)) for (const row of e.q || []) {
-    const s = String(row[0] + " " + row[1] + " " + (row[2] || "").replace(/\|/g, ". "));
-    for (const m of s.matchAll(/(?:^|[^A-Za-z'])([a-z][a-z']+)/g)) bump(lower, normText(m[1]));
-    for (const m of s.matchAll(/[a-z,;] ([A-Z][a-z']+)/g)) bump(upper, normText(m[1])); // mid-sentence capitals: a name
-  }
-  const n2 = (M, w) => (M.get(w) || 0) + (M.get(w + "s") || 0);
-  const common = new Set([...byTok.keys()].filter(w => n2(lower, w) >= 2 && n2(lower, w) > n2(upper, w)));
-  const idx = { ents, byKey, byTok, idf, common, toks: [...byTok.keys()], everyday: w => (df.get(w) || 0) > nq / 25 };
-  askMemo = { key: ask, idx };
-  return idx;
-}
-
-const askEq = (w, y) => tokEq(w, y, w.length < 5);
-/**
- * The entries named in the words ("how old is mission san juan capistrano", "when was the olive pit built"), best
- * first, each with the words that said its name (so the rest is the question).
- */
-function askNamed(words0, idx, strict = false) {
-  // the recognizer splits rare names in two ("kettle man hills", "coal inga"): try each pair of words joined, too
-  const words = [...words0];
-  const joined = [];
-  for (let j = 0; j + 1 < words0.length; j++) if (words0[j].length >= 3 && words0[j + 1].length >= 2 && !STOP.has(words0[j]) && !STOP.has(words0[j + 1])) joined.push(words0[j] + words0[j + 1]);
-  const cand = new Set();
-  for (const w of [...words, ...joined]) {
-    if (STOP.has(w) || isGen(w) || w.length < 3) continue;
-    for (const k of idx.toks) {
-      if (k[0] !== w[0] || Math.abs(k.length - w.length) > 2) continue; // cheap first: the recognizer keeps the first letter
-      if (askEq(w, k)) for (const E of idx.byTok.get(k)) cand.add(E);
-    }
-  }
-  let best = [], bestSc = 0;
-  for (const E of cand) {
-    let sc = 0, span = null;
-    for (const nt of E.nm) {
-      const wt = x => (x.g ? 1 : 2);
-      let hit = 0, all = 0, spec = 0, specHit = 0, rareHit = 0, unique = false;
-      const at = new Map(); // word index -> generic?
-      for (const y of nt) {
-        all += wt(y);
-        if (!y.g) spec++;
-        let j = words.findIndex(w => askEq(w, y.w));
-        if (j < 0) {
-          // said in two pieces: both words are part of the name
-          j = words.findIndex((w, i) => i + 1 < words.length && joined.includes(w + words[i + 1]) && askEq(w + words[i + 1], y.w));
-          if (j < 0) continue;
-          at.set(j + 1, y.g);
-        }
-        hit += wt(y);
-        at.set(j, y.g);
-        if (!y.g) { specHit++; if (!idx.common.has(y.w)) rareHit++; if (y.w.length >= 5 && (idx.byTok.get(y.w) || []).length === 1 && !idx.common.has(y.w)) unique = true; }
-      }
-      const rec = hit / all;
-      // all of the name's own words, most of the name, or one word only this place has ("kumeyaay", "capistrano");
-      // a name made only of common words ("National City") must be said in full
-      // ... and a name whose words are everyday words ("Orange County", "The farm water signs") must be said in full
-      const ok = strict ? rec === 1 && (nt.length > 1 || rareHit > 0) : rec === 1 && nt.length > 1 || (spec > 0 && rareHit > 0 && (specHit === spec || rec >= 0.6 || unique));
-      if (!ok) continue;
-      const v = rec + specHit * 0.05;
-      if (v <= sc) continue;
-      sc = v;
-      span = new Set([...at].filter(([, g]) => !g || !spec).map(([j]) => j));
-    }
-    if (!sc) continue;
-    const core = new Set(span);
-    // the name's words: its specific ones, and any of its other name words right next to them ("the olive PIT",
-    // "mission SAN gabriel", "the james dean TICKET")
-    const isName = j => [...E.nameW].some(y => askEq(words[j], y)) || (j > 0 && span.has(j - 1) && [...E.nameW].some(y => askEq(words[j - 1] + words[j], y)));
-    for (let grew = true; grew;) {
-      grew = false;
-      for (let j = 0; j < words.length; j++) if (!span.has(j) && isName(j) && (span.has(j - 1) || span.has(j + 1) || (STOP.has(words[j + 1]) && span.has(j + 2)) || (STOP.has(words[j - 1]) && span.has(j - 2)))) { span.add(j); grew = true; }
-    }
-    if (sc > bestSc + 1e-6) { best = [{ E, span, core }]; bestSc = sc; } else if (Math.abs(sc - bestSc) <= 1e-6) best.push({ E, span, core });
-  }
-  return best;
-}
-
-// a request to the phone or the app, not a question ("call mom", "say it again", "go live")
-const ASK_CMD = /^(?:say|repeat|play|show|open|start|stop|turn|call|text|message|set|go|track|switch|end|cancel|mute|unmute|read|skip|navigate|take|find|search|put|pause|resume|louder|quieter)\b/;
-const ASK_DEIXIS = /\b(it|that|this|there|here|they|them|those|these|its)\b/;
-const ASK_NOT_DEIXIS = /\b(is there|are there|there is|there are|get there|go there|be there|there yet|that is all|that is it)\b/g;
-/**
- * The question asked about a place, stretch or mission, or null. Pure.
- * @param {string} text what was heard
- * @param {object} idx askIndex(window.ROADASK)
- * @param {{here?: string[], zone?: string}} ctx the keys "it" or "this place" means (the place we last talked about),
- *   and the stretch of road we are on ("this area")
- * @returns {null | {key: string, i: number, q: string, a: string, name: string, score: number, named: boolean}}
- */
-export function matchAsk(text, idx, ctx = {}) {
-  if (!idx) return null;
-  const loose = !!ctx.loose; // nothing else understood it: a question with no "it" may still be about the place in front of us
-  const t = stripFill(normText(text));
-  if (!t || ASK_CMD.test(t)) return null;
-  const words = t.split(" ");
-  const found = askNamed(words, idx, !!ctx.namedOnly); // next to a command's words, only a place's full name counts
-  const named = found.length > 0;
-  const pool = found.map(f => f.E);
-  const span = named ? new Set(found[0].span) : new Set();
-  const deixis = ASK_DEIXIS.test(t.replace(ASK_NOT_DEIXIS, " "));
-  if (!named && (ctx.namedOnly || (!deixis && !loose))) return null;
-  if (!ctx.namedOnly && (deixis || loose)) {
-    // "it", "this place": the place in front of us (after any place named, which comes first)
-    const area = /\b(area|valley|stretch|region|land|countryside|out here|around here)\b/.test(t);
-    const keys = area ? [ctx.zone, ...(ctx.here || [])] : [...(ctx.here || []), ctx.zone];
-    for (const E of keys.filter(Boolean).map(k => idx.byKey.get(k)).filter(Boolean).slice(0, 2)) if (!pool.includes(E)) pool.push(E);
-    // "this mission", "that bridge": the word for the thing points at it, it is not the question
-    words.forEach((w, j) => { if (j && /^(this|that|these|those)$/.test(words[j - 1]) && (isGen(w) || VAGUE.has(w) || HERE_WORDS.has(stem(w)))) span.add(j); });
-  }
-  if (!pool.length && !loose) return null;
-  // a mission's turn-off place answers with the mission's questions too
-  for (const E of [...pool]) if (E.link && idx.byKey.get(E.link) && !pool.includes(idx.byKey.get(E.link))) pool.push(idx.byKey.get(E.link));
-  const weak = w => ASK_WEAK.has(w) && !(named && ASK_NAMED_Q.has(w));
-  let qt = [...new Set(askToks(words.filter((w, j) => !span.has(j)).join(" ")))];
-  // "why is Kern Lake EMPTY now": a word of the full name may still be the question, when nothing else is
-  if (ASK_MORE.test(t) && !qt.some(w => !weak(w))) return null;
-  if (named && !qt.some(w => !weak(w))) qt = [...new Set(askToks(words.filter((w, j) => !found[0].core.has(j)).join(" ")))];
-  if (!qt.some(w => !weak(w))) return null;
-  const wq = w => (weak(w) ? 0.5 : 1) * idx.idf(w);
-  const tot = qt.reduce((a, w) => a + wq(w), 0);
-  const scoreIn = (list, minStrong, minRare = 0) => {
-    let best = null;
-    list.forEach((E, ei) => {
-      for (const Q of E.qs) {
-        let hit = 0, strong = 0, unusual = 0, plain = 0, rare = 0;
-        for (const w of qt) if (Q.bag.has(w)) { hit += wq(w); if (!weak(w)) { strong++; if (!idx.everyday(w)) unusual++; rare += idx.idf(w); if (!isGen(w) || ASK_QWORDS.has(w)) plain++; } }
-        if (!strong || (minStrong > 1 && unusual < minStrong) || rare < minRare) continue;
-        if (!named && !plain) continue; // "what's that thing on the HILL": a kind of thing alone is "what's that", not a question
-        const prec = hit / tot;
-        const own = Q.own.filter(w => !E.nameW.has(w));
-        const rec = own.length ? own.filter(w => qt.includes(w)).length / own.length : 0;
-        const sc = prec * 0.75 + rec * 0.25 - Math.min(ei, 3) * 0.02;
-        if (!best || sc > best.score) best = { key: E.key, i: Q.i, q: Q.q, a: Q.a, name: E.name, score: sc, named };
-      }
-    });
-    return best;
-  };
-  let best = scoreIn(pool, 1, !named && !deixis ? 3 : 0);
-  // before the other commands, "it" alone must be a clear match; after them (nothing else fit) a little less
-  const need = named ? 0.5 : deixis && !ctx.early ? 0.58 : 0.66;
-  // nothing else understood it and the place in front of us has no such question: a question about one subject
-  // that only one place's questions talk about ("who owns rolling hills casino"), with two or more rare words
-  if (loose && (!best || best.score < need)) {
-    const g = scoreIn(idx.ents.filter(E => !pool.includes(E)), 2);
-    if (g && g.score >= 0.78) best = g;
-  }
-  if (ctx.debug) return best;
-  return best && best.score >= need ? best : null;
 }
 
 /* =========================================================================================
@@ -1094,7 +824,7 @@ const ANSWER_MAX_MS = 10000;  // trivia waits 15 s for an answer, so settle well
 const START_WAIT_MS = 30000;  // time to answer the browser's microphone prompt
 const RUN_DELAY = 320;        // let the phone switch the audio back from the mic before speaking
 const GUARD_MS = 850;         // after we stop the voice, voice.js may still be inside that item's chime (up to ~0.75 s)
-const NEAR_BACK = 3, NEAR_AHEAD = 15; // "that castle" means a place this close (miles behind / ahead)
+const NEAR_BACK = 3, NEAR_AHEAD = 15; // "that pyramid" means a place this close (miles behind / ahead)
 const LETTERS = "ABCDEF";
 
 let A = null;                 // the app api
@@ -1177,7 +907,7 @@ function placeNames() {
 const places = () => (Array.isArray(D().PLACES) ? D().PLACES : []);
 const ahead = (x) => (S().dir === "S" ? S().m - x : x - S().m);
 const sideOf = p => { try { return D().sideWord ? D().sideWord(p, S().dir) : ""; } catch { return ""; } };
-/** Places close enough to be "that castle": a few miles behind us to 15 ahead, with their side of the road. */
+/** Places close enough to be "that pyramid": a few miles behind us to 15 ahead, with their side of the road. */
 function nearPlaces() {
   const out = [];
   if (S().m == null) return out;
@@ -1188,37 +918,16 @@ function nearPlaces() {
   }
   return out;
 }
-const parseOpts = () => ({ places: placeNames(), dir: S().dir, near: nearPlaces(), ask: askOpts() });
+const parseOpts = () => ({ places: placeNames(), dir: S().dir, near: nearPlaces() });
 
-/* Ask Buddy (pre-written answers to questions about a place) is off in Vegas Buddy: the app has no answer file
-   (the engine's data/ask.js was written from I-5 content), so nothing is requested and askIdx stays null. Every
-   question goes to the other commands: a question that names a place reads that place's story ("more"). The pure
-   askIndex() / matchAsk() above stay for a future answer file: set askIdx = askIndex(answers) to turn it back on. */
-let askIdx = null;
-function loadAsk() { return Promise.resolve(askIdx); }
-/** What "it" and "this area" mean right now: the place we last talked about (or the one on the card), the stretch we're on. */
-function askOpts() {
-  if (!askIdx) return null;
-  const p = currentPlace();
-  let z = null;
-  try { if (S().m != null && D().zoneAt) z = D().zoneAt(S().m); } catch {}
-  return { idx: askIdx, here: p && p.id ? [p.id] : [], zone: z && z.from != null ? "z:" + z.from : null };
-}
-/** Siri and other askers in the app (narrator.answer("ask", text)): the answer's words, or null. */
-function askText(text) {
-  if (!askIdx) { loadAsk(); return null; }
-  const o = askOpts();
-  const hit = matchAsk(String(text || ""), askIdx, o || {});
-  return hit ? hit.a : null;
-}
 const exitName = (st, ref) => { try { return D().exitName(st, ref); } catch { return `Exit ${ref}`; } };
 // spoken answers say the time in words, "5 hours and 56 minutes" (3.0.7 road test: "5 h 56 min" was read as letters)
 const dur = hrs => { try { const d = D(); return d.fmtDurationSpoken ? d.fmtDurationSpoken(hrs) : d.fmtDuration ? d.fmtDuration(hrs) : ""; } catch { return ""; } };
 const fmtNum = n => { try { return Number(n).toLocaleString("en-US"); } catch { return String(n); } };
 function listJoin(a) { return a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`; }
 function shortDest(name) {
-  const s = String(name || "").replace(/^Downtown /, "").replace(/, [A-Z]{2}$/, "");
-  return /border$/i.test(s) ? `the ${s}` : s;
+  const s = String(name || "").replace(/^Downtown /, "").replace(/, [A-Z]{2}$/, "").replace(/^The (?=[A-Z])/, "the ");
+  return /border$/i.test(s) || /^Las Vegas Strip$/.test(s) ? `the ${s}` : s;   // "How far to the Las Vegas Strip?"
 }
 function placeById(id) {
   try { if (D().placeById) return D().placeById(id) || null; } catch {}
@@ -1255,7 +964,7 @@ function exampleDest() {
     const nxt = list.filter(d => !/border/i.test(d.name) && ahead(d.m) > 25).sort((a, b) => ahead(a.m) - ahead(b.m))[0];
     if (nxt) return nxt;
   }
-  return list.find(d => d.name === "Sacramento") || list.find(d => !/border/i.test(d.name)) || list[0];
+  return list[Math.floor(list.length / 2)] || list[0];   // no position yet: a city in the middle of the road
 }
 
 /* =========================================================================================
@@ -1484,7 +1193,7 @@ function helpGroups() {
   const s = (A && A.settings) || {};
   const g = [
     ["Around you", [["What's on my left?", { cmd: "look", arg: "left" }], ["What's on my right?", { cmd: "look", arg: "right" }], ["What's that?", { cmd: "around" }],
-      ["What's growing here?", { cmd: "land", arg: "farm" }], ["Tell me more", { cmd: "more" }], ["Say that again", { cmd: "repeat" }], ["Next one", { cmd: "next" }]]],
+      ["What's out here?", { cmd: "land", arg: "land" }], ["Tell me more", { cmd: "more" }], ["Say that again", { cmd: "repeat" }], ["Next one", { cmd: "next" }]]],
     ["Your trip", [["Where are we?", { cmd: "where" }], ...(d ? [[`How far to ${shortDest(d.name)}?`, { cmd: "howfar", arg: d.name }]] : []),
       ["How much time is left?", { cmd: "howfar" }], ...endRow(),
       ["Next exit", { cmd: "exit" }], ["How high are we?", { cmd: "elevation" }], ["How fast are we going?", { cmd: "speed" }]]],
@@ -1498,7 +1207,7 @@ function helpGroups() {
   if (A.live) g.splice(3, 0, ["Live road info", [["What's the weather?", { cmd: "weather" }], ["Road conditions", { cmd: "road" }], ["What do the signs say?", { cmd: "sign" }]]]);
   return g;
 }
-/** The next state line when the app covers more than one state, else the north end of the road ("How far to Oregon?"). */
+/** The next state line when the app covers more than one state (California and Nevada), else the north end of the road. */
 function endRow() {
   const n = statesList().length;
   if (n > 1) return [["How far to the state line?", { cmd: "howfar", arg: null, st: "next" }]];
@@ -1551,7 +1260,6 @@ function listenNow(m) {
 }
 
 function beginRec(m) {
-  loadAsk(); // in case the start-up load failed (offline then): it is usually here long before the question ends
   const C = getSR();
   if (!C) { setState("error", errState("unsupported")); releaseVoice(); return false; }
   if (sess) abortRec();
@@ -1993,14 +1701,13 @@ function onSpeaking(s) {
    ========================================================================================= */
 
 const SVC_LABEL = { fuel: "Next gas", ev: "Next EV charger", food: "Next food", sleep: "Next place to sleep", rest: "Next rest area" };
-const STATE_LABEL = { CA: "California", OR: "Oregon", WA: "Washington", next: "the state line" };
+const STATE_LABEL = { CA: "California", NV: "Nevada", AZ: "Arizona", UT: "Utah", ID: "Idaho", MT: "Montana", next: "the state line" };
 const stLabel = code => (code === "N" || code === "S" ? ends()[code].short : STATE_LABEL[code] || "the state line");
 function label(c) {
   const a = c.arg;
   switch (c.cmd) {
     case "look": return a === "left" ? "What's on my left" : "What's on my right";
     case "more": return a ? `About ${a}` : "Tell me more";
-    case "ask": return c.name ? `About ${c.name}` : "Ask Buddy";
     case "repeat": return "Say that again";
     case "next": return "Next landmark";
     case "quiet": return "Quiet";
@@ -2082,13 +1789,6 @@ function runInner(c, meta) {
       if (!nar("tellMore", p)) unavailable();
       break;
     }
-    case "ask": {
-      // a pre-written answer (data/ask.js); the place it is about becomes "it" for a follow-up ("tell me more")
-      const p = placeById(c.arg);
-      if (p) lastPlace = { p, t: now() };
-      reply(c.a || "I don't have an answer for that yet.", head, "ask");
-      break;
-    }
     case "repeat": {
       if (lastContent && lastContent.text) {
         expect(head);
@@ -2124,7 +1824,7 @@ function runInner(c, meta) {
         break;
       }
       if (dest) {
-        // "Where is Redding" only asks; and a city behind us is not where we're going. Keep the trip's destination.
+        // "Where is Barstow" only asks; and a city behind us is not where we're going. Keep the trip's destination.
         const back = st.m != null ? -ahead(dest.m) : 0;
         if (back > 1) { reply(`${cap(shortDest(dest.name))} is about ${Math.round(back)} miles behind us.`, head); break; }
         if (c.ask) { if (!nar("howFar", { name: dest.name, m: dest.m })) unavailable(); break; }
@@ -2143,7 +1843,7 @@ function runInner(c, meta) {
       // off I-15 "Out here: ..." would describe the closest stretch of the road, not where the car is
       if (offLead()) { if (!nar("whereAreWe")) unavailable(); break; }
       if (c.arg === "farm") {
-        // a farm landmark right here says it best ("Walnut orchards"); else the landscape of this stretch
+        // a farm landmark right here says it best ("Temecula Valley Wine Country"); else the landscape of this stretch
         const f = places().filter(p => p && p.cat === "farm" && isFinite(p.m)).map(p => ({ p, d: ahead(p.m) }))
           .filter(x => x.d > -2 && x.d < 4).sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0];
         if (f && nar("hear", f.p)) break;
@@ -2370,7 +2070,7 @@ function clockLine(hrs) {
   const day = at.toDateString() === new Date(now()).toDateString() ? "" : at.getDate() === new Date(now() + 864e5).getDate() ? " tomorrow" : "";
   return clock ? ` Without stops, we'd get there about ${clock}${day}.` : "";
 }
-/** "Redding is about 368 miles away, around 5 hours and 56 minutes of driving. Without stops, we'd get there about 9:40 PM." */
+/** "Barstow is about 120 miles away, around 1 hour and 56 minutes of driving. Without stops, we'd get there about 9:40 PM." */
 function etaText(dest) {
   const st = S();
   if (!dest || st.m == null || !isFinite(dest.m)) return "";
@@ -2380,12 +2080,12 @@ function etaText(dest) {
   return `${offLead()}${cap(shortDest(dest.name))} is about ${Math.round(a)} miles away${t ? `, around ${t} of driving` : ""}.${clockLine(hrs)}`;
 }
 
-/* ---------- the ends of the road the app covers (data.STATES, data.MAX_M, data.ENDS; any of them may be missing) ---------- */
-// I-15 from south to north. The app covers a run of these (data.STATES); data.ENDS names what lies past each end.
-const ROAD_ORDER = ["MX", "CA", "OR", "WA", "BC"];
-// What lies past an end of the road when data.ENDS doesn't say (tools/build.py uses the same names).
-const PAST_END = { MX: ["Mexico", "the Mexico border"], CA: ["California", "the California line"], OR: ["Oregon", "the Oregon line"],
-  WA: ["Washington", "the Washington line"], BC: ["Canada", "the Canadian border"] };
+/* ---------- the ends of the road the app covers (data.STATES, data.MIN_M, data.MAX_M, data.ENDS; any of them may be missing) ---------- */
+// I-15 from south to north: what lies before the road's south end, the states the data may cover, what lies past its
+// north end ("<S" and ">N" are the codes WHOLE_ROAD uses). The app covers a run of these (data.STATES).
+const ROAD_ORDER = ["<S", "CA", "NV", "AZ", "UT", "ID", "MT", ">N"];
+// What an end of the road is called when data.ENDS doesn't say.
+const PAST_END = { "<S": ["the south end", "the south end of the road"], ">N": ["the north end", "the north end of the road"] };
 function statesList() {
   return Array.isArray(D().STATES) ? D().STATES.filter(s => s && s.id && isFinite(s.from) && isFinite(s.to)) : [];
 }
@@ -2394,25 +2094,32 @@ function coveredSpan() {
   const k = statesList().map(s => ROAD_ORDER.indexOf(s.id)).filter(i => i >= 0);
   return k.length ? [Math.min(...k), Math.max(...k)] : null;
 }
-/** What lies past each end: {S: {short: "Mexico", long: "the Mexico border"}, N: {short: "Oregon", long: "the Oregon line"}}. */
+/** What each end of the road is: {S: {short: "San Diego", long: "the south end of I-15 in San Diego"}, N: {short: "Las Vegas", long: "downtown Las Vegas"}}. */
 function ends() {
-  const E = D().ENDS || {}, span = coveredSpan();
+  const E = D().ENDS || {};
   const ok = x => !!x && typeof x.short === "string" && !!x.short && typeof x.long === "string" && !!x.long;
-  const guess = (code, dflt) => { const n = PAST_END[code] || PAST_END[dflt]; return { short: n[0], long: n[1] }; };
-  return { S: ok(E.S) ? E.S : guess(span && ROAD_ORDER[span[0] - 1], "MX"), N: ok(E.N) ? E.N : guess(span && ROAD_ORDER[span[1] + 1], "BC") };
+  const guess = code => ({ short: PAST_END[code][0], long: PAST_END[code][1] });
+  return { S: ok(E.S) ? E.S : guess("<S"), N: ok(E.N) ? E.N : guess(">N") };
 }
-/** The corridor mile of an end of the covered road: "S" (mile 0, the Mexico border) or "N" (data.MAX_M); null if unknown. */
+/** The corridor mile of an end of the covered road: "S" (data.MIN_M, the road's first mile: not 0 on I-15) or "N"
+    (data.MAX_M); null if unknown. */
 function endMile(end) {
   const list = statesList();
-  if (end === "S") return list.length ? Math.min(...list.map(s => s.from)) : 0;
+  if (end === "S") {
+    const lo = Number(D().MIN_M);
+    if (isFinite(lo) && lo >= 0) return lo;
+    return list.length ? Math.min(...list.map(s => s.from)) : 0;
+  }
   const top = Number(D().MAX_M);
   if (isFinite(top) && top > 0) return top;
   return list.length ? Math.max(...list.map(s => s.to)) : null;
 }
-/** Does that end of the road stop at a state line (the Oregon line), rather than at a country's border? */
+/** Does that end of the road stop at a state line (its name is a state's), rather than in a city? Not on this road. */
 const endIsStateLine = end => !!STATE_IDS[normText(ends()[end].short)];
-/** Which end of the covered road a state or country lies past: "N", "S", or null (covered, or unknown). */
+/** Which end of the covered road a state or a WHOLE_ROAD place lies past: "N", "S", or null (covered, or unknown). */
 function pastWhichEnd(code) {
+  if (code === ">N") return "N";
+  if (code === "<S") return "S";
   const span = coveredSpan(), k = ROAD_ORDER.indexOf(code);
   if (!span || k < 0) return null;
   return k > span[1] ? "N" : k < span[0] ? "S" : null;
@@ -2427,14 +2134,14 @@ function pastEndNow() {
   if (st.lat < first[1] && st.m < endMile("S") + 3) return "S";
   return null;
 }
-/** "Vegas Buddy covers I-15 in California" (or "" when the data doesn't say). */
+/** "Vegas Buddy covers I-15 in California and Nevada" (or "" when the data doesn't say). */
 function coverWords() {
   const names = statesList().map(s => s.name).filter(Boolean);
   return names.length ? `Vegas Buddy covers I-15 in ${listJoin(names)}` : "";
 }
 /**
- * How far to an end of the road the app covers: "N" (data.MAX_M, data.ENDS.N: the Oregon line when it covers
- * California) or "S" (the Mexico border). o.next = they asked for the next state line; o.eta = they want a clock time.
+ * How far to an end of the road the app covers: "N" (data.MAX_M, data.ENDS.N: downtown Las Vegas) or "S" (data.MIN_M,
+ * the south end of I-15 in San Diego). o.next = they asked for the next state line; o.eta = they want a clock time.
  */
 function endText(end, o = {}) {
   end = end === "S" ? "S" : "N";
@@ -2450,8 +2157,8 @@ function endText(end, o = {}) {
   return `${lead}${cap(name)} is about ${Math.round(d)} miles ahead${t ? `, around ${t}` : ""}. That's ${tail}.${o.eta ? clockLine(hrs) : ""}`;
 }
 /**
- * A place past the road the app covers: "Portland is past the Oregon line. Vegas Buddy covers I-15 in California, and the
- * Oregon line is about 120 miles away." code: where it is (a state id, "BC" or "MX"); WHOLE_ROAD knows the rest.
+ * A place past the road the app covers: "Salt Lake City is past downtown Las Vegas, the end of the road Vegas Buddy
+ * covers. Downtown Las Vegas is about 120 miles away." code: where it is (a state id, ">N" or "<S"); WHOLE_ROAD knows the rest.
  */
 function pastText(name, code) {
   const end = pastWhichEnd(code || WHERE.get(normText(name)));
@@ -2471,8 +2178,8 @@ function pastText(name, code) {
   return `${lead} ${cover}, and ${line} is about ${Math.round(d)} miles ${behind ? "behind us" : "away"}.`;
 }
 /**
- * How far to a state line: a state id ("OR"), "next" (the next one ahead), or an end of the road ("N" | "S").
- * A state the app doesn't cover is the end of the road (Oregon, on the California road) or lies past it (Washington).
+ * How far to a state line: a state id ("NV"), "next" (the next one ahead), or an end of the road ("N" | "S").
+ * A state the app doesn't cover lies past the end of the road (Utah, Arizona).
  */
 function stateLineText(code, o = {}) {
   if (code === "N" || code === "S") return endText(code, o);
@@ -2556,8 +2263,9 @@ const JOKES = [
   "What do you call a sleeping cow? A bulldozer.",
   "Why are rivers always rich? They have two banks.",
   "What has four wheels and flies? A garbage truck.",
-  "Why did the scarecrow win an award? He was outstanding in his field. We pass a lot of fields on I-15.",
-  "What do you call a nut that sneezes? A cashew. Don't tell the almond orchards.",
+  "Why did the scarecrow win an award? He was outstanding in his field.",
+  "What do you call a nut that sneezes? A cashew.",
+  "Why did the cactus cross the road? It was stuck to the chicken.",
   "Why did the cow cross the road? To get to the udder side.",
   "What did the big flower say to the little flower? Hi, bud.",
   "Why can't a bicycle stand up by itself? It's two tired.",
@@ -2578,9 +2286,6 @@ export function init(api) {
   // The iPhone app: its own words if the recognizer fails, and native.VOICE false leaves voice commands out there
   // (the same as a web view without speech recognition).
   const app = !!(api && api.native && api.native.NATIVE);
-  // Ask Buddy for Siri too (even where there is no speech recognition here): narrator.answer("ask", text)
-  try { if (api && api.narrator && typeof api.narrator.setAsker === "function") api.narrator.setAsker(askText); } catch (e) { warn(e); }
-  later("askLoad", 4000, loadAsk);
   if (app) ERR.unsupported = ["Voice commands aren't available on this iPhone", "Use the buttons instead.", "hard"];
   try {
     if (!getSR() || (app && api.native.VOICE === false)) {

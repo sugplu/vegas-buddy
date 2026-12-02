@@ -133,6 +133,7 @@ export function create(ctx) {
   function render(justAnswered = false, entering = false) {
     host.textContent = "";
     host.append(live);
+    if (w.phase === "ready" && !eligible().length) w.phase = "none";   // no landmark photos in the road data: say so, offer no round
     if (w.phase === "none") {
       host.append(h("div", { class: "pl-q pl-empty" }, h("p", { class: "pl-qt" }, t("games.where.no_photos_yet")), h("p", { class: "pl-why" }, t("games.where.this_game_needs_the_landmark_photos"))));
       return;

@@ -54,7 +54,7 @@ function hookServiceWorker() {
   const tick = () => {
     try {
       const w = f.contentWindow;
-      if (w && /index\.html/.test(w.location.href) && !w.__i5test) { w.__i5test = true; if (w.navigator.serviceWorker) w.navigator.serviceWorker.register = () => new Promise(() => {}); return; }
+      if (w && /index\.html/.test(w.location.href) && !w.__vbtest) { w.__vbtest = true; if (w.navigator.serviceWorker) w.navigator.serviceWorker.register = () => new Promise(() => {}); return; }
     } catch (e) {}
     if (n++ < 5000) setTimeout(tick, 1);
   };
@@ -134,6 +134,10 @@ async function check() {
   const section = async (name, fn) => { try { await fn(); } catch (e) { fail++; log("FAIL", name, "threw", e && (e.stack || e.message || e)); } };
   const store = k => { try { return JSON.parse(W.localStorage.getItem("vgb:" + k)); } catch (e) { return null; } };
   const PL = api.data.PLACES;
+  // Where Is This? needs landmark photos. The I-15 data may have none (places without `img`): then the game is left out
+  // of the picker and shows its empty state when opened anyway, and its own checks below wait for photos.
+  const HAS_PHOTOS = PL.filter(p => p.img && p.img.f).length >= 4;
+  const GAMES = ["bingo", "trivia", "spy", "plates", "higher", "where", "wyr", "hunt", "alpha", "cows"].filter(g => g !== "where" || HAS_PHOTOS);
   const party = () => api.play.party();
 
   await section("picker", async () => {
@@ -141,8 +145,9 @@ async function check() {
     await sleep(40);
     const cards = $$("#pl-home .pl-gcard");
     const ids = cards.map(c => c.dataset.g);
-    ok(ids.length === 10 && new Set(ids).size === 10, "the picker shows 10 game cards", ids.join(","));
-    ok(["bingo", "trivia", "spy", "plates", "higher", "where", "wyr", "hunt", "alpha", "cows"].every(i => ids.includes(i)), "all the games are there");
+    ok(ids.length === GAMES.length && new Set(ids).size === GAMES.length, `the picker shows ${GAMES.length} game cards`, ids.join(","));
+    ok(GAMES.every(i => ids.includes(i)), "all the games that can be played are there");
+    ok(HAS_PHOTOS === ids.includes("where"), HAS_PHOTOS ? "Where Is This? is offered: the data has landmark photos" : "Where Is This? is left out of the picker: the data has no landmark photos");
     ok(visible($("#pl-home")) && !visible($("#pl-bingo")) && api.play.screen() === "home", "Play opens on the picker");
     ok(cards.every(c => c.getBoundingClientRect().height >= 100 && c.querySelector(".pl-gcard-ic") && c.querySelector("b") && c.querySelector("small")), "each card has an icon, a name and a line, and is big");
     ok(!$(".pl-gcard.last"), "no 'last played' card before any game was opened");
@@ -166,7 +171,7 @@ async function check() {
     click("#pl-trivia .pl-back");
     click('#pl-home [data-g="spy"]');
     ok(!!$("#pl-spy .pl-quick"), "I spy opens from the picker");
-    ok(api.play.games().length === 10, "api.play.games() lists the games");
+    ok(api.play.games().map(g => g.id).join() === GAMES.join(), "api.play.games() lists the games that can be played", api.play.games().map(g => g.id).join());
     await api.play.open("home");
   });
 
@@ -336,14 +341,17 @@ async function check() {
     await open("higher");
     const C = ctrl("higher");
     let s = C.state();
-    ok(!!C && s.phase === "ask" && s.cats.length === 4, "all four kinds of question are available", s.cats.join(","));
-    const placeBy = id => PL.find(p => p.id === id), DS = api.data.DESTS, MS = api.data.MISSIONS;
+    // three kinds of question: elevation, road order, distance (the engine's fourth, mission founding years, is gone:
+    // this road's data has no missions)
+    ok(!!C && s.phase === "ask" && s.cats.join() === "elev,north,dist", "all three kinds of question are available", s.cats.join(","));
+    ok(Array.isArray(api.data.MISSIONS) && api.data.MISSIONS.length === 0 && !$$("#pl-higher button").some(b => /mission/i.test(b.textContent)), "no Missions mode");
+    const placeBy = id => PL.find(p => p.id === id), DS = api.data.DESTS, MINM = api.data.MIN_M;
     const wrongNumber = st => {   // every number must come from the app's data
       for (const it of [st.known, st.hidden]) {
         if (it.cat === "elev") { const p = placeBy(it.id); if (!p || api.data.elevAt(p.m) !== it.v) return `elev ${it.id}`; }
-        else if (it.cat === "north") { const p = placeBy(it.id); if (!p || Math.round(p.m) !== it.v) return `north ${it.id}`; }
+        else if (it.cat === "north") { const p = placeBy(it.id); if (!p || Math.max(0, Math.round(p.m - MINM)) !== it.v) return `north ${it.id}`; }   // miles from the road's first mile
         else if (it.cat === "dist") { const [a, b] = it.pair.map(n => DS.find(d => d.name === n)); if (!a || !b || Math.round(Math.abs(b.m - a.m)) !== it.v) return `dist ${it.id}`; }
-        else { const mi = MS.find(x => x.name === it.name); if (!mi || parseInt(mi.founded, 10) !== it.v) return `mission ${it.id}`; }
+        else return `unknown kind ${it.cat}`;
       }
       return "";
     };
@@ -358,8 +366,8 @@ async function check() {
       if (i < 2) await sleep(800);
       click('.pl-fb [data-k="next"]');
     }
-    ok(bad === "", "every number is in the app's data (elevation, mile, distance between cities, mission year)", bad);
-    ok(seenCats.size === 4 && !tie, "Mix uses all four kinds and never a tie", [...seenCats].join(","));
+    ok(bad === "", "every number is in the app's data (elevation, miles from the south end of the road, distance between cities)", bad);
+    ok(seenCats.size === 3 && !tie, "Mix uses all three kinds and never a tie", [...seenCats].join(","));
     s = C.state();
     ok(s.streak === 60 && s.best >= 60, "60 right in a row: the streak counts", `${s.streak}/${s.best}`);
     ok(store("higher").best >= 60 && store("higher").bests.mix >= 60, "best streak is saved");
@@ -380,7 +388,10 @@ async function check() {
     ok(store("higher").bests.elev === 1 && store("higher").best >= 60, "per-mode best kept, overall best kept");
     click('.pl-fb [data-k="next"]');
     ok(C.state().streak === 0 && C.state().phase === "ask", "Play again starts a fresh streak");
-    for (const m of ["north", "dist", "mission"]) { C.setMode(m); await sleep(20); ok(C.state().cat === m, `${m} mode asks only ${m} questions`); }
+    for (const m of ["north", "dist"]) { C.setMode(m); await sleep(20); ok(C.state().cat === m, `${m} mode asks only ${m} questions`); }
+    C.setMode("north"); await sleep(20);
+    const unit = $$("#pl-higher .pl-hcard").map(c => c.textContent).join(" ");
+    ok(unit.includes(`miles from ${api.data.ENDS.S.short}`) && !/Mexico|border/i.test(unit), "road order counts miles from the south end of the road, named from the data", unit.slice(0, 90));
     const P = party();
     P.setPlayers(3); P.start(3); P.resetScores(); P.setTurn(0);
     await open("higher"); C.setMode("north"); await sleep(20);
@@ -401,6 +412,15 @@ async function check() {
   await section("where is this", async () => {
     await open("where");
     const C = ctrl("where");
+    if (!HAS_PHOTOS) {
+      // no landmark photos in this road's data: the game shows its empty state and nothing breaks (the checks below run
+      // again when the data gets photos)
+      ok(!!C && C.state().phase === "none" && /No photos yet/.test($("#pl-where").textContent) && !$('#pl-where [data-k="start"]'), "no landmark photos: Where Is This? shows its empty state", $("#pl-where").textContent.slice(0, 80));
+      ok(smallTargets().length === 0 && !overflow(), "where is this, empty: nothing sticks out");
+      await api.play.open("home");
+      ok(!$('#pl-home [data-g="where"]'), "and the picker does not offer it");
+      return;
+    }
     ok(!!C && C.state().phase === "ready", "a Start button first");
     click('#pl-where [data-k="start"]');
     await sleep(40);
@@ -519,11 +539,17 @@ async function check() {
     await open("hunt");
     const C = ctrl("hunt");
     const REG = api.data.REGIONS;
-    ok(!!C && REG.length === 6, "six stretches of road");
-    ok(!hunt.ITEMS.some(it => /turbine/i.test(it[2])), "no wind turbines (the app's data has none)");
-    ok(C.eligible("ws").includes("windmill") && !C.eligible("sh").includes("windmill") && !C.eligible("sd").includes("windmill"), "the Pea Soup Andersen's windmill is only offered where the data has it");
-    ok(C.eligible("sh").includes("shasta") && !C.eligible("sd").includes("shasta"), "Mount Shasta only in the north");
-    ok(C.eligible("sv").includes("almond-sv") && C.eligible("ws").includes("almond"), "almond trees in the valley");
+    ok(!!C && REG.map(r => r.id).join() === "sd,ie,hd,mj,lv", "five stretches of road: the I-15 regions", REG.map(r => r.id).join());
+    const itemRegions = new Set(hunt.ITEMS.flatMap(it => it[3]));
+    ok([...itemRegions].every(r => r === "*" || REG.some(x => x.id === r)), "every item belongs to a region in the data (or anywhere)", [...itemRegions].join());
+    ok(C.eligible("mj").includes("thermometer") && !C.eligible("sd").includes("thermometer") && !C.eligible("lv").includes("thermometer"), "the tall thermometer in Baker is only offered in the Mojave, where the data has it");
+    ok(C.eligible("lv").includes("skyline") && C.eligible("lv").includes("painted-rocks") && !C.eligible("sd").includes("skyline"), "the Strip skyline and the painted boulders only in Nevada");
+    ok(C.eligible("ie").includes("vineyard") && C.eligible("hd").includes("train-cajon") && C.eligible("sd").includes("hodges"), "grapevines near Temecula, freight trains in Cajon Pass, the Lake Hodges bridge in San Diego County");
+    // no casino or hotel brand: no item is worded with the name of a Nevada landmark from the data (towns aside)
+    const nvNames = PL.filter(p => p.st === "NV" && p.cat !== "town").map(p => p.name.replace(/^The /, "").split(" ")[0]).filter(w => w.length > 3 && !/^(Las|Old|Welcome|Spring|Southern|Jean|Sloan|Seven|Spaghetti)$/.test(w));
+    const brand = hunt.ITEMS.filter(it => nvNames.some(w => new RegExp(`\\b${w}\\b`).test(it[2]))).map(it => it[2]);
+    ok(nvNames.length >= 5 && !brand.length, `no item names a casino or hotel (${nvNames.length} landmark names from the data checked)`, brand.join(" | "));
+    ok(!hunt.ITEMS.some(it => /mission|almond|orchard|Shasta|the Grapevine/i.test(it[2] + " " + it[0])), "nothing from I-5 is left on the lists");
     for (const r of REG) {
       C.select(r.id);
       const st = C.state();
@@ -534,7 +560,7 @@ async function check() {
       ok(regional.every(id => C.eligible(r.id).includes(id)) && regional.length >= 8 && st.total - regional.length >= 3, `${r.id}: regional items are backed by the data, plus a few for anywhere`, `${regional.length} regional`);
     }
     // finish a list
-    C.select("sv");
+    C.select("hd");
     let st = C.state();
     for (const id of st.ids.slice(0, -1)) click(`.pl-hitem[data-id="${id}"]`);
     ok(!$(".pl-win") && $(".pl-pl-n").textContent === `${st.total - 1} of ${st.total}`, "progress counts the checks", $(".pl-pl-n").textContent);
@@ -543,7 +569,7 @@ async function check() {
     click(`.pl-hitem[data-id="${st.ids[st.ids.length - 1]}"]`);
     await sleep(900);
     ok(!!$(".pl-win") && /ALL FOUND/.test($(".pl-win-t").textContent), "completing the list celebrates", $(".pl-win-t") && $(".pl-win-t").textContent);
-    ok(!!store("hunt").stamps.sv && C.state().stamps.sv > 0, "and earns a stamp in the store", JSON.stringify(store("hunt").stamps));
+    ok(!!store("hunt").stamps.hd && C.state().stamps.hd > 0, "and earns a stamp in the store", JSON.stringify(store("hunt").stamps));
     ok(spoken.includes("You found everything on the list. Stamp earned."), "and says so (narration on)", spoken.join("|"));
     $(".pl-win") && $(".pl-win").click();
     ok($$(".pl-stamp.on").length === 1, "the stamp book shows it");
@@ -553,14 +579,14 @@ async function check() {
     click('#pl-hunt [data-k="keep"]');
     ok(C.state().ids.join() === old, "keeping leaves the list");
     click('[data-k="new"]'); click('[data-k="new-yes"]');
-    ok(C.state().done.length === 0 && C.state().stamps.sv > 0, "a new list is dealt and the stamp stays", C.state().ids.join() === old ? "same list" : "new list");
+    ok(C.state().done.length === 0 && C.state().stamps.hd > 0, "a new list is dealt and the stamp stays", C.state().ids.join() === old ? "same list" : "new list");
     // a new list per stretch of road: driving into another one offers it
     C.select("sd");
-    api.setPosition(740, { dir: "N", jumped: true });
+    api.setPosition(310, { dir: "N", jumped: true });   // mile 310 is in Nevada: Primm to Las Vegas
     C.show(); await sleep(20);
-    ok(!!$("#pl-hunt .pl-banner") && /Shasta/.test($("#pl-hunt .pl-banner").textContent), "driving into another stretch offers its list", $("#pl-hunt .pl-banner") && $("#pl-hunt .pl-banner").textContent);
+    ok(!!$("#pl-hunt .pl-banner") && /Las Vegas/.test($("#pl-hunt .pl-banner").textContent), "driving into another stretch offers its list", $("#pl-hunt .pl-banner") && $("#pl-hunt .pl-banner").textContent);
     click('#pl-hunt [data-k="switch"]');
-    ok(C.state().region === "sh" && C.state().ids.length > 0, "switching shows that stretch's own list");
+    ok(C.state().region === "lv" && C.state().ids.length > 0, "switching shows that stretch's own list");
     ok(smallTargets().length === 0, "scavenger hunt: touch targets", smallTargets().join(" | "));
     api.S.m = null;
   });
@@ -641,7 +667,7 @@ async function check() {
     ok([..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].every(l => set.has(`Find a word that starts with ${l}.`)), "all 26 alphabet lines are in it");
     ok(set.has("That's right.") && set.has("Not quite.") && set.has("Hawaii. That is a rare find.") && set.has("You found everything on the list. Stamp earned."), "and the fixed reactions");
     const FS = PL.filter(p => p.img && p.text).map(p => p.text.split(/(?<=[a-z0-9)"][.?])\s/)[0]);
-    ok(FS.filter(t => t.length > 20 && set.has(t)).length > PL.filter(p => p.img).length * 0.9, "the first sentence of each photographed landmark is in it");
+    ok(FS.filter(t => t.length > 20 && set.has(t)).length >= PL.filter(p => p.img).length * 0.9, `the first sentence of each photographed landmark is in it (${PL.filter(p => p.img).length} photographed landmarks in this data)`);
     const groups = api.play.phraseGroups();
     ok(Object.keys(groups).length >= 8, "grouped by game", Object.keys(groups).join(","));
     const stray = [...new Set(allSpoken)].filter(t => !set.has(t));
@@ -676,7 +702,9 @@ async function check() {
 async function layout() {
   let pass = 0, fail = 0;
   const ok = (c, n, x = "") => { c ? pass++ : fail++; log(c ? "PASS" : "FAIL", n, x); };
-  const screens = [["home"], ["party"], ["bingo"], ["trivia"], ["spy"], ["plates"], ["plates", "list"], ["higher"], ["where"], ["where", "play"], ["wyr"], ["hunt"], ["alpha"], ["alpha", "play"], ["cows"]];
+  // (Where Is This? is played only when the data has landmark photos; without them its empty state is checked)
+  const HAS_PHOTOS = api.data.PLACES.filter(p => p.img && p.img.f).length >= 4;
+  const screens = [["home"], ["party"], ["bingo"], ["trivia"], ["spy"], ["plates"], ["plates", "list"], ["higher"], ["where"], ...(HAS_PHOTOS ? [["where", "play"]] : []), ["wyr"], ["hunt"], ["alpha"], ["alpha", "play"], ["cows"]];
   api.play.party().start(3);
   for (const [id, step] of screens) {
     await open(id);
@@ -693,7 +721,7 @@ async function layout() {
   }
   // the answered / revealed states are the tallest and widest
   await open("higher"); { const C = ctrl("higher"); click(`.pl-hbtn.${C.state().correct}`); await sleep(900); const o = overflow(); ok(!o, `higher answered ${WIDTH}px ${THEME}: no overflow`, o); }
-  await open("where"); { if (ctrl("where").state().phase !== "ask") { click('#pl-where [data-k="start"]'); await sleep(30); } click('#pl-where .pl-opt[data-i="0"]'); await sleep(60); const o = overflow(); ok(!o, `where answered ${WIDTH}px ${THEME}: no overflow`, o); }
+  if (HAS_PHOTOS) { await open("where"); if (ctrl("where").state().phase !== "ask") { click('#pl-where [data-k="start"]'); await sleep(30); } click('#pl-where .pl-opt[data-i="0"]'); await sleep(60); const o = overflow(); ok(!o, `where answered ${WIDTH}px ${THEME}: no overflow`, o); }
   await open("wyr"); { click('.pl-wyr-opt[data-s="a"]'); click('.pl-wyr-opt[data-s="b"]'); click('.pl-wyr-opt[data-s="b"]'); if ($('[data-k="show"]')) click('[data-k="show"]'); await sleep(900); const o = overflow(); ok(!o, `wyr split ${WIDTH}px ${THEME}: no overflow`, o); }
   await open("trivia"); { click('#pl-trivia [data-tm="speed"]'); await sleep(200); click('.pl-speed [data-k="start"]'); await sleep(60); const o = overflow(); ok(!o, `speed trivia ${WIDTH}px ${THEME}: no overflow`, o); }
   const th = D.documentElement.dataset.theme;

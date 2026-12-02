@@ -201,7 +201,7 @@ export function create(ctx) {
         h("div", { class: "pl-stat" }, h("b", null, rec.games), h("span", null, t("games.higher.games_over")))));
     }
     if (g.phase === "none" || !g.known || !g.hidden) {
-      host.append(h("div", { class: "pl-q pl-empty" }, h("p", { class: "pl-qt" }, t("games.higher.this_game_needs_the_roads_numbers")), h("p", { class: "pl-why" }, t("games.higher.elevations_miles_and_mission_dates"))));
+      host.append(h("div", { class: "pl-q pl-empty" }, h("p", { class: "pl-qt" }, t("games.higher.this_game_needs_the_roads_numbers")), h("p", { class: "pl-why" }, t("games.higher.elevations_and_miles_show_up_here"))));
       host.append(live);
       return;
     }

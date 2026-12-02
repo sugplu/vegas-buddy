@@ -12,13 +12,14 @@
   ?state=selftest   runs the end-to-end checks (about 60 s of page time: use --virtual-time-budget=250000)
   ?state=drive|listening|heard|unknown|nospeech|network|answer|answered|help|reply|land|eta|past|blocked   shows one state for a screenshot
                     (default: listening). The parser tables always run, and the totals show in a thin line above the app.
-  &theme=dark|light  &m=309  &dir=N|S  &delay=200 (ms to wait before driving the state)
+  &theme=dark|light  &m=150  &dir=N|S  &delay=200 (ms to wait before driving the state)
   &at=12500 (drive the state at that page time, so a screenshot taken with --virtual-time-budget=15000 still shows the toast)
   &w=360 &h=380 (iframe size: narrow phone, or a phone on its side with &w=740&h=380)   &debug=1 (log the overlay's computed state)
 
-  The app covers California (tools/build.py SCOPE = ["CA"]): the road ends at data.ENDS.N, data.MAX_M (the Oregon
-  line), and places past it get a friendly "past the Oregon line" answer. Parser rows marked {whole: true} run with the
-  whole road's destinations, so the same words still work if the scope grows again.
+  The app covers I-15 from San Diego to Las Vegas, California and Nevada (data.STATES, data.MIN_M, data.MAX_M,
+  data.ENDS): the state line between them is on the road, the road ends in a city at each end, and places past an end
+  (Salt Lake City, Tijuana) get a friendly "past downtown Las Vegas" answer. Parser rows marked {whole: true} run with
+  a longer made-up list of destinations, so the same words still work if the road ever grows. There is no Ask Buddy.
 
   The page prints PASS/FAIL tables, puts the totals in document.title and logs "LISTEN TEST" lines to the console.
   Speech is faked as well (headless stalls on real utterances), and the app runs without its service worker here
@@ -54,7 +55,7 @@
   <table id="tCmd"><tr><th>Result</th><th>Phrase</th><th>Expected</th><th>Got</th></tr></table>
   <h2>chooseCommand (recognizer alternatives)</h2>
   <table id="tAlt"><tr><th>Result</th><th>Alternatives</th><th>Expected</th><th>Got</th></tr></table>
-  <h2>Ask Buddy and the command bank (data/ask.js, tools/fixtures/listen-bank.json)</h2>
+  <h2>The command bank (tools/fixtures/listen-bank.json) and no Ask Buddy</h2>
   <p id="bankLine"></p>
   <table id="tAsk"><tr><th>Result</th><th>Check</th><th>Expected</th><th>Got</th></tr></table>
   <h2>parseAnswer</h2>
@@ -62,13 +63,14 @@
 </main>
 
 <script type="module">
-import { parseCommand, parseAnswer, chooseCommand, normText, askIndex, matchAsk, init as initListen } from "../js/listen.js";
+import * as LISTEN from "../js/listen.js";
+import { parseCommand, parseAnswer, chooseCommand, normText, init as initListen } from "../js/listen.js";
 import { bankContext, runBank } from "./listen-bank.js";
 
 const Q = new URLSearchParams(location.search);
 const STATE = Q.get("state") || "listening";
 const THEME = Q.get("theme") === "light" ? "light" : "dark";
-const M = Q.has("m") ? +Q.get("m") : 309;
+const M = Q.has("m") ? +Q.get("m") : 150;   // Victorville: the state line and Las Vegas are ahead going north
 const DIR = Q.get("dir") === "S" ? "S" : "N";
 const DELAY = Q.has("delay") ? +Q.get("delay") : 200;
 const AT = Q.has("at") ? +Q.get("at") : 0; // drive the state at this page time (ms), e.g. just before the screenshot
@@ -77,32 +79,26 @@ if (Q.has("h")) { const f = document.getElementById("app"); f.height = +Q.get("h
 
 const DATA = window.ROADDATA || { dests: [], places: [] };
 // The parser table uses frozen samples of names, so content edits can't break it. The live data is checked separately.
-// DESTS as tools/build.py writes them for California (SCOPE = ["CA"]): the road's north end is the Oregon border.
-const DESTS = ["Mexico border", "San Diego", "Oceanside", "San Clemente", "Anaheim", "Downtown Los Angeles", "Burbank", "Santa Clarita",
-  "Grapevine", "Kettleman City", "Coalinga", "Los Banos", "Stockton", "Sacramento", "Williams", "Red Bluff", "Redding", "Mount Shasta",
-  "Yreka", "Oregon border"];
-// The whole road (SCOPE = ["CA", "OR", "WA"]), for rows marked {whole: true}.
-const DESTS_WHOLE = ["Mexico border", "San Diego", "Oceanside", "San Clemente", "Anaheim", "Downtown Los Angeles", "Burbank", "Santa Clarita",
-  "Grapevine", "Kettleman City", "Coalinga", "Los Banos", "Stockton", "Sacramento", "Williams", "Red Bluff", "Redding", "Mount Shasta",
-  "Yreka", "Ashland", "Medford", "Grants Pass", "Roseburg", "Eugene", "Albany", "Salem", "Portland", "Vancouver, WA", "Longview",
-  "Centralia", "Olympia", "Tacoma", "Seattle", "Everett", "Mount Vernon", "Bellingham", "Canadian border"];
-const PLACES = ["San Ysidro Port of Entry", "Mission Bay", "Del Mar racetrack", "101 Cafe", "Camp Pendleton", "Disneyland", "Oldest McDonald's",
-  "Sylmar's olive groves", "Six Flags Magic Mountain", "Tejon Pass summit", "Tejon Ranch", "Fort Tejon", "The Grapevine grade",
-  "Why it's called the Grapevine", "Tejon Ranch", "Wind Wolves Preserve", "Kettleman Hills", "Kettleman City, halfway", "Harris Ranch feedlot",
-  "The Iron Zoo", "The 1991 dust storm", "John Erreca Rest Area", "Pea Soup Andersen's", "Two canals side by side", "Benjamin Holt and the Caterpillar",
-  "Old Sacramento and I-15", "Crossing the Sacramento River", "Granzella's", "The Olive Pit", "Red Bluff", "Redding", "Sundial Bridge", "Old Shasta",
-  "Shasta Dam", "Shasta Lake", "Lake Shasta Caverns", "Caboose motel", "Dunsmuir", "Mount Shasta City", "Mount Shasta", "Weed", "Yreka",
-  "Randolph Collier Rest Area", "Oregon line and Siskiyou Summit",
-  // look-alikes for common words: "what are those cows" must not find Crows Landing, "that tower" not Tower Bridge 200 miles away
-  "Crows Landing airfield", "Tower Bridge", "State of Jefferson", "The Siskiyou Trail", "Castle Crags", "Castle Crags State Park",
-  "Verdugo Mountains", "The Buttonwillow tree", "The California Aqueduct", "Los Angeles Aqueduct Cascades", "Navy jets overhead",
-  "Prune orchards", "Hilt, the border town", "Weed's wildfires", "Wind Wolves Preserve", "The Death Valley rescue", "Sandhill crane reserve"];
-// Places near us, as listen.js passes them ({name, side, d = miles ahead}): mile 309 northbound, and next to a few landmarks.
-const NEAR_309 = [{ name: "Kettleman City, halfway", side: "", d: 0 }, { name: "The California Aqueduct", side: "", d: 6 }, { name: "Avenal", side: "", d: 10 }, { name: "Garlic country", side: "", d: 13 }];
-const NEAR_CRAGS = [{ name: "Castle Crags", side: "left", d: 2.1 }, { name: "Dunsmuir, the railroad town", side: "", d: 5.3 }];
-const NEAR_SAC = [{ name: "Tower Bridge", side: "", d: 2 }, { name: "Old Sacramento and I-15", side: "", d: 2 }, { name: "Crossing the Sacramento River", side: "", d: 14 }];
-const NEAR_BUTTON = [{ name: "The Buttonwillow tree", side: "", d: 2 }];
-const NEAR_LA = [{ name: "Los Angeles Aqueduct Cascades", side: "right", d: 1.2 }, { name: "The Death Valley rescue", side: "left", d: 11.7 }];
+// DESTS as tools/build.py writes them for I-15, San Diego to Las Vegas (California and Nevada).
+const DESTS = ["San Diego", "Escondido", "Temecula", "Lake Elsinore", "Corona", "Ontario", "Rancho Cucamonga", "Cajon Pass", "Hesperia", "Victorville",
+  "Barstow", "Yermo", "Baker", "Mountain Pass", "Primm", "Jean", "Las Vegas Strip", "Downtown Las Vegas"];
+// A longer road (made up: the same road if its data went on north of Las Vegas), for rows marked {whole: true}: the
+// places listen.js knows as "past the end" are found as real destinations whenever the data has them.
+const DESTS_WHOLE = [...DESTS, "North Las Vegas", "Mesquite", "Saint George", "Cedar City", "Salt Lake City"];
+const PLACES = ["Kumeyaay homeland", "Lake Hodges", "Queen Califia's Magical Circle", "San Diego Zoo Safari Park", "Temecula Valley Wine Country",
+  "Murrieta Hot Springs", "Lake Elsinore", "Prado Dam", "Ontario International Airport", "Cucamonga Peak", "San Andreas Fault", "Mormon Rocks",
+  "Rail lines through Cajon Pass", "Cajon Summit", "Summit Inn", "Blue Cut Fire of 2016", "Mojave River", "Casa del Desierto", "Calico Ghost Town",
+  "Calico Early Man Site", "Ancient Lake Manix", "Afton Canyon", "Zzyzx", "World's Tallest Thermometer", "Halloran Springs", "Halloran Summit", "Cima Dome",
+  "Clark Mountain", "Mountain Pass", "Mountain Pass rare earth mine", "Ivanpah Dry Lake", "Ivanpah Solar Electric Generating System", "Seven Magic Mountains",
+  "Sloan Canyon petroglyphs", "Red Rock Canyon", "Spaghetti Bowl interchange", "Old Las Vegas Mormon Fort", "Fremont Street Experience",
+  // made up for the look-alike rows: a name whose first part is what people call it, and a place named after a kind of tree
+  "Baker, gateway to Death Valley", "Joshua tree forest"];
+// Places near us, as listen.js passes them ({name, side, d = miles ahead}): in the middle of the Mojave, and next to a few landmarks.
+const NEAR_MID = [{ name: "Afton Canyon", side: "", d: 0 }, { name: "Zzyzx", side: "", d: 6 }, { name: "Baker", side: "", d: 10 }, { name: "Halloran Springs", side: "", d: 13 }];
+const NEAR_THERMO = [{ name: "World's Tallest Thermometer", side: "left", d: 2.1 }, { name: "Baker", side: "", d: 2.5 }];
+const NEAR_PASS = [{ name: "Clark Mountain", side: "left", d: 2 }, { name: "Mountain Pass rare earth mine", side: "", d: 3 }];
+const NEAR_TREES = [{ name: "Joshua tree forest", side: "", d: 2 }];
+const NEAR_HOT = [{ name: "Murrieta Hot Springs", side: "right", d: 1.2 }, { name: "Lake Elsinore", side: "left", d: 11.7 }];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const tally = { cmd: [0, 0], alt: [0, 0], ask: [0, 0], ans: [0, 0], e2e: [0, 0] };
 const fails = [];
@@ -130,10 +126,10 @@ const CMD = [
   ["Look right", "look", "right"], ["left side please", "look", "left"], ["what's on the right right now", "look", "right"],
   // tell me more
   ["Tell me more", "more", null], ["more", "more", null], ["can you tell me more about it", "more", null], ["keep going", "more", null],
-  ["tell me about Harris Ranch", "more", "Harris Ranch feedlot"], ["what is the Olive Pit", "more", "The Olive Pit"],
-  ["tell me about Pea Soup Andersen's", "more", "Pea Soup Andersen's"], ["who was Benjamin Holt", "more", "Benjamin Holt and the Caterpillar"],
-  ["tell me about the caboose motel", "more", "Caboose motel"], ["tell me about the 1991 dust storm", "more", "The 1991 dust storm"],
-  ["tell me about the olive pits", "more", "The Olive Pit"],
+  ["tell me about Calico Ghost Town", "more", "Calico Ghost Town"], ["what is the Summit Inn", "more", "Summit Inn"],
+  ["tell me about Zzyzx", "more", "Zzyzx"], ["who was Queen Califia", "more", "Queen Califia's Magical Circle"],
+  ["tell me about the ghost town", "more", "Calico Ghost Town"], ["tell me about the Blue Cut Fire", "more", "Blue Cut Fire of 2016"],
+  ["tell me about the dry lake", "more", "Ivanpah Dry Lake"],
   // say that again
   ["say that again", "repeat", null], ["Repeat", "repeat", null], ["what was that", "repeat", null], ["huh?", "repeat", null],
   ["sorry, I didn't catch that", "repeat", null], ["one more time", "repeat", null],
@@ -147,24 +143,29 @@ const CMD = [
   ["what state are we in", "where", null], ["what mile marker are we at", "where", null],
   // how far
   ["how far", "howfar", null], ["are we there yet", "howfar", null], ["how much longer", "howfar", null],
-  ["how far to Sacramento", "howfar", "Sacramento"], ["How far is it to Portland?", "howfar", null, null, { past: "Portland" }],
-  ["how long until we get to Redding", "howfar", "Redding"], ["how far to reading", "howfar", "Redding"], ["how far to wedding", "howfar", "Redding"],
-  ["how many miles to Yreka", "howfar", "Yreka"], ["how far to eureka", "howfar", "Yreka"], ["how far to LA", "howfar", "Downtown Los Angeles"],
-  ["how far to Los Angeles", "howfar", "Downtown Los Angeles"], ["when do we get to Seattle", "howfar", null, null, { past: "Seattle" }],
-  ["how far to the Canadian border", "howfar", null, null, { past: "Canadian border" }], ["how far to Canada", "howfar", null, null, { past: "Canadian border" }],
-  ["how far to the border", "howfar", null, { dir: "N" }, { st: "OR" }], ["how far to the border", "howfar", "Mexico border", { dir: "S" }],
-  ["how far to Mount Shasta", "howfar", "Mount Shasta"], ["how far to mt shasta", "howfar", "Mount Shasta"],
-  ["how far to Vancouver Washington", "howfar", null, null, { past: "Vancouver, WA" }], ["take me to Bellingham", "howfar", null, null, { past: "Bellingham" }],
-  ["how far to the grapevine", "howfar", "Grapevine"], ["how far to kettleman", "howfar", "Kettleman City"],
-  ["how far are we from Los Banos", "howfar", "Los Banos"], ["how far to Hogwarts", "howfar", null, null, { past: undefined }],
-  ["how far is Harris Ranch", "distance", "Harris Ranch feedlot"], ["where is Disneyland", "distance", "Disneyland"],
-  ["when do we get to Red Bluff", "howfar", "Red Bluff"], ["take me to Stockton", "howfar", "Stockton"],
-  // the same words with the whole road's destinations (tools/build.py SCOPE = ["CA", "OR", "WA"]) find its cities again
-  ["How far is it to Portland?", "howfar", "Portland", { whole: true }], ["when do we get to Seattle", "howfar", "Seattle", { whole: true }],
-  ["how far to the Canadian border", "howfar", "Canadian border", { whole: true }], ["how far to Canada", "howfar", "Canadian border", { whole: true }],
-  ["how far to the border", "howfar", "Canadian border", { dir: "N", whole: true }], ["how far to the border", "howfar", "Mexico border", { dir: "S", whole: true }],
-  ["how far to Vancouver Washington", "howfar", "Vancouver, WA", { whole: true }], ["take me to Bellingham", "howfar", "Bellingham", { whole: true }],
-  ["how far to Hogwarts", "howfar", null, { whole: true }, { past: undefined }], ["how far to Sacramento", "howfar", "Sacramento", { whole: true }],
+  ["how far to Barstow", "howfar", "Barstow"], ["How far is it to Salt Lake City?", "howfar", null, null, { past: "Salt Lake City" }],
+  ["how long until we get to Victorville", "howfar", "Victorville"], ["how far to bar stow", "howfar", "Barstow"], ["how far to barstowe", "howfar", "Barstow"],
+  ["how many miles to Temecula", "howfar", "Temecula"], ["how far to temecala", "howfar", "Temecula"], ["how far to Vegas", "howfar", "Downtown Las Vegas"],
+  ["how far to Las Vegas", "howfar", "Downtown Las Vegas"], ["how far to lost vegas", "howfar", "Downtown Las Vegas"], ["how far to sin city", "howfar", "Downtown Las Vegas"],
+  ["when do we get to Mesquite", "howfar", null, null, { past: "Mesquite" }],
+  ["how far to the Mexican border", "howfar", null, null, { past: "Mexico" }], ["how far to Mexico", "howfar", null, null, { past: "Mexico" }],
+  // "the border" on this road is the state line ahead (California / Nevada), whichever way we drive
+  ["how far to the border", "howfar", null, { dir: "N" }, { st: "next" }], ["how far to the border", "howfar", null, { dir: "S" }, { st: "next" }],
+  ["how far to the Strip", "howfar", "Las Vegas Strip"], ["how far to the vegas strip", "howfar", "Las Vegas Strip"],
+  ["how far to the Las Vegas Strip", "howfar", "Las Vegas Strip"],
+  ["how far to Saint George Utah", "howfar", null, null, { past: "Saint George" }], ["take me to Cedar City", "howfar", null, null, { past: "Cedar City" }],
+  ["how far to cajon", "howfar", "Cajon Pass"], ["how far to elsinore", "howfar", "Lake Elsinore"],
+  ["how far are we from Rancho Cucamonga", "howfar", "Rancho Cucamonga"], ["how far to Hogwarts", "howfar", null, null, { past: undefined }],
+  ["how far is Calico Ghost Town", "distance", "Calico Ghost Town"], ["where is Zzyzx", "distance", "Zzyzx"],
+  ["when do we get to Baker", "howfar", "Baker"], ["take me to Primm", "howfar", "Primm"], ["how far to prim", "howfar", "Primm"], ["how far to gene", "howfar", "Jean"],
+  // the wake words, and a word one letter from a destination that is not one ("the trip" is not "the Strip")
+  ["hey Vegas Buddy, how far to Barstow", "howfar", "Barstow"], ["Vegas Buddy what's on my left", "look", "left"], ["I-15 Buddy, next gas", "services", "fuel"],
+  ["how long is the trip", "howfar", null, null, { past: undefined }], ["how far is the trip", "howfar", null, null, { past: undefined }],
+  // the same words on a longer road (DESTS_WHOLE) find its cities again
+  ["How far is it to Salt Lake City?", "howfar", "Salt Lake City", { whole: true }], ["when do we get to Mesquite", "howfar", "Mesquite", { whole: true }],
+  ["how far to Saint George Utah", "howfar", "Saint George", { whole: true }], ["take me to Cedar City", "howfar", "Cedar City", { whole: true }],
+  ["how far to the border", "howfar", null, { dir: "N", whole: true }, { st: "next" }],
+  ["how far to Hogwarts", "howfar", null, { whole: true }, { past: undefined }], ["how far to Barstow", "howfar", "Barstow", { whole: true }],
   // services
   ["where can I get gas", "services", "fuel"], ["I need gas", "services", "fuel"], ["next gas station", "services", "fuel"],
   ["how far to the next gas station", "services", "fuel"], ["we need to fill up", "services", "fuel"], ["is there a truck stop", "services", "fuel"],
@@ -204,69 +205,71 @@ const CMD = [
   ["purple monkey dishwasher", "unknown", null], ["", "unknown", null], ["the", "unknown", null], ["um", "unknown", null],
 
   // "what's that X" is about something in sight: only a place near us, else what's around (review 1)
-  ["what are those cows", "land", "farm", { near: NEAR_309 }], ["what's that tower", "around", null, { near: NEAR_309 }],
-  ["what's that statue", "around", null, { near: NEAR_309 }], ["what's that train", "around", null, { near: NEAR_309 }],
-  ["what's that castle", "around", null, { near: NEAR_309 }], ["what's that mountain", "land", "land", { near: NEAR_309 }],
-  ["what's the story", "more", null, { near: NEAR_309 }], ["what's the story behind that", "more", null, { near: NEAR_309 }],
-  ["what are those trees on the left", "look", "left", { near: NEAR_309 }], ["what are those trees", "land", "farm", { near: NEAR_309 }],
-  ["what's growing here", "land", "farm", { near: NEAR_309 }], ["tell me about this area", "land", "land", { near: NEAR_309 }],
-  ["what is that big bridge over there", "around", null, { near: NEAR_309 }],
-  ["what's that castle", "more", "Castle Crags", { near: NEAR_CRAGS }], ["what's that castle on the right", "look", "right", { near: NEAR_CRAGS }],
-  ["tell me about the castle", "more", "Castle Crags", { near: NEAR_CRAGS }], ["is that castle far", "distance", "Castle Crags", { near: NEAR_CRAGS }],
-  ["what's that tower", "more", "Tower Bridge", { near: NEAR_SAC }], ["what's that bridge", "more", "Tower Bridge", { near: NEAR_SAC }],
-  ["what are those trees", "more", "The Buttonwillow tree", { near: NEAR_BUTTON }],
-  ["what's the aqueduct", "more", "Los Angeles Aqueduct Cascades", { near: NEAR_LA }], ["what's the aqueduct", "more", "The California Aqueduct"],
-  ["what's this valley", "land", "land", { near: NEAR_LA }], ["what is this town", "where", null, { near: NEAR_LA }],
+  ["what are those cows", "land", "farm", { near: NEAR_MID }], ["what's that tower", "around", null, { near: NEAR_MID }],
+  ["what's that statue", "around", null, { near: NEAR_MID }], ["what's that train", "around", null, { near: NEAR_MID }],
+  ["what's that castle", "around", null, { near: NEAR_MID }], ["what's that mountain", "land", "land", { near: NEAR_MID }],
+  ["what's the story", "more", null, { near: NEAR_MID }], ["what's the story behind that", "more", null, { near: NEAR_MID }],
+  ["what are those trees on the left", "look", "left", { near: NEAR_MID }], ["what are those trees", "land", "farm", { near: NEAR_MID }],
+  ["what's growing here", "land", "farm", { near: NEAR_MID }], ["tell me about this area", "land", "land", { near: NEAR_MID }],
+  ["what is that big bridge over there", "around", null, { near: NEAR_MID }], ["what's that thermometer", "around", null, { near: NEAR_MID }],
+  ["what's that thermometer", "more", "World's Tallest Thermometer", { near: NEAR_THERMO }], ["what's that thermometer on the right", "look", "right", { near: NEAR_THERMO }],
+  ["tell me about the thermometer", "more", "World's Tallest Thermometer", { near: NEAR_THERMO }], ["is that thermometer far", "distance", "World's Tallest Thermometer", { near: NEAR_THERMO }],
+  ["what's that mountain", "more", "Clark Mountain", { near: NEAR_PASS }], ["what's that mine", "more", "Mountain Pass rare earth mine", { near: NEAR_PASS }],
+  ["what are those trees", "more", "Joshua tree forest", { near: NEAR_TREES }],
+  // one specific word prefers a place near us, then anywhere
+  ["tell me about the springs", "more", "Murrieta Hot Springs", { near: NEAR_HOT }], ["tell me about the springs", "more", "Halloran Springs"],
+  ["what's this valley", "land", "land", { near: NEAR_HOT }], ["what is this town", "where", null, { near: NEAR_HOT }],
   // names still work from anywhere: whole generic names, one strong word, the part before a comma, a recognizer typo
-  ["tell me about Tower Bridge", "more", "Tower Bridge"], ["what's the story behind tower bridge", "more", "Tower Bridge"],
-  ["tell me about the caverns", "more", "Lake Shasta Caverns"], ["tell me about the cranes", "more", "Sandhill crane reserve"],
-  ["tell me about hilt", "more", "Hilt, the border town"], ["tell me about castle crags", "more", "Castle Crags"],
-  ["tell me more about pea soup andersons", "more", "Pea Soup Andersen's"], ["tell me about the wind", "weather", null],
-  ["tell me the story of the dust storm", "more", "The 1991 dust storm"],
+  ["tell me about Mountain Pass", "more", "Mountain Pass"], ["what's the story behind mountain pass", "more", "Mountain Pass"],
+  ["tell me about manix", "more", "Ancient Lake Manix"], ["tell me about the mormon rock", "more", "Mormon Rocks"],
+  ["tell me about baker", "more", "Baker, gateway to Death Valley"], ["tell me about cima dome", "more", "Cima Dome"],
+  ["tell me more about afton canon", "more", "Afton Canyon"], ["tell me about the wind", "weather", null],
+  ["tell me the story of the blue cut fire", "more", "Blue Cut Fire of 2016"],
   // how far, with a target in any form (review 3), time left (review 4), and only asking (review 6)
-  ["what time will we get to Redding", "howfar", "Redding", null, { eta: true, ask: false }],
-  ["what time do we arrive in Yreka", "howfar", "Yreka", null, { eta: true }],
-  ["are we close to Sacramento", "howfar", "Sacramento", null, { ask: true }], ["are we near Redding", "howfar", "Redding", null, { ask: true }],
-  ["how close are we to Redding", "howfar", "Redding", null, { ask: true }], ["is Redding far", "howfar", "Redding", null, { ask: true }],
-  ["where is Redding", "howfar", "Redding", null, { ask: true }], ["where's Sacramento", "howfar", "Sacramento", null, { ask: true }],
-  ["how far to Sacramento", "howfar", "Sacramento", null, { ask: false, eta: false }],
-  ["how far to Oregon", "howfar", null, null, { st: "OR" }], ["how far to the Oregon border", "howfar", null, null, { st: "OR" }],
-  ["when do we cross into Washington", "howfar", null, null, { st: "WA" }], ["how far to the state line", "howfar", null, null, { st: "next" }],
+  ["what time will we get to Barstow", "howfar", "Barstow", null, { eta: true, ask: false }],
+  ["what time do we arrive in Temecula", "howfar", "Temecula", null, { eta: true }],
+  ["are we close to Victorville", "howfar", "Victorville", null, { ask: true }], ["are we near Barstow", "howfar", "Barstow", null, { ask: true }],
+  ["how close are we to Barstow", "howfar", "Barstow", null, { ask: true }], ["is Barstow far", "howfar", "Barstow", null, { ask: true }],
+  ["where is Barstow", "howfar", "Barstow", null, { ask: true }], ["where's Victorville", "howfar", "Victorville", null, { ask: true }],
+  ["how far to Victorville", "howfar", "Victorville", null, { ask: false, eta: false }],
+  ["how far to Nevada", "howfar", null, null, { st: "NV" }], ["how far to the Nevada border", "howfar", null, null, { st: "NV" }],
+  ["when do we cross into Nevada", "howfar", null, null, { st: "NV" }], ["how far to the state line", "howfar", null, null, { st: "next" }],
   ["how many miles left", "howfar", null, null, { q: undefined }], ["how much time is left", "howfar", null], ["how long is left", "howfar", null],
   ["how much is left", "howfar", null], ["hours left", "howfar", null], ["is it far", "howfar", null], ["what time will we get there", "howfar", null, null, { eta: true }],
   ["right, what's on the left", "look", "left"], ["what's left", "look", "left"],
 
-  // California only: the road ends at the Oregon line. Its names (and "the state line", "the end of the road") count
-  // down to it; a place past it says so (st / past are answered by the runtime from data.STATES, MAX_M and ENDS)
-  ["how far to the Oregon line", "howfar", null, null, { st: "OR" }], ["how far to the Oregon state line", "howfar", null, null, { st: "OR" }],
-  ["how long until we hit Oregon", "howfar", null, null, { st: "OR" }], ["are we close to Oregon", "howfar", null, null, { st: "OR", ask: true }],
-  ["what time will we get to Oregon", "howfar", null, null, { st: "OR", eta: true }], ["how far to oregon boarder", "howfar", null, null, { st: "OR" }],
-  ["how far to Washington state", "howfar", null, null, { st: "WA" }], ["how far to California", "howfar", null, null, { st: "CA" }],
+  // California and Nevada: the state line between them is on the road, and the road ends in a city at each end. A state
+  // line's names count down to it; "the end of the road" is the end ahead; a state or a place past the road says so
+  // (st / past are answered by the runtime from data.STATES, MIN_M, MAX_M and ENDS)
+  ["how far to the Nevada line", "howfar", null, null, { st: "NV" }], ["how far to the Nevada state line", "howfar", null, null, { st: "NV" }],
+  ["how long until we hit Nevada", "howfar", null, null, { st: "NV" }], ["are we close to Nevada", "howfar", null, null, { st: "NV", ask: true }],
+  ["what time will we get to Nevada", "howfar", null, null, { st: "NV", eta: true }], ["how far to nevada boarder", "howfar", null, null, { st: "NV" }],
+  ["how far to California", "howfar", null, null, { st: "CA" }], ["how far to the California line", "howfar", null, null, { st: "CA" }],
+  ["how far to Utah", "howfar", null, null, { st: "UT" }], ["how far to the Arizona border", "howfar", null, null, { st: "AZ" }],
   ["how far to the end of the road", "howfar", null, null, { st: "N" }], ["how far to the end of the road", "howfar", null, { dir: "S" }, { st: "S" }],
-  ["how far to Mexico", "howfar", "Mexico border"], ["how far to Tijuana", "howfar", "Mexico border"], ["how far to the Mexican border", "howfar", "Mexico border"],
-  ["what time will we get to Portland", "howfar", null, null, { past: "Portland", eta: true, ask: false }],
-  ["what time do we arrive in Seattle", "howfar", null, null, { past: "Seattle", eta: true }],
-  ["how far to Tacoma", "howfar", null, null, { past: "Tacoma" }], ["how far to takoma", "howfar", null, null, { past: "Tacoma" }],
-  ["how far to Vancouver", "howfar", null, null, { past: "Vancouver, WA" }], ["how far to Vancouver BC", "howfar", null, null, { past: "Canadian border" }],
-  ["how far to British Columbia", "howfar", null, null, { past: "Canadian border" }], ["how far to Olympia", "howfar", null, null, { past: "Olympia" }],
-  ["how far to Portland Oregon", "howfar", null, null, { past: "Portland" }], ["how far to Salem Oregon", "howfar", null, null, { past: "Salem" }],
-  ["how far to Seattle Washington", "howfar", null, null, { past: "Seattle" }], ["how far to Redding California", "howfar", "Redding"],
-  ["how far to Eugene", "howfar", null, null, { past: "Eugene" }], ["how far to Medford", "howfar", null, null, { past: "Medford" }],
-  ["how far to Ashland", "howfar", null, null, { past: "Ashland" }], ["how far to Grants Pass", "howfar", null, null, { past: "Grants Pass" }],
-  ["navigate to Everett", "howfar", null, null, { past: "Everett" }], ["is Portland far", "howfar", null, null, { past: "Portland", ask: true }],
-  ["where is Seattle", "howfar", null, null, { past: "Seattle", ask: true }], ["how far to Mount Rainier", "howfar", null, null, { past: "Mount Rainier" }],
-  ["how far to Mount St. Helens", "howfar", null, null, { past: "Mount Saint Helens" }], ["how far to Crater Lake", "howfar", null, null, { past: "Crater Lake" }],
-  ["how far to Ensenada", "howfar", null, null, { past: "Ensenada" }], ["how far to the Siskiyou Summit", "howfar", null, null, { past: "Siskiyou Summit" }],
-  ["tell me about Seattle", "howfar", null, null, { past: "Seattle" }], ["we're headed to Portland", "howfar", null, null, { past: "Portland" }],
-  ["we're headed to Redding", "howfar", "Redding"], ["what's the weather in Portland", "weather", null], ["how far to Hilt", "distance", "Hilt, the border town"],
-  // ...and with the whole road the same words find its cities and state lines again (a town that is no destination stays past)
-  ["what time will we get to Portland", "howfar", "Portland", { whole: true }, { eta: true, ask: false }],
-  ["what time do we arrive in Seattle", "howfar", "Seattle", { whole: true }, { eta: true }],
-  ["how far to Oregon", "howfar", null, { whole: true }, { st: "OR" }], ["how far to the Oregon border", "howfar", null, { whole: true }, { st: "OR" }],
-  ["when do we cross into Washington", "howfar", null, { whole: true }, { st: "WA" }], ["how far to the state line", "howfar", null, { whole: true }, { st: "next" }],
-  ["how far to Tacoma", "howfar", "Tacoma", { whole: true }], ["how far to Vancouver", "howfar", "Vancouver, WA", { whole: true }],
-  ["is Portland far", "howfar", "Portland", { whole: true }, { ask: true }], ["how far to the end of the road", "howfar", null, { whole: true }, { st: "N" }],
-  ["how far to Salem Oregon", "howfar", "Salem", { whole: true }], ["how far to Corvallis", "howfar", null, { whole: true }, { past: "Corvallis" }],
+  ["how far to the end of I-15", "howfar", null, null, { st: "N" }],
+  ["how far to Tijuana", "howfar", null, null, { past: "Tijuana" }], ["how far to Ensenada", "howfar", null, null, { past: "Ensenada" }],
+  ["what time will we get to Salt Lake City", "howfar", null, null, { past: "Salt Lake City", eta: true, ask: false }],
+  ["what time do we arrive in Mesquite", "howfar", null, null, { past: "Mesquite", eta: true }],
+  ["how far to Saint George", "howfar", null, null, { past: "Saint George" }], ["how far to st george", "howfar", null, null, { past: "Saint George" }],
+  ["how far to Salt Lake", "howfar", null, null, { past: "Salt Lake City" }], ["how far to Zion", "howfar", null, null, { past: "Zion National Park" }],
+  ["how far to Provo", "howfar", null, null, { past: "Provo" }], ["how far to North Las Vegas", "howfar", null, null, { past: "North Las Vegas" }],
+  ["how far to Salt Lake City Utah", "howfar", null, null, { past: "Salt Lake City" }], ["how far to Cedar City Utah", "howfar", null, null, { past: "Cedar City" }],
+  ["how far to Mesquite Nevada", "howfar", null, null, { past: "Mesquite" }], ["how far to Barstow California", "howfar", "Barstow"],
+  ["how far to Primm Nevada", "howfar", "Primm"], ["how far to Las Vegas Nevada", "howfar", "Downtown Las Vegas"],
+  ["how far to Ogden", "howfar", null, null, { past: "Ogden" }], ["navigate to Idaho Falls", "howfar", null, null, { past: "Idaho Falls" }],
+  ["is Salt Lake City far", "howfar", null, null, { past: "Salt Lake City", ask: true }], ["where is Mesquite", "howfar", null, null, { past: "Mesquite", ask: true }],
+  ["how far to Valley of Fire", "howfar", null, null, { past: "Valley of Fire" }], ["how far to Rosarito", "howfar", null, null, { past: "Rosarito" }],
+  ["tell me about Salt Lake City", "howfar", null, null, { past: "Salt Lake City" }], ["we're headed to Salt Lake City", "howfar", null, null, { past: "Salt Lake City" }],
+  ["we're headed to Barstow", "howfar", "Barstow"], ["what's the weather in Salt Lake City", "weather", null], ["how far to Afton Canyon", "distance", "Afton Canyon"],
+  // ...and on the longer road the same words find its cities again (a town that is no destination there stays past)
+  ["what time will we get to Salt Lake City", "howfar", "Salt Lake City", { whole: true }, { eta: true, ask: false }],
+  ["what time do we arrive in Mesquite", "howfar", "Mesquite", { whole: true }, { eta: true }],
+  ["how far to Nevada", "howfar", null, { whole: true }, { st: "NV" }], ["how far to the Nevada border", "howfar", null, { whole: true }, { st: "NV" }],
+  ["how far to the state line", "howfar", null, { whole: true }, { st: "next" }],
+  ["how far to Saint George", "howfar", "Saint George", { whole: true }], ["how far to North Las Vegas", "howfar", "North Las Vegas", { whole: true }],
+  ["is Salt Lake City far", "howfar", "Salt Lake City", { whole: true }, { ask: true }], ["how far to the end of the road", "howfar", null, { whole: true }, { st: "N" }],
+  ["how far to Salt Lake City Utah", "howfar", "Salt Lake City", { whole: true }], ["how far to Provo", "howfar", null, { whole: true }, { past: "Provo" }],
 ];
 for (const [text, cmd, arg, o, extra] of CMD) {
   const r = parseCommand(text, o && o.whole ? DESTS_WHOLE : DESTS, { places: PLACES, dir: (o && o.dir) || "N", near: (o && o.near) || [] });
@@ -281,13 +284,13 @@ for (const [text, cmd, arg, o, extra] of CMD) {
 
 /* ---------------- chooseCommand: pick the best alternative ---------------- */
 const ALT = [
-  [["how far to hogwarts", "how far to redding"], "howfar", "Redding"],
+  [["how far to hogwarts", "how far to barstow"], "howfar", "Barstow"],
   [["purple monkey", "next gas"], "services", "fuel"],
   [["what's on my lift", "what's on my left"], "look", "left"],
   [["blah", "bleh"], "unknown", null],
-  // a place past the road is a whole answer, so it beats a half-heard one; so does the state line at the end of the road
-  [["how far to hogwarts", "how far to seattle"], "howfar", null, { past: "Seattle" }],
-  [["how far to organ", "how far to oregon"], "howfar", null, { st: "OR" }],
+  // a place past the road is a whole answer, so it beats a half-heard one; so does the state line
+  [["how far to hogwarts", "how far to salt lake city"], "howfar", null, { past: "Salt Lake City" }],
+  [["how far to nirvana", "how far to nevada"], "howfar", null, { st: "NV" }],
 ];
 for (const [alts, cmd, arg, extra] of ALT) {
   const r = chooseCommand(alts, DESTS, { places: PLACES, dir: "N" });
@@ -316,9 +319,9 @@ for (const [alts, cmd, arg, extra] of ALT) {
   // "what's that X" at a few real spots: never a landmark out of sight (more than 3 miles back or 15 ahead)
   const SEEN = ["what are those cows", "what's that tower", "what's that statue", "what's that train", "what's that castle", "what's that mountain",
     "what's the story behind that", "what are those trees on the left", "what are those trees", "what's that lake", "what's that bridge",
-    "what are those orchards", "what is that building", "what are those jets", "what's that smell", "what's that river", "tell me about that tower",
-    "what's the story", "where is that castle", "what's this valley", "what are those hills", "what is that big rock"];
-  for (const [at, dir] of [[309, "N"], [519, "S"], [700, "N"], [160, "N"], [20, "N"], [790, "N"]]) {
+    "what are those vineyards", "what is that building", "what are those jets", "what's that smell", "what's that river", "tell me about that tower",
+    "what's the story", "where is that castle", "what's this valley", "what are those hills", "what is that big rock", "what's that pyramid", "what's that dry lake"];
+  for (const [at, dir] of [[20, "N"], [60, "N"], [130, "S"], [190, "N"], [250, "N"], [300, "S"], [333, "N"]]) {
     const ahd = x => (dir === "S" ? at - x : x - at);
     const side = p => (!p.side ? "" : (dir === "N") === (p.side === 1) ? "right" : "left");
     const near = DATA.places.filter(p => ahd(p.m) > -3 && ahd(p.m) < 15).map(p => ({ name: p.name, side: side(p), d: ahd(p.m) }));
@@ -331,89 +334,75 @@ for (const [alts, cmd, arg, extra] of ALT) {
     count("alt", !far.length, `live data at mile ${at} ${dir}: answers about places out of sight: ${far.join("; ")}`);
   }
 
-  // every destination in the live data can be asked for by name: a city sets the trip, and the north end of the road
-  // ("Oregon border" when the app covers California) is the state line it is
-  const LINE = { oregon: "OR", washington: "WA" };
+  // every destination in the live data can be asked for by name, and sets the trip (none of them is a state line or past the road)
   const destBad = [];
   for (const name of liveD) {
     const r = parseCommand("how far to " + name, liveD, { places: liveP });
-    const line = /^(oregon|washington) border$/i.exec(name);
-    if (r.cmd !== "howfar" || (line ? r.st !== LINE[line[1].toLowerCase()] || r.arg != null : r.arg !== name) || r.past) destBad.push(`${name} -> ${r.cmd} ${show(r.arg)} st=${r.st} past=${r.past}`);
+    if (r.cmd !== "howfar" || r.arg !== name || r.past || r.st) destBad.push(`${name} -> ${r.cmd} ${show(r.arg)} st=${r.st} past=${r.past}`);
   }
-  addRow("tAlt", liveD.length > 0 && !destBad.length, [`live data: "how far to <each of ${liveD.length} destinations>"`, "that destination (the end of the road: its state line)", destBad.length ? destBad.join("; ") : "all"]);
+  // ...also the way people shorten them
+  for (const [said, name] of [["vegas", "Downtown Las Vegas"], ["las vegas", "Downtown Las Vegas"], ["the strip", "Las Vegas Strip"], ["bar stow", "Barstow"], ["cajon", "Cajon Pass"],
+    ["elsinore", "Lake Elsinore"], ["cucamonga", "Rancho Cucamonga"], ["victor ville", "Victorville"], ["downtown vegas", "Downtown Las Vegas"]]) {
+    const r = parseCommand("how far to " + said, liveD, { places: liveP });
+    if (liveD.includes(name) && (r.cmd !== "howfar" || r.arg !== name)) destBad.push(`${said} -> ${r.cmd} ${show(r.arg)} st=${r.st} past=${r.past}`);
+  }
+  addRow("tAlt", liveD.length > 0 && !destBad.length, [`live data: "how far to <each of ${liveD.length} destinations>", and 9 short forms`, "that destination", destBad.length ? destBad.join("; ") : "all"]);
   count("alt", liveD.length > 0 && !destBad.length, `live data: destinations that don't resolve to themselves: ${destBad.join("; ")}`);
 
-  // whole road: none of its destinations is past the road; California only: each one of them past the Oregon line is
+  // the longer road: none of its destinations is past the road; on this road each one of them past Las Vegas is
   const wholeBad = DESTS_WHOLE.map(n => [n, parseCommand("how far to " + n, DESTS_WHOLE, { places: PLACES })]).filter(([n, r]) => r.cmd !== "howfar" || r.arg !== n || r.past);
-  addRow("tAlt", !wholeBad.length, [`whole road: "how far to <each of ${DESTS_WHOLE.length} destinations>"`, "that destination", wholeBad.length ? wholeBad.map(([n, r]) => `${n} -> ${show(r)}`).join("; ") : "all"]);
-  count("alt", !wholeBad.length, `whole road: destinations that don't resolve to themselves: ${wholeBad.map(([n, r]) => `${n} -> ${show(r)}`).join("; ")}`);
+  addRow("tAlt", !wholeBad.length, [`longer road: "how far to <each of ${DESTS_WHOLE.length} destinations>"`, "that destination", wholeBad.length ? wholeBad.map(([n, r]) => `${n} -> ${show(r)}`).join("; ") : "all"]);
+  count("alt", !wholeBad.length, `longer road: destinations that don't resolve to themselves: ${wholeBad.map(([n, r]) => `${n} -> ${show(r)}`).join("; ")}`);
   const beyond = DESTS_WHOLE.filter(n => !DESTS.includes(n));
   const pastBad = beyond.map(n => [n, parseCommand("how far to " + n, DESTS, { places: PLACES })]).filter(([n, r]) => r.cmd !== "howfar" || r.past !== n || r.arg != null);
-  addRow("tAlt", beyond.length > 15 && !pastBad.length, [`California only: "how far to <each of ${beyond.length} whole-road cities past the Oregon line>"`, "past: that city", pastBad.length ? pastBad.map(([n, r]) => `${n} -> ${show(r)}`).join("; ") : "all"]);
-  count("alt", beyond.length > 15 && !pastBad.length, `California only: whole-road cities not answered as past the road: ${pastBad.map(([n, r]) => `${n} -> ${show(r)}`).join("; ")}`);
+  addRow("tAlt", beyond.length >= 5 && !pastBad.length, [`this road: "how far to <each of ${beyond.length} cities past Las Vegas>"`, "past: that city", pastBad.length ? pastBad.map(([n, r]) => `${n} -> ${show(r)}`).join("; ") : "all"]);
+  count("alt", beyond.length >= 5 && !pastBad.length, `this road: cities past its end not answered as past the road: ${pastBad.map(([n, r]) => `${n} -> ${show(r)}`).join("; ")}`);
 }
 
-/* ---------------- Ask Buddy (data/ask.js, loaded the way the app loads it) and the command bank ---------------- */
-// Floors for the synthetic bank (about 3,000 rows written by Claude Sonnet 5.5, labels checked by Claude Opus 5.5 where
-// the parser disagreed): a change to listen.js that loses coverage fails here. Raise them as the parser improves.
-const BANK_FLOOR = 0.88, ASK_FLOOR = 0.75, STOLEN_MAX = 0.01, OWN_FLOOR = 0.94, ALT_FLOOR = 0.85; // measured 2026-11-20: 89.1%, 76.6%, 4 rows, 94.7%, 86%
+/* ---------------- the command bank, and no Ask Buddy ---------------- */
+// Floor for the synthetic bank: a change to listen.js that loses coverage fails here. Raise it as the parser improves.
+// The bank is the road-neutral part of I-5 Buddy's (about 3,100 rows written by Claude Sonnet 5.5, labels checked by Claude
+// Opus 5.5 where the parser disagreed): 1,811 rows are kept word for word; 929 Ask Buddy rows, 334 rows that expect a
+// named I-5 place or city and 31 rows whose words name I-5 country were dropped (the file's "about" says the same).
+// I-5 Buddy's checks of data/ask.js (answers per place, each question finds its answer) are gone with that file.
+const BANK_FLOOR = 0.94; // measured 2026-12-01 on I-15 data: 95.4% (1727 of 1811)
 const askReady = (async () => {
-  const L = { parseCommand, chooseCommand, askIndex };
+  const L = { parseCommand, chooseCommand };
   const row = (ok, check, want, got, line) => { addRow("tAsk", ok, [check, want, got]); count("ask", ok, line || `${check}: want ${want}, got ${got}`); };
   try {
-    await import("../data/ask.js");
-    const ASK = window.ROADASK;
-    const ents = Object.entries((ASK && ASK.e) || {});
-    const nq = ents.reduce((a, [, e]) => a + e.q.length, 0);
-    const placesWith = ents.filter(([, e]) => e.k === "p").length;
-    row(placesWith >= DATA.places.length * 0.95 && nq >= 4 * ents.length * 0.9, "data/ask.js: places with answers, answers each",
-      `>= 95% of ${DATA.places.length} places, about 4-6 each`, `${placesWith} places, ${ents.length} entries, ${nq} answers (${(nq / Math.max(1, ents.length)).toFixed(1)} each)`);
-    // every pre-written question finds its own answer when asked by name, and its first other phrasing (often with
-    // "it") when that place is the one in front of us; for "what is X" or "who was X" the place's whole story is right too
-    const idx = askIndex(ASK);
-    const PN = DATA.places.map(p => p.name);
-    const hits = (c, key, e) => (c.cmd === "ask" && (c.arg === key || c.arg === e.l)) ||
-      (c.cmd === "more" && [c.arg, ...(c.cands || [])].some(x => x && normText(x) === normText(e.n)));
-    let own = 0, itOk = 0, n = 0;
-    const bad = [];
-    for (const [key, e] of ents) for (let i = 0; i < e.q.length; i++) {
-      n++;
-      const c = parseCommand(e.q[i][0], DESTS, { places: PN, ask: { idx, here: [key] } });
-      if (hits(c, key, e)) own++; else if (bad.length < 8) bad.push(`${e.q[i][0]} -> ${c.cmd}${c.name ? " " + c.name + ": " + c.q : ""}`);
-      const alt = String(e.q[i][2] || "").split("|")[0];
-      if (!alt || hits(parseCommand(alt, DESTS, { places: PN, ask: { idx, here: [key] } }), key, e)) itOk++;
+    // no Ask Buddy in Vegas Buddy: listen.js has no answer lookup, and a question that names a place reads its story
+    row(!("askIndex" in LISTEN) && !("matchAsk" in LISTEN), "listen.js exports no Ask Buddy lookup", "none", Object.keys(LISTEN).filter(k => /ask/i.test(k)).join() || "none");
+    const src = await (await fetch("../js/listen.js")).text();
+    const asks = /import\s*\([^)]*ask|fetch\s*\([^)]*ask|ROADASK/.test(src);   // (its header comment may say the file is gone)
+    row(!asks, "listen.js never requests data/ask.js", "no import, no fetch", asks ? "requested" : "no import, no fetch");
+    const PN = DATA.places.map(p => p.name), DN = DATA.dests.map(d => d.name);
+    const named = DATA.places.filter(p => /Thermometer|Ghost Town|Lake Hodges/.test(p.name)).slice(0, 3);
+    for (const p of named) {
+      const c = parseCommand(`what is ${p.name}`, DN, { places: PN });
+      row(c.cmd === "more" && [c.arg, ...(c.cands || [])].includes(p.name), `"what is ${p.name}" reads that place's story`, `more ${p.name}`, `${c.cmd} ${show(c.arg)}`);
     }
-    row(own >= n * OWN_FLOOR, "every question asked as written finds its place", `>= ${OWN_FLOOR * 100}%`, `${own}/${n}${bad.length ? " · e.g. " + bad.slice(0, 4).join("; ") : ""}`);
-    row(itOk >= n * ALT_FLOOR, "its first other phrasing (often with \"it\") finds the place", `>= ${ALT_FLOOR * 100}%`, `${itOk}/${n}`);
-    const near = [...ents].find(([k]) => /^ca309/.test(k)) || ents[0];
-    const c1 = parseCommand("how old is it", DESTS, { places: DATA.places.map(p => p.name), ask: { idx, here: [near[0]] } });
-    row(c1.cmd === "ask" || c1.cmd === "unknown", `"how old is it" at ${near[1].n}`, "ask (or nothing to say)", `${c1.cmd}${c1.q ? ": " + c1.q : ""}`);
-    for (const [t, want] of [["tell me about harris ranch", "more"], ["what's on my left", "look"], ["next gas", "services"], ["how far to redding", "howfar"],
-      ["be quiet", "quiet"], ["what is that", "around"], ["tell me more", "more"], ["are we there yet", "howfar"]]) {
-      const c = parseCommand(t, DESTS, { places: DATA.places.map(p => p.name), near: NEAR_LA, ask: { idx, here: [near[0]], zone: "z:300" } });
-      row(c.cmd === want, `Ask Buddy leaves ${show(t)} alone`, want, c.cmd);
+    row(named.length === 3, "three landmarks to ask about are in the data", "3", String(named.length));
+    for (const t of ["how old is it", "why is it called that", "who built it"]) {
+      const c = parseCommand(t, DN, { places: PN });
+      row(c.cmd !== "ask", `${show(t)} is never an Ask Buddy answer`, "not ask", c.cmd);
     }
     // the bank
     const bank = await (await fetch("fixtures/listen-bank.json")).json();
-    const ctx = bankContext(L, DATA, ASK);
+    const ctx = bankContext(L, DATA);
     const res = runBank(bank.rows, L, ctx);
     const pct = (a, b) => (b ? (100 * a / b).toFixed(1) : "-") + "%";
-    const bl = `Command bank: ${res.pass}/${res.total} = ${pct(res.pass, res.total)} · Ask Buddy rows ${res.ask.pass}/${res.ask.total} = ${pct(res.ask.pass, res.ask.total)}` +
-      ` (the very question ${res.ask.exact}; by name ${pct(...res.ask.named)}, as "it" ${pct(...res.ask.here)}) · Ask Buddy took over ${res.stolen} other rows · ` +
-      Object.entries(res.byGroup).sort().map(([g, [p, n]]) => `${g} ${pct(p, n)}`).join(", ");
+    const bl = `Command bank: ${res.pass}/${res.total} = ${pct(res.pass, res.total)} · ` + Object.entries(res.byGroup).sort().map(([g, [p, n]]) => `${g} ${pct(p, n)}`).join(", ");
     document.getElementById("bankLine").textContent = bl;
     console.log("LISTEN TEST bank " + bl);
-    row(res.total >= 2800, "bank size", ">= 2,800 rows", String(res.total));
+    row(res.total >= 1700 && !bank.rows.some(r => r.cmd === "ask"), "bank size, and no Ask Buddy rows in it", ">= 1,700 rows", String(res.total));
     row(res.pass >= res.total * BANK_FLOOR, "bank coverage (all rows)", `>= ${BANK_FLOOR * 100}%`, pct(res.pass, res.total));
-    row(res.ask.pass >= res.ask.total * ASK_FLOOR, "bank coverage (Ask Buddy rows)", `>= ${ASK_FLOOR * 100}%`, pct(res.ask.pass, res.ask.total));
-    row(res.stolen <= (res.total - res.ask.total) * STOLEN_MAX, "Ask Buddy answers only questions about a place", `<= ${STOLEN_MAX * 100}% of other rows`, `${res.stolen}`);
     for (const f of res.fails.slice(0, 40)) console.log("LISTEN TEST bank miss " + JSON.stringify(f));
   } catch (e) {
-    row(false, "Ask Buddy setup", "loads", String(e && e.message || e));
+    row(false, "command bank setup", "loads", String(e && e.message || e));
   }
 })();
 
-/* ---------------- parseAnswer table (choices from the real trivia) ---------------- */
+/* ---------------- parseAnswer table (frozen sample choices from the engine's trivia: names, numbers, years, feet) ---------------- */
 const SING = ["Frank Sinatra", "Bing Crosby", "Elvis Presley", "Dean Martin"];
 const NUMS = ["One", "Two", "Four", "Ten"];
 const YEARS = ["14 years", "40 years", "75 years", "114 years"];
@@ -555,10 +544,10 @@ async function selftest(w, api) {
   e2e("mic tap opens the panel", st().open && /listening|starting/.test(st().state),
     `${JSON.stringify(st())} fake=${!!rec} SR=${w.SpeechRecognition === FakeSR} wSR=${w.webkitSpeechRecognition === FakeSR}`);
   if (!rec) throw new Error("no recognizer was created");
-  // "Try saying": the how-far example is the next California destination up the road (25+ miles), never one past it
+  // "Try saying": the how-far example is the next destination up the road (25+ miles), never one past it
   const exs = [...doc.querySelectorAll(".lsn-ex")].map(b => b.textContent), howEx = exs.find(t => /^How far to /.test(t)) || "";
   const nextDest = DATA.dests.filter(d => !/border/i.test(d.name) && d.m - M > 25).sort((a, b) => a.m - b.m)[0];
-  e2e("'Try saying' asks how far to the next California city", !!nextDest && howEx === `How far to ${nextDest.name.replace(/^Downtown /, "")}?`, exs.join(" | "));
+  e2e("'Try saying' asks how far to the next city up the road", !!nextDest && howEx === `How far to ${nextDest.name.replace(/^Downtown /, "")}?`, exs.join(" | "));
   e2e("recognizer settings", rec.lang === "en-US" && rec.interimResults === true && rec.maxAlternatives === 3 && rec.continuous === false,
     `${rec.lang} interim=${rec.interimResults} alts=${rec.maxAlternatives} continuous=${rec.continuous}`);
   e2e("title says Listening…", title() === "Listening…", title());
@@ -609,13 +598,13 @@ async function selftest(w, api) {
   await sleep(500);
   e2e("Cancel stops without acting", !st().open && !st().listening && spoken.length === before, `${spoken.length - before} spoken: ${spoken.slice(before).map(s => s.id + "=" + s.text.slice(0, 30)).join(" | ")}`);
 
-  // "how far to reading" sets the destination
+  // "how far to bar stow" (the way a recognizer may write Barstow) sets the destination
   rec = await tap();
-  rec.hear("how far to reading", true);
+  rec.hear("how far to bar stow", true);
   await sleep(500);
   const dest = (() => { try { return JSON.parse(w.localStorage.getItem("vgb:dest")); } catch { return null; } })();
-  e2e("how far to Redding sets S.dest and store", api.S.dest?.name === "Redding" && dest?.name === "Redding", api.S.dest?.name);
-  e2e("how far answer spoken", said(/Redding is about \d+ miles away/), spoken.slice(-1)[0]?.text.slice(0, 70));
+  e2e("how far to Barstow sets S.dest and store", api.S.dest?.name === "Barstow" && dest?.name === "Barstow", api.S.dest?.name);
+  e2e("how far answer spoken", said(/Barstow is about \d+ miles away/), spoken.slice(-1)[0]?.text.slice(0, 70));
 
   // speaking speed
   const r0 = api.settings.rate;
@@ -658,7 +647,7 @@ async function selftest(w, api) {
   api.listen.run("tell me more");
   await sleep(120);
   e2e("tell me more follows 'what's that'", !!heardP && spoken.slice(m2).some(s => s.text.includes(heardP.name)), heardP ? heardP.name : "nothing heard");
-  const farP = DATA.places.filter(p => p.m > 600).slice(-1)[0] || DATA.places[0];
+  const farP = DATA.places.filter(p => p.m > M + 100).slice(-1)[0] || DATA.places[0];
   api.bus.emit("place:look", { place: api.data.placeById(farP.id) });
   m2 = spoken.length;
   api.listen.run("tell me more");
@@ -686,38 +675,47 @@ async function selftest(w, api) {
   }
 
   // asking where a city is keeps the trip's destination (review 6); time left is not "what's on my left" (review 4)
-  const far = DATA.dests.filter(d => !/border/i.test(d.name) && d.name !== "Redding" && d.m > M + 100).slice(-1)[0]; // Yreka, from mile 309
+  const far = DATA.dests.filter(d => d.name !== "Barstow" && d.m > M + 100).slice(-1)[0]; // Downtown Las Vegas, from mile 150
   e2e("a destination far up the road to test with", !!far, far ? `${far.name} at mile ${far.m}` : DATA.dests.map(d => d.name).join(", "));
   if (far) {
     api.S.dest = { name: far.name, m: far.m }; api.store.set("dest", api.S.dest); api.bus.emit("dest", api.S.dest);
     await sleep(40);
     m2 = spoken.length;
-    api.listen.run("where is Redding");
+    api.listen.run("where is Barstow");
     await sleep(150);
     const kept = (() => { try { return JSON.parse(w.localStorage.getItem("vgb:dest")).name; } catch { return null; } })();
-    e2e("'where is Redding' keeps the destination", api.S.dest && api.S.dest.name === far.name && kept === far.name, `${api.S.dest && api.S.dest.name} / stored ${kept}`);
-    e2e("'where is Redding' answers about Redding", spoken.slice(m2).some(s => /Redding is about \d+ miles/.test(s.text)), spoken.slice(m2).map(s => s.text.slice(0, 60)).join(" | "));
+    e2e("'where is Barstow' keeps the destination", api.S.dest && api.S.dest.name === far.name && kept === far.name, `${api.S.dest && api.S.dest.name} / stored ${kept}`);
+    e2e("'where is Barstow' answers about Barstow", spoken.slice(m2).some(s => /Barstow is about \d+ miles/.test(s.text)), spoken.slice(m2).map(s => s.text.slice(0, 60)).join(" | "));
     m2 = spoken.length;
     api.listen.run("how much time is left");
     await sleep(150);
-    e2e("'how much time is left' answers how far", toastText() === "How far" && spoken.slice(m2).some(s => new RegExp(`^${far.name} is about \\d+ miles away`).test(s.text)),
+    e2e("'how much time is left' answers how far", toastText() === "How far" && spoken.slice(m2).some(s => new RegExp(`^(${far.name}|${far.name.replace(/^Downtown /, "")}) is about \\d+ miles away`).test(s.text)),
       `${toastText()} · ${((spoken.slice(m2)[0] || {}).text || "").slice(0, 60)}`);
   }
   // a city named in any phrasing (review 3)
   m2 = spoken.length;
-  api.listen.run("what time will we get to Redding");
+  api.listen.run("what time will we get to Barstow");
   await sleep(150);
-  e2e("'what time will we get to Redding' gives a clock time", spoken.slice(m2).some(s => /Redding is about \d+ miles away.*get there about \d/.test(s.text)) && api.S.dest.name === "Redding",
+  e2e("'what time will we get to Barstow' gives a clock time", spoken.slice(m2).some(s => /Barstow is about \d+ miles away.*get there about \d/.test(s.text)) && api.S.dest.name === "Barstow",
     ((spoken.slice(m2)[0] || {}).text || "").slice(0, 110));
   m2 = spoken.length;
-  api.listen.run("are we close to Sacramento");
+  api.listen.run("are we close to Baker");
   await sleep(150);
-  e2e("'are we close to Sacramento' answers (and keeps Redding)", spoken.slice(m2).some(s => /Sacramento is about \d+ miles/.test(s.text)) && api.S.dest.name === "Redding",
+  e2e("'are we close to Baker' answers (and keeps Barstow)", spoken.slice(m2).some(s => /Baker is about \d+ miles/.test(s.text)) && api.S.dest.name === "Barstow",
     ((spoken.slice(m2)[0] || {}).text || "").slice(0, 80));
+  m2 = spoken.length;
+  api.listen.run("how far to Vegas");
+  await sleep(150);
+  e2e("'how far to Vegas' counts down to downtown Las Vegas and makes it the destination", spoken.slice(m2).some(s => /Las Vegas is about \d+ miles away/.test(s.text)) && api.S.dest.name === "Downtown Las Vegas",
+    `${((spoken.slice(m2)[0] || {}).text || "").slice(0, 80)} · destination ${api.S.dest && api.S.dest.name}`);
+  const barstow = DATA.dests.find(d => d.name === "Barstow");
+  const toBarstow = () => { if (barstow) { api.S.dest = { name: barstow.name, m: barstow.m }; api.store.set("dest", api.S.dest); api.bus.emit("dest", api.S.dest); } };
+  toBarstow();
 
-  // California only (data.SCOPE): the road ends at data.ENDS.N, data.MAX_M (the Oregon line). Its name and "the state
-  // line" count down to it; a place past it gets a short answer and the trip's destination stays (Redding).
-  const ENDS = api.data.ENDS, TOP = api.data.MAX_M, STATES = api.data.STATES;
+  // California and Nevada (data.STATES): the state line is on the road, and the road ends in a city at each end
+  // (data.ENDS, data.MIN_M, data.MAX_M). "Nevada", "the state line" and "the border" count down to the line; "the end of
+  // the road" to the end ahead; a place past an end gets a short answer and the trip's destination stays (Barstow).
+  const ENDS = api.data.ENDS, TOP = api.data.MAX_M, BOTTOM = api.data.MIN_M, STATES = api.data.STATES, LINE = STATES[0].to;
   const Cap = s => s.replace(/^\w/, c => c.toUpperCase());
   const cover = `Vegas Buddy covers I-15 in ${STATES.map(s => s.name).join(" and ")}`;
   // the test drives at 64 mph; spoken answers say the time in words (3.0.7: "9 hours and 30 minutes", never "9 h 30 min")
@@ -725,68 +723,88 @@ async function selftest(w, api) {
   const mine = from => (spoken.slice(from).find(s => /^listen:/.test(s.id || "")) || {}).text || ""; // our own reply
   const capText = () => { const c = doc.querySelector(".lsn-reply"); return c && !c.hidden ? doc.querySelector(".lsn-reply-a").textContent : ""; };
   const ask = async text => { api.voice.stop(); await sleep(40); const at = spoken.length; api.listen.run(text); await sleep(150); return mine(at); };
-  e2e("the data covers California up to the Oregon line", STATES.length === 1 && STATES[0].id === "CA" && ENDS.N.long === "the Oregon line" && Math.abs(TOP - 797) < 1,
-    `${STATES.map(s => s.id).join("+")} · ${ENDS.S.long} to ${ENDS.N.long} · MAX_M ${TOP}`);
+  e2e("the data covers I-15 in California and Nevada, San Diego to Las Vegas", STATES.map(s => s.id).join() === "CA,NV" && ENDS.S.short === "San Diego" && ENDS.N.short === "Las Vegas" &&
+    BOTTOM > 5 && BOTTOM < 7 && Math.abs(TOP - 338.2) < 1 && Math.abs(LINE - 295.85) < 1 && M > BOTTOM + 50 && M < LINE - 50,
+    `${STATES.map(s => s.id).join("+")} · ${ENDS.S.long} to ${ENDS.N.long} · miles ${BOTTOM} to ${TOP}, state line at ${LINE}, the test is at mile ${M}`);
+  const toLine = Math.round(LINE - M);
+  const lineText = `The Nevada state line is about ${toLine} miles ahead. That's around ${around(LINE - M)}.`;
+  const nextLine = `The next state line is Nevada, about ${toLine} miles ahead. That's around ${around(LINE - M)}.`;
   const northEnd = `${Cap(ENDS.N.long)} is about ${Math.round(TOP - M)} miles ahead, around ${around(TOP - M)}. That's the end of the road for Vegas Buddy.`;
-  let said2 = await ask("how far to Oregon");
-  e2e("'how far to Oregon' counts down to the Oregon line, the end of the road", said2 === northEnd && capText() === northEnd && api.S.dest.name === "Redding" && toastText() === "How far to Oregon",
+  let said2 = await ask("how far to Nevada");
+  e2e("'how far to Nevada' counts down to the state line", said2 === lineText && capText() === lineText && api.S.dest.name === "Barstow" && toastText() === "How far to Nevada",
     `${said2} · ${toastText()}`);
   e2e("the time is said in words, not 'h' and 'min'", / hours? and \d+ minutes?\.| hours?\.| minutes?\./.test(said2) && !/\d+ h\b|\bmin\b/.test(said2), said2);
-  said2 = await ask("how far to the Oregon border");
-  e2e("'how far to the Oregon border' says the same", said2 === northEnd, said2);
+  said2 = await ask("how far to the Nevada border");
+  e2e("'how far to the Nevada border' says the same", said2 === lineText, said2);
   said2 = await ask("how far to the state line");
-  e2e("'how far to the state line' going north: the Oregon line", said2 === northEnd, said2);
+  e2e("'how far to the state line' going north: the next one is Nevada", said2 === nextLine, said2);
   said2 = await ask("how far to the border");
-  e2e("'how far to the border' going north: the Oregon line", said2 === northEnd && api.S.dest.name === "Redding", said2);
-  said2 = await ask("what time will we get to Oregon");
-  e2e("'what time will we get to Oregon' adds a clock time", said2.startsWith(northEnd + " Without stops, we'd get there about "), said2);
-  for (const [text, name] of [["how far to Portland", "Portland"], ["when do we get to Seattle", "Seattle"], ["how far to Tacoma", "Tacoma"],
-    ["how far to Vancouver", "Vancouver"], ["how far to Canada", "The Canadian border"], ["how far to Washington state", "Washington"], ["tell me about Eugene", "Eugene"]]) {
+  e2e("'how far to the border' going north: the state line too", said2 === nextLine && api.S.dest.name === "Barstow", said2);
+  said2 = await ask("what time will we get to Nevada");
+  e2e("'what time will we get to Nevada' adds a clock time", said2.startsWith(lineText + " Without stops, we'd get there about "), said2);
+  said2 = await ask("how far to California");
+  e2e("'how far to California' in California", said2 === "We're in California now.", said2);
+  said2 = await ask("how far to the end of the road");
+  e2e("'how far to the end of the road' going north: downtown Las Vegas", said2 === northEnd && capText() === northEnd, said2);
+  for (const [text, name] of [["how far to Salt Lake City", "Salt Lake City"], ["when do we get to Mesquite", "Mesquite"], ["how far to St. George", "Saint George"],
+    ["how far to Utah", "Utah"], ["how far to Zion", "Zion National Park"], ["how far to the Arizona border", "Arizona"], ["tell me about Cedar City", "Cedar City"]]) {
     said2 = await ask(text);
     const want = `${name} is past ${ENDS.N.long}. ${cover}, and ${ENDS.N.long} is about ${Math.round(TOP - M)} miles away.`;
-    e2e(`'${text}': past ${ENDS.N.long}`, said2 === want && capText() === want && api.S.dest.name === "Redding" && toastText().startsWith("How far to "), `${said2} · ${toastText()}`);
+    e2e(`'${text}': past ${ENDS.N.long}`, said2 === want && capText() === want && api.S.dest.name === "Barstow" && toastText().startsWith("How far to "), `${said2} · ${toastText()}`);
   }
   m2 = spoken.length;
-  api.listen.run("what's growing here");
+  api.listen.run("what's out here");
   await sleep(150);
-  e2e("'what's growing here' describes the land", spoken.slice(m2).some(s => /^(Out here: |.*(orchard|farm|field|grow|crop))/i.test(s.text)), ((spoken.slice(m2)[0] || {}).text || "").slice(0, 80));
+  e2e("'what's out here' describes the land", toastText() !== "" && spoken.slice(m2).length > 0 && !/I didn't|not available/i.test((spoken.slice(m2)[0] || {}).text || ""), `${toastText()} · ${((spoken.slice(m2)[0] || {}).text || "").slice(0, 80)}`);
 
-  // heading south: no more state lines that way, only the Mexico border; the Oregon line (and Portland) are behind us
+  // heading south in California: no more state lines that way, only the south end of the road (it starts at data.MIN_M,
+  // not at mile 0); Nevada, downtown Las Vegas and Salt Lake City are behind us
   const goTo = async (m, dir, more = {}) => { api.voice.stop(); api.setPosition(m, Object.assign({ dir, speed: 64, jumped: true }, more)); await sleep(100); api.voice.stop(); await sleep(40); };
-  const toMx = Math.round(M);
+  const toS = Math.round(M - BOTTOM);
+  const southEnd = `${Cap(ENDS.S.long)} is about ${toS} miles ahead, around ${around(M - BOTTOM)}. That's the end of the road for Vegas Buddy.`;
   await goTo(M, "S");
   said2 = await ask("how far to the state line");
-  e2e("heading south, 'how far to the state line': none left, then the Mexico border",
-    said2 === `There are no more state lines this way. ${Cap(ENDS.S.long)} is about ${toMx} miles ahead, around ${around(M)}. That's the end of the road for Vegas Buddy.`, said2);
+  e2e("heading south, 'how far to the state line': none left, then the south end of the road, counted from its first mile", said2 === `There are no more state lines this way. ${southEnd}`, said2);
+  said2 = await ask("how far to the border");
+  e2e("heading south, 'how far to the border' says the same and sets no destination", said2 === `There are no more state lines this way. ${southEnd}` && api.S.dest.name === "Barstow", `${said2} · destination ${api.S.dest && api.S.dest.name}`);
   said2 = await ask("how far to the end of the road");
-  e2e("heading south, 'how far to the end of the road': the Mexico border", said2 === `${Cap(ENDS.S.long)} is about ${toMx} miles ahead, around ${around(M)}. That's the end of the road for Vegas Buddy.`, said2);
-  said2 = await ask("how far to Oregon");
-  e2e("heading south, the Oregon line is behind us", said2 === `${Cap(ENDS.N.long)} is behind us, about ${Math.round(TOP - M)} miles back.`, said2);
-  said2 = await ask("how far to Portland");
-  e2e("heading south, a city past the Oregon line is behind us too", said2 === `Portland is past ${ENDS.N.long}. ${cover}, and ${ENDS.N.long} is about ${Math.round(TOP - M)} miles behind us.`, said2);
-  said2 = await ask("how far to Ensenada");
-  e2e("heading south, a city past the Mexico border", said2 === `Ensenada is past ${ENDS.S.long}. ${cover}, and ${ENDS.S.long} is about ${toMx} miles away.`, said2);
-  m2 = spoken.length;
-  api.listen.run("how far to the border");
-  await sleep(150);
-  e2e("heading south, 'how far to the border' is the Mexico border, a destination", spoken.slice(m2).some(s => /^The Mexico border is about \d+ miles away/.test(s.text)) && api.S.dest.name === "Mexico border",
-    `${((spoken.slice(m2)[0] || {}).text || "").slice(0, 80)} · destination ${api.S.dest && api.S.dest.name}`);
-  const redding = DATA.dests.find(d => d.name === "Redding");
-  if (redding) { api.S.dest = { name: redding.name, m: redding.m }; api.store.set("dest", api.S.dest); api.bus.emit("dest", api.S.dest); }
+  e2e("heading south, 'how far to the end of the road': the south end in San Diego", said2 === southEnd, said2);
+  said2 = await ask("how far to Nevada");
+  e2e("heading south, Nevada is behind us", said2 === `Nevada is behind us, about ${toLine} miles back.`, said2);
+  said2 = await ask("how far to Salt Lake City");
+  e2e("heading south, a city past Las Vegas is behind us too", said2 === `Salt Lake City is past ${ENDS.N.long}. ${cover}, and ${ENDS.N.long} is about ${Math.round(TOP - M)} miles behind us.`, said2);
+  for (const name of ["Ensenada", "Tijuana", "Mexico"]) {
+    said2 = await ask(`how far to ${name}`);
+    e2e(`heading south, ${name} is past the south end`, said2 === `${name} is past ${ENDS.S.long}. ${cover}, and ${ENDS.S.long} is about ${toS} miles away.`, said2);
+  }
+
+  // in Nevada: California is behind us going north and no state line is left; going south the next line is California
+  const NVM = Math.round(LINE) + 14;
+  await goTo(NVM, "N");
+  said2 = await ask("how far to Nevada");
+  e2e("in Nevada: 'how far to Nevada'", said2 === "We're in Nevada now.", said2);
+  said2 = await ask("how far to California");
+  e2e("in Nevada, going north: California is behind us", said2 === `California is behind us, about ${Math.round(NVM - LINE)} miles back.`, said2);
+  said2 = await ask("how far to the state line");
+  e2e("in Nevada, going north: no more state lines, then downtown Las Vegas",
+    said2 === `There are no more state lines this way. ${Cap(ENDS.N.long)} is about ${Math.round(TOP - NVM)} miles ahead, around ${around(TOP - NVM)}. That's the end of the road for Vegas Buddy.`, said2);
+  await goTo(NVM, "S");
+  said2 = await ask("how far to the state line");
+  e2e("in Nevada, going south: the next state line is California", said2 === `The next state line is California, about ${Math.round(NVM - LINE)} miles ahead. That's around ${around(NVM - LINE)}.`, said2);
 
   // at the very end of the road, then past it: the GPS off I-15 beyond its last point (main.js shows THE END)
   await goTo(TOP - 0.4, "N");
-  said2 = await ask("how far to Oregon");
-  e2e("at the Oregon line: we're at the end of the road", said2 === `We're at ${ENDS.N.long}, the end of the road for Vegas Buddy.`, said2);
-  said2 = await ask("how far to Seattle");
-  e2e("at the Oregon line: a city past it", said2 === `Seattle is past ${ENDS.N.long}. ${cover}, and we're at ${ENDS.N.long} now.`, said2);
+  said2 = await ask("how far to the end of the road");
+  e2e("at downtown Las Vegas: we're at the end of the road", said2 === `We're at ${ENDS.N.long}, the end of the road for Vegas Buddy.`, said2);
+  said2 = await ask("how far to Salt Lake City");
+  e2e("at downtown Las Vegas: a city past it", said2 === `Salt Lake City is past ${ENDS.N.long}. ${cover}, and we're at ${ENDS.N.long} now.`, said2);
   const R = api.data.ROUTE, lat0 = api.S.lat;
-  api.S.lat = R[R.length - 1][1] + 0.05; // a few miles into Oregon
+  api.S.lat = R[R.length - 1][1] + 0.05; // a few miles north of the road's last point
   await goTo(TOP, "N", { offRoute: true });
   said2 = await ask("how far to the state line");
-  e2e("past the Oregon line: we're past the end of the road", said2 === `We're past ${ENDS.N.long}, the end of the road for Vegas Buddy.`, said2);
-  said2 = await ask("how far to Portland");
-  e2e("past the Oregon line: a city past it", said2 === `Portland is past ${ENDS.N.long}. ${cover}, and we're already past ${ENDS.N.long}.`, said2);
+  e2e("past downtown Las Vegas: we're past the end of the road", said2 === `We're past ${ENDS.N.long}, the end of the road for Vegas Buddy.`, said2);
+  said2 = await ask("how far to Salt Lake City");
+  e2e("past downtown Las Vegas: a city past it", said2 === `Salt Lake City is past ${ENDS.N.long}. ${cover}, and we're already past ${ENDS.N.long}.`, said2);
   api.S.lat = lat0;
   await goTo(M, "N");
 
@@ -893,7 +911,7 @@ async function selftest(w, api) {
   await sleep(200);
 
   // trivia answers
-  let p = api.listen.listenForAnswer(SING, { question: "Who greeted fans at Del Mar in 1937?" });
+  let p = api.listen.listenForAnswer(SING, { question: "Which singer is this test question about?" });
   await sleep(80);
   e2e("answer panel lists the choices", doc.querySelectorAll(".lsn-choice").length === 4 && st().mode === "answer", st().state);
   FakeSR.last.hear("bee", true);
@@ -945,19 +963,19 @@ async function selftest(w, api) {
   e2e("help lists the commands", st().open && st().mode === "help" && doc.querySelectorAll(".lsn-cmd").length >= 20, `${doc.querySelectorAll(".lsn-cmd").length} rows`);
   e2e("help speaks examples", said(/You can say: what's on my left/));
   const rows = [...doc.querySelectorAll(".lsn-cmd")].map(b => b.textContent);
-  e2e("help: 'How far to Oregon?' (one state, so no state line row), a California city, nothing past the road",
-    rows.includes(`How far to ${ENDS.N.short}?`) && !rows.includes("How far to the state line?") && !rows.some(r => /Portland|Seattle|Canad|Washington|Mexico/.test(r)) &&
-    rows.some(r => DATA.dests.some(d => !/border/i.test(d.name) && r === `How far to ${d.name.replace(/^Downtown /, "")}?`)), rows.filter(r => /^How far/.test(r)).join(" | "));
+  e2e("help: 'How far to the state line?' (two states), a city on this road, nothing past the road, no Ask Buddy and no crops",
+    rows.includes("How far to the state line?") && !rows.some(r => /Salt Lake|Utah|Mexico|Tijuana|Ask Buddy|growing/i.test(r)) && rows.includes("What's out here?") &&
+    rows.some(r => DATA.dests.some(d => r === `How far to ${d.name.replace(/^Downtown /, "")}?` || r === `How far to the ${d.name}?`)), rows.filter(r => /^How far|out here/.test(r)).join(" | "));
   doc.querySelector(".lsn-cmd").click();
   await sleep(250);
   e2e("tapping a command runs it", !st().open && toastText() === "What's on my left", toastText());
   api.listen.help();
   await sleep(100);
-  const endChip = [...doc.querySelectorAll(".lsn-cmd")].find(b => b.textContent === `How far to ${ENDS.N.short}?`);
+  const endChip = [...doc.querySelectorAll(".lsn-cmd")].find(b => b.textContent === "How far to the state line?");
   m2 = spoken.length;
   if (endChip) endChip.click();
   await sleep(250);
-  e2e("tapping 'How far to Oregon?' counts down to the Oregon line", !!endChip && mine(m2) === northEnd && !st().open && toastText() === `How far to ${ENDS.N.short}`, `${mine(m2)} · ${toastText()}`);
+  e2e("tapping 'How far to the state line?' counts down to the Nevada line", !!endChip && mine(m2) === nextLine && !st().open && toastText() === "How far to the state line", `${mine(m2)} · ${toastText()}`);
 
   // the microphone is refused: toast, button hidden for this session
   rec = await tap();
@@ -997,11 +1015,11 @@ async function moduleChecks() {
   let threw = null;
   try {
     initListen(thin);
-    for (const t of ["what's on my left", "tell me more", "how far to Portland", "next gas", "what's the weather", "where are we", "say that again",
+    for (const t of ["what's on my left", "tell me more", "how far to Salt Lake City", "next gas", "what's the weather", "where are we", "say that again",
       "slower", "narration off", "tell me a joke", "fun fact", "what's that", "next exit", "how high are we", "answer b", "ask me trivia", "play", "help",
-      "how far to Oregon", "how much time is left", "where is Redding", "what's growing here", "what's that castle", "what time will we get there",
-      "how far to Seattle", "how far to the state line", "how far to Canada", "how far to the border", "when do we cross into Washington", "how far to Mexico",
-      "how far to the end of the road", "what time will we get to Portland", "tell me about Tacoma", "how far to Corvallis"]) thin.listen.run(t);
+      "how far to Nevada", "how much time is left", "where is Barstow", "what's out here", "what's that pyramid", "what time will we get there",
+      "how far to Vegas", "how far to the state line", "how far to Utah", "how far to the border", "when do we cross into Nevada", "how far to Mexico",
+      "how far to the end of the road", "what time will we get to Mesquite", "tell me about Tijuana", "how far to Provo", "how old is it", "why is it called that"]) thin.listen.run(t);
     thin.listen.start();
     await sleep(60);
     FakeSR.last.hear("next gas", true);
@@ -1013,7 +1031,7 @@ async function moduleChecks() {
     e2e("empty api: answer still settles", (await withTimeout(p, 3000)) === null);
   } catch (e) { threw = e; }
   e2e("empty api: commands and listening never throw", !threw, threw && (threw.stack || threw.message));
-  e2e("empty data: parser copes", parseCommand("how far to sacramento", []).cmd === "howfar" && parseAnswer("b", []) === null && parseCommand(null).cmd === "unknown");
+  e2e("empty data: parser copes", parseCommand("how far to barstow", []).cmd === "howfar" && parseAnswer("b", []) === null && parseCommand(null).cmd === "unknown");
   thin.listen.stop();
   await sleep(200);
 
@@ -1023,44 +1041,55 @@ async function moduleChecks() {
   const thinApi = (data, S) => ({ S, settings: {}, bus: { on() { return () => {}; }, emit() {} }, data: Object.assign({ PLACES: [], ROUTE: [] }, data), ui: {} });
   let threw2 = null, got;
   try {
-    // California only, and no ENDS: the north end is still the Oregon line (tools/build.py names it the same way)
-    const ca = thinApi({ STATES: [{ id: "CA", name: "California", from: 0, to: 796.973 }], MAX_M: 796.973,
-      DESTS: [{ name: "Mexico border", m: 0 }, { name: "Sacramento", m: 519 }, { name: "Redding", m: 677 }, { name: "Oregon border", m: 797 }] }, { m: 700, dir: "N", mode: "gps" });
-    initListen(ca);
-    got = ask(ca, "how far to Portland");
-    e2e("one state, no ENDS: 'how far to Portland'", got === "Portland is past the Oregon line. Vegas Buddy covers I-15 in California, and the Oregon line is about 97 miles away.", got);
-    got = ask(ca, "how far to the state line");
-    e2e("one state, no ENDS: 'how far to the state line'", got === "The Oregon line is about 97 miles ahead. That's the end of the road for Vegas Buddy.", got);
-    got = ask(ca, "when do we cross into Washington");
-    e2e("one state, no ENDS: Washington lies past the Oregon line", got === "Washington is past the Oregon line. Vegas Buddy covers I-15 in California, and the Oregon line is about 97 miles away.", got);
-    ca.S.m = null;
-    got = ask(ca, "how far to Oregon");
-    e2e("one state, no position: where the road ends", got === "The Oregon line is at mile 797, the end of the road for Vegas Buddy. Start GPS or a demo drive and I'll count down to it.", got);
-    got = ask(ca, "how far to Seattle");
-    e2e("one state, no position: a city past the road", got === "Seattle is past the Oregon line. Vegas Buddy covers I-15 in California, from the Mexico border to the Oregon line.", got);
+    // California and Nevada, but no ENDS and no MIN_M in the data: the ends get plain names and the road starts at mile 0
+    const two = thinApi({ STATES: [{ id: "CA", name: "California", from: 0, to: 295.85 }, { id: "NV", name: "Nevada", from: 295.85, to: 338.2 }], MAX_M: 338.2,
+      DESTS: [{ name: "San Diego", m: 6 }, { name: "Barstow", m: 184.7 }, { name: "Downtown Las Vegas", m: 338.1 }] }, { m: 250, dir: "N", mode: "gps" });
+    initListen(two);
+    got = ask(two, "how far to Salt Lake City");
+    e2e("two states, no ENDS: 'how far to Salt Lake City'", got === "Salt Lake City is past the north end of the road. Vegas Buddy covers I-15 in California and Nevada, and the north end of the road is about 88 miles away.", got);
+    got = ask(two, "how far to the state line");
+    e2e("two states, no ENDS: 'how far to the state line'", got === "The next state line is Nevada, about 46 miles ahead.", got);
+    got = ask(two, "when do we cross into Utah");
+    e2e("two states, no ENDS: Utah lies past the north end", got === "Utah is past the north end of the road. Vegas Buddy covers I-15 in California and Nevada, and the north end of the road is about 88 miles away.", got);
+    two.S.dir = "S";
+    got = ask(two, "how far to the end of the road");
+    e2e("two states, no MIN_M: the south end is the first state's first mile", got === "The south end of the road is about 250 miles ahead. That's the end of the road for Vegas Buddy.", got);
+    two.S.dir = "N"; two.S.m = null;
+    got = ask(two, "how far to the end of the road");
+    e2e("two states, no position: where the road ends", got === "The north end of the road is at mile 338, the end of the road for Vegas Buddy. Start GPS or a demo drive and I'll count down to it.", got);
+    got = ask(two, "how far to Salt Lake City");
+    e2e("two states, no position: a city past the road", got === "Salt Lake City is past the north end of the road. Vegas Buddy covers I-15 in California and Nevada, from the south end of the road to the north end of the road.", got);
+    got = ask(two, "how far to Nevada");
+    e2e("two states, no position: the state line needs a position", got === "Start GPS or a demo drive first, then I can count down to the state line.", got);
 
-    // the whole road (tools/build.py SCOPE = ["CA", "OR", "WA"]): its state lines are on the road and its cities are destinations again
-    const whole = thinApi({ STATES: [{ id: "CA", name: "California", from: 0, to: 796.973 }, { id: "OR", name: "Oregon", from: 796.973, to: 1105 },
-      { id: "WA", name: "Washington", from: 1105, to: 1381.8 }], MAX_M: 1381.8, ENDS: { S: { short: "Mexico", long: "the Mexico border" }, N: { short: "Canada", long: "the Canadian border" } },
-      DESTS: [{ name: "Mexico border", m: 0 }, { name: "Redding", m: 677 }, { name: "Portland", m: 1105 }, { name: "Seattle", m: 1270 }, { name: "Canadian border", m: 1381.8 }] },
-      { m: 700, dir: "N", mode: "gps" });
+    // a longer made-up road, on to Salt Lake City (four states): its state lines are on the road, its cities are
+    // destinations again, and a town in a covered state that is no destination is "I don't know exactly where"
+    const whole = thinApi({ STATES: [{ id: "CA", name: "California", from: 0, to: 295.85 }, { id: "NV", name: "Nevada", from: 295.85, to: 420 },
+      { id: "AZ", name: "Arizona", from: 420, to: 450 }, { id: "UT", name: "Utah", from: 450, to: 800 }], MIN_M: 5.6, MAX_M: 800,
+      ENDS: { S: { short: "San Diego", long: "the south end of I-15 in San Diego" }, N: { short: "Salt Lake City", long: "Salt Lake City" } },
+      DESTS: [{ name: "San Diego", m: 6 }, { name: "Barstow", m: 184.7 }, { name: "Mesquite", m: 418 }, { name: "Saint George", m: 458 }, { name: "Salt Lake City", m: 760 }] },
+      { m: 400, dir: "N", mode: "gps" });
     initListen(whole);
-    got = ask(whole, "how far to Oregon");
-    e2e("whole road: 'how far to Oregon' is a state line on the road", got === "The Oregon state line is about 97 miles ahead.", got);
+    got = ask(whole, "how far to Utah");
+    e2e("longer road: 'how far to Utah' is a state line on the road", got === "The Utah state line is about 50 miles ahead.", got);
     got = ask(whole, "how far to the state line");
-    e2e("whole road: 'how far to the state line'", got === "The next state line is Oregon, about 97 miles ahead.", got);
-    ask(whole, "how far to Portland");
-    e2e("whole road: 'how far to Portland' sets the destination again", !!whole.S.dest && whole.S.dest.name === "Portland", show(whole.S.dest));
-    ask(whole, "how far to the border");
-    e2e("whole road: 'the border' going north is the Canadian border", !!whole.S.dest && whole.S.dest.name === "Canadian border", show(whole.S.dest));
-    whole.S.m = 1300;
+    e2e("longer road: 'how far to the state line'", got === "The next state line is Arizona, about 20 miles ahead.", got);
+    got = ask(whole, "how far to the border");
+    e2e("longer road: 'the border' is the next state line too", got === "The next state line is Arizona, about 20 miles ahead." && !whole.S.dest, `${got} · ${show(whole.S.dest)}`);
+    ask(whole, "how far to Salt Lake City");
+    e2e("longer road: 'how far to Salt Lake City' sets the destination again", !!whole.S.dest && whole.S.dest.name === "Salt Lake City", show(whole.S.dest));
+    ask(whole, "how far to st george");
+    e2e("longer road: 'how far to st george' too", !!whole.S.dest && whole.S.dest.name === "Saint George", show(whole.S.dest));
+    whole.S.m = 780;
     got = ask(whole, "how far to the state line");
-    e2e("whole road, in Washington: no more state lines, then the Canadian border",
-      got === "There are no more state lines this way. The Canadian border is about 82 miles ahead. That's the end of the road for Vegas Buddy.", got);
-    got = ask(whole, "how far to Corvallis");
-    e2e("whole road: a town that is no destination", got === "I don't know exactly where Corvallis is on I-15. Try a city, like Redding.", got);
+    e2e("longer road, in Utah: no more state lines, then the end of the road",
+      got === "There are no more state lines this way. Salt Lake City is about 20 miles ahead. That's the end of the road for Vegas Buddy.", got);
+    got = ask(whole, "how far to Provo");
+    e2e("longer road: a town that is no destination", /^I don't know exactly where Provo is on I-15\. Try a city, like [A-Z]/.test(got), got);
+    got = ask(whole, "how far to Idaho Falls");
+    e2e("longer road: Idaho is still past its end", got === "Idaho Falls is past Salt Lake City. Vegas Buddy covers I-15 in California, Nevada, Arizona and Utah, and Salt Lake City is about 20 miles away.", got);
   } catch (e) { threw2 = e; }
-  e2e("one-state and whole-road data: nothing throws", !threw2, threw2 && (threw2.stack || threw2.message));
+  e2e("two-state and longer-road data: nothing throws", !threw2, threw2 && (threw2.stack || threw2.message));
   for (const el of document.querySelectorAll("body > .lsn, body > .lsn-reply, body > #micBtn")) el.remove();
   delete window.SpeechRecognition; delete window.webkitSpeechRecognition;
   window.SpeechRecognition = keep[0]; window.webkitSpeechRecognition = keep[1];
@@ -1074,28 +1103,28 @@ async function showState(w, api, state) {
   const keep = (rec, text) => { const t = setInterval(() => { if (rec.phase === "ended") clearInterval(t); else rec.hear(text, false); }, 2000); };
   let rec;
   switch (state) {
-    case "listening": rec = await tap(); rec.hear("how far to sacra", false); keep(rec, "how far to sacra"); break;
+    case "listening": rec = await tap(); rec.hear("how far to bar", false); keep(rec, "how far to bar"); break;
     case "heard": rec = await tap(); rec.hear("what's on my", false); await sleep(120); rec.hear("what's on my left", true); break;
     case "unknown": rec = await tap(); rec.hear("purple monkey dishwasher", true); break;
     case "nospeech": rec = await tap(); rec.fail("no-speech"); break;
     case "network": rec = await tap(); rec.fail("network"); break;
     case "answer":
       api.voice.stop();
-      api.listen.listenForAnswer(SING, { question: "Which famous singer stood at the front gate to greet fans when the Del Mar racetrack opened in 1937?" });
+      api.listen.listenForAnswer(SING, { question: "Which famous singer is this made-up test question about, the one with a long sentence to fill two lines?" });
       await sleep(80);
       FakeSR.last.hear("I think it's", false); keep(FakeSR.last, "I think it's");
       break;
     case "answered":
       api.voice.stop();
-      api.listen.listenForAnswer(SING, { question: "Which famous singer stood at the front gate to greet fans when the Del Mar racetrack opened in 1937?" });
+      api.listen.listenForAnswer(SING, { question: "Which famous singer is this made-up test question about, the one with a long sentence to fill two lines?" });
       await sleep(80);
       FakeSR.last.hear("Bing Crosby", true);
       break;
     case "help": api.listen.help(); break;
     case "reply": api.listen.run("where are we"); break;
     case "land": api.listen.run("what are those trees"); break;
-    case "eta": api.listen.run("what time will we get to Redding"); break;
-    case "past": api.listen.run("how far to Portland"); break;
+    case "eta": api.listen.run("what time will we get to Barstow"); break;
+    case "past": api.listen.run("how far to Salt Lake City"); break;
     case "blocked": rec = await tap(); rec.fail("not-allowed"); break;
     default: break; // "drive": just the app with the mic in the header
   }
@@ -1143,7 +1172,7 @@ async function showState(w, api, state) {
   }
   await askReady;
   const tot = Object.values(tally).reduce((a, [p, n]) => [a[0] + p, a[1] + n], [0, 0]);
-  const line = `${tot[0] === tot[1] ? "ALL PASS" : `FAILED ${tot[1] - tot[0]}`} · commands ${tally.cmd[0]}/${tally.cmd[1]} · alternatives ${tally.alt[0]}/${tally.alt[1]} · ask ${tally.ask[0]}/${tally.ask[1]} · answers ${tally.ans[0]}/${tally.ans[1]}` +
+  const line = `${tot[0] === tot[1] ? "ALL PASS" : `FAILED ${tot[1] - tot[0]}`} · commands ${tally.cmd[0]}/${tally.cmd[1]} · alternatives ${tally.alt[0]}/${tally.alt[1]} · bank ${tally.ask[0]}/${tally.ask[1]} · answers ${tally.ans[0]}/${tally.ans[1]}` +
     (tally.e2e[1] ? ` · app checks ${tally.e2e[0]}/${tally.e2e[1]}` : "");
   document.getElementById("sum").textContent = line;
   document.getElementById("info").textContent = `state=${STATE} theme=${THEME} mile=${M} ${DIR}`;
