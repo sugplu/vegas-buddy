@@ -171,8 +171,9 @@ async function sceneArt(api, R, doc) {
 /* ---------- picker ---------- */
 async function scenePicker(api, R, w, doc, events) {
   const slot = doc.getElementById("rideSlot"), row = doc.getElementById("rideRow"), sheet = doc.getElementById("rideSheet");
-  check("the first drive opens with a road story", !doc.getElementById("storyPreview").hidden);
-  api.setPosition(300, { dir: "N", speed: 0, jumped: true });
+  // (I-5 Buddy opened a first visit on a story preview; Vegas Buddy has no place picked for one, so the Drive sign shows.)
+  check("a first visit has no story preview: the Drive sign is there instead", doc.getElementById("storyPreview").hidden && !doc.getElementById("signBoard").hidden);
+  api.setPosition(200, { dir: "N", speed: 0, jumped: true });
   await sleep(300); // the sign comes back on the app's next render: a frame, or its 250 ms fallback when frames are throttled (headless)
   check("#rideSlot is shown on the Drive sign", slot && !slot.hidden && !!slot.querySelector("svg.ride-svg"));
   const sb = slot.querySelector("button");
@@ -265,7 +266,7 @@ async function sceneInvite(api, R, doc) {
   check("nothing saved yet: the default ride is on the sign", !!slot.querySelector("svg") && R.get().kind === "compact");
   await sleep(3200);
   check("no position yet (the welcome card is up): no invitation, so Install app and Start GPS stay on the first screen", !doc.querySelector(".ride-invite") && api.store.get("rideInvited", false) !== true);
-  api.setPosition(300, { dir: "N", speed: 0, jumped: true });       // a position: the welcome card is gone
+  api.setPosition(200, { dir: "N", speed: 0, jumped: true });       // a position: the welcome card is gone
   api.bus.emit("tab", "ahead"); api.bus.emit("tab", "drive");
   await sleep(2500);
   const inv = doc.querySelector(".ride-invite");
@@ -391,11 +392,12 @@ async function sceneGlance(api, R, w, doc) {
   frame.style.width = (frame.getBoundingClientRect().width + 360 - de.clientWidth) + "px";
   await sleep(25); // let the app's resize handlers settle before sweeping the zone names
   check("the page is 360 px wide, as a small phone", Math.abs(de.clientWidth - 360) <= 1, String(de.clientWidth));
-  check("there are many landscape zones to sweep", zones.length >= 60, String(zones.length));
+  // every zone of the road (I-15 has about 30, south to north, both states)
+  check("every landscape zone of the road is swept, in both states", zones.length >= 20 && zones.some(z => z.from >= api.data.STATES[1].from - 0.1) && zones[0].to > api.data.MIN_M && zones[zones.length - 1].to >= api.data.MAX_M - 0.5, `${zones.length} zones, ${zones[0].from} to ${zones[zones.length - 1].to}`);
   const sweep = async () => {
     const bad = [];
     for (const z of zones) {
-      const m = Math.max(0.5, Math.min(api.data.MAX_M - 0.5, (z.from + z.to) / 2));
+      const m = Math.max(api.data.MIN_M + 0.2, Math.min(api.data.MAX_M - 0.5, (z.from + z.to) / 2));
       api.setPosition(m, { dir: "N", speed: 0, jumped: true });
       await sleep(25);
       const bb = board.getBoundingClientRect();

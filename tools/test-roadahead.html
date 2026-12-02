@@ -69,16 +69,35 @@ const SCENARIOS = {
     const rd = () => api.roadahead;
     const tile = n => txt(R().querySelectorAll(".ra-stat")[n]);
     const pos = (m, dir = "N") => api.setPosition(m, { dir, speed: 63, jumped: true });
+    // The road's own numbers, read from the data (never a fixed summit height or a landmark's name):
+    //   TOPM: the highest mile of Cajon Pass (the top between miles 125 and 150); P0: 16 miles south of it, the start of
+    //   the "next 50 miles" checks; HIGH: the highest mile of the whole road (Mountain Pass); the name of a summit is
+    //   the nearest landmark within 2.5 miles whose name says pass, summit, mountain ..., else the stretch's name.
+    const FT = n => Math.round(n).toLocaleString("en-US");
+    const argmax = (a, b) => { let k = a; for (let x = a; x <= b; x++) if (E[x] > E[k]) k = x; return k; };
+    const TOPM = argmax(125, 150), P0 = TOPM - 16, HIGH = argmax(Math.ceil(D.MIN_M), E.length - 1), TOPFT = E[TOPM];
+    const nameAt = m => {
+      let best = null;
+      for (const p of D.PLACES) { const d = Math.abs(p.m - m); if (d <= 2.5 && /\b(pass|summit|grade|peak|butte|mount|mountain|ridge|crags|hill)\b/i.test(p.name) && (!best || d < best.d)) best = { d, name: p.name }; }
+      return best ? best.name : (D.zoneAt(m) || {}).label || null;
+    };
+    const esc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    log("the road", { TOPM, TOPFT, P0, HIGH, highFt: E[HIGH], cajon: nameAt(TOPM), high: nameAt(HIGH) });
+    check("(setup) Cajon Pass tops out near mile 137 above 4,000 ft, the whole road near mile 280 (Mountain Pass) above 4,600 ft", TOPM > 133 && TOPM < 141 && TOPFT > 4000 && HIGH > 276 && HIGH < 284 && E[HIGH] > 4600 && E[HIGH] === Math.max(...E), JSON.stringify({ TOPM, TOPFT, HIGH, ft: E[HIGH] }));
     // --- before a trip: the whole road (3.0.2: the chart lives on the Ahead tab)
     check("the chart is on the Ahead tab, not on Drive", !!R().closest("#view-ahead") && !R().closest("#view-drive"));
     api.ui.go("ahead"); await wait(60);
     check("Road ahead is shown on the Ahead tab before a trip", !R().hidden && R().firstChild);
     check("before a trip: the whole road, with no toggle", st().pre === true && /The whole road/.test(txt(R().querySelector(".ra-title"))) && R().querySelector(".ra-seg").hidden);
-    check("the big climbs are named", st().flags.length >= 2 && st().flags.some(f => /Tejon/.test(f.name || "")) && st().flags.every(f => f.ft > 1500), JSON.stringify(st().flags));
+    check("the big climbs are named: Cajon Pass and the road's highest point, each with the name the data gives it", st().flags.length >= 2 && st().flags.every(f => f.ft > 1500 && f.name)
+      && st().flags.some(f => Math.abs(D.MIN_M + f.d - TOPM) <= 1.5 && f.name === nameAt(TOPM)) && st().flags.some(f => Math.abs(D.MIN_M + f.d - HIGH) <= 1.5 && f.name === nameAt(HIGH)), JSON.stringify(st().flags));
     check("the ends come from the data", txt(R().querySelector(".ra-axis")).includes(ENDS.S.short) && txt(R().querySelector(".ra-axis")).includes(ENDS.N.short), txt(R().querySelector(".ra-axis")));
-    check("the top of the whole road is the highest mile in the data", st().top.ft === Math.max(...E), `${st().top.ft} vs ${Math.max(...E)}`);
-    check("before a trip there is no 'you' marker (mile 0 would put the ride at the Mexico border)", !R().querySelector(".ra-me") && !R().querySelector(".ra-ride"));
-    check("no Canada, Washington or old mileage anywhere", !/Canad|Washington|1,381/.test(R().textContent), "");
+    // (the chart samples the road every mile from its first mile, 5.6: the highest sample sits within a mile of the highest
+    //  whole mile in the data and reads up to about 60 ft lower; on I-5 Buddy the road began at mile 0 and they were equal)
+    check("the top of the whole road is its highest point (Mountain Pass), within a mile and 60 ft of the highest mile in the data", Math.abs(st().top.m - HIGH) <= 1 && st().top.ft <= E[HIGH] && st().top.ft >= E[HIGH] - 60 && st().top.name === nameAt(HIGH), `${st().top.ft} ft at ${st().top.m} vs ${E[HIGH]} ft at ${HIGH}`);
+    check("before a trip the chart starts at the road's first mile (5.6, the I-8 interchange), not at a mile 0 that does not exist", st().m0 === D.MIN_M && Math.abs(st().L - D.LEN_M) < 0.01, `${st().m0}, ${st().L}`);
+    check("before a trip there is no 'you' marker (the first mile would put the ride at the south end)", !R().querySelector(".ra-me") && !R().querySelector(".ra-ride"));
+    check("no Oregon, Mexico, I-5 or old mileage anywhere", !/Oregon|Mexico|I-5\b|797|Grapevine|Tejon/.test(R().textContent), "");
     check("a screen-reader summary names both ends", new RegExp(ENDS.S.long).test(txt(R().querySelector(".ra-sr"))) && new RegExp(ENDS.N.long).test(txt(R().querySelector(".ra-sr"))), txt(R().querySelector(".ra-sr")).slice(0, 200));
     // --- the whole road on small phones: no flag pill overlaps another or is clipped, the tiles fit, the grid labels are clear of the line
     const frame = document.getElementById("f");
@@ -96,12 +115,13 @@ const SCENARIOS = {
         [...R().querySelectorAll(".ra-stat")].map(t => { const b = t.querySelector("b"), l = b.lastElementChild || b; return [Math.round(l.getBoundingClientRect().right), Math.round(t.getBoundingClientRect().right), b.scrollWidth, b.clientWidth, win.getComputedStyle(b).fontSize]; }));
       check(`${name} px, whole road: at least the two biggest summits are labelled, and no two pills overlap`, pills.length >= 2 && clash.length === 0, `${pills.length} pills; ${clash.join(" | ")}`);
       check(`${name} px, whole road: no pill is clipped at the card's edge`, clipped.length === 0, clipped.join(" | "));
-      check(`${name} px, whole road: the highest summit keeps its full name`, pills.some(q => /Tejon Pass summit · 4,186 ft/.test(txt(q))) || name === "320", pills.map(txt).join(" | "));
+      const hiFlag = st().flags.reduce((b, f) => (!b || f.ft > b.ft ? f : b), null);
+      check(`${name} px, whole road: the highest summit keeps its full name`, pills.some(q => txt(q) === `${hiFlag.name} · ${FT(hiFlag.ft)} ft`) || name === "320", pills.map(txt).join(" | "));
       const stems = R().querySelectorAll(".ra-stem").length, peaks = R().querySelectorAll(".ra-peak").length;
       check(`${name} px: every pill has its stem and dot`, stems === pills.length && peaks === pills.length, `${stems} ${peaks} ${pills.length}`);
       const tiles = [...R().querySelectorAll(".ra-stat")].map(t => [t, t.querySelector("b")]);
       const tileBad = tiles.filter(([t, b]) => { const last = b.lastElementChild || b, bx = last.getBoundingClientRect().right, tx = t.getBoundingClientRect().right; return bx > tx - 2 || b.scrollWidth > b.clientWidth + 1; }).map(([t]) => txt(t));
-      check(`${name} px: the big numbers fit their tiles (CLIMB 12,874 ft)`, (tileBad.length === 0 || name === "320") && /12,874/.test(txt(R().querySelector(".ra-stat"))), tileBad.join(" | "));
+      check(`${name} px: the big numbers fit their tiles (CLIMB ${FT(st().climb)} ft)`, (tileBad.length === 0 || name === "320") && st().climb > 5000 && txt(R().querySelector(".ra-stat")).includes(FT(st().climb)), `${tileBad.join(" | ")} // ${txt(R().querySelector(".ra-stat"))}`);
       const line = R().querySelector(".ra-line"), svgNode = R().querySelector(".ra-svg"), labels = [...R().querySelectorAll(".ra-gl")];
       const hit = labels.filter(t => {
         const bb = t.getBBox(), L = line.getTotalLength();
@@ -132,72 +152,94 @@ const SCENARIOS = {
       frame.style.width = "390px";
       await wait(450);
     }
-    // --- the next 50 miles, northbound, toward the Tejon summit (mile 204)
-    pos(188, "N");
+    // --- the next 50 miles, northbound, up Cajon Pass (from 16 miles south of its top)
+    pos(P0, "N");
     await wait(100);
     const s = st();
-    log("northbound 188", s);
-    const sum = D.summitAhead(188, "N", 50);
+    log(`northbound ${P0}`, s);
+    const sum = D.summitAhead(P0, "N", 50);
     check("50 miles in the direction of travel", s.mode === "near" && s.L === 50 && s.dir === "N");
-    check("the top is the same summit the road data finds", sum && s.top.ft === sum.ft && Math.abs(s.top.d - (sum.m - 188)) <= 1.01, JSON.stringify([s.top, sum]));
-    check("the summit has its name", /Tejon Pass/.test(s.top.name || ""), String(s.top.name));
+    check("the top is the same summit the road data finds", sum && s.top.ft === sum.ft && sum.ft === TOPFT && Math.abs(s.top.d - (sum.m - P0)) <= 1.01, JSON.stringify([s.top, sum]));
+    check("the summit has its name, from the landmarks", !!s.top.name && s.top.name === nameAt(TOPM), `${s.top.name} vs ${nameAt(TOPM)}`);
     // independent grade: feet per mile / 5280 over 3 miles, from the elevation list
     const el = x => { const i = Math.floor(x), f = x - i; return E[i] + (E[Math.min(E.length - 1, i + 1)] - E[i]) * f; };
-    let gmax = 0;
-    for (let t = 0; t <= 50; t++) { const a = Math.max(0, t - 1.5), b = Math.min(50, t + 1.5); gmax = Math.max(gmax, Math.abs((el(188 + b) - el(188 + a)) / ((b - a) * 5280) * 100)); }
+    let gmax = 0, gUp = 0, gDown = 0;
+    for (let t = 0; t <= 50; t++) { const a = Math.max(0, t - 1.5), b = Math.min(50, t + 1.5), g = (el(P0 + b) - el(P0 + a)) / ((b - a) * 5280) * 100; gmax = Math.max(gmax, Math.abs(g)); gUp = Math.max(gUp, g); gDown = Math.max(gDown, -g); }
+    const kind = gUp >= gDown ? "climb" : "descent", pctTxt = Math.round(gmax);
     check("the steepest grade matches the elevation data (within 0.7 point)", s.steep && Math.abs(s.steep.pct - gmax) < 0.7, `${s.steep && s.steep.pct.toFixed(2)} vs ${gmax.toFixed(2)}`);
-    check("a 7% grade reads as steep: the steepest is the descent off the summit", s.steep.kind === "descent" && s.steep.pct >= 6, JSON.stringify(s.steep));
-    check("big numbers: Climb, Top, Steepest", /^CLIMB\s*[\d,]+\s*ft/.test(tile(0)) && /^TOP\s*4,186\s*ft\s*in 1[5-7] mi/.test(tile(1)) && /^STEEPEST\s*[67]%\s*descent in \d+ mi/.test(tile(2)), [tile(0), tile(1), tile(2)].join(" | "));
+    check(`the steepest is the ${kind} the elevation data says (${gmax.toFixed(1)}%, a grade worth a label: 3% or more)`, s.steep.kind === kind && s.steep.pct >= 3, JSON.stringify(s.steep));
+    check("big numbers: Climb, Top, Steepest", /^CLIMB\s*[\d,]+\s*ft/.test(tile(0)) && new RegExp(`^TOP\\s*${FT(TOPFT)}\\s*ft\\s*in 1[5-7] mi`).test(tile(1)) && new RegExp(`^STEEPEST\\s*${pctTxt}%\\s*${kind} (in \\d+ mi|right here)`).test(tile(2)), [tile(0), tile(1), tile(2)].join(" | "));
     {
       const steepTile = tile(2), srAll = txt(R().querySelector(".ra-sr")), summ = txt(R().querySelector(".ra-read"));
       const nTile = +((/(?:climb|descent) in (\d+) mi/.exec(steepTile) || [])[1]);
-      const nSr = +((/The steepest (?:climb|descent) is a \d+ percent grade for \d+ miles, starting about (\d+) miles ahead/.exec(srAll.replace(new RegExp(".*" + (s.steep.kind === "climb" ? "The steepest climb" : "The steepest descent")), "The steepest " + (s.steep.kind === "climb" ? "climb" : "descent"))) || [])[1]);
+      const nSr = +String((/The steepest (?:climb|descent) is a \d+ percent grade for \d+ miles, starting about (\d+|a) miles? ahead/.exec(srAll.replace(new RegExp(".*" + (s.steep.kind === "climb" ? "The steepest climb" : "The steepest descent")), "The steepest " + (s.steep.kind === "climb" ? "climb" : "descent"))) || [])[1]).replace(/^a$/, "1");   // "about a mile ahead" is 1
       const nRead = +((/Steepest: \d+% (?:climb|descent) in (\d+) mi/.exec(summ) || [])[1]);
       log("steepest distance", { nTile, nSr, nRead, a: s.steep.a, d: s.steep.d });
-      check("the steepest grade says one distance everywhere: where its run starts (tile, summary line and screen-reader text)", nTile > 0 && nTile === nSr && nTile === Math.round(s.steep.a) && nTile !== Math.round(s.steep.d), `${nTile} ${nSr} ${nRead} a=${s.steep.a} d=${s.steep.d}`);
+      check("the steepest grade says one distance everywhere: where its run starts (tile, summary line and screen-reader text)", nTile > 0 && nTile === nSr && nTile === Math.round(s.steep.a) && (s.steep.a === s.steep.d || nTile !== Math.round(s.steep.d)), `${nTile} ${nSr} ${nRead} a=${s.steep.a} d=${s.steep.d}`);
     }
-    check("climb is plausible: more than the rise to the summit minus noise", s.climb > 900 && s.climb < 3000, String(s.climb));
-    check("a flag at the summit says its height", [...R().querySelectorAll(".ra-flag")].some(f => /4,186 ft/.test(txt(f))), [...R().querySelectorAll(".ra-flag")].map(txt).join("|"));
-    check("grade labels read like '7% grade, 6 mi'", [...R().querySelectorAll(".ra-grade")].some(g => /▼ \d+% grade, \d+ mi/.test(txt(g))), [...R().querySelectorAll(".ra-grade")].map(txt).join("|"));
+    check("climb is plausible: at least the rise to the summit, and not twice it", s.climb >= TOPFT - E[P0] - 100 && s.climb < (TOPFT - E[P0]) * 2, `${s.climb} vs a rise of ${TOPFT - E[P0]}`);
+    check("a flag at the summit says its height", [...R().querySelectorAll(".ra-flag")].some(f => txt(f).includes(`${FT(TOPFT)} ft`)), [...R().querySelectorAll(".ra-flag")].map(txt).join("|"));
+    check("grade labels read like '4% grade, 6 mi', with an arrow up for the climb", [...R().querySelectorAll(".ra-grade")].some(g => new RegExp(`${kind === "climb" ? "▲" : "▼"} \\d+% grade, \\d+ mi`).test(txt(g))), [...R().querySelectorAll(".ra-grade")].map(txt).join("|"));
     check("the chart has a filled profile, tinted bands and a colored line", R().querySelectorAll(".ra-b").length >= 2 && R().querySelectorAll(".ra-seg").length >= 2 && !!R().querySelector(".ra-line"));
-    check("the steepest bit is drawn very steep and the flat start easy", R().querySelector(".ra-b3, .ra-b2") && R().querySelector(".ra-b0"));
+    // bands by grade: under 2% easy (b0), 2 to 4 moderate (b1), 4 to 6 steep (b2), 6 and over very steep (b3)
+    const wantBand = gmax < 2 ? 0 : gmax < 4 ? 1 : gmax < 6 ? 2 : 3;
+    check(`the steepest bit is drawn in its own band (${["easy", "moderate", "steep", "very steep"][wantBand]}) and a gentle part easy`, wantBand >= 1 && !!R().querySelector(".ra-b" + wantBand) && !!R().querySelector(".ra-b0") && !R().querySelector(wantBand < 3 ? ".ra-b.ra-b3" : ".none"), [...new Set([...R().querySelectorAll(".ra-b")].map(b => b.getAttribute("class")))].join(" | "));
     // with ride.js loaded (the 2.5.0 build) you are your ride; without it, a dot
     check("your position is your ride, or a dot without the rides module",
       api.ride ? !!R().querySelector(".ra-me.ride svg") && !R().querySelector(".ra-me i") : !!R().querySelector(".ra-me i") && !R().querySelector(".ra-me.ride"),
       api.ride ? "ride" : "dot");
     // profile order: southbound runs toward lower miles
-    const pn = rd()._profile(188, 1, 50), ps = rd()._profile(238, -1, 50);
-    check("northbound profile starts at your mile and climbs to the summit", pn.e[0] === D.elevAt(188) && pn.e.indexOf(Math.max(...pn.e)) === 16, String(pn.e.indexOf(Math.max(...pn.e))));
-    check("southbound profile starts at your mile and runs toward lower miles", ps.e[0] === D.elevAt(238) && ps.e.indexOf(Math.max(...ps.e)) === 34 && ps.e[50] === D.elevAt(188), `${ps.e.indexOf(Math.max(...ps.e))} ${ps.e[50]} ${D.elevAt(188)}`);
-    pos(238, "S");
+    const pn = rd()._profile(P0, 1, 50), ps = rd()._profile(P0 + 50, -1, 50);
+    check("northbound profile starts at your mile and climbs to the summit", pn.e[0] === D.elevAt(P0) && pn.e.indexOf(Math.max(...pn.e)) === 16, String(pn.e.indexOf(Math.max(...pn.e))));
+    check("southbound profile starts at your mile and runs toward lower miles", ps.e[0] === D.elevAt(P0 + 50) && ps.e.indexOf(Math.max(...ps.e)) === 34 && ps.e[50] === D.elevAt(P0), `${ps.e.indexOf(Math.max(...ps.e))} ${ps.e[50]} ${D.elevAt(P0)}`);
+    pos(P0 + 50, "S");
     await wait(100);
-    check("southbound from mile 238: the top is the same summit, 34 miles on", st().dir === "S" && st().top.ft === Math.max(...E) && Math.abs(st().top.d - 34) <= 1.01 && /in 3[345] mi/.test(tile(1)), `${JSON.stringify(st().top)} | ${tile(1)}`);
-    pos(560, "N");
-    await wait(100);
-    check("a flat stretch says it is gentle", st().steep === null && /Gentle/.test(tile(2)) && R().querySelectorAll(".ra-grade").length === 0, tile(2));
-    check("a flat stretch has no summit flag", R().querySelectorAll(".ra-flag").length === 0);
+    check(`southbound from mile ${P0 + 50}: the top is the same summit, 34 miles on`, st().dir === "S" && st().top.ft === TOPFT && Math.abs(st().top.d - 34) <= 1.01 && /in 3[345] mi/.test(tile(1)), `${JSON.stringify(st().top)} | ${tile(1)}`);
+    // the gentlest 50 miles of the road (found from the elevations; on I-15 that is Temecula to Corona): no grade of 2.5% or more
+    let flatM = null, flatG = 99;
+    for (let m = Math.ceil(D.MIN_M); m + 50 <= D.MAX_M; m++) {
+      let g = 0;
+      for (let t = 0; t <= 50; t++) { const a = Math.max(0, t - 1.5), b = Math.min(50, t + 1.5); g = Math.max(g, Math.abs((el(m + b) - el(m + a)) / ((b - a) * 5280) * 100)); }
+      if (g < flatG) { flatG = g; flatM = m; }
+    }
+    if (flatG < 2.4) {
+      pos(flatM, "N");
+      await wait(100);
+      check(`the gentlest 50 miles (from mile ${flatM}, at most ${flatG.toFixed(1)}%) say they are gentle`, st().steep === null && /Gentle/.test(tile(2)) && R().querySelectorAll(".ra-grade").length === 0, tile(2));
+      // a summit flag only for a real high point: 1.5 miles or more ahead, 250 ft above the low point and 120 ft above the start
+      const pf = rd()._profile(flatM, 1, 50), ti = pf.e.indexOf(Math.max(...pf.e)), wantFlag = ti >= 1.5 && pf.e[ti] - Math.min(...pf.e) >= 250 && pf.e[ti] - pf.e[0] >= 120 ? 1 : 0;
+      check(`a gentle stretch has a summit flag only for a real high point (here: ${wantFlag})`, R().querySelectorAll(".ra-flag").length === wantFlag, String(R().querySelectorAll(".ra-flag").length));
+    } else log("NOTE no 50 miles of this road stay under 2.5%: the gentle-stretch check is left out");
     // --- the toggle
-    api.S.dest = { name: "Redding", m: 677 };
-    pos(188, "N");
+    const DEST = D.DESTS.find(d => d.m > P0 + 100) || { name: ENDS.N.short, m: D.MAX_M - 1 };   // a destination from the data, well past the next 50 miles
+    api.S.dest = { name: DEST.name, m: DEST.m };
+    pos(P0, "N");
     await wait(100);
     const seg = R().querySelector(".ra-seg");
-    check("with a destination ahead the toggle offers it", !seg.hidden && /Next 50 mi/.test(txt(seg)) && /To Redding/.test(txt(seg)), txt(seg));
-    const bTrip = [...seg.querySelectorAll("button")].find(b => /To Redding/.test(b.textContent));
+    check("with a destination ahead the toggle offers it", !seg.hidden && /Next 50 mi/.test(txt(seg)) && txt(seg).includes("To " + DEST.name), txt(seg));
+    const bTrip = [...seg.querySelectorAll("button")].find(b => b.textContent.includes("To " + DEST.name));
     bTrip.click();
     await wait(100);
-    check("the whole trip: from your mile to the destination", st().mode === "trip" && Math.abs(st().L - (677 - 188)) < 0.01 && /Redding/.test(txt(R().querySelector(".ra-axis"))) && [...seg.querySelectorAll("button")][1].getAttribute("aria-pressed") === "true", JSON.stringify([st().mode, st().L]));
+    check("the whole trip: from your mile to the destination", st().mode === "trip" && Math.abs(st().L - (DEST.m - P0)) < 0.01 && txt(R().querySelector(".ra-axis")).includes(DEST.name) && [...seg.querySelectorAll("button")][1].getAttribute("aria-pressed") === "true", JSON.stringify([st().mode, st().L]));
     check("and the choice is remembered", JSON.parse(localStorage.getItem("vgb:roadahead:mode")) === "trip");
-    check("the whole trip still names its summit", st().flags.some(f => /Tejon/.test(f.name || "")));
+    check("the whole trip still names its summit", st().flags.some(f => f.name === nameAt(TOPM) && Math.abs(f.d - 16) <= 1.5), JSON.stringify(st().flags));
     [...seg.querySelectorAll("button")][0].click();
     await wait(100);
     check("back to the next 50 miles", st().mode === "near" && st().L === 50);
     api.S.dest = null;
-    pos(188, "N");
+    pos(P0, "N");
     await wait(100);
-    check("without a destination the toggle goes to the end of the road", /To (Oregon|the end)/.test(txt(R().querySelector(".ra-seg"))), txt(R().querySelector(".ra-seg")));
-    pos(770, "N");
+    check("without a destination the toggle goes to the end of the road", txt(R().querySelector(".ra-seg")).includes("To " + ENDS.N.short), txt(R().querySelector(".ra-seg")));
+    pos(P0, "S");
     await wait(100);
-    check("near the end of the road the toggle goes away and the chart stops at the end", R().querySelector(".ra-seg").hidden && Math.abs(st().L - (D.MAX_M - 770)) < 0.01, `${st().L} vs ${D.MAX_M - 770}`);
+    check("southbound it goes to the south end, and the whole trip stops at the road's first mile (5.6), not at mile 0", txt(R().querySelector(".ra-seg")).includes("To " + ENDS.S.short) && (() => { rd().setMode("trip"); const L = st().L; rd().setMode("near"); return Math.abs(L - (P0 - D.MIN_M)) < 0.01; })(), txt(R().querySelector(".ra-seg")));
+    const NEAR_END = D.MAX_M - 27;
+    pos(NEAR_END, "N");
+    await wait(100);
+    check("near the end of the road the toggle goes away and the chart stops at the end", R().querySelector(".ra-seg").hidden && Math.abs(st().L - (D.MAX_M - NEAR_END)) < 0.01, `${st().L} vs ${D.MAX_M - NEAR_END}`);
+    pos(D.MIN_M + 20, "S");
+    await wait(100);
+    check("and near the south end, heading south: it stops at the road's first mile", R().querySelector(".ra-seg").hidden && Math.abs(st().L - 20) < 0.01, String(st().L));
     // --- redraw every half mile, not on every fix
     pos(300, "N");
     await wait(100);
@@ -211,12 +253,12 @@ const SCENARIOS = {
     check("and the count restarts from there", st().renders === r0 + 1);
     api.setPosition(300.7, { dir: "S", speed: 63 });
     check("turning around redraws at once", st().renders === r0 + 2 && st().dir === "S");
-    pos(188, "N");
+    pos(P0, "N");
     await wait(100);
     // --- forecasts and traffic only with live info on
     check("live info off: no forecast chips and no traffic markers", !R().querySelector(".ra-wx") && !R().querySelector(".ra-tr"));
     api.settings.live = true; api.saveSettings();
-    api.live.weatherAlong = () => [{ m: 203, d: 15, city: "Lebec", tempF: 41, short: "Rain And Snow Showers Likely", icon: "🌨️", emoji: "🌨️" }, { m: 228, d: 40, city: "Bakersfield", tempF: 63, short: "Mostly Sunny", icon: "⛅", emoji: "⛅" }];
+    api.live.weatherAlong = () => [{ m: P0 + 15, d: 15, city: "Cajon Junction", tempF: 41, short: "Rain And Snow Showers Likely", icon: "🌨️", emoji: "🌨️" }, { m: P0 + 40, d: 40, city: "Victorville", tempF: 63, short: "Mostly Sunny", icon: "⛅", emoji: "⛅" }];
     api.bus.emit("live:update", {});
     await wait(100);
     const chips = [...R().querySelectorAll(".ra-wx")];
@@ -224,30 +266,30 @@ const SCENARIOS = {
     check("chips are real buttons at least 44 px", chips.every(c => c.tagName === "BUTTON" && c.getBoundingClientRect().width >= 43.5 && c.getBoundingClientRect().height >= 43.5));
     chips[0].click();
     await wait(60);
-    check("tapping a chip reads the forecast", /Near Lebec, about 15 miles ahead: 41°, rain and snow showers likely\./.test(txt(R().querySelector(".ra-read"))) && R().querySelector(".ra-read").classList.contains("sel"), txt(R().querySelector(".ra-read")));
+    check("tapping a chip reads the forecast", /Near Cajon Junction, about 15 miles ahead: 41°, rain and snow showers likely\./.test(txt(R().querySelector(".ra-read"))) && R().querySelector(".ra-read").classList.contains("sel"), txt(R().querySelector(".ra-read")));
     R().querySelector(".ra-wx[aria-pressed=true]").click();
     await wait(60);
     check("tapping it again goes back to the summary", !R().querySelector(".ra-read").classList.contains("sel") && /Up [\d,]+ ft, down [\d,]+ ft/.test(txt(R().querySelector(".ra-read"))), txt(R().querySelector(".ra-read")));
-    const inc = (id, kind, title, m, extra = {}) => ({ id, kind, title, detail: "", m, dir: "N", d: m - 188, source: "chp", ...extra });
+    const inc = (id, kind, title, m, extra = {}) => ({ id, kind, title, detail: "", m, dir: "N", d: m - P0, source: "chp", ...extra });
     api.bus.emit("traffic", { incidents: [
-      inc("c1", "crash", "Crash", 207, { detail: "At Grapevine Rd" }),
-      inc("c2", "lane", "Lane closed", 207.4, { detail: "1 of 4 lanes", until: "6:59am Nov 13, 2026" }),
-      inc("c3", "hazard", "Hazard in the road", 225),
-      inc("c4", "crash", "Crash", 215, { dir: "S" }),
-      inc("c5", "closure", "Off-ramp closed", 210),
-      inc("c6", "crash", "Crash", 150),
+      inc("c1", "crash", "Crash", P0 + 19, { detail: "At Oak Hill Rd" }),
+      inc("c2", "lane", "Lane closed", P0 + 19.4, { detail: "1 of 4 lanes", until: "6:59am Nov 13, 2026" }),
+      inc("c3", "hazard", "Hazard in the road", P0 + 37),
+      inc("c4", "crash", "Crash", P0 + 27, { dir: "S" }),
+      inc("c5", "closure", "Off-ramp closed", P0 + 22),
+      inc("c6", "crash", "Crash", P0 - 38),
     ], updated: new Date().toISOString(), sources: { chp: true, caltrans: true } });
     await wait(100);
     const marks = [...R().querySelectorAll(".ra-tr")];
     log("markers", marks.map(txt), marks.map(m => m.getAttribute("aria-label")));
     check("incidents ahead in my direction: two markers (a cluster of two, and one more)", marks.length === 2 && st().traffic === 3 && st().clusters === 2, `${marks.length} ${st().traffic}`);
-    check("the other direction, a ramp closure and one behind me are left out", !marks.some(m => /Off-ramp|150/.test(m.getAttribute("aria-label"))) && st().traffic === 3);
+    check("the other direction, a ramp closure and one behind me are left out", !marks.some(m => /Off-ramp|behind/.test(m.getAttribute("aria-label"))) && st().traffic === 3);
     check("the cluster shows its count and a crash marker is danger red", txt(marks[0]) === "2" && marks[0].classList.contains("severe") && !marks[1].classList.contains("severe"));
     check("markers are real buttons at least 44 px", marks.every(c => c.tagName === "BUTTON" && c.getBoundingClientRect().width >= 43.5 && c.getBoundingClientRect().height >= 43.5));
     marks[0].click();
     await wait(60);
     const readTxt = txt(R().querySelector(".ra-read"));
-    check("tapping a marker shows the incident's words", /Crash, 19 mi ahead\. At Grapevine Rd/.test(readTxt) && /Lane closed/.test(readTxt) && /Until 6:59am Nov 13, 2026/.test(readTxt) && R().querySelector(".ra-tr[aria-pressed=true]"), readTxt);
+    check("tapping a marker shows the incident's words", /Crash, 19 mi ahead\. At Oak Hill Rd/.test(readTxt) && /Lane closed/.test(readTxt) && /Until 6:59am Nov 13, 2026/.test(readTxt) && R().querySelector(".ra-tr[aria-pressed=true]"), readTxt);
     // 3.0.1 (accessibility audit): rewritten every half mile while driving, so it is not a live region; read when visited
     check("it is not a live region (no stream of updates for screen readers)", R().querySelector(".ra-read").getAttribute("aria-live") === "off");
     marks[0].click();
@@ -259,7 +301,7 @@ const SCENARIOS = {
     const liveInfo = api.live.trafficInfo;
     const sources = { chp: true, caltrans: true };
     const oldMarks = () => [...R().querySelectorAll(".ra-tr")];
-    api.bus.emit("traffic", { incidents: [inc("o1", "crash", "Crash", 207, { detail: "At Grapevine Rd" }), inc("o2", "hazard", "Hazard in the road", 225)], updated: new Date().toISOString(), sources });
+    api.bus.emit("traffic", { incidents: [inc("o1", "crash", "Crash", P0 + 19, { detail: "At Oak Hill Rd" }), inc("o2", "hazard", "Hazard in the road", P0 + 37)], updated: new Date().toISOString(), sources });
     await wait(60);
     check("current traffic: markers are not dimmed and say nothing about age", oldMarks().length === 2 && oldMarks().every(m => !m.classList.contains("old") && !/As of/.test(m.getAttribute("aria-label"))), oldMarks().map(m => m.getAttribute("aria-label")).join(" | "));
     api.live.trafficInfo = () => ({ have: true, old: true, updated: Date.now() - 20 * 60e3, sources });
@@ -269,7 +311,7 @@ const SCENARIOS = {
     check("old traffic: markers are dimmed and the label says as of N min ago", oldMarks().length === 2 && oldMarks().every(m => m.classList.contains("old") && /^As of 2\d min ago: /.test(m.getAttribute("aria-label"))), oldMarks().map(m => m.getAttribute("aria-label")).join(" | "));
     oldMarks()[0].click();
     await wait(60);
-    check("old traffic: the readout says how old it is", /^As of 2\d min ago: Crash, 19 mi ahead\. At Grapevine Rd/.test(txt(R().querySelector(".ra-read"))), txt(R().querySelector(".ra-read")));
+    check("old traffic: the readout says how old it is", /^As of 2\d min ago: Crash, 19 mi ahead\. At Oak Hill Rd/.test(txt(R().querySelector(".ra-read"))), txt(R().querySelector(".ra-read")));
     check("old traffic: the screen-reader text says so too", /Traffic: As of 2\d min ago: Crash, 19 mi ahead/.test(txt(R().querySelector(".ra-sr"))), txt(R().querySelector(".ra-sr")).slice(-160));
     oldMarks()[0].click();
     api.live.trafficInfo = () => ({ have: true, old: false, updated: Date.now(), sources });
@@ -280,7 +322,7 @@ const SCENARIOS = {
     await wait(31e3);
     check("with no event at all, the 30 s check notices the data turned old", oldMarks().length === 2 && oldMarks().every(m => m.classList.contains("old") && /^As of 1[67] min ago: /.test(m.getAttribute("aria-label"))), oldMarks().map(m => m.getAttribute("aria-label")).join(" | "));
     api.live.trafficInfo = () => ({ have: true, old: false, updated: Date.now(), sources: { chp: false, caltrans: true } });
-    api.bus.emit("traffic", { incidents: [inc("o1", "crash", "Crash", 207, { detail: "At Grapevine Rd", old: true, asOf: Date.now() - 12 * 60e3 }), inc("o2", "lane", "Lane closed", 225, { source: "caltrans" })], updated: new Date().toISOString(), sources: { chp: false, caltrans: true } });
+    api.bus.emit("traffic", { incidents: [inc("o1", "crash", "Crash", P0 + 19, { detail: "At Oak Hill Rd", old: true, asOf: Date.now() - 12 * 60e3 }), inc("o2", "lane", "Lane closed", P0 + 37, { source: "caltrans" })], updated: new Date().toISOString(), sources: { chp: false, caltrans: true } });
     await wait(60);
     check("a CHP crash kept while CHP is down is dimmed with its own age; the Caltrans item next to it is current", oldMarks().length === 2 && oldMarks()[0].classList.contains("old") && /^As of 1[23] min ago: Crash/.test(oldMarks()[0].getAttribute("aria-label")) && !oldMarks()[1].classList.contains("old") && !/As of/.test(oldMarks()[1].getAttribute("aria-label")), oldMarks().map(m => m.getAttribute("aria-label")).join(" | "));
     api.live.trafficInfo = liveInfo;
@@ -301,12 +343,12 @@ const SCENARIOS = {
     check("a broken ride falls back to the dot", !!R().querySelector(".ra-me i") && !R().querySelector(".ra-me.ride"));
     api.ride = undefined;
     // --- screen readers
-    pos(188, "N");
+    pos(P0, "N");
     await wait(100);
     const sr = R().querySelector(".ra-sr"), srText = txt(sr), cs = win.getComputedStyle(sr);
     log("sr", srText);
     check("the summary is visually hidden but not removed", cs.position === "absolute" && parseFloat(cs.width) <= 1 && cs.display !== "none" && cs.visibility !== "hidden");
-    check("it says the same facts as the tiles", /northbound/.test(srText) && srText.includes("4,186 feet") && /Tejon Pass/.test(srText) && /steepest descent is a [67] percent grade/.test(srText) && /The steepest climb/.test(srText), srText);
+    check("it says the same facts as the tiles", /northbound/.test(srText) && srText.includes(`${FT(TOPFT)} feet`) && srText.includes(nameAt(TOPM)) && new RegExp(`steepest ${kind} is a ${pctTxt} percent grade`, "i").test(srText), srText);
     check("the chart picture itself is hidden from screen readers (the text says it)", R().querySelector(".ra-svg").getAttribute("aria-hidden") === "true");
     check("buttons have names", [...R().querySelectorAll("button")].every(b => (b.getAttribute("aria-label") || b.textContent).trim().length > 2));
     // --- style and layout
@@ -322,22 +364,23 @@ const SCENARIOS = {
     const live = api.live; api.live = undefined;
     api.settings.live = true;
     api.bus.emit("live:update", {});
-    pos(200, "N");
+    pos(P0 + 12, "N");
     await wait(60);
     check("without api.live it still draws (no chips)", !R().querySelector(".ra-wx") && !R().hidden);
     api.live = live;
-    check("tab switch back to Ahead redraws if the position moved meanwhile", (() => { api.ui.go("map"); pos(260, "N"); const before = st().renders; api.ui.go("ahead"); return st().renders > before || st().m0 === 260; })());
+    check("tab switch back to Ahead redraws if the position moved meanwhile", (() => { api.ui.go("map"); pos(P0 + 72, "N"); const before = st().renders; api.ui.go("ahead"); return st().renders > before || st().m0 === P0 + 72; })());
   },
   async view({ win, doc, api }) {
     const v = Q.get("view") || "north";
     const pos = (m, dir = "N") => api.setPosition(m, { dir, speed: 63, jumped: true });
     api.ui.go("ahead");
-    if (v !== "pre") pos(+(Q.get("m") || (v === "south" ? 238 : 188)), Q.get("dir") || (v === "south" ? "S" : "N"));
-    if (v === "trip") { api.S.dest = { name: "Redding", m: 677 }; pos(120, "N"); api.roadahead.setMode("trip"); }
+    const V0 = 121;   // Devore, at the foot of Cajon Pass
+    if (v !== "pre") pos(+(Q.get("m") || (v === "south" ? V0 + 50 : V0)), Q.get("dir") || (v === "south" ? "S" : "N"));
+    if (v === "trip") { const d = api.data.DESTS[api.data.DESTS.length - 1]; api.S.dest = { name: d.name, m: d.m }; pos(60, "N"); api.roadahead.setMode("trip"); }
     if (v === "wx" || v === "selected") {
       api.settings.live = true; api.saveSettings();
-      api.live.weatherAlong = () => [{ m: 203, d: 15, city: "Lebec", tempF: 41, short: "Rain And Snow Showers Likely", icon: "🌨️", emoji: "🌨️" }, { m: 228, d: 40, city: "Bakersfield", tempF: 63, short: "Mostly Sunny", icon: "⛅", emoji: "⛅" }];
-      api.bus.emit("traffic", { incidents: [{ id: "a", kind: "crash", title: "Crash", detail: "At Grapevine Rd", m: 207, dir: "N", d: 19 }, { id: "b", kind: "hazard", title: "Hazard in the road", detail: "", m: 223, dir: "N", d: 35 }], updated: new Date().toISOString(), sources: { chp: true, caltrans: true } });
+      api.live.weatherAlong = () => [{ m: V0 + 15, d: 15, city: "Cajon Junction", tempF: 41, short: "Rain And Snow Showers Likely", icon: "🌨️", emoji: "🌨️" }, { m: V0 + 40, d: 40, city: "Victorville", tempF: 63, short: "Mostly Sunny", icon: "⛅", emoji: "⛅" }];
+      api.bus.emit("traffic", { incidents: [{ id: "a", kind: "crash", title: "Crash", detail: "At Oak Hill Rd", m: V0 + 19, dir: "N", d: 19 }, { id: "b", kind: "hazard", title: "Hazard in the road", detail: "", m: V0 + 35, dir: "N", d: 35 }], updated: new Date().toISOString(), sources: { chp: true, caltrans: true } });
       if (v === "selected") { await wait(100); doc.querySelector(".ra-tr").click(); }
     }
     await wait(300);

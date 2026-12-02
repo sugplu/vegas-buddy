@@ -291,7 +291,9 @@ def run(test):
         rows = [l.rstrip() for l in body.splitlines() if l.strip()]
         if SHOW != "all":
             rows = [l for l in rows if re.search(r"FAIL|ERROR|KNOWN|Error", l)]
-        detail = detail[:220] + "".join("\n      " + l[:SHOW_WIDTH] for l in rows + ["console: " + c for c in errors])
+        said = [c for c in console if SHOW == "all" or re.search(r"\bFAIL\b|KNOWN", c)]   # pages that report through the console
+        said = [c for c in said if not any(c.split("] ", 1)[-1][:60] in r for r in rows)]
+        detail = detail[:220] + "".join("\n      " + l[:SHOW_WIDTH] for l in rows + said + ["console: " + c for c in errors if c not in said])
         return name, verdict, detail, time.time() - t0
     return name, verdict, detail[:220], time.time() - t0
 
