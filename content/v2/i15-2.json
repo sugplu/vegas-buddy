@@ -153,7 +153,7 @@
    "name": "Rainbow",
    "cat": "town",
    "visible": false,
-   "text": "Rainbow is a small community in northern San Diego County. It was once called Vallecitos, Spanish for little valleys. In the late 1880s it became Rainbow Valley, after James Peebles Marshall Rainbow, who bought a homestead there. The freeway crosses into Riverside County between the Fallbrook and Rainbow exits.",
+   "text": "Rainbow is a small community in northern San Diego County. It was once called Vallecitos, Spanish for little valleys. In the late 1880s it became Rainbow Valley, after James Peebles Marshall Rainbow, who bought a homestead there. The freeway crosses into Riverside County just north of the Rainbow exit.",
    "more": "A California Highway Patrol truck inspection facility sits on the freeway just north of Rainbow Valley Boulevard, and the Border Patrol lists a permanent checkpoint near Temecula for traffic heading north. In October 2007, Santa Ana winds fueled a major wildfire in the area. The town has many palm tree farms and is described as a gateway to the city of Temecula.",
    "spot": null,
    "months": null,
@@ -332,7 +332,7 @@
    "name": "Lake Elsinore",
    "cat": "nature",
    "visible": false,
-   "text": "Lake Elsinore is the largest natural freshwater lake in Southern California. The San Jacinto River feeds it, and it sits in a rift valley along the Elsinore Fault. Spanish explorers first called it Laguna Grande. The town of Elsinore was founded on its northeastern shore on April 9, 1888.",
+   "text": "Lake Elsinore is the largest natural freshwater lake in Southern California. The San Jacinto River feeds it, and it sits in a rift valley along the Elsinore Fault. Spanish explorers first called it Laguna Grande. The town of Elsinore was founded on its northeastern shore in 1883 and became a city in 1888.",
    "more": "At normal level the lake covers 2,993 acres and averages 27 feet deep. It has swung between flood and dry. It went dry in the mid 1930s and for most of the 1950s, and floods hit in 1862, 1916 and 1980. At about 1,255 feet it spills into Temescal Wash, which reaches the Santa Ana River. The lake is a large sag pond in the Elsinore Trough, part of the Elsinore Fault Zone.",
    "spot": null,
    "months": null,
@@ -355,7 +355,7 @@
    "from": 46,
    "to": 58,
    "label": "Pala, Fallbrook and Rainbow",
-   "text": "This stretch passes near Pala and Fallbrook, and enters Riverside County between the Fallbrook and Rainbow exits. A California Highway Patrol truck inspection facility and a Border Patrol checkpoint for traffic heading north are near Rainbow.",
+   "text": "This stretch passes near Pala and Fallbrook, and enters Riverside County just north of the Rainbow Valley Boulevard exit. A California Highway Patrol truck inspection facility and a Border Patrol checkpoint for traffic heading north are near Rainbow.",
    "seasons": {
     "fall": "In October 2007, Santa Ana winds fueled a major wildfire at Rainbow, and the Rice Canyon Fire burned 206 homes in Fallbrook."
    }

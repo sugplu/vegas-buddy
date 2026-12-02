@@ -9,7 +9,7 @@
    "name": "Devore",
    "cat": "town",
    "visible": false,
-   "text": "Devore is a small neighborhood of San Bernardino, and the last community before Cajon Pass. It took its name around 1904 from John A. Devore, a company official who bought land here in the early 1900s. The land was once part of Rancho Muscupiabe, granted in 1842. A railroad depot called the Devore Depot stood here from about 1908 to 1930.",
+   "text": "Devore is a small neighborhood of San Bernardino, and the last community before Cajon Pass. It took its name around 1904 from John A. Devore, a company official who bought land here in the early 1900s. The land was once part of Rancho Muscupiabe, granted in 1843. A railroad depot called the Devore Depot stood here from about 1908 to 1930.",
    "more": "The community has carried several names, including El Cajon de Muscupiabe and Kenwood Heights. John Devore arrived in 1901 and died in 1907. The depot was torn down around 1958. Just south of Devore is Glen Helen, home to a very large open-air amphitheater. And the San Andreas Fault runs through the hills at the upper end of Devore, a first hint of the geology that shaped the pass just beyond.",
    "spot": null,
    "months": null,
@@ -312,7 +312,7 @@
    "from": 123,
    "to": 131,
    "label": "Devore and Cajon Canyon",
-   "text": "This is the foot of Cajon Pass, where the San Andreas Fault runs through the hills at the upper end of Devore. The freeway climbs through a gap between the San Gabriel and San Bernardino mountains that railroads have used since the early 1880s.",
+   "text": "This is the foot of Cajon Pass, where the San Andreas Fault runs through the hills at the upper end of Devore. The freeway climbs through a gap between the San Gabriel and San Bernardino mountains that railroads have used since 1885.",
    "seasons": null
   },
   {
@@ -347,7 +347,7 @@
   {
    "state": "CA",
    "exit": 131,
-   "q": "Which railroad built the first line through Cajon Pass in the early 1880s?",
+   "q": "Which railroad built the first line through Cajon Pass in 1885?",
    "choices": [
     "Union Pacific",
     "California Southern, a Santa Fe subsidiary",

@@ -2,7 +2,7 @@
 // Photos are cached as you view them (or all at once from Settings > Save photos for offline).
 // Live data (weather.gov, Caltrans road data and camera images) is never cached here; the live module keeps its own
 // last-good copy.
-const VERSION = "vgb-v1.0.0"; // Vegas Buddy 1.0.0: I-15 from San Diego (and the Los Angeles area) to Las Vegas. Forked from I-5 Buddy 3.1.7.
+const VERSION = "vgb-v1.0.1"; // Vegas Buddy 1.0.1 (web, 2026-12-02: 16 fact fixes). 1.0.0: I-15 from San Diego (and the Los Angeles area) to Las Vegas. Forked from I-5 Buddy 3.1.7.
 const SHELL = [
   "./", "index.html", "privacy.html", "app.css", "manifest.webmanifest", "data/road.js",
   "js/main.js", "js/store.js", "js/i18n.js", "i18n/en.json", "js/data.js", "js/geo.js", "js/voice.js", "js/narrator.js", "js/native.js",
