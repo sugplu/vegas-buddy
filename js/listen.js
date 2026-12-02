@@ -1190,17 +1190,12 @@ function nearPlaces() {
 }
 const parseOpts = () => ({ places: placeNames(), dir: S().dir, near: nearPlaces(), ask: askOpts() });
 
-/* Ask Buddy's answers (data/ask.js) come on demand: a few seconds after start (so the service worker keeps a copy for
-   dead zones), and again when the mic opens if that failed. Until they are here, questions go to the other commands. */
-let askIdx = null, askLoading = null;
-function loadAsk() {
-  if (askIdx || askLoading) return askLoading || Promise.resolve(askIdx);
-  askLoading = import("../data/ask.js")
-    .then(() => { askIdx = askIndex(window.ROADASK); return askIdx; })
-    .catch(e => { warn(e); return null; })
-    .finally(() => { askLoading = null; });
-  return askLoading;
-}
+/* Ask Buddy (pre-written answers to questions about a place) is off in Vegas Buddy: the app has no answer file
+   (the engine's data/ask.js was written from I-5 content), so nothing is requested and askIdx stays null. Every
+   question goes to the other commands: a question that names a place reads that place's story ("more"). The pure
+   askIndex() / matchAsk() above stay for a future answer file: set askIdx = askIndex(answers) to turn it back on. */
+let askIdx = null;
+function loadAsk() { return Promise.resolve(askIdx); }
 /** What "it" and "this area" mean right now: the place we last talked about (or the one on the card), the stretch we're on. */
 function askOpts() {
   if (!askIdx) return null;

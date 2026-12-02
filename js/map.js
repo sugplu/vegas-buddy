@@ -24,18 +24,17 @@ const DEFAULT_CATS = { farm: t("map.orchards_farms"), hist: t("map.history"), na
 // collide with the road or a big city label wins; rotation "nv" follows California's diagonal border with Nevada.
 // Oregon and Washington are only named when the data covers them.
 const STATE_SPOTS = {
-  CA: [[36.1, -117.95, "nv"], [36.55, -118.45, "nv"], [35.7, -117.5, "nv"], [37.6, -119.6, "nv"], [35.4, -116.9, "nv"]],
-  OR: [[43.85, -119.35, 0], [43.3, -119.4, 0], [44.4, -119.2, 0], [42.6, -119.4, 0], [43.6, -118.6, 0]],
-  WA: [[46.95, -119.6, 0], [47.25, -119.1, 0], [46.5, -119.2, 0], [47.9, -119.4, 0], [47.4, -118.4, 0], [47.0, -118.6, 0], [48.55, -119.5, 0]],
+  CA: [[34.25, -116.2, 0], [33.75, -116.0, 0], [35.6, -117.6, 0], [34.6, -115.6, 0], [33.3, -115.7, 0]],
+  NV: [[36.3, -116.0, 0], [36.65, -115.75, 0], [35.85, -114.85, 0], [36.9, -115.2, 0]],
 };
 // The ocean name tries these spots (all open water) after every city label is placed, so it never pushes one aside.
 // Spots outside the area the map can show are skipped (the far-west ones only fit a map that reaches up the coast).
 // The last two sit off Southern California, below the city names that line the coast on narrow phones.
-const OCEAN_SPOTS = [[39.2, -126.3], [39.3, -127.1], [37.3, -125.4], [41.4, -127.0], [35.6, -123.9], [43.3, -127.3], [33.3, -121.8], [32.4, -120.6]];
+const OCEAN_SPOTS = [[32.75, -118.1], [33.05, -118.25], [32.4, -117.9], [32.2, -118.3]];
 // City label sizes. Names are only drawn when they are in data.DESTS, so the Oregon and Washington ones wait for a
 // build that covers those states.
-const BIG = new Set(["San Diego", "Los Angeles", "Sacramento", "Portland", "Seattle"]);
-const MID = new Set(["Anaheim", "Stockton", "Redding", "Medford", "Eugene", "Salem", "Tacoma", "Olympia", "Bellingham", "Vancouver, WA"]);
+const BIG = new Set(["San Diego", "Las Vegas Strip", "Downtown Las Vegas"]);
+const MID = new Set(["Escondido", "Temecula", "Ontario", "Victorville", "Barstow", "Baker", "Primm"]);
 // Land we have no outline for (Mexico, Utah, Montana and on), so the ocean tint shows only where the ocean is.
 // The west edge follows the Baja coast and the top of the Gulf of California, then runs inland under the states.
 const BEYOND = [
@@ -56,7 +55,7 @@ let built = false, onScreen = false;
 let viewEl, headEl, mapEl, svg, world, sumEl, cardEl, liveEl, scaleEl, scaleBar, scaleTxt, zInBtn, zOutBtn, followBtn, chipsEl;
 const L = {};                       // svg layers
 let ROUTE = [], RXY = [], PLACES = [], PTS = [], CAMS = [], RESTS = [], CITIES = [], PLACE_ORDER = [], SINGLES = [], STATE_NAMES = [];
-let CATS = DEFAULT_CATS, CAT_ICON = {}, MAXM = 0;
+let CATS = DEFAULT_CATS, CAT_ICON = {}, MAXM = 0, MINM = 0;
 let LAT_N = 50, LON_W = -125, KX = 0.76, WW = 1000, WH = 1800;
 // z = zoom (1 = whole road), cx/cy = world point at the center, s0 = pixels per world unit at zoom 1,
 // ox/oy = the center of the whole-road view (the road fits above the location buttons, which keep BOTTOM px).
@@ -235,20 +234,20 @@ function loadData() {
   const arr = v => (Array.isArray(v) ? v : []);
   ROUTE = arr(d.ROUTE).filter(r => Array.isArray(r) && num(r[0]) && num(r[1]) && num(r[2]));
   MAXM = num(d.MAX_M) ? d.MAX_M : ROUTE.length ? ROUTE[ROUTE.length - 1][0] : 0;
+  MINM = num(d.MIN_M) ? d.MIN_M : ROUTE.length ? ROUTE[0][0] : 0;   // the road starts here, not at mile 0
   CATS = d.CATS && typeof d.CATS === "object" ? d.CATS : DEFAULT_CATS;
   CAT_ICON = d.CAT_ICON && typeof d.CAT_ICON === "object" ? d.CAT_ICON : {};
   const ids = arr(d.STATES).map(s => (s && s.id != null ? String(s.id) : "")).filter(Boolean);
   MAIN = ids.length ? ids : arr(d.SCOPE).map(String);
 
-  // Equirectangular projection over the road and the states it covers, plus a margin; x scaled by cos(mid-latitude).
-  // Framing the covered states (not only the road) keeps all of California in the whole-road view: the road alone
-  // would leave its desert corner by Nevada and Arizona off the edge, out of reach.
+  // Equirectangular projection over the road plus a margin of about a degree; x scaled by cos(mid-latitude).
+  // I-15 crosses one corner of two very large states: framing California and Nevada whole (as the engine did for
+  // I-5, which runs the length of California) would leave the road a sliver, so the map frames the road itself.
   let a0 = Infinity, a1 = -Infinity, o0 = Infinity, o1 = -Infinity;
   const grow = (la, lo) => { if (!num(la) || !num(lo)) return; a0 = Math.min(a0, la); a1 = Math.max(a1, la); o0 = Math.min(o0, lo); o1 = Math.max(o1, lo); };
   for (const r of ROUTE) grow(r[1], r[2]);
-  for (const o of arr(d.OUTLINE)) if (o && MAIN.includes(o.st)) for (const p of arr(o.pts)) if (Array.isArray(p)) grow(p[0], p[1]);
-  if (!(a1 - a0 > 0.2) || !(o1 - o0 > 0.02)) { a0 = 32.5; a1 = 42; o0 = -124.4; o1 = -114.1; } // no data: California
-  const pad = Math.max(0.6, (a1 - a0) * 0.06);
+  if (!(a1 - a0 > 0.2) || !(o1 - o0 > 0.02)) { a0 = 32.7; a1 = 36.2; o0 = -117.5; o1 = -115.1; } // no data: the I-15 corridor
+  const pad = Math.max(1.15, (a1 - a0) * 0.06);
   KX = Math.cos((a0 + a1) / 2 * Math.PI / 180);
   LAT_N = a1 + pad;
   LON_W = o0 - pad / KX;
@@ -359,7 +358,7 @@ function build() {
 
   const head = headEl = el("div", "view-head mp-head");
   // rounded like the Drive tab's "all 797 miles of I-15 in California"
-  head.append(el("h2", "view-title", MAXM > 0 ? t("map.maxm_miles_of_i_15", { MAXM: Math.round(MAXM).toLocaleString(i18n.loc("en-US")) }) : "I-15"), sumEl = el("p", "mp-sum"));
+  head.append(el("h2", "view-title", MAXM > 0 ? t("map.maxm_miles_of_i_15", { MAXM: Math.round(MAXM - MINM).toLocaleString(i18n.loc("en-US")) }) : "I-15"), sumEl = el("p", "mp-sum"));
 
   chipsEl = el("div", "mp-layers");
   chipsEl.setAttribute("role", "group");

@@ -874,12 +874,13 @@ function trAhead(range = TR_RANGE) {
 function trWords(d) { return d < 0.5 ? t("live.right_here") : d < 1.5 ? t("live.1_mi_ahead") : t("live.d_mi_ahead", { d: Math.round(d) }); }
 
 /* ---------- the mountain passes (3.0.1) ---------- */
-// I-15 closes over the Grapevine and through the Siskiyous in storms. A closure there shows in the strip from 150 miles
-// away (other traffic from 60), so a driver in Los Angeles or Redding sees it before reaching the mountains; its row
-// opens the live page for the pass on vegas.dominares.org.
+// I-15 can close over Cajon Pass (snow, wind, fires) and on the long grades between Baker and the Nevada line. A full
+// closure there shows in the strip from 150 miles away (other traffic from 60), so a driver in San Diego or Barstow
+// sees it before reaching the mountains. Miles are California exit numbers; both stretches are in California, where
+// the traffic data comes from. (The engine's passes had their own web page; these have none: `page` is null.)
 const PASSES = [
-  { id: "grapevine", name: t("live.the_grapevine"), from: 176, to: 217, page: "https://vegas.dominares.org/grapevine/" },
-  { id: "siskiyous", name: t("live.mount_shasta_and_the_siskiyous"), from: 700, to: 797, page: "https://vegas.dominares.org/grapevine/#siskiyous" },
+  { id: "cajon", name: t("live.cajon_pass"), from: 123, to: 141, page: null },
+  { id: "mountainpass", name: t("live.baker_grade_and_mountain_pass"), from: 246, to: 292, page: null },
 ];
 const PASS_RANGE = 150;
 /** The nearest full closure at a mountain pass ahead, beyond the regular traffic range: [] or [item with d and pass]. */
@@ -896,6 +897,7 @@ function passClosures() {
   return out.sort((a, b) => a.d - b.d).slice(0, 1);
 }
 function openPage(url) {
+  if (!url) return;   // a pass without its own web page
   try { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); } catch {}
 }
 function trKindIcon(it) { return it.kind === "crash" ? "crash" : it.kind === "closure" ? "closure" : it.kind === "lane" ? "cone" : it.kind === "hazard" ? "warn" : "info"; }
@@ -1015,8 +1017,34 @@ function trUpdate(n, it) {
   set(tx.lastChild, sub);
   n.setAttribute("aria-label", `${it.title}, ${trWords(it.d)}. ${sub}`);
 }
+/** Traffic (CHP and Caltrans) covers California only. Of the next `range` miles in the travel direction: how many are
+    in a state with traffic data (`covered`), and the first state without any (`gap`: its name, or null). */
+const TR_STATES = ["CA"];
+function trCoverage(range = TR_RANGE) {
+  if (S.m == null) return { covered: 0, gap: null };
+  const lo = Math.max(Number.isFinite(data.MIN_M) ? data.MIN_M : 0, S.dir === "N" ? S.m : S.m - range);
+  const hi = Math.min(maxM(), S.dir === "N" ? S.m + range : S.m);
+  let covered = 0, gap = null;
+  for (const s of Array.isArray(data.STATES) ? data.STATES : []) {
+    const a = Math.max(lo, s.from), b = Math.min(hi, s.to);
+    if (!(b > a)) continue;
+    if (TR_STATES.includes(s.id)) covered += b - a;
+    else if (!gap) gap = s.name;
+  }
+  return { covered, gap };
+}
 function renderTraffic(list) {
   const sec = dom.trSec;
+  const cov = trCoverage();
+  if (cov.gap && cov.covered < 0.5) {
+    // nothing ahead is in a state with traffic data (Nevada): say so, never "no crashes reported"
+    const msg = t("live.no_traffic_data_in_state", { state: cov.gap });
+    sec.hidden = false;
+    dom.trList.replaceChildren(); dom.trList.hidden = true; dom.trMore.hidden = true; dom.trSrc.hidden = true;
+    if (dom.trMsg.textContent !== msg) dom.trMsg.textContent = msg;
+    dom.trMsg.hidden = false;
+    return;
+  }
   const have = trHave(), good = have && trSources().length > 0;
   const off = trOffline(), old = trOld();
   const chpDown = good && !tr.sources.chp;      // Caltrans answered, CHP (the only source of crashes) did not
@@ -1041,7 +1069,12 @@ function renderTraffic(list) {
   } else if (!list.length) msg = old ? t("live.traffic_hasnt_updated_for_replace_so", { replace: ago(trT()).replace(" ago", "") })
     : ctDown ? t("live.no_crashes_reported_ahead_for_tr_range", { TR_RANGE })
     : t("live.no_crashes_or_closures_reported_ahead", { TR_RANGE });
+  if (cov.gap && good && !chpDown && !old && !list.length) {
+    const n = Math.max(1, Math.round(cov.covered));
+    msg = ctDown ? t("live.no_crashes_reported_before_state", { n, state: cov.gap }) : t("live.no_crashes_or_closures_before_state", { n, state: cov.gap });
+  }
   if (off && list.length && !chpDown) msg = "";
+  if (cov.gap) msg = (msg ? msg + " " : "") + t("live.state_has_no_traffic_data", { state: cov.gap });
   src = good ? t("live.traffic_join_updated_ago_x1", { join: names.join(" · "), ago: ago(trT()), x1: old ? t("live.old") : "" }) : "";
   if (off) src = t("live.traffic_needs_a_connection_x1", { x1: good ? t("live.showing_the_list_from_ago", { ago: ago(trT()) }) : "" }).trim();
   if (old && list.length && !off) src += t("live.this_list_may_be_out_of_date");

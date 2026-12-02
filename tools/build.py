@@ -41,7 +41,7 @@ DEST_LIST = [  # (label, state, exit ref) used for "Where are you headed?"
     ("Corona", "CA", "96"), ("Ontario", "CA", "109"), ("Rancho Cucamonga", "CA", "112"), ("Cajon Pass", "CA", "131"),
     ("Hesperia", "CA", "143"), ("Victorville", "CA", "150"), ("Barstow", "CA", "184"), ("Yermo", "CA", "191"),
     ("Baker", "CA", "246"), ("Mountain Pass", "CA", "281"), ("Primm", "NV", "1"), ("Jean", "NV", "12"),
-    ("The Las Vegas Strip", "NV", "38"), ("Downtown Las Vegas", "NV", "42B"),
+    ("Las Vegas Strip", "NV", "38"), ("Downtown Las Vegas", "NV", "42B"),
 ]
 # Where drivers from the Los Angeles area join I-15 (the freeways that meet it between Ontario and Devore). The app
 # shows them as places to start from; `ref` is the I-15 exit.

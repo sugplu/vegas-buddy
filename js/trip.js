@@ -6,9 +6,10 @@
 // Store keys (store.js adds the "vgb:" prefix):
 //   dest       the destination {name, m}, mirrored in S.dest (store.js reads it at boot)
 //   trips      finished trips, newest first, at most 30
-//   badges     {badgeId: time unlocked} (badges this road doesn't offer, earned when the app covered more of I-15, are kept)
-//   coverage   miles of road ever driven with GPS (bit k = corridor mile k to k + 1), as a base64 bitset (about 140
-//              characters for California; bits past the end of this road, from a version that covered more, are kept)
+//   badges     {badgeId: time unlocked} (badges this road doesn't offer, saved by another version of the app, are kept)
+//   coverage   miles of road ever driven with GPS (bit k = corridor mile k to k + 1), as a base64 bitset (about 60
+//              characters; the first bits, below the road's first mile data.MIN_M, are never set; bits past the end of
+//              this road, from a version that covered more, are kept)
 //   tripCur    the trip in progress, saved every few seconds so a closed tab can pick it up again
 //   tripStats  lifetime totals that outlive the 30-trip log {count, demo, miles, demoMiles, best, states, since}
 //   destFrom   corridor mile where the countdown to the destination started (progress bar)
@@ -27,9 +28,12 @@ const SHOW_STAMPS = 24, SHOW_TRIPS = 5;
 const SVGNS = "http://www.w3.org/2000/svg";
 
 let A = null, S = null, settings = null, bus = null, store = null, voice = null, D = null, ui = null;
-let PLACES = [], STATES = [], REGIONS = [], DESTS = [], MAX_M = 0, NBITS = 1;
-// what lies past each end of the road (data.ENDS): {S: {short: "Mexico", long: "the Mexico border"}, N: {short: "Oregon", ...}}
-let ENDS = { S: { short: "Mexico", long: "the Mexico border" }, N: { short: "Canada", long: "the Canadian border" } };
+// The road runs MIN_M to MAX_M (data.MIN_M is not 0 on I-15), LEN_M miles long. NBITS = one coverage bit per whole corridor
+// mile index (the bits below MIN_M are never set); ROAD_MI = the road's length in whole miles, what "miles driven of N" shows.
+let PLACES = [], STATES = [], REGIONS = [], DESTS = [], MAX_M = 0, MIN_M = 0, LEN_M = 1, NBITS = 1, ROAD_MI = 1, ELEV = [];
+// what lies at each end of the road (data.ENDS): {S: {short: "San Diego", long: "the south end of I-15 in San Diego"}, N: {short: "Las Vegas", ...}}
+const END_S = () => ({ short: t("trip.the_south_end"), long: t("trip.the_south_end_of_the_road") }), END_N = () => ({ short: t("trip.the_north_end"), long: t("trip.the_north_end_of_the_road") });
+let ENDS = { S: END_S(), N: END_N() };
 const regionPlaces = new Map();  // region id -> places in it (road order)
 let DEFS = [];
 const DEF = new Map();
@@ -118,18 +122,18 @@ function dur(hours) {
 }
 const fmtDay = (t, year) => new Date(t).toLocaleDateString(i18n.loc("en-US"), year ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" });
 const fmtLong = t => new Date(t).toLocaleDateString(i18n.loc("en-US"), { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-/** "California", "California and Oregon", "California, Oregon and Washington". */
+/** "California", "California and Nevada", "a, b and c". */
 const andList = xs => (xs.length < 2 ? xs.join("") : t("trip.join_and_x1", { join: xs.slice(0, -1).join(", "), x1: xs[xs.length - 1] }));
 
 /* ---------- road data, with fallbacks so missing pieces never throw ---------- */
-/** On the road this version covers? Miles saved by a version that covered more of I-15 (a trip in Washington) are not. */
-const onRoad = m => typeof m === "number" && isFinite(m) && m >= -1 && m <= MAX_M + 1;
+/** On the road this version covers (data.MIN_M to data.MAX_M)? A mile saved by a version that covered another road is not. */
+const onRoad = m => typeof m === "number" && isFinite(m) && m >= MIN_M - 1 && m <= MAX_M + 1;
 /** Where we are, or null (no position yet, or a stale mile past the end of the road). */
 const posM = () => (onRoad(S.m) ? S.m : null);
 const stName = st => String(st.name || st.id);
-/** "I-15 in California" on a one-state road, "I-15" on the whole road. */
+/** "I-15" on this two-state road ("I-15 in California" only if the data ever has one state). */
 const roadName = () => (STATES.length === 1 ? t("trip.i_5_in_x1", { x1: stName(STATES[0]) }) : "I-15");
-/** "Mexico to Oregon": end to end. */
+/** "San Diego to Las Vegas": end to end. */
 const endToEnd = () => t("trip.short_to_short2", { short: ENDS.S.short, short2: ENDS.N.short });
 /** Does state st cover corridor miles a to b? (A badge for a stretch of road only shows when the road has it.) */
 const reaches = (st, a, b) => STATES.some(s => s.id === st && s.from <= a && s.to >= b);
@@ -163,10 +167,12 @@ function mileWords(m) {
   let lm = null;
   try { lm = D.localMile ? D.localMile(m) : null; } catch {}
   if (!lm) return t("trip.mile_m", { m: Math.round(m) });
-  return lm.st === "CA" ? t("trip.mile_mi", { mi: Math.round(lm.mi) }) : t("trip.st_mile_mi", { st: lm.st, mi: Math.round(lm.mi) });
+  return firstState(lm.st) ? t("trip.mile_mi", { mi: Math.round(lm.mi) }) : t("trip.st_mile_mi", { st: lm.st, mi: Math.round(lm.mi) });
 }
+/** The state the road starts in counts its miles and exits plainly ("mile 131"); a later one says its id ("NV mile 12"). */
+const firstState = id => !STATES.length || !id || id === STATES[0].id;
 const stLow = id => String(id || "").toLowerCase();
-/** A destination we can count down to: {name, m} on this road (not, say, Seattle saved when the app covered Washington). */
+/** A destination we can count down to: {name, m} on this road (not one saved by a version of the app for another road). */
 function validDest(d) {
   return d && typeof d === "object" && typeof d.name === "string" && d.name && onRoad(d.m) ? d : null;
 }
@@ -184,8 +190,8 @@ function landmarksTo(m, destM) {
 
 /* ---------- whole miles driven: a tiny bitset ---------- */
 const bitsNew = () => new Uint8Array(Math.ceil(NBITS / 8));
-/** keepAll: also keep the bytes for miles past the end of this road (coverage saved when the app covered more of
-    I-15), so they are written back unchanged and count again if the road is ever extended. */
+/** keepAll: also keep the bytes for miles past the end of this road (coverage saved by a version that covered
+    more road), so they are written back unchanged and count again if the road is ever extended. */
 function bitsFrom(str, keepAll) {
   let bin = "";
   try { bin = atob(String(str || "")); } catch {}
@@ -196,13 +202,14 @@ function bitsFrom(str, keepAll) {
 function bitsTo(b) { let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
 const bitHas = (b, k) => k >= 0 && k < NBITS && !!(b[k >> 3] & (1 << (k & 7)));
 function bitSet(b, k) { if (k < 0 || k >= NBITS || bitHas(b, k)) return false; b[k >> 3] |= 1 << (k & 7); return true; }
-/** Miles of this road only (the last byte, and kept bytes, can hold bits for miles past its end). */
-function bitCount(b) { let n = 0; for (let k = 0; k < NBITS; k++) if (bitHas(b, k)) n++; return n; }
+/** Miles of this road only (the last byte, and kept bytes, can hold bits for miles past its end; bits below the road's
+    first mile are not this road either). */
+function bitCount(b) { let n = 0; for (let k = Math.max(0, Math.floor(MIN_M)); k < NBITS; k++) if (bitHas(b, k)) n++; return n; }
 /** Mark every mile of road driven between a and c, where mile k is the stretch from k to k + 1 (so 128 to 312 is
     184 miles, the same as the trip's own count, not 185 mileposts). Returns how many were new. */
 function markMiles(b, a, c) {
   let fresh = 0;
-  const lo = Math.floor(clamp(Math.min(a, c), 0, MAX_M)), hi = Math.max(lo + 1, Math.ceil(clamp(Math.max(a, c), 0, MAX_M)));
+  const lo = Math.floor(clamp(Math.min(a, c), MIN_M, MAX_M)), hi = Math.max(lo + 1, Math.ceil(clamp(Math.max(a, c), MIN_M, MAX_M)));
   for (let k = lo; k < hi; k++) if (bitSet(b, k)) fresh++;
   return fresh;
 }
@@ -213,15 +220,21 @@ function runs(b) {
   for (let k = 0; k <= NBITS; k++) {
     const on = k < NBITS && bitHas(b, k);
     if (on && start < 0) start = k;
-    if (!on && start >= 0) { out.push([start, Math.min(k, MAX_M)]); start = -1; }
+    if (!on && start >= 0) { out.push([Math.max(start, MIN_M), Math.min(k, MAX_M)]); start = -1; }
   }
   return out;
 }
 
 /* ---------- badges ---------- */
 const COLLECT = [1, 10, 50, 100, 250, 500];
-const SUMMIT = [800, 804];   // Siskiyou Summit, corridor miles (OR miles 3 to 7)
-const REGION_ICON = { sd: "🌊", la: "🎬", ws: "🐄", dc: "🏛️", sv: "🌾", sh: "🏔️", rv: "🍐", um: "🌲", wv: "🌰", sw: "🌋", ps: "⛴️", ns: "🌷" };
+// Two stretches of road with a badge, both found in the data (setupData), null when the data lacks them:
+// CAJON = [bottom, top]: the climb over Cajon Pass, from where the High Desert region begins (Devore, where I-215 joins)
+//   to the highest mile in the 20 miles after it (Cajon Summit); TOP = {m, ft}: the highest mile of the whole road
+//   (data.ELEV), which on I-15 between San Diego and Las Vegas is Mountain Pass.
+let CAJON = null, TOP = null;
+const TOP_SPAN = 2;          // the "highest point" badge: drive from 2 miles before the top to 2 miles after it
+const coveredMi = () => Math.min(covCount, ROAD_MI);   // (the road's ends are part-miles: never "334 of 333 miles")
+const REGION_ICON = { sd: "🌴", ie: "🍇", hd: "🚂", mj: "🌵", lv: "🌃" };
 const GROUPS = [
   ["collect", t("trip.stamp_collector"), ""],
   ["road", t("trip.on_the_road"), t("trip.road_badges_count_real_gps_drives_not")],
@@ -240,16 +253,15 @@ function buildDefs() {
       prog: () => ({ v: stampCount(), max: n }),
     });
   }
-  // Road badges follow the road in the data: one that needs a stretch, or a number of states, this road doesn't have
-  // is left out (not shown, not counted). Set tools/build.py back to the whole road and they all come back.
-  const half = MAX_M / 2, road = [];
-  if (reaches("CA", 205, 215)) road.push({ id: "grapevine", group: "road", icon: "🍇", name: t("trip.over_the_grapevine"), hint: t("trip.drive_the_grapevine_ca_miles_205_to") });
-  if (reaches("OR", SUMMIT[0], SUMMIT[1])) {
-    let ft = null;
-    try { const E = D.ELEV || []; ft = Math.max(...E.slice(SUMMIT[0], SUMMIT[1] + 1).filter(x => typeof x === "number")); if (!isFinite(ft)) ft = null; } catch {}
-    road.push({ id: "summit", group: "road", icon: "⛰️", name: t("trip.highest_point_on_i_15"), hint: t("trip.cross_siskiyou_summit_x1_or_miles_3_to", { x1: ft ? t("trip.ft_ft", { ft: ft.toLocaleString(i18n.loc("en-US")) }) : "" }) });
+  // Road badges follow the road in the data: one that needs a stretch, or a number of states, or more miles than this
+  // road has is left out (not shown, not counted).
+  const half = MIN_M + LEN_M / 2, road = [];
+  if (CAJON) road.push({ id: "cajon-pass", group: "road", icon: "🚂", name: t("trip.over_cajon_pass"), hint: t("trip.drive_cajon_pass_from_to", { from: mileWords(CAJON[0]), to: mileWords(CAJON[1]) }) });
+  if (TOP) {
+    road.push({ id: "summit", group: "road", icon: "⛰️", name: t("trip.highest_point_of_the_road"),
+      hint: t("trip.cross_mountain_pass_x1_near_mile", { pass: t("trip.mountain_pass"), x1: TOP.ft ? t("trip.ft_ft", { ft: TOP.ft.toLocaleString(i18n.loc("en-US")) }) : "", mile: mileWords(TOP.m) }) });
   }
-  if (STATES.length >= 2) road.push({ id: "state-line", group: "road", icon: "🪧", name: t("trip.state_line"), hint: t("trip.drive_across_a_state_line") });
+  if (STATES.length >= 2) road.push({ id: "state-line", group: "road", icon: "🪧", name: t("trip.state_line"), hint: STATES.length === 2 ? t("trip.drive_across_the_a_b_line", { a: stName(STATES[0]), b: stName(STATES[1]) }) : t("trip.drive_across_a_state_line") });
   road.push({ id: "halfway", group: "road", glyph: "½", name: t("trip.halfway_there"), hint: t("trip.cross_the_middle_of_roadname_half", { roadName: roadName(), half: mileWords(half) }) });
   if (STATES.length >= 3) {
     road.push({ id: "three-states", group: "road", icon: "🗺️", name: STATES.length === 3 ? t("trip.three_state_run") : t("trip.length_state_run", { length: STATES.length }),
@@ -258,9 +270,11 @@ function buildDefs() {
   }
   road.push(
     { id: "century", group: "road", icon: "💯", name: t("trip.century"), hint: t("trip.drive_100_miles_in_one_trip"), prog: () => ({ v: Math.min(100, bestTrip()), max: 100, text: t("trip.best_fmtint_mi", { fmtInt: fmtInt(bestTrip()) }) }) },
-    { id: "long-haul", group: "road", icon: "🚚", name: t("trip.long_haul"), hint: t("trip.drive_500_miles_in_one_trip"), prog: () => ({ v: Math.min(500, bestTrip()), max: 500, text: t("trip.best_fmtint_mi", { fmtInt: fmtInt(bestTrip()) }) }) },
-    { id: "border-to-border", group: "road", icon: "🏁", name: t("trip.border_to_border"), hint: t("trip.drive_95_of_roadname_endtoend", { roadName: roadName(), endToEnd: endToEnd() }),
-      prog: () => ({ v: covCount, max: Math.ceil(NBITS * 0.95), text: t("trip.pct_driven", { pct: pct(covCount / NBITS) }) }) },
+    // (500 miles in one trip only on a road that long: I-15 from San Diego to Las Vegas is about 333 miles)
+    ...(LEN_M >= 500 ? [{ id: "long-haul", group: "road", icon: "🚚", name: t("trip.long_haul"), hint: t("trip.drive_500_miles_in_one_trip"), prog: () => ({ v: Math.min(500, bestTrip()), max: 500, text: t("trip.best_fmtint_mi", { fmtInt: fmtInt(bestTrip()) }) }) }] : []),
+    // the whole road, either way (the id is the engine's: saved badges keep it)
+    { id: "border-to-border", group: "road", icon: "🏁", name: t("trip.the_whole_road"), hint: t("trip.drive_95_of_roadname_endtoend", { roadName: roadName(), endToEnd: endToEnd() }),
+      prog: () => ({ v: coveredMi(), max: Math.ceil(ROAD_MI * 0.95), text: t("trip.pct_driven", { pct: pct(coveredMi() / ROAD_MI) }) }) },
     { id: "night-owl", group: "road", icon: "🦉", name: t("trip.night_owl"), hint: t("trip.drive_30_minutes_between_10_pm_and_4") },
     { id: "early-bird", group: "road", icon: "🌅", name: t("trip.early_bird"), hint: t("trip.drive_10_minutes_between_5_and_7_am") },
   );
@@ -279,8 +293,8 @@ function buildDefs() {
   for (const d of list) DEF.set(d.id, d);
 }
 const pct = x => { const p = clamp(x, 0, 1) * 100; return (p > 0 && p < 1 ? p.toFixed(1) : Math.round(p)) + "%"; };
-// A region badge asks for the landmarks you pass on I-15. Turn-offs (p.detour: the missions a few miles off) still stamp
-// the passport when you go there, but a region is complete without them.
+// A region badge asks for the landmarks you pass on I-15. Turn-offs (p.detour: a place a few miles off the road) still
+// stamp the passport when you go there, but a region is complete without them.
 const regionRoad = id => (regionPlaces.get(id) || []).filter(p => !p.detour);
 const regionGot = id => { const s = stamps(); return regionRoad(id).filter(p => s[p.id]).length; };
 function bestTrip() { return Math.max(num(stats && stats.best), cur && cur.mode === "gps" ? cur.miles : 0); }
@@ -539,13 +553,13 @@ function roadChecks(a, b) {
   for (const s of [sa, sb]) if (s && !stats.states.includes(s)) stats.states.push(s);
   if (sa && sb && sa !== sb) ids.push("state-line");
   if (STATES.length >= 3 && STATES.every(s => stats.states.includes(s.id))) ids.push("three-states");
-  const half = MAX_M / 2;
+  const half = MIN_M + LEN_M / 2;
   if ((a - half) * (b - half) <= 0 && a !== b) ids.push("halfway");
-  if (spans(curBits, 205, 215)) ids.push("grapevine");
-  if (spans(curBits, SUMMIT[0], SUMMIT[1])) ids.push("summit");   // (unlock() skips badges this road doesn't offer)
+  if (CAJON && spans(curBits, CAJON[0], CAJON[1])) ids.push("cajon-pass");   // up or down, in one trip
+  if (TOP && spans(curBits, TOP.m - TOP_SPAN, TOP.m + TOP_SPAN)) ids.push("summit");   // (unlock() skips badges this road doesn't offer)
   if (cur.miles >= 100) ids.push("century");
   if (cur.miles >= 500) ids.push("long-haul");
-  if (covCount >= Math.ceil(NBITS * 0.95)) ids.push("border-to-border");
+  if (coveredMi() >= Math.ceil(ROAD_MI * 0.95)) ids.push("border-to-border");
   if (cur.nightMinutes >= 30) ids.push("night-owl");
   if (cur.earlyMinutes >= 10) ids.push("early-bird");
   unlock(ids);
@@ -785,7 +799,7 @@ function buildParty(dest) {
   sec.setAttribute("aria-label", t("trip.we_made_it_to_name_3", { name: dest.name }));
   const conf = el("div", "trip-confetti");
   conf.setAttribute("aria-hidden", "true");
-  const colors = ["--accent", "--farm", "--hist", "--nature", "--stop", "--odd", "--st-or", "--st-wa"];
+  const colors = ["--accent", "--farm", "--hist", "--nature", "--stop", "--odd", "--st-ca", "--st-nv"];
   for (let i = 0; i < 26; i++) {
     const c = el("i");
     c.style.left = (3 + (i * 37) % 94) + "%";
@@ -888,7 +902,7 @@ function fillDestSheet() {
   const list = DESTS.slice().sort((a, b) => a.m - b.m);
   if (!list.length) { box.append(el("p", "trip-empty", t("trip.no_destinations_in_this_version_of_the"))); return; }
   // Where are you? On I-15: your mile. Off I-15 with GPS on: the closest point on I-15 to where you really are (never "You're
-  // here", which once told someone on I-15 near Lake Elsinore she was at the Grapevine). GPS off: only your last spot.
+  // here", which is wrong for someone who is off the road). GPS off: only your last spot.
   let here = posM(), off = null;
   if (S.mode === "gps" && S.offRoute && S.lat != null && S.lon != null && A.geo && typeof A.geo.locate === "function") {
     const h = A.geo.locate(S.lat, S.lon);
@@ -972,14 +986,12 @@ function renderPassport() {
   if (!view) return;
   ppDirty = false;
   const a = document.activeElement;
-  const focusKey = a && view.contains(a) && !(a.closest && a.closest("#missionsPassport")) && a.dataset ? a.dataset.k : null;
+  const focusKey = a && view.contains(a) && a.dataset ? a.dataset.k : null;
   const root = el("div", "pp");
   for (const part of [ppCover, ppRegions, ppBadges, ppStamps, ppTrips]) {
     try { const n = part(); if (n) root.append(n); } catch (e) { warn("passport " + part.name, e); }
   }
-  // the top of the view (#missionsPassport) belongs to js/missions.js: keep it, draw the rest under it
-  const keep = $id("missionsPassport");
-  for (const n of [...view.childNodes]) if (n !== keep) n.remove();
+  for (const n of [...view.childNodes]) n.remove();
   view.append(root);
   if (focusKey) {
     const f = [...root.querySelectorAll("[data-k]")].find(x => x.dataset.k === focusKey);
@@ -1078,7 +1090,7 @@ function ppCover() {
   // the road, with what you've driven
   const cov = el("div", "pp-cov");
   cov.append(roadRibbon());
-  cov.append(covCount ? dotted("p", "pp-cov-txt", [t("trip.pct_of_roadname_driven", { pct: pct(covCount / NBITS), roadName: roadName() }), t("trip.covcount_of_nbits_miles", { covCount: fmtInt(covCount), NBITS: fmtInt(NBITS) })])
+  cov.append(covCount ? dotted("p", "pp-cov-txt", [t("trip.pct_of_roadname_driven", { pct: pct(coveredMi() / ROAD_MI), roadName: roadName() }), t("trip.covcount_of_nbits_miles", { covCount: fmtInt(coveredMi()), NBITS: fmtInt(ROAD_MI) })])
     : el("p", "pp-cov-txt", t("trip.drive_with_gps_to_fill_in_the_road")));
   sec.append(cov);
 
@@ -1098,17 +1110,17 @@ function ppCover() {
 }
 
 function roadRibbon() {
-  const W = Math.max(1, MAX_M);
+  const W = Math.max(1, LEN_M), X0 = MIN_M;   // the picture starts at the road's first mile, not at mile 0
   const s = document.createElementNS(SVGNS, "svg");
-  s.setAttribute("viewBox", `0 0 ${W} 14`); s.setAttribute("preserveAspectRatio", "none");
+  s.setAttribute("viewBox", `${X0} 0 ${W} 14`); s.setAttribute("preserveAspectRatio", "none");
   s.setAttribute("class", "pp-rib"); s.setAttribute("aria-hidden", "true");
   const rect = (x, y, w, h, cls) => {
     const r = document.createElementNS(SVGNS, "rect");
     r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", Math.max(0, w)); r.setAttribute("height", h); r.setAttribute("class", cls);
     s.append(r);
   };
-  rect(0, 4, W, 6, "bg");
-  for (const st of STATES) rect(st.from, 4, st.to - st.from, 6, "st pp-st-" + stLow(st.id));
+  rect(X0, 4, W, 6, "bg");
+  for (const st of STATES) { const a = Math.max(st.from, MIN_M), b = Math.min(st.to, MAX_M); rect(a, 4, b - a, 6, "st pp-st-" + stLow(st.id)); }
   for (const [a, b] of runs(coverage)) rect(a, 2, Math.max(b - a, W / 300), 10, "run");
   const wrap = el("div", "pp-rib-wrap");
   wrap.append(s);
@@ -1123,11 +1135,10 @@ function roadRibbon() {
   return wrap;
 }
 /** The words under the road ribbon (Passport cover and share card), as {text, x: 0..1 along the road, align}.
-    Several states: each state's id under its stretch. One state: its name, with what lies past each end
-    ("MEXICO", "CALIFORNIA", "OREGON"). */
+    Several states: each state's id under its stretch. One state: its name, with what lies at each end. */
 function ribbonLabels() {
-  const W = Math.max(1, MAX_M);
-  const mid = st => clamp((st.from + st.to) / 2 / W, 0, 1);
+  const W = Math.max(1, LEN_M);
+  const mid = st => clamp(((Math.max(st.from, MIN_M) + Math.min(st.to, MAX_M)) / 2 - MIN_M) / W, 0, 1);
   if (STATES.length !== 1) return STATES.map(st => ({ text: st.id, x: mid(st), align: "center" }));
   return [
     { text: ENDS.S.short.toUpperCase(), x: 0, align: "left" },
@@ -1278,7 +1289,7 @@ function stampEl(p, at) {
   if (at) b.style.setProperty("--rot", stampRot(p.id) + "deg");
   const ring = el("span", "ring");
   ring.setAttribute("aria-hidden", "true");
-  ring.append(el("small", "ex-l", p.st && p.st !== "CA" ? t("trip.st_exit", { st: p.st }) : t("trip.exit")), el("b", "ex" + (String(p.ex || "").length > 3 ? " long" : ""), p.ex != null ? String(p.ex) : "--"));
+  ring.append(el("small", "ex-l", !firstState(p.st) ? t("trip.st_exit", { st: p.st }) : t("trip.exit")), el("b", "ex" + (String(p.ex || "").length > 3 ? " long" : ""), p.ex != null ? String(p.ex) : "--"));
   ring.append(el("small", "dt", at && typeof at === "number" && at > 1e12 ? fmtDay(at).toUpperCase() : at ? "✓" : CAT_ICON()[p.cat] || ""));
   b.append(ring, el("span", "nm", p.name));
   let exitTxt = "";
@@ -1416,7 +1427,7 @@ function summaryText(kind) {
   const hl = headline(c);
   if (c.kind === "trip") {
     const what = c.demo ? t("trip.my_vegas_buddy_demo_drive") : t("trip.my_i_15_trip_2");
-    const route = c.title.length > 1 ? `, ${c.title[0]} ${c.title[1]}` : c.title[0] !== "Interstate 15" ? `, ${c.title[0]}` : "";
+    const route = c.title.length > 1 ? `, ${c.title[0]} ${c.title[1]}` : c.title[0] !== i18n.t("trip.interstate_5") ? `, ${c.title[0]}` : "";
     return t("trip.x1_what_on_date_miles_miles_route", { x1: hl ? hl + " " : "", what, date: fmtDay(c.date, true), miles: fmtMi(c.miles), route, stamps: plural(c.stamps, t("trip.landmark_stamp"), t("trip.landmark_stamps")), x2: c.newBadges ? t("trip.and_newbadges", { newBadges: plural(c.newBadges, t("trip.new_badge_2"), t("trip.new_badges_2")) }) : "", top, SHARE_URL });
   }
   return t("trip.x1_miles_miles_driven_stamps_of_length", { x1: hl ? hl + " " : t("trip.my_i_15_passport_2"), miles: fmtInt(c.miles), stamps: fmtInt(c.stamps), length: fmtInt(PLACES.length), badges: plural(c.badges, i18n.t("trip.badge_word"), i18n.t("trip.badges_word")), top, SHARE_URL });
@@ -1429,7 +1440,7 @@ function tokens() {
     bg: v("--bg", "#101412"), surface: v("--surface", "#1a201d"), surface2: v("--surface-2", "#232b27"), line: v("--line", "#313b36"),
     fg: v("--fg", "#eef2ee"), fg2: v("--fg-2", "#cfd8d2"), muted: v("--muted", "#93a198"), sign: v("--sign", "#0b6e3f"), signFg: v("--sign-fg", "#ffffff"),
     accent: v("--accent", "#f2c230"), accentFg: v("--accent-fg", "#1b1a10"), link: v("--link", "#f2c230"), stop: v("--stop", "#b496ec"),
-    st: { CA: v("--st-ca", "#f2c230"), OR: v("--st-or", "#5cc46f"), WA: v("--st-wa", "#52bdd0") },
+    st: Object.fromEntries(STATES.map(s => [s.id, v("--st-" + stLow(s.id), "")]).filter(x => x[1])),   // a state without a --st-xx token draws in the muted color
     display: v("--display", "system-ui, sans-serif"), mono: v("--mono", "ui-monospace, monospace"),
   };
 }
@@ -1553,7 +1564,7 @@ function drawCard(kind) {
   for (const [name, h] of blocks) { at[name] = y; y += h + gap; }
 
   // road ribbon: the states on this road, what was driven, the stamps, and where we are
-  const ry = at.ribbon + 20, rh = 24, X = m => rx + clamp(m / Math.max(1, MAX_M), 0, 1) * rw;
+  const ry = at.ribbon + 20, rh = 24, X = m => rx + clamp((m - MIN_M) / Math.max(1, LEN_M), 0, 1) * rw;
   g.save();
   rr(g, rx, ry, rw, rh, rh / 2); g.clip();
   g.fillStyle = T.surface2; g.fillRect(rx, ry, rw, rh);
@@ -1819,7 +1830,7 @@ function loadState() {
   destFrom = onRoad(f) ? f : null;
   const dd = store.get("destDone", null);
   destDone = validDest(dd) ? dd : null;
-  // not a destination on this road (say Seattle, saved when the app covered Washington): forget it
+  // not a destination on this road (one saved by a version of the app for another road): forget it
   if (S.dest && !validDest(S.dest)) { S.dest = null; store.del("dest"); }
   knownDest = destKey(validDest(S.dest));   // the saved destination keeps its saved countdown start
 }
@@ -1828,17 +1839,29 @@ function setupData() {
   D = A.data || {};
   STATES = Array.isArray(D.STATES) ? D.STATES.filter(s => s && s.id) : [];
   MAX_M = num(D.MAX_M, STATES.length ? num(STATES[STATES.length - 1].to) : 0);
-  NBITS = Math.max(1, Math.ceil(MAX_M));   // one bit per mile of road: k to k + 1 (the last one may be short)
+  MIN_M = clamp(num(D.MIN_M, 0), 0, MAX_M);
+  LEN_M = Math.max(1, num(D.LEN_M, MAX_M - MIN_M));
+  NBITS = Math.max(1, Math.ceil(MAX_M));   // one bit per corridor mile index: k to k + 1 (those below MIN_M are never set)
+  ROAD_MI = Math.max(1, Math.round(LEN_M));
+  ELEV = Array.isArray(D.ELEV) ? D.ELEV : [];
   const end = (x, short, long) => ({ short: x && typeof x.short === "string" && x.short ? x.short : short,
     long: x && typeof x.long === "string" && x.long ? x.long : long });
   const E = D.ENDS && typeof D.ENDS === "object" ? D.ENDS : {};
-  ENDS = { S: end(E.S, "Mexico", "the Mexico border"), N: end(E.N, "Canada", "the Canadian border") };
+  ENDS = { S: end(E.S, END_S().short, END_S().long), N: end(E.N, END_N().short, END_N().long) };
   PLACES = Array.isArray(D.PLACES) ? D.PLACES.filter(p => p && typeof p.id === "string" && typeof p.m === "number") : [];
   REGIONS = Array.isArray(D.REGIONS) ? D.REGIONS.filter(r => r && r.id) : [];
   DESTS = Array.isArray(D.DESTS) ? D.DESTS.filter(validDest) : [];   // (after MAX_M: validDest checks the mile is on the road)
   regionPlaces.clear();
   for (const r of REGIONS) regionPlaces.set(r.id, []);
   for (const p of PLACES) { const r = regionForPlace(p); if (r && regionPlaces.has(r.id)) regionPlaces.get(r.id).push(p); }
+  // the badge stretches, from the data: the highest mile of the road, and the climb at the start of the High Desert region
+  const ft = k => (typeof ELEV[k] === "number" && isFinite(ELEV[k]) ? ELEV[k] : -Infinity);
+  const peak = (a, b) => { let best = -1; for (let k = Math.max(0, Math.ceil(a)); k <= Math.min(ELEV.length - 1, Math.floor(b)); k++) if (best < 0 || ft(k) > ft(best)) best = k; return best >= 0 && isFinite(ft(best)) ? best : -1; };
+  const top = peak(MIN_M, MAX_M);
+  TOP = top >= 0 && top - TOP_SPAN >= MIN_M && top + TOP_SPAN <= MAX_M ? { m: top, ft: ft(top) } : null;
+  const hd = REGIONS.find(r => r.id === "hd");
+  const foot = hd && isFinite(hd.from) ? Math.round(hd.from) : -1, crest = foot >= 0 ? peak(foot + 1, foot + 20) : -1;
+  CAJON = crest > foot && ft(crest) - ft(foot) > 600 ? [foot, crest] : null;
 }
 
 export function init(api) {
@@ -1900,7 +1923,7 @@ export function init(api) {
     trips: () => loadTrips(),
     badges: () => Object.fromEntries(DEFS.filter(d => badges[d.id]).map(d => [d.id, badges[d.id]])),   // the ones this road offers
     badgeList: () => DEFS.map(d => ({ id: d.id, name: d.name, group: d.group, hint: d.hint, at: badges[d.id] || null })),
-    coverage: () => ({ miles: covCount, of: NBITS }),
+    coverage: () => ({ miles: coveredMi(), of: ROAD_MI }),
     summary: kind => safe("summary", summaryText)(kind),
     share: kind => safe("share", openShare)(kind),
     card: async kind => { await fontsReady(); const cv = drawCard(kind || defaultKind()); if (cv) await addRide(cv); return cv ? new Promise(r => cv.toBlob(r, "image/png")) : null; },

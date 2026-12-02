@@ -85,7 +85,7 @@
 .trip-dgroup{display:grid;gap:6px}
 .trip-dstate{margin:4px 0 0;display:flex;align-items:center;gap:8px;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;font-weight:900;color:var(--fg-2)}
 .trip-dstate i{width:12px;height:12px;border-radius:3px;background:var(--c,var(--muted))}
-.trip-st-ca{--c:var(--st-ca)}.trip-st-or{--c:var(--st-or)}.trip-st-wa{--c:var(--st-wa)}
+.trip-st-ca{--c:var(--st-ca)}.trip-st-nv{--c:var(--st-nv)}
 .trip-dopts{list-style:none;margin:0;padding:0;display:grid;background:var(--surface-2);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .trip-dopts>li+li{border-top:1px solid var(--line)}
 .trip-dopt{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px 8px 14px;background:none;border:0;text-align:left;color:var(--fg)}
@@ -130,7 +130,7 @@
 .pp-head-note{color:var(--muted);font-size:.78rem;font-weight:700;text-align:right}
 .pp-bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
 .pp-bar i{display:block;height:100%;border-radius:3px;background:var(--c,var(--accent));min-width:0}
-.pp-st-ca{--c:var(--st-ca)}.pp-st-or{--c:var(--st-or)}.pp-st-wa{--c:var(--st-wa)}
+.pp-st-ca{--c:var(--st-ca)}.pp-st-nv{--c:var(--st-nv)}
 .pp-empty{margin:0;color:var(--muted);font-size:.92rem}
 .pp-more{justify-self:center;min-height:48px;padding:10px 18px;font-size:.92rem}
 
@@ -160,11 +160,11 @@
 .pp-rib{display:block;width:100%;height:14px}
 .pp-rib .bg{fill:var(--sign-fg);opacity:.18}
 .pp-rib .st{opacity:.5}
-.pp-rib .pp-st-ca{fill:var(--st-ca)}.pp-rib .pp-st-or{fill:var(--st-or)}.pp-rib .pp-st-wa{fill:var(--st-wa)}
+.pp-rib .pp-st-ca{fill:var(--st-ca)}.pp-rib .pp-st-nv{fill:var(--st-nv)}
 .pp-rib .run{fill:var(--sign-fg)}
 .pp-rib-lbl{position:absolute;left:0;right:0;top:15px;height:14px}
 .pp-rib-lbl span{position:absolute;transform:translateX(-50%);font-size:.6rem;font-weight:900;letter-spacing:.1em;opacity:.85;white-space:nowrap}
-/* a one-state road names its ends: "MEXICO" flush left, "OREGON" flush right */
+/* a one-state road names its ends: the south end flush left, the north end flush right */
 .pp-rib-lbl .l{transform:none}
 .pp-rib-lbl .r{transform:translateX(-100%)}
 .pp-cov-txt{margin:0;font-size:.8rem;font-weight:700;opacity:.9}

@@ -1,7 +1,7 @@
 // What to say, and when. Listens to position updates and speaks through voice.js.
 import { S, settings, bus, saveStamps } from "./store.js";
 import {
-  PLACES, CATS, MAX_M, STATES, ENDS, SCOPE, zoneAt, seasonOf, stateAt, sideWord, aheadOf, summitAhead, elevAt, regionAt,
+  PLACES, CATS, MAX_M, MIN_M, LEN_M, STATES, ENDS, SCOPE, zoneAt, seasonOf, stateAt, sideWord, aheadOf, summitAhead, elevAt, regionAt,
   servicesAhead, restAhead, restName, exitName, fmtDurationSpoken, localMile, placeById, detourSentence, detourOf,
 } from "./data.js";
 import { miles } from "./geo.js";
@@ -142,8 +142,7 @@ function zoneLine(z) {
 
 const STATE_WELCOME = {
   CA: t("nar.welcome_ca"),
-  OR: t("nar.welcome_or"),
-  WA: t("nar.welcome_wa"),
+  NV: t("nar.welcome_nv"),
 };
 
 function onPos(e) {
@@ -164,11 +163,11 @@ function onPos(e) {
   }
   lastState = st;
 
-  // halfway between the two ends of the covered road (Mexico and the Oregon line)
-  const half = MAX_M / 2;
+  // halfway between the two ends of the covered road
+  const half = MIN_M + LEN_M / 2;
   if (!halfwayDone && prevM != null && !jumped && (prevM - half) * (m - half) <= 0 && prevM !== m) {
     halfwayDone = true;
-    const hv = { state: STATES[0].name, miles: Math.round(half), south: ENDS.S.short, north: ENDS.N.short };
+    const hv = { state: STATES[0].name, miles: Math.round(LEN_M / 2), south: ENDS.S.short, north: ENDS.N.short };
     voice.say(SCOPE.length === 1 ? t("nar.halfway_in_state", hv) : t("nar.halfway", hv), { id: "halfway", prio: 1, chime: "success" });
   }
 
@@ -319,7 +318,7 @@ export function whereAreWe() {
   const parts = [t("nar.where_on_road", { state: st.name, mile: Math.round(lm.mi), heading: S.dir === "N" ? t("nar.north") : t("nar.south") })];
   if (z) parts.push(t("nar.where_stretch", { label: z.label })); else parts.push(t("nar.where_region", { name: r.name }));
   if (ft != null) parts.push(t("nar.where_elevation", { ft: ft.toLocaleString(loc(undefined)) }));
-  const toEnd = S.dir === "N" ? MAX_M - S.m : S.m;
+  const toEnd = S.dir === "N" ? MAX_M - S.m : S.m - MIN_M;
   parts.push(t("nar.where_to_end", { miles: Math.round(toEnd), end: (S.dir === "N" ? ENDS.N : ENDS.S).long }));
   voice.say(parts.join(" "), { now: true, id: "where" });
 }
@@ -359,7 +358,7 @@ export function tellServices(kind = "fuel") {
   const s = servicesAhead(S.m, S.dir, kind, 2);
   if (!s.length) {
     // near an end of the covered road the data stops at the line, so don't promise "the next 120 miles"
-    const left = S.dir === "N" ? MAX_M - S.m : S.m;
+    const left = S.dir === "N" ? MAX_M - S.m : S.m - MIN_M;
     return voice.say(led(left < 120 ? t("nar.services_none_to_end", { word, end: (S.dir === "N" ? ENDS.N : ENDS.S).long })
       : t("nar.services_none_120", { word })), { now: true });
   }
