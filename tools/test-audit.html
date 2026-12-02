@@ -1,11 +1,11 @@
 <!doctype html>
 <meta charset="utf-8">
 <script>window.__BUDDY_SILENT__ = true; // silent tests: the app under test is never heard (js/voice.js)</script>
-<title>Vegas Buddy 3.0.1: strength-audit fixes</title>
+<title>Vegas Buddy: the engine's strength-audit fixes</title>
 <!--
-  The fixes from the 2026-11-15 strength audit (vegas-buddy-quality/2026-11-15-strength-audit/), one section each:
+  The fixes from I-5 Buddy's 2026-11-15 strength audit (the engine Vegas Buddy runs on), one section each, on I-15 miles:
   the speech watchdog (voice.js with a speech engine that loses an "end"), made-up speeds and the look-ahead cap,
-  coarse fixes, the drive back after turning around, a parked start (direction unknown), the Tijuana border line,
+  coarse fixes, the drive back after turning around, a parked start (direction unknown), creeping toward the south end of the road from beyond it,
   "not on I-15 yet", Precise Location off, location refused, GPS lost (no live-looking speed), End trip at the top,
   captions with Stop and Repeat, the demo that ends by itself and stamps nothing, Trip saved, the rating rules
   (review.js), and resuming a drive after a restart. Silent: speech is recorded, never made.
@@ -107,14 +107,14 @@ async function drive(from, to, { mph = 65, step = 0.25, heading = true, speed = 
     await sleep(2);
   }
 }
-const { MAX_M, ROUTE, PLACES } = api.data;
+const { MAX_M, MIN_M, ROUTE, PLACES, STATES } = api.data;
 
 /* ---------- 3. a fix without a speed never pulls in a stretch of road ---------- */
 {
   api.startGps();
-  await drive(296, 300);
+  await drive(140, 144);                       // Hesperia
   announced.length = 0;
-  const [la, lo] = at(300.2), [lb, lb2] = at(300.4);
+  const [la, lo] = at(144.2), [lb, lb2] = at(144.4);
   G.fix(la, lo, { speed: null, heading: null, t: tick(1), accuracy: 10 });       // 0.2 mi in 1 s, no speed
   G.fix(lb, lb2, { speed: null, heading: null, t: tick(1), accuracy: 1414 });     // an iPhone cell fix
   await sleep(50);
@@ -122,8 +122,8 @@ const { MAX_M, ROUTE, PLACES } = api.data;
   const far = announced.filter(a => (a.dir === "N" ? a.pm - a.at : a.at - a.pm) > api.settings.lead + 2.1);
   ok(!far.length, `nothing announced past the look-ahead cap (${far.map(a => `${a.id} ${Math.round(a.pm - a.at)} mi`).join(", ") || "none"})`);
   // a coarse fix right at a landmark stamps nothing
-  const p = PLACES.find(x => x.m > 302 && x.m < 330 && !x.detour);
-  await drive(300.6, p.m - 0.6);
+  const p = PLACES.find(x => x.m > 146 && x.m < 180 && !x.detour);
+  await drive(144.6, p.m - 0.6);
   const before = stamped.length;
   const [pl, po] = at(p.m + 0.3);
   G.fix(pl, po, { speed: 30, heading: api.geo.bearingAt(p.m), t: tick(40), accuracy: 600 });
@@ -136,10 +136,10 @@ const { MAX_M, ROUTE, PLACES } = api.data;
 {
   api.startGps();
   announced.length = 0;
-  await drive(500, 530);
+  await drive(95, 125);                        // Corona to Devore
   const north = new Set(announced.filter(a => a.dir === "N").map(a => a.id));
   announced.length = 0;
-  await drive(530, 500);
+  await drive(125, 95);
   const south = new Set(announced.filter(a => a.dir === "S").map(a => a.id));
   const both = [...north].filter(id => south.has(id));
   ok(north.size > 2 && south.size > 2 && both.length > 1, `places heard northbound are told again southbound (${north.size} north, ${south.size} south, ${both.length} both)`);
@@ -151,23 +151,23 @@ const { MAX_M, ROUTE, PLACES } = api.data;
   api.S.dir = "S"; api.store.set("dir", "S");      // yesterday's trip was southbound
   api.startGps();
   announced.length = 0;
-  const [la, lo] = at(400);
+  const [la, lo] = at(190);                    // east of Barstow, before Calico and Yermo
   for (let i = 0; i < 5; i++) { G.fix(la + (i % 2 ? 0.00004 : -0.00004), lo, { speed: 0, heading: null, t: tick(2) }); await sleep(5); }
-  ok(api.S.dirSure === false && !announced.length, `parked at mile 400: no announcement yet (${announced.map(a => a.id).join(", ") || "none"})`);
-  await drive(400, 406);
+  ok(api.S.dirSure === false && !announced.length, `parked at mile 190: no announcement yet (${announced.map(a => a.id).join(", ") || "none"})`);
+  await drive(190, 196);
   ok(api.S.dir === "N" && api.S.dirSure === true, `the direction comes from driving (${api.S.dir})`);
   const behind = announced.filter(a => a.pm < a.at - 0.6);
   ok(announced.length > 0 && !behind.length, `then only places ahead (${announced.length} announced, ${behind.length} behind)`);
   api.stopAll(false);
 }
 
-/* ---------- 6. the Tijuana border line: still in Mexico, nothing said ---------- */
+/* ---------- 6. past the south end (on CA-15, 900 m south of I-8), creeping toward it: not on the road yet, nothing said ---------- */
 {
   api.startGps();
   announced.length = 0; said.length = 0;
   const [lat0, lon0] = [ROUTE[0][1], ROUTE[0][2]];
   for (let i = 0; i < 4; i++) { G.fix(lat0 - 0.0081, lon0 + 0.0003, { speed: 1, heading: 0, t: tick(60) }); await sleep(5); }
-  ok(api.S.offRoute && !announced.length && !Object.keys(api.S.stamps).some(id => (PLACES.find(p => p.id === id) || {}).m < 1), `900 m south of the port: off I-15, nothing announced or stamped (${announced.map(a => a.id).join(", ") || "none"})`);
+  ok(api.S.offRoute && !announced.length && !Object.keys(api.S.stamps).some(id => (PLACES.find(p => p.id === id) || {}).m < MIN_M + 1), `900 m south of the road's first point (mile ${MIN_M.toFixed(1)}): off I-15, nothing announced or stamped (${announced.map(a => a.id).join(", ") || "none"})`);
   api.stopAll(false);
 }
 
@@ -176,7 +176,7 @@ const { MAX_M, ROUTE, PLACES } = api.data;
   api.stopAll(false);
   api.S.m = null; api.store.del("m"); api.ui.queueRender(); await sleep(50);
   api.startGps();
-  for (let i = 0; i < 3; i++) { G.fix(36.7378, -119.7871, { speed: 0, t: tick(5) }); await sleep(5); }   // Fresno, ~40 mi from I-15
+  for (let i = 0; i < 3; i++) { G.fix(33.8303, -116.5453, { speed: 0, t: tick(5) }); await sleep(5); }   // Palm Springs, ~45 mi from I-15
   await sleep(300);
   const card = doc.querySelector("#nextCard");
   ok(/NOT ON I-15 YET/.test(card.textContent) && /about \d+ miles from I-15/.test(card.textContent), `the next card says so: "${card.textContent.slice(0, 90)}"`);
@@ -304,7 +304,10 @@ const { MAX_M, ROUTE, PLACES } = api.data;
   said.length = 0;
   const left = api.narrator.answer("left"), where = api.narrator.answer("where"), gas = api.narrator.answer("fuel");
   ok(typeof left === "string" && /on your left|left/i.test(left) && !said.length, `"What's on my left": words for Siri, nothing queued (${left.slice(0, 70)})`);
-  ok(/We're on I-15 in California, near mile/.test(where), `"Where are we": ${where.slice(0, 70)}`);
+  ok(/We're on I-15 in California, near mile 204, heading north/.test(where), `"Where are we": ${where.slice(0, 70)}`);
+  api.setPosition(STATES[1].from + 10.2, { dir: "S", jumped: true });
+  const whereNV = api.narrator.answer("where");
+  ok(/We're on I-15 in Nevada, near mile 10, heading south/.test(whereNV), `"Where are we" in Nevada counts Nevada's own miles: ${whereNV.slice(0, 70)}`);
   ok(/Next gas|gas/i.test(gas), `"Next gas": ${gas.slice(0, 70)}`);
   ok(api.native.openLink("https://vegas.dominares.org/get") === true && api.native.openLink("https://evil.example/#place=x") === false, "only vegas.dominares.org links are taken");
 }

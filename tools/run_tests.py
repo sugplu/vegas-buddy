@@ -7,8 +7,8 @@ To use a server that is already running instead:
   --base http://127.0.0.1:8765/tools/   (python3 -m http.server 8765 --bind 127.0.0.1, from the repo root)
 Run:  python3 tools/run_tests.py [--quick] [--only NAME] [-j 4] [--root FOLDER] [--base URL] [--show [all]]
   --show       under each row, the page's own FAIL / ERROR / KNOWN lines (--show all: every line it printed)
-Drive transcripts for Claude to read (claude-power/jobs/i5_drive_eval.py):  python3 tools/run_tests.py --transcript [--only N-default]
-  four 797-mile drives on simulated time (tools/transcript.html), every spoken line written to
+Drive transcripts for Claude to read:  python3 tools/run_tests.py --transcript [--only N-default]
+  four whole drives of the road (333 miles) on simulated time (tools/transcript.html), every spoken line written to
   tools/qa-tmp/transcript-<dir>-<mode>.jsonl; nothing is heard, and the same silent guard applies.
 
 Silent: Chrome runs with --headless=new --mute-audio --disable-audio-output, every test page sets
@@ -175,7 +175,7 @@ def silent_guard(tests):
         sys.exit(2)
 
 
-# --transcript: (file label, dir, chat, autoplay). N = Mexico to Oregon, S = back. default = Normal chattiness.
+# --transcript: (file label, dir, chat, autoplay). N = San Diego to Las Vegas, S = back. default = Normal chattiness.
 TRANSCRIPTS = [
     ("N-default", "N", "normal", True),
     ("S-default", "S", "normal", True),
@@ -186,7 +186,7 @@ TRANSCRIPTS = [
 
 def run_transcript(label, d, chat, auto):
     """One whole drive in headless Chrome (tools/transcript.html); returns (label, ok, detail, seconds)."""
-    prof = tempfile.mkdtemp(prefix="i5drive-")
+    prof = tempfile.mkdtemp(prefix="vbdrive-")
     page = f"transcript.html?dir={d}&chat={chat}&auto={1 if auto else 0}"
     cmd = [CHROME, "--headless=new", "--mute-audio", "--disable-audio-output", "--disable-gpu", f"--user-data-dir={prof}",
            "--autoplay-policy=no-user-gesture-required", "--window-size=900,960", "--virtual-time-budget=3000000",
@@ -236,7 +236,7 @@ PASS_RE = re.compile(r"\bALL PASS\b|\bPASS\b")
 def run(test):
     name, page, budget, size, _quick, *more = test
     extra = list(more[0]) if more else []
-    prof = tempfile.mkdtemp(prefix="i5test-")
+    prof = tempfile.mkdtemp(prefix="vbtest-")
     cmd = [CHROME, "--headless=new", "--mute-audio", "--disable-audio-output", "--disable-gpu", f"--user-data-dir={prof}",
            "--enable-logging=stderr", "--v=0", *extra,
            "--autoplay-policy=no-user-gesture-required", f"--window-size={size}", f"--virtual-time-budget={budget}",

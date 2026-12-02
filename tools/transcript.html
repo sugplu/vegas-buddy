@@ -11,7 +11,7 @@ const { installClock, installSpeech } = I5Sim;
 // A whole drive of I-15 on simulated time, for tools/run_tests.py --transcript (and for a person to open).
 // The real app is driven by fake GPS fixes (window.__VB_FAKE_GEO__), and its clock is replaced by ours: Date.now(),
 // performance.now(), setTimeout/setInterval and requestAnimationFrame inside the app window all run on simulated time,
-// so the 797 miles take seconds, while the app's own pacing (the speech queue's gaps, quiet-stretch stories, the 250 ms
+// so the 333 miles take seconds, while the app's own pacing (the speech queue's gaps, quiet-stretch stories, the 250 ms
 // pump) behaves as it would at 70 mph. Speech is the silent stub's idea of speaking, with a duration of about 13
 // characters a second; nothing is ever heard.
 // Query: dir=N|S  chat=low|normal|high  auto=1|0 (autoplay of full stories)  mph=70  step=0.25  from=  to=  (miles)
@@ -26,7 +26,7 @@ const run = async () => {
   for (let i = 0; i < 200 && !win.VBUDDY; i++) await new Promise(r => setTimeout(r, 50));
   const api = win.VBUDDY.api;
   await new Promise(r => setTimeout(r, 800)); // modules load (real time)
-  const { MAX_M } = api.data;
+  const { MAX_M, MIN_M } = api.data;
   const lines = [];
   const emit = o => lines.push(JSON.stringify(o));
 
@@ -69,7 +69,7 @@ const run = async () => {
   api.settings.chime = false; api.settings.live = false;
   api.settings.cats = new Set(["farm", "hist", "nature", "town", "stop", "odd"]);
   for (const k of Object.keys(S.stamps)) delete S.stamps[k];
-  const dd = api.data.DESTS.find(d => d.name === (DIR === "N" ? "Oregon border" : "Mexico border"));  // the app's own destinations
+  const DD = api.data.DESTS, dd = DIR === "N" ? DD[DD.length - 1] : DD[0];  // the app's own destinations: the far end of the road
   const dest = { name: dd.name, m: dd.m };
   S.dest = dest;
 
@@ -77,9 +77,9 @@ const run = async () => {
   const G = { watchPosition(s) { cb = s; return 1; }, clearWatch() { cb = null; }, fix(lat, lon, o) { cb && cb({ coords: { latitude: lat, longitude: lon, speed: o.speed, heading: o.heading, accuracy: 8 }, timestamp: clk.now }); } };
   win.__VB_FAKE_GEO__ = G;
 
-  const from = Q.get("from") != null ? +Q.get("from") : (DIR === "N" ? 0.3 : MAX_M - 0.3);
-  const to = Q.get("to") != null ? +Q.get("to") : (DIR === "N" ? MAX_M - 0.2 : 0.2);
-  emit({ header: true, app: api.APP_VERSION, dir: DIR, chat: CHAT, autoplay: AUTO, mph: MPH, step_mi: STEP, from, to, max_m: MAX_M, dest: dest.name, asks: ASKS, speech: "13 chars/s plus 0.3 s, simulated time" });
+  const from = Q.get("from") != null ? +Q.get("from") : (DIR === "N" ? MIN_M + 0.3 : MAX_M - 0.3);
+  const to = Q.get("to") != null ? +Q.get("to") : (DIR === "N" ? MAX_M - 0.2 : MIN_M + 0.2);
+  emit({ header: true, app: api.APP_VERSION, dir: DIR, chat: CHAT, autoplay: AUTO, mph: MPH, step_mi: STEP, from, to, min_m: MIN_M, max_m: MAX_M, dest: dest.name, asks: ASKS, speech: "13 chars/s plus 0.3 s, simulated time" });
 
   api.startGps();
   await clk.advance(1000);

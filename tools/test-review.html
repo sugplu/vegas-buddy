@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vegas Buddy: code review 2026-11-20 fixes</title>
 <!--
-  One check per fix from the 2026-11-20 code review (claude-power/runs/review-code-i5-command-2026-11-20.md), each in a
-  fresh copy of the app (srcdoc, service worker stubbed). Every check here failed on 3a2625a.
+  One check per fix from I-5 Buddy's 2026-11-20 code review (the engine Vegas Buddy runs on), on I-15 miles, each in a
+  fresh copy of the app (srcdoc, service worker stubbed). Every check here failed on I-5 Buddy 3a2625a.
     I01 a wake lock that arrives after the drive ended is let go; two overlapping requests hold one lock
     I02 the "new version" bar steps aside while GPS runs, also when it was showing before GPS started
     I08 an update another tab activated offers the reload here too (held back while GPS runs)
@@ -67,12 +67,12 @@ async function boot({ sw = null } = {}) {
   await until(() => f.contentDocument && f.contentDocument.readyState === "complete" && f.contentWindow.VBUDDY && f.contentWindow.VBUDDY.api.nav && f.contentWindow.VBUDDY.api.trip, 20000);
   await wait(300);
   const win = f.contentWindow, doc = f.contentDocument, api = win.VBUDDY.api;
-  win.__VB_FAKE_GEO__ = { watchPosition() { return 1; }, clearWatch() {}, getCurrentPosition(ok) { ok({ coords: { latitude: 34.19, longitude: -118.33, accuracy: 10 } }); } };
+  win.__VB_FAKE_GEO__ = { watchPosition() { return 1; }, clearWatch() {}, getCurrentPosition(ok) { ok({ coords: { latitude: 34.106, longitude: -117.593, accuracy: 10 } }); } };
   api.voice.unlock = () => {};
   return { win, doc, api };
 }
 
-/* ---------- a small route service: hand-made routes near Burbank ---------- */
+/* ---------- a small route service: hand-made routes on streets in Rancho Cucamonga, 2 miles west of I-15 ---------- */
 const D2R = Math.PI / 180;
 const off = ([lat, lon], east, north) => [lat + north / 69.0, lon + east / (69.17 * Math.cos(lat * D2R))];
 function seg(a, b, step = 0.01) {
@@ -88,7 +88,7 @@ function routeOf(corners, types) {
   steps.push({ type: "arrive", i0: idx[idx.length - 1], i1: idx[idx.length - 1], text: "Arrive", side: "right", street: null, ref: null, exit: null, toward: null, roundabout_exit: null, speed_limit_mph: null, distance_mi: 0, duration_s: 0 });
   return { distance_mi: 1, duration_s: 300, geometry: geom, steps, attribution: "test" };
 }
-const A0 = [34.19, -118.33];
+const A0 = [34.106, -117.593];
 function provider(routes) {
   const calls = [];
   return { calls,
@@ -159,7 +159,7 @@ const SECTIONS = {
     api.voice.say = (text, opts = {}) => { said.push({ text, ...opts }); const pr = real(text, opts); if (opts.id) results[opts.id] = pr; return pr; };
     api.settings.narr = true; api.settings.chat = "normal"; api.settings.zoneNarr = false;
     api.setMode("demo");
-    const half = api.data.MAX_M / 2;
+    const half = api.data.MIN_M + api.data.LEN_M / 2;   // the road starts at MIN_M, not 0
     api.setPosition(half - 0.4, { dir: "N", speed: 60, jumped: true, save: false });
     api.setPosition(half + 0.1, { dir: "N", speed: 60, save: false });
     const hw = said.find(s => s.id === "halfway");
@@ -180,7 +180,7 @@ const SECTIONS = {
     api.settings.chat = "high"; api.settings.autoStories = true; api.settings.cats = new Set(["farm"]);   // a sparse kind: quiet miles between landmarks
     api.stopAll(false); api.setMode("demo");
     api.voice.say = (text, opts = {}) => { said.push({ text, ...opts }); return Promise.resolve(true); };
-    for (let m = 100; m <= 400 && !said.some(s => /^story:/.test(s.id || "")); m += 0.5) api.setPosition(m, { dir: "N", speed: 65, save: false });
+    for (let m = api.data.MIN_M + 1; m <= api.data.MAX_M - 1 && !said.some(s => /^story:/.test(s.id || "")); m += 0.5) api.setPosition(m, { dir: "N", speed: 65, save: false });
     const story = said.find(s => /^story:/.test(s.id || ""));
     check("I04 story time is interruptible", !!story && story.interruptible === true, story ? story.id : "no story told");
     api.voice.say = real;
@@ -192,7 +192,7 @@ const SECTIONS = {
     let T = Date.UTC(2026, 10, 20, 18);
     api.trip.setClock(() => T);
     api.settings.narr = false;
-    const dest = api.data.DESTS.find(d => d.m > 150 && d.m < 600);
+    const dest = api.data.DESTS.find(d => d.m > 150 && d.m < api.data.MAX_M - 40);
     check("(setup) a destination on the road", !!dest, dest && dest.name);
     api.trip.setDest(dest.name);
     const arrivals = [];
