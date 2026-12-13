@@ -102,6 +102,9 @@ js/ride.js            MODULE: "Pick your ride": cute recolorable vehicles that r
 js/missions.js        MODULE: the 21 California missions: mission passport, visit card, nearest missions, mission pages
 js/map3d.js           3D terrain map (MapLibre in vendor/maplibre/, loaded only when the user opens 3D from map.js)
 vendor/maplibre/      MapLibre GL JS (js, css, license, VERSION); fetched on demand by map3d.js, not in sw.js SHELL
+domi-buddy.js/.css    Domi Buddy (1.0.2): the round D button that opens Domi (domi.dominares.org/buddy?app=vegas) in a framed panel;
+                      copied as they are from the Domi Buddy kit, never edited here. Nothing is asked of Domi before a tap. main.js
+                      setMode hides it while a drive runs (and always in the iPhone app); app.css hides it under sheets
 sw.js                 offline cache: SHELL (the app's files) and PAGES (support.html, get/); offline, a page opens as itself,
                       only the app's own address falls back to the app shell, and an unsaved page goes to the app
 ```

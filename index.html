@@ -62,6 +62,7 @@ html[data-theme="light"] #launch b{text-shadow:none}html[data-theme="light"] #la
 <link rel="stylesheet" href="css/share.css">
 <link rel="stylesheet" href="css/ride.css">
 <link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="domi-buddy.css">
 </head>
 <body>
 <div id="launch" aria-hidden="true"><img src="icons/icon-180.png" alt="" width="104" height="104"><b>Vegas Buddy</b><i></i><small>DOMINARES</small></div>
@@ -317,6 +318,10 @@ window.__vbReady=hide;setTimeout(hide,1500);addEventListener("error",hide)})();<
 
 
 <script src="data/road.js"></script>
+<!-- Domi Buddy (1.0.2): the round D button that opens Domi, the Dominares AI, in a panel. Nothing of Domi's is asked for
+     until it is tapped. Before main.js, so main.js can take it off the screen while a drive runs (setMode). Raised
+     above the tab bar and the caption bar (data-lift). -->
+<script src="domi-buddy.js" data-app="vegas" data-lift="2" defer></script>
 <script type="module" src="js/main.js"></script>
 <noscript>Vegas Buddy needs JavaScript turned on.</noscript>
 </body>

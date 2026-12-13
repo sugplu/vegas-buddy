@@ -203,6 +203,14 @@ function setPosition(m, { speed = null, dir = null, offRoute = false, jumped = f
   queueRender();
 }
 
+// Domi Buddy (1.0.2; domi-buddy.js, loaded before this file): the round D button that opens Domi, the Dominares AI.
+// It is off the screen while a drive, a demo or a position set by hand runs (a driver gets no chat button), and back
+// when the trip ends. The iPhone app never shows it. If its file did not load, nothing happens.
+function buddy(show) {
+  const b = window.DomiBuddy;
+  if (!b) return;
+  try { if (show && !native.NATIVE) b.show(); else b.hide(); } catch (e) { console.warn(e); }
+}
 function setMode(mode) {
   S.mode = mode;
   bus.emit("mode", mode);
@@ -212,6 +220,7 @@ function setMode(mode) {
   $("runControls").hidden = !on;
   $("stopTrip").textContent = mode === "demo" ? t("main.end_demo") : t("main.end_trip");
   $("demoBar").hidden = mode !== "demo";
+  buddy(!on);
   // the screen stays on only while something moves: GPS or the demo (3.0.1; moving the milepost by hand used to hold it
   // on with nothing going on)
   if (mode === "gps" || mode === "demo") requestWake(); else releaseWake();
@@ -1190,7 +1199,8 @@ $("resetYes").onclick = () => {
 $("dataVersion").textContent = t("main.data_version_version", { version: data.D.version });
 // Settings > About: the app's own version (3.0.1), and in the iPhone app a Rate row that opens the App Store's review
 // page when tapped (Apple's way for a button; the automatic ask is review.js, through Apple's own prompt).
-export const APP_VERSION = "1.0.1";
+export const APP_VERSION = "1.0.2";
+if (native.NATIVE) buddy(false);
 $("appVersion").textContent = t("main.vegas_buddy_app_version_x1", { APP_VERSION, x1: native.NATIVE ? t("main.for_iphone") : "" });
 if (native.NATIVE && native.STORE_ID) {
   const a = el("a", "secondary rate-open", t("main.rate_vegas_buddy"));

@@ -466,3 +466,11 @@ main{overflow-x:clip}
 
 /* Nevada (the engine only knew CA, OR, WA): state colors for the trip log and passport (css/trip.css uses --c) */
 .trip-st-nv,.pp-st-nv{--c:var(--st-nv)}
+
+/* Domi Buddy (1.0.2; domi-buddy.css has its own look): the round D button gives way to anything that covers the screen
+   (a sheet, Where to?, navigation, its consent, the Talk screen, a game's win screen), so it never sits on their buttons.
+   main.js takes it away while a drive runs. */
+body:has(.sheet:not([hidden]),.nav-sheet:not([hidden]),.nav-view:not([hidden]),.nav-consent:not([hidden]),.lsn,.pl-win) .domi-buddy{display:none}
+/* While the button is on the screen, a page can be scrolled until its last line is above it (the button sits 144 to 200 px
+   from the bottom, over the tab bar and the caption bar), so it never stays on a page's last button. */
+body:has(.domi-buddy:not(.domi-buddy-off)) main{padding-bottom:calc(212px + env(safe-area-inset-bottom,0px))}

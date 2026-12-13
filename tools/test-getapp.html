@@ -286,6 +286,51 @@ const SCENARIOS = {
     const missing = [];
     for (const u of [...shell, ...pages]) if (!(await get("../" + (u === "./" ? "" : u))).ok) missing.push(u);
     check("sw.js: every file it saves is in the repo", !missing.length, missing.join(", "));
+    // ---- Domi Buddy (1.0.2): the round D button that opens Domi in a panel ----
+    {
+      const idxSrc = (await get("../index.html")).text, d = parse(idxSrc);
+      const tag = d.querySelector('script[src="domi-buddy.js"]'), css = d.querySelector('link[rel="stylesheet"][href="domi-buddy.css"]'), mainTag = d.querySelector('script[src="js/main.js"]');
+      check("Domi Buddy: index.html loads the app's own copies (domi-buddy.css, domi-buddy.js with data-app=vegas, deferred), raised over the tab and caption bars",
+        !!tag && !!css && tag.getAttribute("data-app") === "vegas" && tag.defer && tag.getAttribute("data-lift") === "2" && !tag.hasAttribute("data-pos"), tag ? tag.outerHTML : "no tag");
+      check("Domi Buddy: its script comes before js/main.js (main.js takes the button away while a drive runs)", !!tag && !!mainTag && !!(tag.compareDocumentPosition(mainTag) & Node.DOCUMENT_POSITION_FOLLOWING));
+      check("Domi Buddy: no test address in the page (no data-domi, no localhost), nothing loaded from Domi's site by the page itself",
+        !!tag && !tag.hasAttribute("data-domi") && !/data-domi|localhost|127\.0\.0\.1/.test(idxSrc) && ![...d.querySelectorAll("[src],link[href]")].some(e => /domi\.dominares\.org/.test(e.getAttribute("src") || e.getAttribute("href"))) && !d.querySelector("iframe"));
+      for (const p of ["support.html", "privacy.html", "get/index.html"]) check(`Domi Buddy: not on ${p}`, !/domi-buddy/.test((await get("../" + p)).text));
+      const kitJs = (await get("../domi-buddy.js")).text, kitCss = (await get("../domi-buddy.css")).text;
+      check("Domi Buddy: both files are in the repo and in the offline shell; the script frames https://domi.dominares.org only after a tap and writes no cookie or storage",
+        shell.includes("domi-buddy.js") && shell.includes("domi-buddy.css") && /"https:\/\/domi\.dominares\.org"/.test(kitJs) && /btn\.addEventListener\("click"/.test(kitJs) && !/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie/.test(kitJs)
+        && /\.domi-buddy-off/.test(kitCss) && /\.domi-buddy-lift2/.test(kitCss), `${kitJs.length} ${kitCss.length}`);
+      // A Content-Security-Policy in the page would have to let Domi's frame in; today the page has none (and the Worker sends none)
+      const csp = d.querySelector('meta[http-equiv="Content-Security-Policy" i]');
+      check("Domi Buddy: no page rule blocks Domi's frame (no CSP tag, or one whose frame-src names https://domi.dominares.org)", !csp || /frame-src[^;]*https:\/\/domi\.dominares\.org/.test(csp.content), csp ? csp.content : "");
+      const mainSrc = (await get("../js/main.js")).text, appCss = (await get("../app.css")).text;
+      const setMode = (/function setMode\(mode\) \{[\s\S]*?\n\}/.exec(mainSrc) || [""])[0];
+      check("Domi Buddy: main.js hides it while a drive, a demo or a hand-set position runs and shows it again at the end (setMode), and never shows it in the iPhone app",
+        /const on = mode !== "off";[\s\S]*\bbuddy\(!on\);/.test(setMode) && /function buddy\(show\) \{[\s\S]*?show && !native\.NATIVE\) b\.show\(\); else b\.hide\(\);/.test(mainSrc) && /if \(native\.NATIVE\) buddy\(false\);/.test(mainSrc));
+      check("Domi Buddy: app.css takes it away under a sheet, Where to?, navigation, the Talk screen and a win screen, and leaves room to scroll a page's end above it",
+        /body:has\(\.sheet:not\(\[hidden\]\),\.nav-sheet:not\(\[hidden\]\),\.nav-view:not\(\[hidden\]\),\.nav-consent:not\(\[hidden\]\),\.lsn,\.pl-win\) \.domi-buddy\{display:none\}/.test(appCss)
+        && /body:has\(\.domi-buddy:not\(\.domi-buddy-off\)\) main\{padding-bottom:calc\(212px/.test(appCss));
+      // the script itself, run in this page the way index.html loads it (Domi's site is never reached in a test run)
+      const had = window.DomiBuddy, el = document.createElement("script");
+      el.src = "../domi-buddy.js"; el.setAttribute("data-app", "vegas"); el.setAttribute("data-lift", "2");
+      await new Promise(done => { el.onload = el.onerror = done; document.head.append(el); });
+      const B = window.DomiBuddy, root = document.querySelector(".domi-buddy");
+      check("Domi Buddy script: puts one button on the page, raised (lift 2), and asks Domi for nothing before a tap (no frame)", had === undefined && !!B && !!root && root.classList.contains("domi-buddy-lift2")
+        && root.querySelectorAll("button.domi-buddy-btn").length === 1 && !document.querySelector("iframe.domi-buddy-frame") && B.isOpen === false);
+      if (B && root) {
+        B.hide();
+        const off = root.classList.contains("domi-buddy-off");
+        B.show();
+        check("Domi Buddy script: hide() takes the button away and show() brings it back (what main.js calls around a drive)", off && !root.classList.contains("domi-buddy-off"));
+        root.querySelector(".domi-buddy-btn").click();
+        const fr = root.querySelector("iframe.domi-buddy-frame");
+        check("Domi Buddy script: a tap opens a locked-down frame on https://domi.dominares.org/buddy?app=vegas (no camera, microphone or location; no referrer)", B.isOpen === true && !!fr && fr.getAttribute("src") === "https://domi.dominares.org/buddy?app=vegas"
+          && fr.getAttribute("allow") === "" && fr.getAttribute("referrerpolicy") === "no-referrer" && /allow-scripts/.test(fr.getAttribute("sandbox")) && !/allow-top-navigation/.test(fr.getAttribute("sandbox")), fr ? fr.outerHTML : "no frame");
+        B.hide();
+        check("Domi Buddy script: hide() with the panel open closes it too", B.isOpen === false && root.querySelector(".domi-buddy-panel").hidden && root.classList.contains("domi-buddy-off"));
+        root.remove();
+      }
+    }
     async function sw(swUrl) {
       const handlers = {}, store = new Map(), net = { online: true, log: [] };
       const abs = k => new URL(typeof k === "string" ? k : k.url, swUrl).href;
