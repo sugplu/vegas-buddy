@@ -6,24 +6,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vegas Buddy get-the-app test</title>
 <!--
-  How people get Vegas Buddy: it is a web app (no App Store or Google Play listing), so there is no store badge, banner
-  or redirect anywhere. Results: bottom bar + console "[test-getapp] ...".
-  (I-5 Buddy's page tested Apple's App Store badge, the redirect from get/ to the App Store and the QR code; all of that
-  is gone from Vegas Buddy, and so are those checks. What is still checked: the same places, now without a store.)
+  How people get the iPhone app (on the App Store since 2026-12-02). Results: bottom bar + console "[test-getapp] ...".
   ?s=  app (default) | get | site
    app   The real app in an iframe (srcdoc with the service worker stubbed, as in test-share.html), set up as each kind of
          browser before the app starts: on an iPhone or iPad (Safari, Chrome, Instagram's own browser, iPadOS asking for
-         the desktop site, the Home Screen), on Android and on a computer there is no App Store link, badge or rate row
-         anywhere, and Settings says how to install it in that browser. Inside an iPhone app shell (window.Capacitor:
-         none ships yet, the engine's code is kept) it runs as the app, without the install row, a rate row or an
-         update check, and support.html opens without its website-only part (data-web-only).
-   get   get/index.html under each kind of browser: the same short page for everyone (open it, add it to the Home
-         Screen, try the demo), never a redirect, no store badge, no QR code; without JavaScript too. Also its head:
-         canonical, link preview, theme, byline, and only true words.
-   site  What the pages tell browsers and search engines: no App Store banner tag, no related_applications, JSON-LD for
-         the web app only, no sitemap and none of I-5 Buddy's extra pages, support.html's "Put it on your phone", no
-         badge file, no Android app link file; and sw.js run against a fake cache: install saves get/ and support.html,
-         and offline each page opens as itself (only the app's own address gets the app shell).
+         the desktop site, the Home Screen) the welcome card and Settings > About show Apple's App Store badge and "Get the
+         iPhone app", as one link to the App Store page, with the badge unmodified, at least 40 px tall and a quarter of its
+         height clear around it; on Android and on a computer there is no badge, and one plain "Vegas Buddy on the App
+         Store" link beside Made by Dominares. Settings says how to install the web app in each. Inside the iPhone app
+         (window.Capacitor) there is no store link but Rate Vegas Buddy, no install row, support.html opens without its
+         website-only part (data-web-only), and the update check never calls this version old against the store's 1.0.
+   get   get/index.html under each kind of browser: the same short page for everyone (the App Store badge, or open the web
+         app and add it to the Home Screen, try the demo), never a redirect, no QR code; without JavaScript too. Also its
+         head: canonical, link preview, theme, byline, the App Store banner tag, and only true words.
+   site  What the pages tell browsers and search engines: the App Store banner tag on every page, JSON-LD for the web app
+         and the iPhone app, no related_applications, no sitemap and none of I-5 Buddy's extra pages, support.html's "Put it
+         on your phone", the badge file is Apple's own, no Android app link file; and sw.js run against a fake cache:
+         install saves get/ and support.html, and offline each page opens as itself (only the app's own address gets the
+         app shell).
   ?theme=  dark | light
 -->
 <style>
@@ -41,6 +41,7 @@
 const Q = new URLSearchParams(location.search), SCEN = Q.get("s") || "app", THEME = Q.get("theme") || "dark";
 const f = document.getElementById("f");
 const ROOT = new URL("../", location.href).href;
+const STORE = "https://apps.apple.com/us/app/vegas-buddy-i-15-road-guide/id6841833735";
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, ms = 8000, step = 40) {
   const t0 = performance.now();
@@ -104,6 +105,38 @@ async function bootApp(b, opts = {}, size = [390, 844]) {
 }
 /** Anything on the page that points at a store: a link to the App Store or Google Play, a store badge picture. */
 const storeThings = doc => [...doc.querySelectorAll('a[href*="apps.apple.com"], a[href*="itunes.apple.com"], a[href*="play.google.com"], img[src*="app-store"], img[src*="google-play"], a.get-app, .get-app-badge')];
+/** Everything inside `root` that is drawn (text, pictures, controls) and comes within a quarter of the badge's height
+    of it: Apple's clear space. The badge's own ancestors (the link, the card) don't count. */
+function crowding(root, img) {
+  const doc = root.ownerDocument, b = img.getBoundingClientRect(), m = b.height / 4 - 0.5;
+  const zone = { l: b.left - m, r: b.right + m, t: b.top - m, b: b.bottom + m };
+  const hits = [];
+  const w = doc.createTreeWalker(root, 5 /* elements and text */);
+  for (let n = w.currentNode; n; n = w.nextNode()) {
+    let rects = [];
+    if (n.nodeType === 3) {
+      if (!n.textContent.trim()) continue;
+      const r = doc.createRange(); r.selectNodeContents(n); rects = [...r.getClientRects()];
+    } else if (n !== img && /^(img|svg|button|input|select|textarea|canvas|video)$/i.test(n.tagName)) rects = [...n.getClientRects()];
+    for (const q of rects) {
+      if (q.width && q.height && q.left < zone.r && q.right > zone.l && q.top < zone.b && q.bottom > zone.t) hits.push(`${n.nodeType === 3 ? JSON.stringify(n.textContent.trim().slice(0, 24)) : n.tagName}`);
+    }
+  }
+  return hits;
+}
+/** The badge link `a`: Apple's file, unmodified (its own shape), at least 40 px tall (44 here, the app's touch size),
+    loaded, with the words beside it, opening the App Store page in a new tab. */
+function badgeOk(a, where) {
+  const img = a && a.querySelector("img.get-app-badge");
+  const r = img && img.getBoundingClientRect();
+  const ratio = r ? r.width / r.height : 0;
+  check(`${where}: one link to the App Store page, in a new tab`, !!a && a.href === STORE && a.target === "_blank" && /\bnoopener\b/.test(a.rel), a && `${a.href} ${a.target} ${a.rel}`);
+  check(`${where}: Apple's badge, loaded, with its alt text`, !!img && /\/icons\/app-store-badge\.svg$/.test(img.src) && img.alt === "Download on the App Store" && img.complete && img.naturalWidth > 0, img && `${img.src} "${img.alt}" ${img.naturalWidth}`);
+  check(`${where}: the badge is at least 40 px tall (44), in its own proportions`, !!r && r.height >= 43.5 && Math.abs(ratio - 119.66407 / 40) < 0.03, r && `${r.width.toFixed(1)}x${r.height.toFixed(1)}`);
+  check(`${where}: says Get the iPhone app`, !!a && /^Get the iPhone app\b/.test(txt(a.querySelector(".get-app-text"))) && !/[—!]/.test(txt(a)), txt(a));
+  return img;
+}
+const visibleStoreLinks = doc => [...doc.querySelectorAll("a[href]")].filter(a => a.href.startsWith("https://apps.apple.com/") && shownEl(a));
 const HINT = {
   safari: "To install: tap Share, then Add to Home Screen.",
   inapp: "To install: open this page in Safari, tap Share, then Add to Home Screen.",
@@ -113,23 +146,77 @@ const HINT = {
 
 const SCENARIOS = {
   async app() {
-    // 1. every kind of browser: the welcome card, no store anywhere, and the right way to install in Settings
-    for (const [name, b, opts, hint] of [
-      ["Safari on an iPhone", UA.iphone, {}, HINT.safari], ["Chrome on an iPhone", UA.iphoneChrome, {}, HINT.safari],
-      ["Instagram's own browser on an iPhone", UA.instagram, {}, HINT.inapp], ["an iPad", UA.ipad, {}, HINT.safari],
-      ["an iPad asking for the desktop site (Macintosh + touch)", UA.ipadDesktop, {}, HINT.safari],
-      ["an iPhone, opened from the Home Screen", UA.iphone, { standalone: true }, HINT.installed],
+    // 1. iPhone, Safari: the welcome card and Settings > About
+    {
+      const { win, doc } = await bootApp(UA.iphone);
+      const card = doc.querySelector("#nextCard.welcome"), slot = card && card.querySelector(".welcome-install");
+      check("iPhone: the welcome card is up (no position yet)", !!card);
+      check("iPhone: the badge is right under the welcome headline", !!slot && !slot.hidden && slot.previousElementSibling === card.querySelector("h2") && slot.dataset.show === "store", slot && slot.dataset.show);
+      const a = slot && slot.querySelector("a.get-app");
+      const img = badgeOk(a, "iPhone welcome card");
+      const near = img ? crowding(card, img) : ["no badge"];
+      check("iPhone welcome card: a quarter of the badge's height clear all round", !near.length, near.join(", "));
+      check("iPhone welcome card: Settings still says how to add it to the Home Screen", txt(doc.getElementById("installHint")) === "To install: tap Share, then Add to Home Screen.", txt(doc.getElementById("installHint")));
+      // a tap: a plain link, nothing else happens in the app (no sheet, no dialog)
+      let clicked = null;
+      doc.addEventListener("click", e => { clicked = e; e.preventDefault(); }, { once: true });
+      a && a.click();
+      await wait(100);
+      check("iPhone welcome card: a tap is a plain link (no sheet, no popup)", !!clicked && clicked.target.closest("a") === a && doc.getElementById("sheetBack").hidden && !doc.querySelector(".sheet:not([hidden])"));
+      // Settings > About
+      doc.getElementById("openSettings").click();
+      await wait(300);
+      const row = doc.getElementById("appRow"), about = [...doc.querySelectorAll("#settings h3.sub")].find(h => txt(h) === "About");
+      check("iPhone Settings: Get the iPhone app is the first row of About", !!row && !row.hidden && about && about.nextElementSibling === row);
+      const a2 = row && row.querySelector("a.get-app");
+      row && row.scrollIntoView({ block: "center" });
+      await wait(150);
+      const img2 = badgeOk(a2, "iPhone Settings > About");
+      const near2 = img2 ? crowding(doc.getElementById("settings"), img2) : ["no badge"];
+      check("iPhone Settings > About: a quarter of the badge's height clear all round", !near2.length, near2.join(", "));
+      check("iPhone Settings > About: Apple's trademark line", /App Store is a service mark of Apple Inc\./.test(txt(row)) && /Apple, the Apple logo and iPhone are trademarks of Apple Inc\./.test(txt(row)), txt(row).slice(-160));
+      // a 360 px phone: nothing sideways, the words still fit beside or under the badge
+      f.style.width = "360px";
+      await wait(250);
+      const sh = doc.getElementById("settings"), de = doc.documentElement;
+      check("iPhone at 360 px: Settings and the page don't scroll sideways", sh.scrollWidth <= sh.clientWidth + 1 && de.scrollWidth <= de.clientWidth, `${sh.scrollWidth}/${sh.clientWidth} ${de.scrollWidth}/${de.clientWidth}`);
+      const t2 = a2 && a2.querySelector(".get-app-text").getBoundingClientRect(), rr = row && row.getBoundingClientRect();
+      check("iPhone at 360 px: the About row's words stay inside it", !!t2 && t2.right <= rr.right + 0.5 && t2.left >= rr.left - 0.5, t2 && `${Math.round(t2.left)}-${Math.round(t2.right)} in ${Math.round(rr.left)}-${Math.round(rr.right)}`);
+      doc.getElementById("closeSettings").click();
+      await wait(150);
+      const c2 = doc.querySelector("#nextCard.welcome"), t1 = c2 && c2.querySelector(".get-app-text"), r1 = c2 && c2.getBoundingClientRect(), q1 = t1 && t1.getBoundingClientRect();
+      check("iPhone at 360 px: the welcome card's words stay inside the card", !!q1 && q1.right <= r1.right - 15 && c2.scrollWidth <= c2.clientWidth, q1 && `${Math.round(q1.right)} vs card ${Math.round(r1.right)}`);
+      const near3 = c2 ? crowding(c2, c2.querySelector("img.get-app-badge")) : ["no card"];
+      check("iPhone at 360 px: still a quarter of the badge's height clear", !near3.length, near3.join(", "));
+      // the CSS uses the app's tokens only
+      const css = (await (await fetch("../app.css")).text()).replace(/\/\*[\s\S]*?\*\//g, "");
+      const rules = (css.match(/[^{}]*\.get-app[^{]*\{[^}]*\}/g) || []).join("\n");
+      check("the badge's styles use the app's tokens only (no colors of their own)", rules.length > 50 && !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(rules), rules.slice(0, 120));
+    }
+    // 1b. every kind of browser: iPhones and iPads get the badge in the welcome card and in About, everything else one
+    //     plain link in About, and Settings says how to install the web app
+    for (const [name, b, opts, hint, ios] of [
+      ["Safari on an iPhone", UA.iphone, {}, HINT.safari, true], ["Chrome on an iPhone", UA.iphoneChrome, {}, HINT.safari, true],
+      ["Instagram's own browser on an iPhone", UA.instagram, {}, HINT.inapp, true], ["an iPad", UA.ipad, {}, HINT.safari, true],
+      ["an iPad asking for the desktop site (Macintosh + touch)", UA.ipadDesktop, {}, HINT.safari, true],
+      ["an iPhone, opened from the Home Screen", UA.iphone, { standalone: true }, HINT.installed, true],
       ["Chrome on Android", UA.android, {}, HINT.menu], ["Instagram's own browser on Android", UA.androidInstagram, {}, HINT.menu],
       ["Safari on a Mac", UA.macSafari, {}, HINT.menu], ["Chrome on a Mac", UA.macChrome, {}, HINT.menu], ["Edge on a Windows touch laptop", UA.windows, {}, HINT.menu]]) {
       const { doc } = await bootApp(b, opts);
+      const welcome = doc.querySelector("#nextCard.welcome"), slot = welcome && welcome.querySelector(".welcome-install"), row = doc.getElementById("appRow");
+      const inCard = visibleStoreLinks(doc);
       doc.getElementById("openSettings").click();
       await wait(250);
-      const welcome = doc.querySelector("#nextCard.welcome"), slot = welcome && welcome.querySelector(".welcome-install");
-      const things = storeThings(doc);
-      check(`${name}: the welcome card is up, with no App Store or Google Play link, badge or rate row anywhere (Settings open)`,
-        !!welcome && (!slot || slot.hidden) && doc.getElementById("appRow").hidden && doc.getElementById("rateRow").hidden && !things.length && !doc.querySelector('meta[name="apple-itunes-app"]'),
-        `${things.length} store things; slot ${slot && slot.dataset.show}`);
-      check(`${name}: Settings says how to install it here`, txt(doc.getElementById("installHint")) === hint, txt(doc.getElementById("installHint")));
+      const inAbout = visibleStoreLinks(doc).filter(a => a.closest("#settings")), plain = doc.getElementById("storeLink");
+      if (ios) check(`${name}: one App Store badge in the welcome card and one in About, no plain link beside them`, inCard.length === 1 && inCard[0].closest(".welcome-install") === slot && inCard[0].href === STORE && !!inCard[0].querySelector("img.get-app-badge")
+        && !row.hidden && inAbout.length === 1 && inAbout[0].closest("#appRow") === row && inAbout[0].href === STORE && (!plain || plain.hidden), `card ${inCard.length}, About ${inAbout.length}`);
+      else {
+        const made = doc.querySelector("#settings .family .made-by"), pb = plain && plain.getBoundingClientRect(), sh = doc.getElementById("settings");
+        check(`${name}: no badge anywhere, nothing in the welcome card`, !!welcome && slot.hidden && row.hidden && !inCard.length && !doc.querySelector("a.get-app, .get-app-badge"), `${inCard.length} links`);
+        check(`${name}: one plain "Vegas Buddy on the App Store" link in About, right after Made by Dominares, 44 px or taller, in a new tab`, inAbout.length === 1 && inAbout[0] === plain && plain.previousElementSibling === made && plain.href === STORE && plain.target === "_blank" && /\bnoopener\b/.test(plain.rel)
+          && txt(plain.querySelector("b")) === "Vegas Buddy on the App Store" && txt(plain.querySelector("small")) === "Free, for iPhone" && pb.height >= 44 && pb.right <= sh.getBoundingClientRect().right, plain && `${plain.href} "${txt(plain)}" ${Math.round(pb.height)} px`);
+      }
+      check(`${name}: no Google Play link and no rate row; Settings says how to install it here`, !doc.querySelector('a[href*="play.google.com"], img[src*="google-play"]') && doc.getElementById("rateRow").hidden && txt(doc.getElementById("installHint")) === hint, txt(doc.getElementById("installHint")));
     }
     // 2. the welcome card on a 360 px iPhone: headline, the tip, Where do you get on?, the byline; nothing sideways
     {
@@ -146,12 +233,12 @@ const SCENARIOS = {
       const rules = (css.match(/[^{}]*\.start-from[^{]*\{[^}]*\}/g) || []).join("\n");
       check("the Where do you get on? styles use the app's tokens only (no colors of their own)", rules.length > 30 && !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(rules), rules.slice(0, 160));
     }
-    // 3. the code has no store to point at
+    // 3. the listing the code points at
     {
       const { api } = await bootApp(UA.iphone);
       const mainSrc = await (await fetch("../js/main.js")).text();
-      check("native.js: no App Store listing (STORE_ID and STORE_URL are empty), so no badge, rate row or update check can show",
-        api.native.STORE_ID === "" && api.native.STORE_URL === "" && !/apple-itunes-app/.test(mainSrc) && !/id6834991531|i-5-buddy/.test(mainSrc + JSON.stringify(Object.keys(api.native))), `${api.native.STORE_ID} ${api.native.STORE_URL}`);
+      check("native.js: Vegas Buddy's own App Store listing (6841833735), nothing of I-5 Buddy's",
+        api.native.STORE_ID === "6841833735" && api.native.STORE_URL === STORE && !/apple-itunes-app/.test(mainSrc) && !/id6834991531|i-5-buddy/.test(mainSrc), `${api.native.STORE_ID} ${api.native.STORE_URL}`);
     }
     // 4. inside an iPhone app shell (Capacitor, and an iPhone's user agent like its web view): the engine still runs as an app
     {
@@ -160,8 +247,18 @@ const SCENARIOS = {
       await wait(250);
       const welcome = doc.querySelector("#nextCard.welcome"), slot = welcome && welcome.querySelector(".welcome-install");
       check("an app shell: it really runs as the app (NATIVE, its own styles, About without outside links)", api.native.NATIVE === true && doc.documentElement.classList.contains("ios-app") && !doc.querySelector("#settings .also-from"));
-      check("an app shell: no store link, no install row, and no Rate row while there is no listing", !!welcome && (!slot || slot.hidden) && doc.getElementById("appRow").hidden
-        && !storeThings(doc).length && doc.getElementById("installRow").hidden && doc.getElementById("rateRow").hidden && !doc.querySelector("#rateRow a"), `${storeThings(doc).length} store things`);
+      const storeLinks = visibleStoreLinks(doc).filter(a => !/[?&]action=write-review\b/.test(a.href)), rate = doc.querySelector("#rateRow a.rate-open");
+      check("an app shell: no App Store badge or link in the welcome card or in About, no install row", !!welcome && (!slot || slot.hidden) && doc.getElementById("appRow").hidden
+        && !storeLinks.length && !doc.querySelector("a.get-app, .get-app-badge, #storeLink") && doc.getElementById("installRow").hidden, `${storeLinks.length} store links`);
+      check("an app shell: About has Rate Vegas Buddy, opening the App Store's review page for this app", !!rate && !doc.getElementById("rateRow").hidden
+        && rate.href === "https://apps.apple.com/app/id6841833735?action=write-review", rate && rate.href);
+      // the update check, from its saved answer (nothing is asked of Apple here): the store has 1.0 and this copy is newer,
+      // so it says nothing; a newer version in the store is told
+      const own = /VERSION = "vgb-v([\d.]+)"/.exec(await (await fetch("../sw.js")).text())[1], said = {};
+      for (const v of ["1.0", own, own + ".1", "9.9"]) { localStorage.setItem("vgb:storeCheck", JSON.stringify({ t: Date.now(), v })); said[v] = await api.native.storeUpdate(); }
+      localStorage.removeItem("vgb:storeCheck");
+      check("an app shell: no false \"update is ready\" against the store's 1.0 or this same version; a newer one is told, with the listing's address", said["1.0"] === null && said[own] === null
+        && said[own + ".1"]?.version === own + ".1" && said["9.9"]?.version === "9.9" && said["9.9"].url === STORE, JSON.stringify(said));
       // support.html shown inside the app (native.js openDoc): its website-only part ("Put it on your phone") is left out
       doc.getElementById("closeSettings").click();
       await wait(150);
@@ -194,8 +291,13 @@ const SCENARIOS = {
                                    ["Instagram's own browser on Android", UA.androidInstagram], ["Safari on a Mac", UA.macSafari, { size: [900, 900] }], ["Edge on Windows", UA.windows, { size: [900, 900] }]]) {
       const { win, doc } = await bootGet(b, opts || {});
       const open = doc.querySelector("main a.primary"), body = txt(doc.querySelector("main"));
-      check(`get/ on ${name}: stays on the page (no redirect anywhere), with no store link, badge or QR code`, Array.isArray(win.__nav) && win.__nav.length === 0 && !storeThings(doc).length && !doc.querySelector(".gt-qr, svg[aria-label*='QR']") && !doc.documentElement.dataset.os,
+      check(`get/ on ${name}: stays on the page (no redirect anywhere), no QR code`, Array.isArray(win.__nav) && win.__nav.length === 0 && !doc.querySelector(".gt-qr, svg[aria-label*='QR']") && !doc.documentElement.dataset.os,
         JSON.stringify(win.__nav));
+      const links = visibleStoreLinks(doc), img = links[0] && links[0].querySelector("img"), r = img && img.getBoundingClientRect();
+      check(`get/ on ${name}: one App Store badge, Apple's, linked to the listing, at least 40 px tall in its own proportions`, links.length === 1 && links[0].href === STORE && !!img && /\/icons\/app-store-badge\.svg$/.test(img.src) && img.alt === "Download on the App Store"
+        && img.complete && img.naturalWidth > 0 && r.height >= 40 && Math.abs(r.width / r.height - 119.66407 / 40) < 0.03, r && `${r.width.toFixed(1)}x${r.height.toFixed(1)}`);
+      const near = img ? crowding(doc.querySelector("main"), img) : ["no badge"];
+      check(`get/ on ${name}: a quarter of the badge's height clear all round`, !near.length, near.join(", "));
       check(`get/ on ${name}: Open Vegas Buddy (the app's root, 44 px or taller), and how to add it on an iPhone and on Android`, shownEl(open) && txt(open) === "Open Vegas Buddy" && open.href === ROOT && open.getBoundingClientRect().height >= 44
         && body.includes("iPhone: in Safari, tap Share, then Add to Home Screen.") && body.includes("Android: in Chrome, tap the menu, then Install app (or Add to Home screen)."), open && `${open.href} ${Math.round(open.getBoundingClientRect().height)} px`);
     }
@@ -203,7 +305,7 @@ const SCENARIOS = {
     {
       const { doc } = await bootGet(UA.iphone, { scripts: false });
       const open = doc.querySelector("main a.primary");
-      check("get/ without JavaScript: the same page (Open Vegas Buddy, the three steps)", shownEl(open) && txt(doc.querySelector("h1")) === "Get Vegas Buddy" && [...doc.querySelectorAll("main h2")].map(txt).join(" | ") === "1. Open it | 2. Add it to your Home Screen | 3. Try it from the couch | More",
+      check("get/ without JavaScript: the same page (the badge, Open Vegas Buddy, the three steps)", shownEl(open) && visibleStoreLinks(doc).length === 1 && txt(doc.querySelector("h1")) === "Get Vegas Buddy" && [...doc.querySelectorAll("main h2")].map(txt).join(" | ") === "On an iPhone | 1. Open it | 2. Add it to your Home Screen | 3. Try it from the couch | More",
         [...doc.querySelectorAll("main h2")].map(txt).join(" | "));
     }
     // 360 px phone and both themes: no sideways scroll, the saved theme is used
@@ -211,6 +313,10 @@ const SCENARIOS = {
       const { doc } = await bootGet(UA.android, { size: [360, 740], theme });
       const de = doc.documentElement;
       check(`get/ at 360 px, ${theme}: no sideways scroll, in the theme the app saved`, de.scrollWidth <= de.clientWidth && de.dataset.theme === theme, `${de.scrollWidth} vs ${de.clientWidth}, ${de.dataset.theme}`);
+      // (1.0.3) the button's words were the link color, which in the dark theme is the button's own orange
+      const btn = getComputedStyle(doc.querySelector("main a.primary")), lum = c => { const [r, g, b] = c.match(/[\d.]+/g).map(n => { n /= 255; return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const l1 = lum(btn.color), l2 = lum(btn.backgroundColor), cr = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      check(`get/, ${theme}: the Open Vegas Buddy button's words can be read (contrast 4.5 or more)`, cr >= 4.5, `${cr.toFixed(1)}: ${btn.color} on ${btn.backgroundColor}`);
     }
     try { localStorage.removeItem("vgbtheme"); } catch {}
     // the head and the brand, as support.html
@@ -221,11 +327,11 @@ const SCENARIOS = {
       check("get/ head: link preview with an absolute picture, title, description and its words", /^https:\/\/vegas\.dominares\.org\/icons\/og-1200x630\.png$/.test(meta('meta[property="og:image"]')) && meta('meta[name="twitter:image"]') === meta('meta[property="og:image"]')
         && !!meta('meta[property="og:title"]') && !!meta('meta[property="og:description"]') && !!meta('meta[property="og:image:alt"]') && meta('meta[name="twitter:card"]') === "summary_large_image");
       const idx = new DOMParser().parseFromString(await (await fetch("../index.html")).text(), "text/html");
-      check("get/ head: the app's theme color, author, description, no App Store banner, the app's stylesheet and icons", meta('meta[name="theme-color"]') === idx.querySelector('meta[name="theme-color"]').content && meta('meta[name="author"]') === "Dominares" && meta('meta[name="description"]').length > 60
-        && !doc.querySelector('meta[name="apple-itunes-app"]') && doc.querySelector('link[rel="stylesheet"]').getAttribute("href") === "../app.css" && doc.querySelector('link[rel="icon"]').getAttribute("href") === "../icons/icon.svg", meta('meta[name="theme-color"]'));
+      check("get/ head: the app's theme color, author, description, App Store banner, the app's stylesheet and icons", meta('meta[name="theme-color"]') === idx.querySelector('meta[name="theme-color"]').content && meta('meta[name="author"]') === "Dominares" && meta('meta[name="description"]').length > 60
+        && meta('meta[name="apple-itunes-app"]') === "app-id=6841833735" && doc.querySelector('link[rel="stylesheet"]').getAttribute("href") === "../app.css" && doc.querySelector('link[rel="icon"]').getAttribute("href") === "../icons/icon.svg", meta('meta[name="theme-color"]'));
       const body = txt(doc.body);
-      check("get/: Made by Dominares (linked), Help and Privacy links, and no Apple or Google trademark lines (no store is named)", !!doc.querySelector('footer a.made-by[href="https://dominares.org/"]') && /Made by Dominares/i.test(body)
-        && !!doc.querySelector('main a[href="../support.html"]') && !!doc.querySelector('main a[href="../privacy.html"]') && !/App Store|Google Play|service mark|trademark/i.test(body), body.slice(-200));
+      check("get/: Made by Dominares (linked), Help and Privacy links, Apple's trademark line, nothing about Google Play", !!doc.querySelector('footer a.made-by[href="https://dominares.org/"]') && /Made by Dominares/i.test(body)
+        && !!doc.querySelector('main a[href="../support.html"]') && !!doc.querySelector('main a[href="../privacy.html"]') && /App Store is a service mark of Apple Inc\./.test(body) && !/Google/i.test(body), body.slice(-200));
       check("get/: only true facts (I-15, San Diego and Los Angeles to Las Vegas, free, no ads, no account, no tracking, works offline), nothing from I-5 Buddy, no em dashes, exclamation marks or prices",
         /I-15/.test(body) && /from San Diego and Los Angeles to Las Vegas/.test(body) && /No account, no ads, no tracking\./.test(body) && /works offline/.test(body) && /Los Angeles\? You join I-15 near Ontario and Rancho Cucamonga/.test(body)
         && !/[—!]|\$\s?\d/.test(body) && !/I-5\b|797|California only|Oregon|Mexico|Spanish|mission/i.test(body + src.replace(/I-5 Buddy/g, "")), (body.match(/[—!]|\$\s?\d|797|Oregon|Mexico/g) || []).join(" "));
@@ -239,38 +345,45 @@ const SCENARIOS = {
     const parse = t => new DOMParser().parseFromString(t, "text/html");
     for (const p of ["index.html", "support.html", "privacy.html", "get/index.html"]) {
       const page = await get("../" + p), d = parse(page.text);
-      check(`${p}: no App Store banner tag, no store link or badge, nothing left of I-5 Buddy's listing`, page.ok && !d.head.querySelector('meta[name="apple-itunes-app"]') && !storeThings(d).length && !/id6834991531|apps\.apple\.com|play\.google\.com|app-store-badge/.test(page.text),
-        (page.text.match(/.{0,30}(id6834991531|apps\.apple\.com|play\.google\.com|app-store-badge).{0,30}/) || [""])[0]);
+      check(`${p}: Safari's App Store banner tag (app-id=6841833735) in the head, once; every App Store link is Vegas Buddy's; nothing of I-5 Buddy's listing`, page.ok && d.querySelectorAll('meta[name="apple-itunes-app"]').length === 1 && d.head.querySelector('meta[name="apple-itunes-app"]').content === "app-id=6841833735"
+        && [...d.querySelectorAll('a[href*="apps.apple.com"]')].every(a => a.href === STORE) && !/6834991531|play\.google\.com/.test(page.text), (page.text.match(/.{0,30}(6834991531|play\.google\.com).{0,30}/) || [""])[0]);
       check(`${p}: its canonical address is on vegas.dominares.org`, /^https:\/\/vegas\.dominares\.org\//.test((d.head.querySelector('link[rel="canonical"]') || {}).href || ""), (d.head.querySelector('link[rel="canonical"]') || {}).href || "none");
     }
     const man = JSON.parse((await get("../manifest.webmanifest")).text);
-    check("manifest: Vegas Buddy, no related_applications (there is no store app), starts at the app", man.name === "Vegas Buddy" && man.short_name === "Vegas Buddy" && !("related_applications" in man) && man.prefer_related_applications !== true && man.start_url === "./" && man.display === "standalone"
+    check("manifest: Vegas Buddy, no related_applications, starts at the app", man.name === "Vegas Buddy" && man.short_name === "Vegas Buddy" && !("related_applications" in man) && man.prefer_related_applications !== true && man.start_url === "./" && man.display === "standalone"
       && /I-15/.test(man.description) && !/I-5\b/.test(JSON.stringify(man)), JSON.stringify(man.related_applications));
     const manFiles = [...man.icons.map(i => i.src), ...(man.screenshots || []).map(i => i.src)], manMissing = [];
     for (const u of manFiles) if (!(await get("../" + u)).ok) manMissing.push(u);
     check("manifest: every icon and screenshot it names is in the repo", manFiles.length >= 4 && !manMissing.length, manMissing.join(", "));
-    // JSON-LD: the web app, and nothing else
+    // JSON-LD: the web app and the iPhone app
     const idx = parse((await get("../index.html")).text), raw = idx.querySelector('script[type="application/ld+json"]').textContent, ld = JSON.parse(raw);
     const graph = ld["@graph"] || [], web = graph.find(x => x["@type"] === "WebApplication");
     check("JSON-LD: the web app (TravelApplication, any system, free, Dominares)", ld["@context"] === "https://schema.org" && !!web && web.url === "https://vegas.dominares.org/" && web.name === "Vegas Buddy" && web.applicationCategory === "TravelApplication"
       && web.operatingSystem === "Any (web app for iPhone, Android and desktop)" && web.offers.price === "0" && web.publisher.name === "Dominares" && web.author.name === "Dominares" && /Interstate 15/.test(web.description) && /Las Vegas/.test(web.description), JSON.stringify(web).slice(0, 160));
-    check("JSON-LD: no iPhone app entry (there is none), no ratings or reviews", graph.length === 1 && !graph.some(x => x["@type"] === "MobileApplication") && !/aggregateRating|ratingValue|ratingCount|"review|installUrl|downloadUrl/i.test(raw), graph.map(x => x["@type"]).join(", "));
+    const ios = graph.find(x => x["@type"] === "MobileApplication");
+    check("JSON-LD: the iPhone app (iOS 15.4 or later, TravelApplication, free, its App Store page, Dominares), no ratings or reviews", graph.length === 2 && !!ios && ios.name === "Vegas Buddy" && ios.operatingSystem === "iOS 15.4 or later" && ios.applicationCategory === "TravelApplication"
+      && ios.offers?.price === "0" && ios.url === STORE && ios.installUrl === STORE && ios.downloadUrl === STORE && ios.publisher?.name === "Dominares" && !/aggregateRating|ratingValue|ratingCount|"review/i.test(raw), JSON.stringify(ios));
     // I-5 Buddy's pages for search engines are not part of Vegas Buddy: no sitemap, no town, drive, rest-area or Spanish pages
     const gone = [];
-    for (const u of ["sitemap.xml", "town/", "drive/", "rest-areas/", "grapevine/", "es/", "sponsor.html", "i18n/es.json", "data/ask.js", "js/missions.js", "icons/app-store-badge.svg"]) if ((await get("../" + u)).ok) gone.push(u);
-    check("none of I-5 Buddy's extra pages and files are here (sitemap, town/, drive/, rest-areas/, grapevine/, es/, sponsor.html, es.json, ask.js, missions.js, the App Store badge)", !gone.length, gone.join(", "));
+    for (const u of ["sitemap.xml", "town/", "drive/", "rest-areas/", "grapevine/", "es/", "sponsor.html", "i18n/es.json", "data/ask.js", "js/missions.js"]) if ((await get("../" + u)).ok) gone.push(u);
+    check("none of I-5 Buddy's extra pages and files are here (sitemap, town/, drive/, rest-areas/, grapevine/, es/, sponsor.html, es.json, ask.js, missions.js)", !gone.length, gone.join(", "));
     const robots = (await get("../robots.txt")).text;
     check("robots.txt allows everything and names no sitemap that is not there", /User-agent: \*/.test(robots) && /Allow: \//.test(robots) && !/Sitemap:/i.test(robots), robots.trim());
     // support.html: Put it on your phone
     const sup = parse((await get("../support.html")).text), h = sup.getElementById("get");
     let s = "", n = h && h.nextElementSibling;
     while (n && n.tagName !== "H2") { s += " " + txt(n); n = n.nextElementSibling; }
-    check("support.html: Put it on your phone (a web app: open it, add it to the Home Screen, on an iPhone and on Android)", !!h && txt(h) === "Put it on your phone" && /Vegas Buddy is a web app\. Open vegas\.dominares\.org on your phone and add it to your Home Screen/.test(s)
-      && /iPhone: in Safari, tap Share, then Add to Home Screen\./.test(s) && /Android: in Chrome, tap the menu, then Install app \(or Add to Home screen\)\./.test(s), s.trim());
+    check("support.html: Put it on your phone (the iPhone app, with Apple's badge; or the web app, added to the Home Screen, on an iPhone and on Android)", !!h && txt(h) === "Put it on your phone" && /iPhone: get the Vegas Buddy app, free on the App Store\./.test(s)
+      && sup.querySelector(`#get ~ p a[href="${STORE}"] img`)?.getAttribute("src") === "icons/app-store-badge.svg" && /Vegas Buddy is also a web app\. Open vegas\.dominares\.org on your phone and add it to your Home Screen/.test(s)
+      && /Safari on an iPhone: tap Share, then Add to Home Screen\./.test(s) && /Chrome on Android: tap the menu, then Install app \(or Add to Home screen\)\./.test(s), s.trim());
     const wo = h && h.closest("[data-web-only]");
     check("support.html: that part is for the website only (data-web-only), and nothing outside it names Android, a Home Screen or a store", !!wo
       && !/Google Play|Android|App Store/.test([...sup.querySelector("main").children].filter(c => c !== wo && !c.hasAttribute("data-web-only")).map(txt).join(" ")));
-    check("support.html: no Apple or Google trademark line (no store is named), the contact address is there", !/service mark|trademark/i.test(txt(sup.body)) && !!sup.querySelector('a[href="mailto:support@dominares.org"]'));
+    // the badge is Apple's file as it came from Apple's marketing tools, byte for byte (the same one I-5 Buddy uses)
+    const buf = await (await fetch("../icons/app-store-badge.svg", { cache: "no-store" })).arrayBuffer();
+    const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(b => b.toString(16).padStart(2, "0")).join("");
+    check("icons/app-store-badge.svg is Apple's badge, unmodified", hex === "a26fc5b38380272c92e9019a2eb8b45542a66814b3e2b203772db8904b9fb99f", hex);
+    check("support.html: Apple's trademark line in the footer, the contact address is there", /App Store is a service mark of Apple Inc\./.test(txt(sup.querySelector("footer"))) && !!sup.querySelector('a[href="mailto:support@dominares.org"]'));
     // Digital Asset Links: only for an Android app from Google Play. Vegas Buddy has none, so the file must not be served:
     // a copy of I-5 Buddy's (its signing keys under a Vegas Buddy package name) would vouch for an app that does not exist.
     const alr = await get("../.well-known/assetlinks.json");
@@ -280,8 +393,8 @@ const SCENARIOS = {
     const swSrc = (await get("../sw.js")).text;
     const shell = JSON.parse("[" + /const SHELL = \[([\s\S]*?)\];/.exec(swSrc)[1].replace(/\/\/.*$/gm, "").replace(/,\s*$/, "") + "]");
     const pages = JSON.parse("[" + /const PAGES = \[([\s\S]*?)\];/.exec(swSrc)[1] + "]");
-    check("sw.js: version vgb-v1.0.x, the road data and the dictionary in the offline shell, no badge, no Spanish or missions files; the support and get pages are saved too",
-      /const VERSION = "vgb-v1\.0\.\d+"/.test(swSrc) && shell.includes("data/road.js") && shell.includes("i18n/en.json") && shell.includes("privacy.html") && !shell.some(u => /app-store|es\.json|missions|ask\.js|i5/.test(u))
+    check("sw.js: version vgb-v1.0.x, the road data, the dictionary and the App Store badge in the offline shell, no Spanish or missions files; the support and get pages are saved too",
+      /const VERSION = "vgb-v1\.0\.\d+"/.test(swSrc) && shell.includes("data/road.js") && shell.includes("i18n/en.json") && shell.includes("privacy.html") && shell.includes("icons/app-store-badge.svg") && !shell.some(u => /es\.json|missions|ask\.js|i5/.test(u))
       && pages.includes("get/") && pages.includes("support.html") && !shell.includes("get/"), JSON.stringify(pages));
     const missing = [];
     for (const u of [...shell, ...pages]) if (!(await get("../" + (u === "./" ? "" : u))).ok) missing.push(u);

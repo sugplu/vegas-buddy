@@ -298,13 +298,15 @@ const SCENARIOS = {
     const NEED = ["The short version", "What leaves your phone, and why", "What stays on your phone", "Who we share information with",
       "How long we keep it, and your choices", "Do Not Track", "Children", "California, and changes to this notice"];
     check("privacy.html: its title, effective date and version, who runs Vegas Buddy and the contact address",
-      pd.title === "Privacy · Vegas Buddy" && /Effective December 13, 2026 · Version 2026-12-13\.1/.test(ptxt) && /Made by Dominares/.test(ptxt)
+      pd.title === "Privacy · Vegas Buddy" && /Effective December 23, 2026 · Version 2026-12-23\.1/.test(ptxt) && /Made by Dominares/.test(ptxt)
         && /Dominares Tools is run by Joseph Linares, a sole proprietor based in San Diego, California/.test(ptxt) && !!pd.querySelector('a[href="mailto:support@dominares.org"]'), pd.title);
     check("privacy.html: every section, in order", JSON.stringify(heads) === JSON.stringify(NEED), heads.join(" | "));
     check("privacy.html: in the theme saved in the app's settings", pde.dataset.theme === THEME, pde.dataset.theme);
     check("privacy.html: links back to the app", pd.querySelectorAll('a[href="./"]').length >= 1);
-    check("privacy.html: no script files or outside scripts, no em dashes, no exclamation marks, no other product or prices, nothing left from I-5 Buddy (I-5, App Store, Spanish, missions)",
-      [...pd.scripts].every(s => !s.src) && !/[—!]/.test(ptxt) && !/\bLina\b|\$\s?\d/.test(ptxt) && !/I-5\b(?! Buddy)|App Store|Spanish|mission/i.test(ptxt), (ptxt.match(/[—!]|\bLina\b|\$\s?\d|I-5\b(?! Buddy)|App Store|Spanish|mission/gi) || []).join(" "));
+    check("privacy.html: no script files or outside scripts, no em dashes, no exclamation marks, no other product or prices, nothing left from I-5 Buddy (I-5, Spanish, missions)",
+      [...pd.scripts].every(s => !s.src) && !/[—!]/.test(ptxt) && !/\bLina\b|\$\s?\d/.test(ptxt) && !/I-5\b(?! Buddy)|Spanish|mission/i.test(ptxt), (ptxt.match(/[—!]|\bLina\b|\$\s?\d|I-5\b(?! Buddy)|Spanish|mission/gi) || []).join(" "));
+    check("privacy.html: says what goes to Apple's App Store (Safari's banner, and the iPhone app's version check from 1.0.3, with nothing about the person)",
+      /In Safari on an iPhone or iPad, the page also asks Safari to show its banner for the Vegas Buddy iPhone app\./.test(ptxt) && /From version 1\.0\.3, the iPhone app asks Apple's public App Store lookup \(itunes\.apple\.com\)/.test(ptxt) && /It sends nothing about you/.test(ptxt));
     pf.remove();
   },
   async view({ win, doc, api }) {

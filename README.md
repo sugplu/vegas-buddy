@@ -9,8 +9,9 @@ asks "Where do you get on?" so nothing assumes the trip starts in San Diego.
 Made by Dominares. Free, no account, no ads, no analytics or tracking scripts, no cookies. Trips, stamps and settings
 stay on the phone. What does leave it is listed in [`privacy.html`](privacy.html).
 
-**Status (2026-12-01): built and tested locally, not published.** There is no GitHub repo, no website at
-vegas.dominares.org, no Cloudflare Worker and no App Store record yet. See "Going live" at the end.
+**Status (2026-12-23): live.** The web app is at https://vegas.dominares.org (this repo's `main`, through GitHub Pages and
+the `vegas-buddy` Worker). The iPhone app is on the App Store since 2026-12-02:
+https://apps.apple.com/us/app/vegas-buddy-i-15-road-guide/id6841833735
 
 Vegas Buddy 1.0.0 is a fork of I-5 Buddy 3.1.7 (the first commit of this repo is the untouched fork, so
 `git diff 405ab8d` shows everything that changed). The engine is described in [ARCHITECTURE.md](ARCHITECTURE.md),
@@ -121,15 +122,14 @@ When you change any app file, bump `VERSION` in `sw.js` so installed phones pick
 
 ## What was removed from the engine, and what is not done
 
-- Removed: Spanish, the California missions, Ask Buddy's written answers, the recorded voice, the App Store banner,
-  badge, rating row and update check, Universal Links, the town / drive / rest-area / Grapevine / sponsor pages, the
+- Removed: Spanish, the California missions, Ask Buddy's written answers, the recorded voice, Universal Links, the town / drive / rest-area / Grapevine / sponsor pages, the
   sitemap, the Android (Google Play) wording.
 - Not done: Nevada traffic, cameras and signs; recorded voice; a first-screen "Hear the story" preview (no place
   picked: `main.js` `previewPlace`); kids stories (no `kids` text in the content yet; the setting stays and falls back
   to the normal story); postcard lines per place; rest-area closure status (I-5 Buddy's `tools/rest_status.py` read
   Caltrans QuickMap; not ported); a real drive on I-15 with the app.
 
-## Going live (Joseph's go; none of this has been done)
+## Going live (done; kept as the record of the steps)
 
 1. **Repo**: create `sugplu/vegas-buddy` on GitHub (public, like i5-buddy, for GitHub Pages), push `main`, turn on Pages.
 2. **Worker and domain**: follow `~/Dominares/ship/vegas-buddy-worker/README.md` (D1 database, Geoapify secret,
@@ -137,5 +137,6 @@ When you change any app file, bump `VERSION` in `sw.js` so installed phones pick
 3. **Check privacy.html** against the real setup, then open https://vegas.dominares.org/ on a phone and run a demo.
 4. **iPhone app**: `~/Dominares/ship/vegas-buddy-ios` (README there): create the App Store Connect record for
    `org.dominares.vegasbuddy`, archive, upload, fill the listing from `store/listing.md`, add the screenshots.
-   When the listing has an id, put it in `js/native.js` `STORE_ID` to turn the App Store links back on.
+   Done: the listing is 6841833735, set in `js/native.js` `STORE_ID` (web 1.0.3), which turns on the App Store badge,
+   the plain App Store link, and in the iPhone app the Rate row and the update check.
 5. **Launchpad**: add the rows (web app, iPhone app).

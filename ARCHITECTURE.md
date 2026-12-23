@@ -26,8 +26,11 @@ contract, events, containers, voice queue, rides, the 3D map and testing. These 
 - **No Ask Buddy answers.** data/ask.js is not built (it was written by a language model from I-5 content).
 - **No recorded voice.** js/voice.js `RECORDED = false`: the device voice reads everything and nothing is fetched
   from `voice/`. Recording a set: see README ("Voice").
-- **No App Store hooks.** `native.STORE_ID` is "": no Safari banner, no "Get the iPhone app" badge, no Rate row, no
-  update check, no Universal Links file. get/index.html is a plain page. No "New in" card (`FIRST_RELEASE`).
+- **App Store** (web 1.0.3): `native.STORE_ID` is 6841833735 and `native.STORE_URL` its page. As in I-5 Buddy: Safari's
+  banner, Apple's badge on an iPhone or iPad, and in the iPhone app the Rate row and the update check. Different here:
+  every other browser gets a plain "Vegas Buddy on the App Store" link beside Made by Dominares (main.js
+  `updateStoreLink`), and get/index.html is one plain page with the badge, no redirect. No Universal Links file.
+  No "New in" card (`FIRST_RELEASE`).
 - **No SEO pages** (town/, drive/, rest-areas/, grapevine/, es/, sponsor.html, the sitemap).
 - **Live road info.** Weather (weather.gov) covers both states. Traffic, chain controls, signs and cameras are
   California only (CHP, Caltrans districts 11 and 8). In Nevada js/live.js says on screen that it has no Nevada data

@@ -2,7 +2,7 @@
 // Photos are cached as you view them (or all at once from Settings > Save photos for offline).
 // Live data (weather.gov, Caltrans road data and camera images) is never cached here; the live module keeps its own
 // last-good copy.
-const VERSION = "vgb-v1.0.2"; // Vegas Buddy 1.0.2 (web, 2026-12-13: the Domi Buddy button). 1.0.1 (web, 2026-12-02): 16 fact fixes. 1.0.0: I-15 from San Diego (and the Los Angeles area) to Las Vegas. Forked from I-5 Buddy 3.1.7.
+const VERSION = "vgb-v1.0.3"; // Vegas Buddy 1.0.3 (web, 2026-12-23: links to the iPhone app on the App Store). 1.0.2 (web, 2026-12-13): the Domi Buddy button. 1.0.1 (web, 2026-12-02): 16 fact fixes. 1.0.0: I-15 from San Diego (and the Los Angeles area) to Las Vegas. Forked from I-5 Buddy 3.1.7.
 const SHELL = [
   "./", "index.html", "privacy.html", "app.css", "manifest.webmanifest", "data/road.js",
   "js/main.js", "js/store.js", "js/i18n.js", "i18n/en.json", "js/data.js", "js/geo.js", "js/voice.js", "js/narrator.js", "js/native.js",
@@ -14,7 +14,7 @@ const SHELL = [
   "css/roadahead.css", "css/feedback.css", "css/share.css", "css/ride.css", "css/map3d.css", "css/nav.css",
   "domi-buddy.js", "domi-buddy.css", // the Domi Buddy button (1.0.2); the chat it opens is Domi's own site, online only
   "fonts/overpass.woff2", "fonts/overpass-mono.woff2",
-  "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
+  "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/app-store-badge.svg",
   // Not cached: icons/og-1200x630.png (the link preview, read only by other sites) and icons/screenshot-*.jpg (read only
   // by the browser's install sheet, which is online). The app never shows them, so a first install skips ~265 KB.
 ];

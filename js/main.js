@@ -1199,10 +1199,10 @@ $("resetYes").onclick = () => {
 $("dataVersion").textContent = t("main.data_version_version", { version: data.D.version });
 // Settings > About: the app's own version (3.0.1), and in the iPhone app a Rate row that opens the App Store's review
 // page when tapped (Apple's way for a button; the automatic ask is review.js, through Apple's own prompt).
-export const APP_VERSION = "1.0.2";
+export const APP_VERSION = "1.0.3";
 if (native.NATIVE) buddy(false);
 $("appVersion").textContent = t("main.vegas_buddy_app_version_x1", { APP_VERSION, x1: native.NATIVE ? t("main.for_iphone") : "" });
-if (native.NATIVE && native.STORE_ID) {
+if (native.NATIVE) {
   const a = el("a", "secondary rate-open", t("main.rate_vegas_buddy"));
   a.href = "https://apps.apple.com/app/id" + native.STORE_ID + "?action=write-review"; a.target = "_blank"; a.rel = "noopener";
   $("rateRow").append(a, el("small", "hint", t("main.a_rating_in_the_app_store_helps_other")));
@@ -1217,13 +1217,14 @@ if (native.NATIVE && native.STORE_ID) {
 // to Home Screen, so it says to open the page in Safari). The install offer goes away once the app is installed or is
 // running as the installed app. Nothing is stored or sent anywhere.
 //
-// The iPhone app (on the App Store since 2026-11-15): in a browser on an iPhone or iPad (Safari, Chrome, an app's own
+// The iPhone app (on the App Store since 2026-12-02): in a browser on an iPhone or iPad (Safari, Chrome, an app's own
 // browser, where Safari's App Store banner never shows, or the page added to the Home Screen), the welcome card, right
 // under the headline, and Settings > About show Apple's "Download on the App Store" badge and "Get the iPhone app",
-// one plain link to the app's App Store page. The badge was Apple's artwork, unmodified (a file the engine kept in icons/,
-// cached with the app), never under 40 px tall, with a quarter of its height clear around it (app.css). Never inside
-// the iPhone app itself.
-const APP_STORE = native.STORE_URL;   // "" until Vegas Buddy has an App Store listing: no badge anywhere
+// one plain link to the app's App Store page. The badge is Apple's artwork, unmodified (icons/app-store-badge.svg,
+// cached with the app), never under 40 px tall, with a quarter of its height clear around it (app.css). Every other
+// browser gets one plain link instead, "Vegas Buddy on the App Store", beside Made by Dominares in Settings > About.
+// Never inside the iPhone app itself.
+const APP_STORE = native.STORE_URL;
 const APPLE_TM = t("main.apple_the_apple_logo_and_iphone_are");
 const APP_MODES = ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"];
 let installedHere = false; // the browser said "appinstalled" in this tab, or the person accepted its install dialog
@@ -1239,11 +1240,11 @@ const markBusy = (b, busy) => busy ? b.setAttribute("aria-disabled", "true") : b
 function appStoreLink() {
   const a = el("a", "get-app");
   a.href = APP_STORE; a.target = "_blank"; a.rel = "noopener";
-  // (No badge picture: Vegas Buddy has no App Store listing yet, and this link is never built while APP_STORE is "".
-  // When there is one, add Apple's badge file to icons/ and sw.js SHELL and put the <img> back here.)
+  const img = el("img", "get-app-badge");
+  img.src = "icons/app-store-badge.svg"; img.alt = i18n.t("main.download_on_the_app_store"); img.width = 132; img.height = 44;
   const t = el("span", "get-app-text");
   t.append(el("b", null, i18n.t("main.get_the_iphone_app")), " ", el("small", null, i18n.t("main.free_with_every_story_and_photo_built")));
-  a.append(t);
+  a.append(img, t);
   return a;
 }
 /** Settings > About, first row: the same link and Apple's trademark line, on an iPhone or iPad only. */
@@ -1253,8 +1254,24 @@ function updateAppRow(show) {
   if (show && !row.firstChild) row.append(appStoreLink(), el("small", "hint", APPLE_TM));
   row.hidden = !show;
 }
+/** Settings > About, under Made by Dominares and in its style: a plain link to the same App Store page, for a browser
+    that is not on an iPhone or iPad (a computer, an Android phone). The icon is the app's own. */
+function updateStoreLink(show) {
+  const made = document.querySelector("#settings .family .made-by");
+  let a = $("storeLink");
+  if (show && !a && made) {
+    a = el("a", "made-by store-link"); a.id = "storeLink";
+    a.href = APP_STORE; a.target = "_blank"; a.rel = "noopener";
+    const img = el("img"); img.src = "icons/icon-180.png"; img.alt = ""; img.width = 34; img.height = 34;
+    const s = el("span");
+    s.append(el("b", null, t("main.vegas_buddy_on_the_app_store")), el("small", null, t("main.free_for_iphone")));
+    a.append(img, s);
+    made.after(a);
+  }
+  if (a) a.hidden = !show;
+}
 function updateInstall() {
-  if (native.NATIVE) { // the iPhone app is installed already: no Install app row, no Add to Home Screen tip, no badge
+  if (native.NATIVE) { // the iPhone app is installed already: no Install app row, no Add to Home Screen tip, no store link
     $("installRow").hidden = true;
     updateAppRow(false);
     const s = document.querySelector("#nextCard .welcome-install");
@@ -1265,7 +1282,8 @@ function updateInstall() {
   const offer = installed ? null : window.__vbInstall || null;
   const busy = asking && !installed;
   const iphone = onIOS(), ios = !installed && iphone, inApp = ios && inAppBrowser();
-  updateAppRow(iphone && !!APP_STORE);
+  updateAppRow(iphone);
+  updateStoreLink(!iphone);
   const was = document.activeElement; // an Install app button with the focus, which may go away below
   const hadFocus = was && (was.id === "installApp" || !!was.closest?.(".welcome-install")) ? was : null;
   const btn = $("installApp");
@@ -1278,7 +1296,7 @@ function updateInstall() {
   const slot = document.querySelector("#nextCard .welcome-install");
   if (slot) {
     // an iPhone or iPad (even with the page on the Home Screen) gets the iPhone app; it never has an install offer
-    const want = offer || busy ? "offer" : iphone && APP_STORE ? "store" : "";
+    const want = offer || busy ? "offer" : iphone ? "store" : "";
     if (slot.dataset.show !== want) {
       slot.dataset.show = want; slot.innerHTML = "";
       if (want === "offer") {

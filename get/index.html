@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- vegas.dominares.org/get: the one link for posts and shared invitations. Vegas Buddy is a web app for now (an
-     iPhone app is being prepared), so every phone gets the same short page: open the app, add it to the Home Screen.
+<!-- vegas.dominares.org/get: the one link for posts and shared invitations. Every phone and computer gets the same
+     short page: the iPhone app on the App Store (since 2026-12-02), or the web app in any browser, added to the Home Screen.
      Nothing is stored or sent. Files are relative to the site root (../), so the page works at /get/ and /get. -->
 <title>Get Vegas Buddy · the free I-15 road-trip guide to Las Vegas</title>
 <meta name="description" content="Get Vegas Buddy, the free narrated guide to I-15 from San Diego and Los Angeles to Las Vegas. It opens in any phone browser and works offline once added to the Home Screen.">
 <meta name="theme-color" content="#140d2e">
 <meta name="author" content="Dominares">
+<meta name="apple-itunes-app" content="app-id=6841833735">
 <link rel="canonical" href="https://vegas.dominares.org/get/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vegas Buddy by Dominares">
@@ -60,6 +61,12 @@
 .pv-foot{display:grid;gap:10px;margin-top:30px}
 .pv-foot .primary{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 .pv-foot .fine{text-align:center}
+/* the button's own words: ".pv main a" above gave them the link color, which is the button's color in the dark theme */
+.pv main a.primary{display:inline-flex;align-items:center;justify-content:center;color:var(--accent-fg);text-decoration:none}
+/* Apple's badge as it comes, 54 px tall (never under 40), with a quarter of its height clear around it */
+.pv main .gt-badge{margin:0;padding:14px 0}
+.gt-badge a{display:inline-block;vertical-align:top}
+.gt-badge img{display:block;height:54px;width:auto}
 </style>
 </head>
 <body>
@@ -81,6 +88,11 @@
     <p>No account, no ads, no tracking. It works offline once it is on your phone.</p>
   </div>
 
+  <h2 id="iphone">On an iPhone</h2>
+  <p>Get the iPhone app, free on the App Store.</p>
+  <p class="gt-badge"><a href="https://apps.apple.com/us/app/vegas-buddy-i-15-road-guide/id6841833735"><img src="../icons/app-store-badge.svg" alt="Download on the App Store" width="162" height="54"></a></p>
+  <p>Or use it in any browser, on any phone:</p>
+
   <h2 id="open">1. Open it</h2>
   <p><a class="primary" href="../">Open Vegas Buddy</a></p>
 
@@ -97,6 +109,7 @@
 
 <footer class="pv-foot">
   <a class="made-by" href="https://dominares.org/" target="_blank" rel="noopener"><svg class="dom-mark" viewBox="0 0 113 100" aria-hidden="true"><g transform="translate(24.93 0) skewX(-14)" fill="currentColor"><path d="M0 0H20V80H60V100H0Z"/><path d="M28 0H64L88 24V76L68 96V20H28Z"/><path d="M35 41H53V59H35Z"/></g></svg><span><b>Made by Dominares</b><small>More from us at dominares.org</small></span></a>
+  <p class="fine">Apple, the Apple logo and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc.</p>
 </footer>
 </div>
 </body>

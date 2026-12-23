@@ -7,6 +7,7 @@
 <meta name="description" content="Help with Vegas Buddy, the I-15 road-trip guide to Las Vegas by Dominares: how to try it, how to use it on the road, and how to reach us.">
 <meta name="theme-color" content="#140d2e">
 <meta name="author" content="Dominares">
+<meta name="apple-itunes-app" content="app-id=6841833735">
 <link rel="canonical" href="https://vegas.dominares.org/support.html">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -51,6 +52,10 @@ document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name
 .pv-foot{display:grid;gap:10px;margin-top:30px}
 .pv-foot .primary{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 .pv-foot .fine{text-align:center}
+/* Apple's App Store badge as it comes, 48 px tall (never under 40), with a quarter of its height clear around it */
+.pv main .pv-badge{margin:0;padding:12px 0}
+.pv-badge a{display:inline-block;vertical-align:top}
+.pv-badge img{display:block;height:48px;width:auto}
 </style>
 </head>
 <body>
@@ -76,9 +81,11 @@ document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name
        leaves this part out: it is about the website -->
   <div data-web-only>
   <h2 id="get">Put it on your phone</h2>
-  <p>Vegas Buddy is a web app. Open <a href="./">vegas.dominares.org</a> on your phone and add it to your Home Screen. After that it opens like an app and works offline.</p>
-  <p><b>iPhone:</b> in Safari, tap Share, then Add to Home Screen.</p>
-  <p><b>Android:</b> in Chrome, tap the menu, then Install app (or Add to Home screen).</p>
+  <p><b>iPhone:</b> get the Vegas Buddy app, free on the App Store.</p>
+  <p class="pv-badge"><a href="https://apps.apple.com/us/app/vegas-buddy-i-15-road-guide/id6841833735"><img src="icons/app-store-badge.svg" alt="Download on the App Store" width="144" height="48"></a></p>
+  <p>Vegas Buddy is also a web app. Open <a href="./">vegas.dominares.org</a> on your phone and add it to your Home Screen. After that it opens like an app and works offline.</p>
+  <p><b>Safari on an iPhone:</b> tap Share, then Add to Home Screen.</p>
+  <p><b>Chrome on Android:</b> tap the menu, then Install app (or Add to Home screen).</p>
   </div>
 
   <h2 id="contact">Contact us</h2>
@@ -112,6 +119,7 @@ document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name
 <footer class="pv-foot">
   <a class="primary" href="./">Back to Vegas Buddy</a>
   <a class="made-by" href="https://dominares.org/" target="_blank" rel="noopener"><svg class="dom-mark" viewBox="0 0 113 100" aria-hidden="true"><g transform="translate(24.93 0) skewX(-14)" fill="currentColor"><path d="M0 0H20V80H60V100H0Z"/><path d="M28 0H64L88 24V76L68 96V20H28Z"/><path d="M35 41H53V59H35Z"/></g></svg><span><b>Made by Dominares</b><small>More from us at dominares.org</small></span></a>
+  <p class="fine">Apple, the Apple logo and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc.</p>
 </footer>
 </div>
 </body>
