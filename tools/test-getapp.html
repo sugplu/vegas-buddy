@@ -12,8 +12,8 @@
          browser before the app starts: on an iPhone or iPad (Safari, Chrome, Instagram's own browser, iPadOS asking for
          the desktop site, the Home Screen) the welcome card and Settings > About show Apple's App Store badge and "Get the
          iPhone app", as one link to the App Store page, with the badge unmodified, at least 40 px tall and a quarter of its
-         height clear around it; on Android and on a computer there is no badge, and one plain "Vegas Buddy on the App
-         Store" link beside Made by Dominares. Settings says how to install the web app in each. Inside the iPhone app
+         height clear around it; on Android and on a computer there is no badge, and a plain "Vegas Buddy on the App
+         Store" link in the welcome card's last row and one beside Made by Dominares. Settings says how to install the web app in each. Inside the iPhone app
          (window.Capacitor) there is no store link but Rate Vegas Buddy, no install row, support.html opens without its
          website-only part (data-web-only), and the update check never calls this version old against the store's 1.0.
    get   get/index.html under each kind of browser: the same short page for everyone (the App Store badge, or open the web
@@ -193,8 +193,8 @@ const SCENARIOS = {
       const rules = (css.match(/[^{}]*\.get-app[^{]*\{[^}]*\}/g) || []).join("\n");
       check("the badge's styles use the app's tokens only (no colors of their own)", rules.length > 50 && !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(rules), rules.slice(0, 120));
     }
-    // 1b. every kind of browser: iPhones and iPads get the badge in the welcome card and in About, everything else one
-    //     plain link in About, and Settings says how to install the web app
+    // 1b. every kind of browser: iPhones and iPads get the badge in the welcome card and in About, everything else a
+    //     plain link in the welcome card's last row and one in About, and Settings says how to install the web app
     for (const [name, b, opts, hint, ios] of [
       ["Safari on an iPhone", UA.iphone, {}, HINT.safari, true], ["Chrome on an iPhone", UA.iphoneChrome, {}, HINT.safari, true],
       ["Instagram's own browser on an iPhone", UA.instagram, {}, HINT.inapp, true], ["an iPad", UA.ipad, {}, HINT.safari, true],
@@ -205,6 +205,10 @@ const SCENARIOS = {
       const { doc } = await bootApp(b, opts);
       const welcome = doc.querySelector("#nextCard.welcome"), slot = welcome && welcome.querySelector(".welcome-install"), row = doc.getElementById("appRow");
       const inCard = visibleStoreLinks(doc);
+      // measured before Settings covers the page: inside the card, not on top of the other links in its row, no sideways scroll
+      const cardBox = inCard.length ? (() => { const r = inCard[0].getBoundingClientRect(), c = welcome.getBoundingClientRect(), de = doc.documentElement;
+        const others = [...inCard[0].parentElement.querySelectorAll("a")].filter(a => a !== inCard[0]).map(a => a.getBoundingClientRect());
+        return { h: Math.round(r.height), inside: r.left >= c.left && r.right <= c.right && r.bottom <= c.bottom + 1, apart: others.every(o => o.right <= r.left || o.left >= r.right || o.bottom <= r.top + 0.5 || o.top >= r.bottom - 0.5), side: de.scrollWidth <= de.clientWidth }; })() : null;
       doc.getElementById("openSettings").click();
       await wait(250);
       const inAbout = visibleStoreLinks(doc).filter(a => a.closest("#settings")), plain = doc.getElementById("storeLink");
@@ -212,7 +216,10 @@ const SCENARIOS = {
         && !row.hidden && inAbout.length === 1 && inAbout[0].closest("#appRow") === row && inAbout[0].href === STORE && (!plain || plain.hidden), `card ${inCard.length}, About ${inAbout.length}`);
       else {
         const made = doc.querySelector("#settings .family .made-by"), pb = plain && plain.getBoundingClientRect(), sh = doc.getElementById("settings");
-        check(`${name}: no badge anywhere, nothing in the welcome card`, !!welcome && slot.hidden && row.hidden && !inCard.length && !doc.querySelector("a.get-app, .get-app-badge"), `${inCard.length} links`);
+        const w = inCard[0], priv = welcome && welcome.querySelector(".byline-row a[href='privacy.html']");
+        check(`${name}: no badge anywhere, nothing under the headline`, !!welcome && slot.hidden && row.hidden && !doc.querySelector("a.get-app, .get-app-badge"));
+        check(`${name}: the home page itself has one plain "Vegas Buddy on the App Store" link, in the welcome card's last row with Privacy, inside the card, 44 px tall, in a new tab`, inCard.length === 1 && w.parentElement === priv.parentElement && w.href === STORE && w.target === "_blank" && /\bnoopener\b/.test(w.rel)
+          && txt(w) === "Vegas Buddy on the App Store" && cardBox.h >= 44 && cardBox.inside && cardBox.apart && cardBox.side, w ? `"${txt(w)}" ${JSON.stringify(cardBox)}` : "none");
         check(`${name}: one plain "Vegas Buddy on the App Store" link in About, right after Made by Dominares, 44 px or taller, in a new tab`, inAbout.length === 1 && inAbout[0] === plain && plain.previousElementSibling === made && plain.href === STORE && plain.target === "_blank" && /\bnoopener\b/.test(plain.rel)
           && txt(plain.querySelector("b")) === "Vegas Buddy on the App Store" && txt(plain.querySelector("small")) === "Free, for iPhone" && pb.height >= 44 && pb.right <= sh.getBoundingClientRect().right, plain && `${plain.href} "${txt(plain)}" ${Math.round(pb.height)} px`);
       }
@@ -249,7 +256,7 @@ const SCENARIOS = {
       check("an app shell: it really runs as the app (NATIVE, its own styles, About without outside links)", api.native.NATIVE === true && doc.documentElement.classList.contains("ios-app") && !doc.querySelector("#settings .also-from"));
       const storeLinks = visibleStoreLinks(doc).filter(a => !/[?&]action=write-review\b/.test(a.href)), rate = doc.querySelector("#rateRow a.rate-open");
       check("an app shell: no App Store badge or link in the welcome card or in About, no install row", !!welcome && (!slot || slot.hidden) && doc.getElementById("appRow").hidden
-        && !storeLinks.length && !doc.querySelector("a.get-app, .get-app-badge, #storeLink") && doc.getElementById("installRow").hidden, `${storeLinks.length} store links`);
+        && !storeLinks.length && !doc.querySelector("a.get-app, .get-app-badge, #storeLink, .welcome-store") && doc.getElementById("installRow").hidden, `${storeLinks.length} store links`);
       check("an app shell: About has Rate Vegas Buddy, opening the App Store's review page for this app", !!rate && !doc.getElementById("rateRow").hidden
         && rate.href === "https://apps.apple.com/app/id6841833735?action=write-review", rate && rate.href);
       // the update check, from its saved answer (nothing is asked of Apple here): the store has 1.0 and this copy is newer,

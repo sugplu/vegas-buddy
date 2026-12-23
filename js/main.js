@@ -841,6 +841,12 @@ function renderNext() {
     pv.href = "privacy.html"; pv.target = "_blank"; pv.rel = "noopener";
     const dot = el("span", null, "·"); dot.setAttribute("aria-hidden", "true");
     const row = el("div", "byline-row"); row.append(by, dot, pv);
+    if (!native.NATIVE) { // the App Store page, for a browser that gets no badge above (updateStoreLink shows it)
+      const st = el("a", "byline welcome-store", t("main.vegas_buddy_on_the_app_store"));
+      st.href = APP_STORE; st.target = "_blank"; st.rel = "noopener"; st.hidden = true;
+      const d2 = el("span", "welcome-store", "·"); d2.setAttribute("aria-hidden", "true"); d2.hidden = true;
+      row.append(d2, st);
+    }
     card.append(row);
     updateInstall();
     return;
@@ -1222,7 +1228,8 @@ if (native.NATIVE) {
 // under the headline, and Settings > About show Apple's "Download on the App Store" badge and "Get the iPhone app",
 // one plain link to the app's App Store page. The badge is Apple's artwork, unmodified (icons/app-store-badge.svg,
 // cached with the app), never under 40 px tall, with a quarter of its height clear around it (app.css). Every other
-// browser gets one plain link instead, "Vegas Buddy on the App Store", beside Made by Dominares in Settings > About.
+// browser gets a plain link instead, "Vegas Buddy on the App Store": in the welcome card's last row, beside Made by
+// Dominares and Privacy, and beside Made by Dominares in Settings > About.
 // Never inside the iPhone app itself.
 const APP_STORE = native.STORE_URL;
 const APPLE_TM = t("main.apple_the_apple_logo_and_iphone_are");
@@ -1254,9 +1261,11 @@ function updateAppRow(show) {
   if (show && !row.firstChild) row.append(appStoreLink(), el("small", "hint", APPLE_TM));
   row.hidden = !show;
 }
-/** Settings > About, under Made by Dominares and in its style: a plain link to the same App Store page, for a browser
-    that is not on an iPhone or iPad (a computer, an Android phone). The icon is the app's own. */
+/** For a browser that is not on an iPhone or iPad (a computer, an Android phone), a plain link to the same App Store
+    page: in the welcome card's last row, and in Settings > About, under Made by Dominares and in its style. The icon is
+    the app's own. */
 function updateStoreLink(show) {
+  for (const e of document.querySelectorAll("#nextCard .welcome-store")) e.hidden = !show; // the link and the dot before it
   const made = document.querySelector("#settings .family .made-by");
   let a = $("storeLink");
   if (show && !a && made) {

@@ -290,6 +290,9 @@ body.glance .big-btn{min-height:96px;font-size:1.15rem}
    keep the row about as tall as the byline alone was */
 .byline-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;margin:-10px 0 -14px;font-size:.75rem;color:var(--dom)}
 .byline-row a{display:inline-flex;align-items:center;min-height:44px}
+/* the App Store link: at the row's far end; on a phone after a dot, on the row's second line */
+.byline-row .welcome-store[hidden]{display:none}
+@media(min-width:600px){.byline-row a.welcome-store{margin-left:auto}.byline-row span.welcome-store{display:none}}
 /* Drive's last line: Privacy under the safety line, a 44 px target (the notice's link on every visit, not only the first) */
 .safety-pv{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px;color:var(--link);font-weight:800;text-underline-offset:2px}
 /* About: the privacy notice (privacy.html, in a new tab), a whole-row link like the Send feedback button above it */

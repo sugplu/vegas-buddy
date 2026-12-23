@@ -28,8 +28,8 @@ contract, events, containers, voice queue, rides, the 3D map and testing. These 
   from `voice/`. Recording a set: see README ("Voice").
 - **App Store** (web 1.0.3): `native.STORE_ID` is 6841833735 and `native.STORE_URL` its page. As in I-5 Buddy: Safari's
   banner, Apple's badge on an iPhone or iPad, and in the iPhone app the Rate row and the update check. Different here:
-  every other browser gets a plain "Vegas Buddy on the App Store" link beside Made by Dominares (main.js
-  `updateStoreLink`), and get/index.html is one plain page with the badge, no redirect. No Universal Links file.
+  every other browser gets a plain "Vegas Buddy on the App Store" link, in the welcome card's last row and beside Made
+  by Dominares in Settings (main.js `updateStoreLink`), and get/index.html is one plain page with the badge, no redirect. No Universal Links file.
   No "New in" card (`FIRST_RELEASE`).
 - **No SEO pages** (town/, drive/, rest-areas/, grapevine/, es/, sponsor.html, the sitemap).
 - **Live road info.** Weather (weather.gov) covers both states. Traffic, chain controls, signs and cameras are
